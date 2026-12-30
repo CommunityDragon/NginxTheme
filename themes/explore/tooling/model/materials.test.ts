@@ -15,6 +15,7 @@ import {
   isMoving,
   isWhole,
   lookOf,
+  opacityOf,
   picturesOf,
   valuesOf,
 } from "../../src/lib/character/materials/shader.ts";
@@ -157,4 +158,15 @@ test("what a material changes with what the champion does", () => {
   assert.equal(main?.sources.length, 2);
   assert.equal(pathAt("Recall"), "assets/home.png");
   assert.equal(pathAt("Idle1"), "assets/characters/gwen/gwen_tx_cm.png");
+});
+
+test("a box that is only there to be clicked on shows nothing", () => {
+  const box = (alpha: object) => {
+    const passes = [{ shader: "Shaders/SkinnedMesh/Diffuse_Alpha" }];
+    const paramValues = [{ name: "Alpha", ...alpha }];
+    return readMaterial({ techniques: [{ passes }], paramValues }) as Material;
+  };
+  // the game leaves zeros out
+  assert.equal(opacityOf(box({})), 0);
+  assert.equal(opacityOf(box({ value: [0.5, 0, 0, 0] })), 0.5);
 });

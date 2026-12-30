@@ -215,6 +215,9 @@ const walkTo = (name: string) => `(() => {
   rows.find((row) => row.textContent === ${JSON.stringify(name)}).click();
 })()`;
 
+/** the maps of some games are only flown over */
+const CAN_WALK = `document.querySelector(".map-walk") !== null`;
+
 async function tour(chrome: Chrome, page: Page) {
   const { left, top, width, height } = await page.run<Record<string, number>>(BOX);
   const spot = (id: number, x: number, y: number): Finger => ({
@@ -222,6 +225,17 @@ async function tour(chrome: Chrome, page: Page) {
     x: Math.round(left + width * x),
     y: Math.round(top + height * y),
   });
+  const fly = () =>
+    page.drag(WALK, (passed) => [
+      spot(1, 0.5 + 0.3 * Math.sin(passed / 500), 0.5 + 0.3 * Math.sin(passed / 900)),
+    ]);
+  // the left thumb walks ahead, the right one looks round
+  const walk = () =>
+    page.drag(WALK, (passed) => [
+      spot(1, 0.2, passed === 0 ? 0.8 : 0.65),
+      spot(2, 0.7 + 0.2 * Math.sin(passed / 600), 0.5),
+    ]);
+
   const rows: Record<string, ReturnType<typeof describe>> = {};
   rows.circling = await measure(chrome, page, () =>
     page.drag(FLY, (passed) => [
@@ -239,24 +253,15 @@ async function tour(chrome: Chrome, page: Page) {
         return [spot(1, 0.5 - apart, 0.5), spot(2, 0.5 + apart, 0.5)];
       });
     }
-    rows["close up"] = await measure(chrome, page, () =>
-      page.drag(WALK, (passed) => [
-        spot(1, 0.5 + 0.3 * Math.sin(passed / 500), 0.5 + 0.3 * Math.sin(passed / 900)),
-      ]),
-    );
+    rows["close up"] = await measure(chrome, page, fly);
     await wait(REST);
     await page.shot("close up");
   }
   for (const name of names) {
     await page.run(walkTo(name));
     await wait(GLIDE);
-    // the left thumb walks ahead, the right one looks round
-    rows[name] = await measure(chrome, page, () =>
-      page.drag(WALK, (passed) => [
-        spot(1, 0.2, passed === 0 ? 0.8 : 0.65),
-        spot(2, 0.7 + 0.2 * Math.sin(passed / 600), 0.5),
-      ]),
-    );
+    const canWalk = await page.run<boolean>(CAN_WALK);
+    rows[name] = await measure(chrome, page, canWalk ? walk : fly);
     await wait(REST);
     await page.shot(name);
   }

@@ -15,6 +15,7 @@ import { identity, placeAt } from "../../src/lib/effects/space.ts";
 import type { Downloads } from "../../src/lib/scene/downloads.ts";
 import { inLine } from "../../src/lib/scene/in-line.ts";
 import { viewFrom } from "../../src/lib/scene/view.ts";
+import { machineFor } from "../../src/lib/tiles/machines.ts";
 
 /** an effect of one flat particle that stays */
 const effectOf = (size: number, more = {}) => ({
@@ -134,8 +135,19 @@ const view = viewFrom({
   aspect: 1.5,
 });
 
+/** a graphics card that takes everything and shows nothing */
+const NO_CARD = new Proxy({} as WebGL2RenderingContext, {
+  get: (_, name) => (/^[A-Z0-9_]+$/.test(String(name)) ? 1 : () => ({})),
+});
+
 function play(bin: Record<string, unknown>) {
-  const stage = createEffectStage("/", readPlacedEffects(bin), NO_FILES, () => {});
+  const stage = createEffectStage(NO_CARD, {
+    root: "/",
+    effects: readPlacedEffects(bin),
+    downloads: NO_FILES,
+    allowance: machineFor({ isSoftware: false, isPhone: false }).allowance,
+    onFile: () => undefined,
+  });
   const draw = (seconds: number, stands = () => true) => {
     for (let picture = 0; picture < 200; picture += 1) {
       stage.draw({ view, isSeen: () => true, stands, seconds, written: 0 });

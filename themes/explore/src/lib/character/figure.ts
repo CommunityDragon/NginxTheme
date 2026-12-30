@@ -5,8 +5,8 @@ import { serviceUrl } from "../service-url.ts";
 import { type Animation, parseAnm } from "./anm.ts";
 import { type Clip, type ClipList, NO_CLIPS, readClips } from "./clips.ts";
 import { loadDefinitions } from "./definitions.ts";
-import type { Dress } from "./materials/painter.ts";
-import { isWhole, lookOf, picturesOf } from "./materials/shader.ts";
+import { isBlank } from "./material.ts";
+import { type Dress, isWhole, lookOf, opacityOf, picturesOf } from "./materials/shader.ts";
 import { fitMotion, type Motion } from "./motion.ts";
 import { objectNamed } from "./objects.ts";
 import {
@@ -44,6 +44,8 @@ export interface Figure<T extends Texture = Texture> {
   cuts?: Map<MeshPart, number>;
   /** the parts of which only the front is seen */
   oneSided?: Set<MeshPart>;
+  /** where the triangles are sorted already: how many indices of a part let nothing through, which come first */
+  solidCounts?: Map<MeshPart, number>;
   /** the parts that are drawn with more than a texture */
   dresses: Map<MeshPart, Dress>;
   /** what it shows only while something is so */
@@ -59,11 +61,24 @@ export interface FigureRequest {
   skin: number;
   /** picks one of the skin's models, the first unless this says so; none for a skin without a file */
   pick?(looks: SkinModel[]): SkinModel | undefined;
+  /** its parts wear their textures and no more */
+  isPlain?: boolean;
 }
+
+/** picks the first model of a skin, unless nobody sees it. A spot to click on has a mesh, but no picture to wear or no
+ *  size, and what is only there for effects to start from wears the blank one */
+export const visibleLook = ([look]: SkinModel[]) => {
+  const isDressed =
+    look &&
+    (look.material !== undefined ||
+      look.materials.size > 0 ||
+      [look.texture, ...look.textures.values()].some((path) => path !== "" && !isBlank(path)));
+  return isDressed && look.scale > 0 ? look : undefined;
+};
 
 /** undefined when there is no such skin, or no model in it */
 export async function loadFigure<T extends Texture>(
-  { root, character, skin, pick = ([first]) => first }: FigureRequest,
+  { root, character, skin, pick = ([first]) => first, isPlain = false }: FigureRequest,
   downloads: Downloads,
   load: LoadTexture<T>,
 ): Promise<Figure<T> | undefined> {
@@ -88,7 +103,7 @@ export async function loadFigure<T extends Texture>(
   }
   const [textures, dresses] = await Promise.all([
     loadTextures({ root, look, parts: mesh.parts, downloads }, load),
-    loadDresses(look, mesh.parts, load),
+    loadDresses(look, isPlain ? [] : mesh.parts, load),
   ]);
   return {
     bin: bin ?? {},
@@ -106,6 +121,26 @@ export async function loadFigure<T extends Texture>(
     dresses,
     states: readStates(bin ?? {}, character),
     clips: skeleton ? clips : NO_CLIPS,
+  };
+}
+
+/** the same figure in another mesh, whose parts are in the same order */
+export function inMesh<T extends Texture>(figure: Figure<T>, mesh: Mesh): Figure<T> {
+  const places = new Map(figure.mesh.parts.map((part, i) => [part, mesh.parts[i]]));
+  const placeOf = (part: MeshPart) => places.get(part) ?? part;
+  const moved = <Value>(kept: Map<MeshPart, Value>) =>
+    new Map([...kept].map(([part, value]) => [placeOf(part), value]));
+  const { textures, solid, dresses, cuts, oneSided } = figure;
+  return {
+    ...figure,
+    mesh,
+    textures: moved(textures),
+    solid: new Set([...solid].map(placeOf)),
+    dresses: moved(dresses),
+    cuts: cuts && moved(cuts),
+    oneSided: oneSided && new Set([...oneSided].map(placeOf)),
+    // the triangles are others
+    solidCounts: undefined,
   };
 }
 
@@ -155,6 +190,12 @@ async function loadTextures<T extends Texture>(
 function materialOf(look: SkinModel, part: MeshPart) {
   const name = part.name.toLowerCase();
   return look.materials.get(name) ?? (look.textures.has(name) ? undefined : look.material);
+}
+
+/** a part that nothing shows of, whatever it wears: a box that is only there to be clicked on */
+export function isUnseen(look: SkinModel, part: MeshPart) {
+  const material = materialOf(look, part);
+  return material !== undefined && opacityOf(material) === 0;
 }
 
 /** the parts whose material can be drawn, with the pictures it takes */

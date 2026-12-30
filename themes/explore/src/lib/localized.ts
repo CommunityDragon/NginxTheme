@@ -1,18 +1,9 @@
 // Game data in the UI language for the game-data views: Riot's locale for it, the JSON read from
 // that locale's folder, its lang attribute, and the data's HTML as plain text.
 
-const CD = window.CD;
+import { HttpError } from "./http-error.ts";
 
-/** a failed request: its URL and status (0: no response, -1: not JSON) */
-export class HttpError extends Error {
-  declare url: string;
-  declare status: number;
-  constructor(url: string, status: number) {
-    super(`${status} ${url}`);
-    this.url = url;
-    this.status = status;
-  }
-}
+const CD = window.CD;
 
 async function fetchJson<T>(url: string): Promise<T> {
   let response: Response;

@@ -399,10 +399,11 @@ test("what a visitor picked survives in the address", () => {
   assert.equal(picks.map, "map22/base");
   assert.deepEqual(picks.layers, { layer: 4, pit: undefined });
   assert.equal(decodeURIComponent(picksHash(picks)), hash);
-  assert.deepEqual(readPicks("#map=//elsewhere&at=1,2"), {
+  assert.deepEqual(readPicks("#map=//elsewhere&at=1,2,3"), {
     map: undefined,
     layers: { layer: undefined, pit: undefined },
     stand: undefined,
+    mark: undefined,
     isBare: false,
     isPlain: false,
   });

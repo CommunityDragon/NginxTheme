@@ -31,6 +31,8 @@ const KEY_TURN = 1.4;
 const KEY_ZOOM = 1.6;
 /** a picture this wide for its height shows the whole of a map from its start; a narrower one from further away */
 const ROOMY = 1.1;
+/** how far the camera is from a place that one looks for, in League's units: a tower and what is round it */
+const PLACE_DISTANCE = 2600;
 /** a ray that hardly comes down would take hold of a place far behind the map */
 const SHALLOWEST = 0.08;
 
@@ -277,6 +279,9 @@ export function createFlight(
       put(stand ?? whole);
     },
     reset: () => go({ ...whole, turn: goal.turn + turnBetween(goal.turn, whole.turn) }),
+    /** flies to a place on the ground, and no farther away from it than one is now */
+    flyTo: ({ x, z }: { x: number; z: number }) =>
+      go({ x, z, distance: Math.min(goal.distance, PLACE_DISTANCE) }),
     zoomBy(factor: number) {
       const box = canvas.getBoundingClientRect();
       zoom(factor, { x: box.left + box.width / 2, y: box.top + box.height / 2 }, go);
@@ -302,6 +307,14 @@ export function createFlight(
     };
   }
 }
+
+/** where one sees a place of League from close by, the way the game looks at it */
+export const standAt = ({ x, z }: { x: number; z: number }): Stand => ({
+  ...START,
+  x,
+  z,
+  distance: PLACE_DISTANCE,
+});
 
 /** the keys by where they are on the keyboard */
 const KEYS: Record<string, { ahead?: number; aside?: number; turn?: number; zoom?: number }> = {

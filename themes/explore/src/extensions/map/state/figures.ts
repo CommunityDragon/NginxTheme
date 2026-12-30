@@ -1,8 +1,12 @@
 // Loads the figures that stand on a map (placements.ts): each skin once, however often it stands there,
 // with the animation it plays.
-import { keepTextures, loadFigure, loadMotion } from "../../../lib/character/figure.ts";
+import {
+  keepTextures,
+  loadFigure,
+  loadMotion,
+  visibleLook,
+} from "../../../lib/character/figure.ts";
 import { type Motion, worldsAt } from "../../../lib/character/motion.ts";
-import type { SkinModel } from "../../../lib/character/skin.ts";
 import { inTurns } from "../../../lib/in-turns.ts";
 import type { Downloads } from "../../../lib/scene/downloads.ts";
 import type { Group } from "./group.ts";
@@ -14,20 +18,25 @@ const AT_ONCE = 4;
 /** the moments of an animation, from 0 to 1, that tell how far it reaches */
 const MOMENTS = [0, 0.25, 0.5, 0.75];
 
+interface Request {
+  /** the patch's folder */
+  root: string;
+  placements: Placement[];
+  isShown(placement: Placement): boolean;
+  /** a file needs the paths of the originals only */
+  hasImages?: boolean;
+}
+
 /** hands each group over when all of it is there, those that show now first. What cannot be loaded is
  *  left out: the map is a map without it */
 export async function loadFigures(
-  root: string,
-  placements: Placement[],
-  isShown: (placement: Placement) => boolean,
+  { root, placements, isShown, hasImages = true }: Request,
   downloads: Downloads,
   onGroup: (group: Group) => void,
-  withImages = true,
 ) {
   const game = `${root}game/`;
   const load = keepTextures(async (path) => {
-    // A file needs the paths of the originals only.
-    if (!withImages) {
+    if (!hasImages) {
       return { path, image: undefined };
     }
     const image = await loadPicture(game + path, 512, downloads);
@@ -39,7 +48,7 @@ export async function loadFigures(
 
   await inTurns(skins, AT_ONCE, async (places) => {
     const [{ character, skin }] = places;
-    const request = { root: game, character, skin, pick: visible };
+    const request = { root: game, character, skin, pick: visibleLook };
     const figure = await loadFigure(request, downloads, load).catch(leaveOut);
     if (!figure) {
       return;
@@ -63,14 +72,7 @@ export async function loadFigures(
   }
 }
 
-/** a skin's first model, unless it is a helper of the game's: a spot to click on has a mesh, but no
- *  picture to wear or no size */
-const visible = ([look]: SkinModel[]) => {
-  const isDressed = look && (look.texture || look.material || look.textures.size > 0);
-  return isDressed && look.scale > 0 ? look : undefined;
-};
-
-function groupBy<T>(items: T[], keyOf: (item: T) => string): T[][] {
+export function groupBy<T>(items: T[], keyOf: (item: T) => string): T[][] {
   const groups = new Map<string, T[]>();
   for (const item of items) {
     const key = keyOf(item);

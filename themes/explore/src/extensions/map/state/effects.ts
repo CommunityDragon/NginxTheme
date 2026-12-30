@@ -9,6 +9,7 @@ import type { Downloads } from "../../../lib/scene/downloads.ts";
 import { inLine } from "../../../lib/scene/in-line.ts";
 import type { Box, IsSeen } from "../../../lib/scene/sight.ts";
 import type { View } from "../../../lib/scene/view.ts";
+import type { Allowance } from "../../../lib/tiles/machines.ts";
 import { type MapEffects, type PlacedEffect, readMasks, scaleOf } from "./placed-effects.ts";
 
 /** an effect has run at least this long when it shows, in seconds */
@@ -18,8 +19,6 @@ const PART = 0.25;
 /** starting some takes this share of the time between two pictures, and at least and at most so many ms:
  *  the rest comes with the next picture */
 const START_TIME = { share: 0.2, least: 6, most: 40 };
-/** so many play at once at most */
-const MOST = 240;
 /** a computer that is too slow for this many gets a still picture */
 const FEWEST = 15;
 /** an effect that reaches less far than this share of its distance is a dot, and is left out */
@@ -61,16 +60,24 @@ export interface Look {
 
 export type EffectStage = ReturnType<typeof createEffectStage>;
 
-/** `onFile` runs when a file arrived that changes the picture */
-export function createEffectStage(
-  root: string,
-  { placed, definitions }: MapEffects,
-  downloads: Downloads,
-  onFile: () => void,
-) {
+interface Options {
+  /** the patch's game folder */
+  root: string;
+  effects: MapEffects;
+  downloads: Downloads;
+  /** how many of them this machine may play */
+  allowance: Allowance;
+  /** a file arrived that changes the picture */
+  onFile(): void;
+}
+
+export function createEffectStage(gl: WebGL2RenderingContext, options: Options) {
+  const { root, downloads, allowance, onFile } = options;
+  const { placed, definitions } = options.effects;
+  const smallest = Math.max(SMALLEST, allowance.smallest);
   let files = 0;
   const library = openLibrary(
-    { root, bin: definitions, texts: [] },
+    { root, bin: definitions, texts: [], side: allowance.effectSide },
     inLine(downloads, AT_ONCE),
     () => {
       files += 1;
@@ -78,12 +85,11 @@ export function createEffectStage(
     },
   );
   const spots = placed.map(spotOf);
-  let most = MOST;
+  let most = allowance.effects;
   let last = 0;
   let drawnAt = 0;
   let playing: Spot[] = [];
   let isWaiting = false;
-  let gl: WebGL2RenderingContext | undefined;
   let painter: Painter | undefined;
 
   const canShow = readMasks(definitions);
@@ -98,7 +104,7 @@ export function createEffectStage(
       const [x, y, z] = place.position;
       // the eye is in the mirrored space
       const away = Math.hypot(x + eye[0], y - eye[1], z - eye[2]);
-      return reach > away * SMALLEST && isSeen(box) ? [{ spot, away, share: reach / away }] : [];
+      return reach > away * smallest && isSeen(box) ? [{ spot, away, share: reach / away }] : [];
     });
     return seen
       .sort((one, other) => other.share - one.share)
@@ -153,12 +159,6 @@ export function createEffectStage(
   }
 
   return {
-    /** draws with this context from now on */
-    attach(context: WebGL2RenderingContext) {
-      gl = context;
-      painter = undefined;
-    },
-
     /** draws the effects in view as they are at that time */
     draw(look: Look) {
       const { view, seconds, written } = look;
@@ -180,7 +180,7 @@ export function createEffectStage(
       }
       isWaiting = old.length > MEASURED_AT_ONCE || chosen.some(({ ahead }) => ahead > 0);
 
-      if (gl) {
+      if (runs.length > 0) {
         painter ??= createPainter(gl);
         const scene = { runs, assets: library, view, wearer: undefined, written };
         painter.drawGround(scene);

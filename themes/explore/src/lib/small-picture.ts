@@ -12,3 +12,23 @@ const CAN_SHRINK = /^\/\w+\/[^/]+\/.+\.(png|jpe?g|webp|gif)$/i;
 /** the small version of a patch's picture ("/lol/latest/game/x.png"), "" for any other file */
 export const smallPicture = (url: string, side: Side) =>
   CAN_SHRINK.test(url) ? serviceUrl(`thumb/${side}`, url) : "";
+
+/** keeps the colours of what is clear, as a 3D view needs them */
+const AS_THEY_ARE = { premultiplyAlpha: "none", colorSpaceConversion: "none" } as const;
+
+/** a picture for a 3D view, its longer side as long as `side` at most */
+export async function readPicture(file: Blob, side = Number.POSITIVE_INFINITY) {
+  const image = await createImageBitmap(file, AS_THEY_ARE);
+  const share = side / Math.max(image.width, image.height);
+  if (share >= 1) {
+    return image;
+  }
+  const small = await createImageBitmap(image, {
+    ...AS_THEY_ARE,
+    resizeWidth: Math.max(1, Math.round(image.width * share)),
+    resizeHeight: Math.max(1, Math.round(image.height * share)),
+    resizeQuality: "medium",
+  });
+  image.close();
+  return small;
+}

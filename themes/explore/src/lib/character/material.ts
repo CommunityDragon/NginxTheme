@@ -130,6 +130,9 @@ function readTextures(object: unknown) {
 const PLAIN = /\/shared\/materials\/(black|white|blank)\.png$/;
 export const isPlain = (path: string) => PLAIN.test(path);
 
+/** the plain picture that nothing shows of */
+export const isBlank = (path: string) => isPlain(path) && path.endsWith("/blank.png");
+
 /** the names a shader's main texture goes by, the surest first. One shader keeps a mask under "Diffuse"
  *  and the picture under "Main" */
 const MAIN_NAMES = [/^main_?tex/i, /^diffuse(_?(texture|color|tex))?$/i, /^diff_/i, /diffuse/i];

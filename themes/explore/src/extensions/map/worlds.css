@@ -113,26 +113,6 @@
 }
 
 /* ---- beside the stage ---- */
-.map-side {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  height: calc(var(--stage) + 46px);
-}
-.map-side__tabs {
-  flex: none;
-  margin: 0;
-}
-.map-side__tabs button {
-  flex: 1;
-  height: 30px;
-}
-.map-side .map-list {
-  flex: 1;
-  height: auto;
-  min-height: 0;
-}
 .map-list__picture.is-wide {
   width: 64px;
 }
@@ -142,28 +122,8 @@
   font-size: 11.5px;
   font-weight: 400;
 }
-.map-list__row.is-text {
-  height: 36px;
-  padding-inline: 10px;
-  contain-intrinsic-size: auto 36px;
-}
-@media (max-width: 860px) {
-  .map-side {
-    height: 360px;
-  }
-}
 @media (pointer: coarse) {
-  .map-stage__versions .tabs button,
-  .map-side__tabs button {
+  .map-stage__versions .tabs button {
     height: 44px;
-  }
-  .map-list__row.is-text {
-    height: 44px;
-    contain-intrinsic-size: auto 44px;
-  }
-}
-@media (pointer: coarse) and (max-width: 640px) {
-  .map-side {
-    height: 312px;
   }
 }

@@ -11,13 +11,14 @@ import { type MapEffects, readPlacedEffects } from "./placed-effects.ts";
 import { type Placement, readPlacements } from "./placements.ts";
 import { type Piece, piecesOf } from "./renderer.ts";
 import { type Bounds, type Light, readSettings } from "./settings.ts";
+import type { Finder } from "./things.ts";
 
 /** what is on a map besides the map */
 export interface Things {
   /** what stands on it (figures.ts) */
   placements: Placement[];
-  /** the effects that play on it (effects.ts) */
-  effects: MapEffects;
+  /** the effects that play on it (effects.ts), once somebody wanted those */
+  effects?: MapEffects;
   /** what shows when */
   rules: Map<number, Rule>;
 }
@@ -42,15 +43,22 @@ export async function tilesIn(root: string) {
   return new Set(Object.keys(list.maps ?? {}));
 }
 
-const thingsIn = (bin: Record<string, unknown>): Things => ({
+const thingsIn = (bin: Record<string, unknown>, hasEffects = true): Things => ({
   placements: readPlacements(bin),
-  effects: readPlacedEffects(bin),
+  effects: hasEffects ? readPlacedEffects(bin) : undefined,
   rules: readRules(bin),
 });
 
-/** only what is on a map, for one that is drawn from its tiles */
-export const loadThings = async (root: string, id: string, downloads: Downloads) =>
-  thingsIn(await downloads.json(`${root + MAPS_FOLDER + id}.materials.bin.json`));
+/** only what is on a map, for one that is drawn from its tiles. The effects are the most of it */
+export const loadThings = async (
+  { root, id }: { root: string; id: string },
+  finder: Finder,
+  hasEffects: boolean,
+) =>
+  thingsIn(
+    await finder.list(`${root + MAPS_FOLDER + id}.materials.bin.json`, hasEffects),
+    hasEffects,
+  );
 
 /** `size` is how many bytes the map's shape has, 0 when that is not known */
 export async function loadMap(

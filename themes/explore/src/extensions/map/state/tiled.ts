@@ -56,32 +56,44 @@ export function createTiledWay(canvas: HTMLCanvasElement, options: Options): Way
   if (!renderer) {
     return undefined;
   }
-  extras.attach(renderer.context);
+  const machine = options.machineFor(renderer);
+  const { allowance } = machine;
+  extras.attach(renderer.context, allowance);
   let about: About | undefined;
   let id = "";
   let stopped = new AbortController().signal;
   let isStanding = false;
 
-  const tiles = createTiles(renderer, options.machineFor(renderer), {
-    startWorker: () =>
-      new Worker(new URL("../../../workers/tiles/worker.ts", import.meta.url), { type: "module" }),
-    onTree(tree) {
-      about = aboutOf(tree);
-      const { choices, ground } = about;
-      host.onMap({ id, choices, ground: inUnits(ground), isEmpty: tree.vertices.length === 0 });
+  // what stands on the map has a share of the memory
+  const pictureBytes = machine.pictureBytes - allowance.pictureBytes;
+  const tiles = createTiles(
+    renderer,
+    { ...machine, pictureBytes },
+    {
+      startWorker: () =>
+        new Worker(new URL("../../../workers/tiles/worker.ts", import.meta.url), {
+          type: "module",
+        }),
+      onTree(tree) {
+        about = aboutOf(tree);
+        const { choices, ground } = about;
+        host.onMap({ id, choices, ground: inUnits(ground), isEmpty: tree.vertices.length === 0 });
+      },
+      onStands() {
+        isStanding = true;
+        host.onStands();
+        // what is on the map comes after the map
+        const downloads = startDownloads(stopped, () => undefined);
+        extras.open(downloads, (finder, hasEffects) =>
+          loadThings({ root, id }, finder, hasEffects),
+        );
+      },
+      onProgress: host.onProgress,
+      onFailed: (isMissing) => host.onTrouble(isMissing ? "untiled" : "failed"),
+      onWalk: () => undefined,
+      redraw: host.redraw,
     },
-    onStands() {
-      isStanding = true;
-      host.onStands();
-      // what is on the map comes after the map
-      const downloads = startDownloads(stopped, () => undefined);
-      extras.open(downloads, () => loadThings(root, id, downloads));
-    },
-    onProgress: host.onProgress,
-    onFailed: (isMissing) => host.onTrouble(isMissing ? "untiled" : "failed"),
-    onWalk: () => undefined,
-    redraw: host.redraw,
-  });
+  );
 
   // the canvas is black until something is drawn on it
   const density = Math.min(1, devicePixelRatio || 1);

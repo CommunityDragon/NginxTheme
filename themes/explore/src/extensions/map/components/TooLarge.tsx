@@ -26,7 +26,7 @@ export const TooLarge: FunctionComponent<TooLargeProps> = ({ t, viewer }) => {
       )}
       <div class="map-stage__choices">
         {file && (
-          <a class="btn" href={file} download={true}>
+          <a class="btn" href={file} download="">
             {t("download")}
           </a>
         )}

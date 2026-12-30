@@ -11,11 +11,9 @@ import {
 import type { Matrix } from "../../scene/matrix.ts";
 import type { View } from "../../scene/view.ts";
 import type { Condition, Situation } from "../drivers.ts";
-import type { Material } from "../material.ts";
 import { SKINNING } from "../rig.ts";
 import type { MeshPart } from "../skn.ts";
-import type { Look } from "./looks.ts";
-import { fragmentOf, picturesOf, type Value, valuesOf } from "./shader.ts";
+import { type Dress, fragmentOf, picturesOf, type Value, valuesOf } from "./shader.ts";
 
 const VERTEX = `
 in vec3 position;
@@ -34,16 +32,6 @@ void main() {
   spot = uv;
   gl_Position = view * vec4(place, 1.0);
 }`;
-
-/** a part's material with its pictures loaded */
-export interface Dress {
-  material: Material;
-  look: Look;
-  /** by their paths; one that is missing is left out */
-  images: Map<string, ImageBitmap>;
-  /** its turn among the parts that shine through */
-  turn: number;
-}
 
 /** a dress on the graphics card */
 interface Coat extends Pick<Dress, "turn"> {

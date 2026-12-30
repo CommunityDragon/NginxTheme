@@ -7,10 +7,14 @@
 //                     tells whether one is whole)
 //   state/files       fetches all that for one map, state/ground where the game is played on it
 //   state/pictures    fetches the pictures its meshes wear
-//   state/placements  finds who stands on it, state/figures fetches them: turrets, monsters, animals
+//   state/placements  finds who stands on it, state/figures fetches them: turrets, monsters, animals. On a
+//                     weak machine state/stills does, one at a time (workers/things does the work)
 //   state/effects     plays its fires, waterfalls and lights, which state/placed-effects finds
-//   state/renderer    draws it (WebGL 2), with the figures in state/crowd; state/flight is the camera over
-//                     it, state/sight says what that sees, state/clock when the next picture is due
+//   state/tiled       draws it from its tiles (lib/tiles). For a map without any, state/whole does from the
+//                     game's files (state/renderer)
+//   state/extras      draws the figures (state/crowd) and the effects, within what the machine allows
+//   state/flight      the camera over it; state/clock says when the next picture is due
+//   state/places      the towers, camps and starts one can fly to, state/pin the mark over one
 //   state/glb         writes what shows as a .glb, state/save fetches what goes into it
 //   state/names       the maps of the patch and what they are called
 //   state/viewer      ties them together for the components

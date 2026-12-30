@@ -12,7 +12,7 @@ import { type Moment, momentOf } from "../character/moment.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "../character/motion.ts";
 import type { MeshPart } from "../character/skn.ts";
 import type { SkinState } from "../character/states.ts";
-import { HttpError } from "../localized";
+import { HttpError } from "../http-error";
 import { type CountedDownloads, type Downloads, startDownloads } from "../scene/downloads.ts";
 import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";

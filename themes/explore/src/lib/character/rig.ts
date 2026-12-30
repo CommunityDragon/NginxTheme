@@ -49,6 +49,8 @@ mat4 joint(uint i) {
     texelFetch(pose, ivec2(2, row), 0), texelFetch(pose, ivec2(3, row), 0));
 }
 mat4 skinning() {
+  // stiff things hang on one joint, and without a graphics card each look into the texture takes long
+  if (weights.x > 0.999) return joint(joints.x);
   return joint(joints.x) * weights.x + joint(joints.y) * weights.y
     + joint(joints.z) * weights.z + joint(joints.w) * weights.w;
 }`;

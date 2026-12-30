@@ -4,6 +4,7 @@ import { isSoftware } from "../../../lib/scene/card.ts";
 import { type Downloads, isMissing, startDownloads } from "../../../lib/scene/downloads.ts";
 import { offerGlb } from "../../../lib/scene/glb-file.ts";
 import { viewFrom } from "../../../lib/scene/view.ts";
+import type { Allowance } from "../../../lib/tiles/machines.ts";
 import type { Extras } from "./extras.ts";
 import { grassIn, type LoadedMap, loadMap } from "./files.ts";
 import { type Layers, whatShows, writtenIn } from "./layers.ts";
@@ -24,6 +25,8 @@ interface Options {
   /** how many bytes the shape of a map has, 0 when nobody knows */
   sizeOf(id: string): Promise<number>;
   isPhone: boolean;
+  /** what a machine with this card may show besides the map */
+  allowanceFor(isSoftware: boolean): Allowance;
   /** what the visitor has picked */
   layers(): Layers;
   /** the map's clock */
@@ -42,7 +45,7 @@ export function createWholeWay(canvas: HTMLCanvasElement, options: Options): Way
     return undefined;
   }
   const renderer = card;
-  extras.attach(renderer.context);
+  extras.attach(renderer.context, options.allowanceFor(isSoftware(renderer.context)));
   /** a phone has no room for a second copy of what is on the graphics card: it gets that again when needed */
   const isSlim = isOnPhone();
   let map: LoadedMap | undefined;

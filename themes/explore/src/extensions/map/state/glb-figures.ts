@@ -3,12 +3,13 @@
 // no use to anybody.
 import { materialOf, writePart } from "../../../lib/character/glb-part.ts";
 import { opacityOf } from "../../../lib/character/materials/shader.ts";
-import { type Rig, rigOf } from "../../../lib/character/rig.ts";
-import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
+import { poseMesh, stanceOf } from "../../../lib/character/posed.ts";
+import { rigOf } from "../../../lib/character/rig.ts";
+import type { MeshPart } from "../../../lib/character/skn.ts";
 import { type Draft, type Json, METRES } from "../../../lib/scene/glb-file.ts";
-import { decompose, type Matrix } from "../../../lib/scene/matrix.ts";
+import { decompose } from "../../../lib/scene/matrix.ts";
 import type { Looks } from "./glb-looks.ts";
-import { type Group, stanceOf, worldOf } from "./group.ts";
+import { type Group, worldOf } from "./group.ts";
 
 /** what is as clear as this is not there */
 const UNSEEN = 0.01;
@@ -63,31 +64,3 @@ function lookOf(looks: Looks, figure: Group["figure"], part: MeshPart) {
     materialOf(part, { texture: looks.textureOf(picture, [true, true]), isSolid, opacity }),
   );
 }
-
-/** the mesh as its joints hold it. The viewers leave this to the graphics card (rig.ts) */
-function poseMesh(mesh: Mesh, { joints, weights }: Rig, matrices: Matrix): Mesh {
-  const count = mesh.positions.length / 3;
-  const [positions, normals] = [new Float32Array(count * 3), new Float32Array(count * 3)];
-  const skin = new Float32Array(16);
-  for (let vertex = 0; vertex < count; vertex += 1) {
-    skin.fill(0);
-    for (let i = vertex * 4; i < vertex * 4 + 4; i += 1) {
-      const from = joints[i] * 16;
-      for (let k = 0; k < 16; k += 1) {
-        skin[k] += matrices[from + k] * weights[i];
-      }
-    }
-
-    const at = vertex * 3;
-    const place = turned(skin, mesh.positions.subarray(at, at + 3));
-    positions.set([place[0] + skin[12], place[1] + skin[13], place[2] + skin[14]], at);
-    const facing = turned(skin, mesh.normals.subarray(at, at + 3));
-    const length = Math.hypot(...facing);
-    normals.set(length > 0 ? facing.map((part) => part / length) : [0, 1, 0], at);
-  }
-  return { ...mesh, positions, normals };
-}
-
-/** a direction as a matrix turns and sizes it */
-const turned = (matrix: Matrix, [x, y, z]: Float32Array) =>
-  [0, 1, 2].map((row) => matrix[row] * x + matrix[row + 4] * y + matrix[row + 8] * z);

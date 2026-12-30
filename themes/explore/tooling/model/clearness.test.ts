@@ -42,3 +42,12 @@ test("alpha that nobody can tell from solid counts as solid", () => {
   const nearly = new Uint8ClampedArray(64 * 64 * 4).fill(250);
   assert.ok(squaresOf(nearly, 64, 64).every((square) => square === 0));
 });
+
+test("a picture smaller than the squares it is looked at in is clear all over when it is", () => {
+  const blank = new Uint8ClampedArray(4 * 4 * 4);
+  assert.ok(squaresOf(blank, 4, 4).every((square) => square === 1));
+  // 100 pixels in 64 squares: the first pixel is in one of them, the second in two
+  const second = new Uint8ClampedArray(100 * 100 * 4).fill(255);
+  second[4 + 3] = 0;
+  assert.deepEqual([...squaresOf(second, 100, 100).subarray(0, 3)], [1, 1, 0]);
+});

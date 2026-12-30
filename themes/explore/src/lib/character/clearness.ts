@@ -10,11 +10,11 @@ const SOLID = 245;
 /** for each square of a picture, row by row, 1 when something in it is not solid */
 export type Clearness = Uint8Array;
 
-let canvas: CanvasRenderingContext2D | null | undefined;
+let canvas: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null | undefined;
 
-/** undefined when the browser does not let the page read pictures */
+/** undefined when the browser does not let the page read pictures. A worker can ask too */
 export function clearnessOf(image: ImageBitmap): Clearness | undefined {
-  canvas ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  canvas ??= newCanvas().getContext("2d", { willReadFrequently: true }) as typeof canvas;
   if (!canvas) {
     return undefined;
   }
@@ -28,18 +28,29 @@ export function clearnessOf(image: ImageBitmap): Clearness | undefined {
   return squaresOf(data, width, height);
 }
 
+const newCanvas = () =>
+  typeof document === "undefined" ? new OffscreenCanvas(1, 1) : document.createElement("canvas");
+
 export function squaresOf(pixels: Uint8ClampedArray, width: number, height: number): Clearness {
   const squares = new Uint8Array(SQUARES * SQUARES);
   for (let y = 0; y < height; y += 1) {
-    const row = Math.floor((y * SQUARES) / height) * SQUARES;
+    const top = firstSquare(y, height);
+    const bottom = lastSquare(y, height);
     for (let x = 0; x < width; x += 1) {
       if (pixels[(y * width + x) * 4 + 3] < SOLID) {
-        squares[row + Math.floor((x * SQUARES) / width)] = 1;
+        for (let row = top; row <= bottom; row += 1) {
+          const from = row * SQUARES;
+          squares.fill(1, from + firstSquare(x, width), from + lastSquare(x, width) + 1);
+        }
       }
     }
   }
   return squares;
 }
+
+// a pixel is in several squares where the picture has fewer pixels than there are squares
+const firstSquare = (pixel: number, side: number) => Math.floor((pixel * SQUARES) / side);
+const lastSquare = (pixel: number, side: number) => Math.ceil(((pixel + 1) * SQUARES) / side) - 1;
 
 /** Puts the triangles of a part that show only what is solid of its picture before the others, which stay in
  *  their order. Says how many indices those are */
