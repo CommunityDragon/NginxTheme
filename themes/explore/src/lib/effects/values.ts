@@ -96,8 +96,14 @@ export function sample({ times, rows }: Curve, time: number, out: number[]): num
   return out;
 }
 
-/** the same, times each number's random factor. `draw` runs once for each number that has one */
-export function sampleRandom(curve: Curve, time: number, draw: Draw, out: number[] = []): number[] {
+/** The same, times each number's random factor. `draw` runs once for each number that has one. A list that is made
+ *  here has its final length at once: thousands of them in a second fill the memory otherwise */
+export function sampleRandom(
+  curve: Curve,
+  time: number,
+  draw: Draw,
+  out: number[] = curve.rows[0].slice(),
+): number[] {
   sample(curve, time, out);
   curve.chances.forEach((chance, k) => {
     if (chance && k < out.length) {

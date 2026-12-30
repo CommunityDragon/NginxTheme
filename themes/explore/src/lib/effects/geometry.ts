@@ -271,38 +271,49 @@ function addTrail(
 ) {
   const { ribbon, shape } = emitter;
   const { grain = 0 } = view;
-  const points = ribbon.isTailFirst ? particles : [...particles].reverse();
-  if (points.length < 2) {
+  const end = particles.length - 1;
+  if (end < 1) {
     return;
   }
 
-  const spots = points.map(({ world }) => placeOf(world));
-  const places = ribbon.isSmooth ? spots.map((_, i) => middleOf(spots, i)) : spots;
+  const pointAt = (i: number) => particles[ribbon.isTailFirst ? i : end - i];
+  /** where the ribbon is at a point. That of a smooth one is the middle of it and its neighbours, as many on either
+   *  side */
+  const placeAt = (i: number) => {
+    const reach = ribbon.isSmooth ? Math.min(SMOOTHED, i, end - i) : 0;
+    const sum = [0, 0, 0];
+    for (let near = i - reach; near <= i + reach; near += 1) {
+      const { world } = pointAt(near);
+      for (let k = 0; k < 3; k += 1) {
+        sum[k] += world[12 + k];
+      }
+    }
+    return sum.map((value) => value / (reach * 2 + 1));
+  };
   /** the way the ribbon goes at a point: between the piece before it and the piece after */
   const wayAt = (i: number) => {
-    const before = places[Math.max(0, i - 1)];
-    const after = places[Math.min(places.length - 1, i + 1)];
-    return after.map((value, k) => value - before[k]);
+    const before = placeAt(Math.max(0, i - 1));
+    return placeAt(Math.min(end, i + 1)).map((value, k) => value - before[k]);
   };
   let distance = 0;
+  let passed = placeAt(0);
   /** where the piece began that comes next */
   let begun = 0;
   let last: { corners: Corner[]; look: Look } | undefined;
 
-  for (const [i, particle] of points.entries()) {
-    const place = places[i];
-    if (i > 0) {
-      distance += lengthOf(place.map((value, k) => value - places[i - 1][k]));
-    }
+  for (let i = 0; i <= end; i += 1) {
+    const place = placeAt(i);
+    distance += lengthOf([place[0] - passed[0], place[1] - passed[1], place[2] - passed[2]]);
+    passed = place;
     if (ribbon.cutoff > 0 && distance > ribbon.cutoff) {
       return;
     }
-    const isEnd = i === 0 || i === points.length - 1;
-    if (!isEnd && distance - begun < grain * distanceOf(view, place)) {
+    if (i > 0 && i < end && distance - begun < grain * distanceOf(view, place)) {
       continue;
     }
     begun = distance;
 
+    const particle = pointAt(i);
     const [half] = sizeOf(emitter, particle, run.scale);
     const side =
       shape === "trail"
@@ -334,13 +345,6 @@ function addTrail(
 /** how far a place is from the camera, along the way it looks */
 const distanceOf = ({ viewProjection: matrix }: View, [x, y, z]: number[]) =>
   matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
-
-/** a point of a smooth ribbon: the middle of it and its neighbours, as many on either side */
-function middleOf(places: number[][], i: number) {
-  const reach = Math.min(SMOOTHED, i, places.length - 1 - i);
-  const near = places.slice(i - reach, i + reach + 1);
-  return [0, 1, 2].map((k) => near.reduce((sum, place) => sum + place[k], 0) / near.length);
-}
 
 /** how much of the texture goes across the ribbon */
 function spanOf(tile: number, half: number) {
