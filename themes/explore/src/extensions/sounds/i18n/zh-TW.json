@@ -104,8 +104,8 @@
   "m_spike": "爆能器",
   "m_countdown": "倒數計時",
   "m_effort": "喘息與用力聲",
-  "m_inspect": "檢視武器",
-  "m_mastery": "精通",
+  "m_inspect": "檢查武器",
+  "m_mastery": "專精",
   "m_training": "訓練",
   "m_intro": "登場",
   "m_taunt": "嘲諷",
@@ -131,8 +131,8 @@
   "mood_respect": "敬意",
   "ally": "友方",
   "enemy": "敵方",
-  "attackers": "攻方",
-  "defenders": "守方",
+  "attackers": "攻擊方",
+  "defenders": "守備方",
   "mid": "中路",
   "inUltimate": "終極技能期間"
 }
