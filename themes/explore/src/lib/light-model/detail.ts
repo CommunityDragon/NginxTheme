@@ -1,10 +1,16 @@
 // Which list of triangles each part of a light model is drawn from: the shortest one that looks the same from where
 // the camera is, as far as the machine can draw so many.
 import { type Matrix, multiply } from "../scene/matrix.ts";
-import { sightOf } from "../scene/sight.ts";
+import { ballSightOf } from "../scene/sight.ts";
 import type { View } from "../scene/view.ts";
 import { createHeap } from "../tiles/heap.ts";
 import type { LightModel } from "./protocol.ts";
+
+/** a place that is not drawn */
+export const NONE = -1;
+/** What is so many pixels large is always there. Smaller things of a place are left out where the machine has no
+ *  time for them: the smallest first */
+const NOTICED = 10;
 
 /** a part where it stands; one of a place may stand in many */
 export interface Place {
@@ -48,11 +54,13 @@ export function placesOf({ parts, scale }: LightModel): Place[] {
 }
 
 export function createDetail({ parts }: LightModel, places: Place[]) {
-  /** for each place the list that it is drawn from, and how many pixels a unit covers there; 0 for one that is not
-   *  in the picture */
-  const lists = new Uint8Array(places.length);
+  /** for each place the list that it is drawn from, NONE for one that is not in the picture, and how many pixels a
+   *  unit covers there */
+  const lists = new Int8Array(places.length);
   const pixels = new Float32Array(places.length);
   const worst = createHeap(places.length);
+  /** the ball around each place: x, y, z and how far it reaches */
+  const balls = Float32Array.from(places.flatMap(ballOf));
   const trianglesIn = (part: number, list: number) => {
     const [, solid, clear] = parts[part].runs[list];
     return (solid + clear) / 3;
@@ -61,23 +69,29 @@ export function createDetail({ parts }: LightModel, places: Place[]) {
   return {
     lists,
     pixels,
-    /** Picks the lists for the parts that show; how long the longest is. The one that is off by most of all gets a
-     *  longer one, until none is off by enough to see */
+    /** Picks the lists for the parts that show; the longest of them. The place that is off by most of all gets a
+     *  longer one, until none is off by enough to see. One that is left out is off by all of its size */
     choose(isShown: (part: number) => boolean, { view, high, error, triangles }: Wanted) {
-      const isSeen = sightOf(view.viewProjection);
+      const isSeen = ballSightOf(view.viewProjection);
       const unit = pixelsOfUnit(view, high);
       let left = triangles;
       let longest = 0;
       worst.clear();
       places.forEach((place, i) => {
-        const { part, low, high: top, matrix, scale } = place;
-        lists[i] = 0;
-        // joints move a part out of its box
-        const isThere = isShown(part) && (!matrix || isSeen({ low, high: top }));
-        pixels[i] = isThere ? unit / distanceTo(view.eye, place) : 0;
-        if (isThere) {
+        const { part, matrix, scale } = place;
+        lists[i] = NONE;
+        // joints move a part away from where it is in rest
+        if (!isShown(part) || (matrix && !isSeen(balls, i * 4))) {
+          return;
+        }
+        pixels[i] = unit / distanceTo(view.eye, place);
+        const size = balls[i * 4 + 3] * 2 * pixels[i];
+        if (!matrix || size >= NOTICED) {
+          lists[i] = 0;
           left -= trianglesIn(part, 0);
           worst.push(i, parts[part].errors[0] * scale * pixels[i]);
+        } else {
+          worst.push(i, size);
         }
       });
 
@@ -85,7 +99,7 @@ export function createDetail({ parts }: LightModel, places: Place[]) {
         const i = worst.pop();
         const { part, scale } = places[i];
         const next = lists[i] + 1;
-        const more = trianglesIn(part, next) - trianglesIn(part, lists[i]);
+        const more = trianglesIn(part, next) - (next > 0 ? trianglesIn(part, next - 1) : 0);
         if (more <= left) {
           left -= more;
           lists[i] = next;
@@ -103,11 +117,20 @@ export function pixelsOfUnit({ viewProjection: matrix }: View, high: number) {
   return (Math.hypot(matrix[1], matrix[5], matrix[9]) * high) / 2;
 }
 
-/** to the nearest corner of its box, but never nothing: the camera may be in it */
+function ballOf({ low, high }: Place) {
+  const middle = low.map((value, k) => (value + high[k]) / 2);
+  return [...middle, Math.hypot(...high.map((value, k) => value - middle[k]))];
+}
+
+/** to the nearest spot of its box, but never nothing: the camera may be in it */
 function distanceTo(eye: number[], { low, high }: Place) {
-  const away = eye.map((value, k) => Math.max(low[k] - value, 0, value - high[k]));
-  const size = Math.hypot(...high.map((value, k) => value - low[k]));
-  return Math.max(Math.hypot(...away), size / 20, 1e-3);
+  let [away, size] = [0, 0];
+  // for every place in every picture: it leaves nothing behind to clean up
+  for (let k = 0; k < 3; k += 1) {
+    away += Math.max(low[k] - eye[k], 0, eye[k] - high[k]) ** 2;
+    size += (high[k] - low[k]) ** 2;
+  }
+  return Math.max(Math.sqrt(away), Math.sqrt(size) / 20, 1e-3);
 }
 
 /** the box around a box that is somewhere else */

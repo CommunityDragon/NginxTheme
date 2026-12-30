@@ -13,6 +13,7 @@ import type { MeshPart } from "../../../lib/character/skn.ts";
 import {
   createDetail,
   type Detail,
+  NONE,
   type Place,
   placesOf,
 } from "../../../lib/light-model/detail.ts";
@@ -250,19 +251,27 @@ export function createLightPainter(
   function drawBodyPass(on: Loaded, dressed: Dressed[], stance: Stance, range: number[]) {
     const shader = startWith("body", on, stance);
     gl.uniform2fv(shader.uniform("range"), range);
+
+    let last: Surface | undefined;
     for (const [i, surface] of dressed) {
       const { look, cut, isOneSided } = surface;
+      // a part may stand in a hundred places, one after the other
+      if (surface !== last) {
+        bind(shader, surface, ["colour"]);
+        setSides(isOneSided);
+        last = surface;
+      }
       const least = { solid: 0, cut, clear: -1 }[look];
-      bind(shader, surface, ["colour"]);
-      setSides(isOneSided);
       if (range === WHOLE) {
         gl.uniform1f(shader.uniform("cut"), Math.max(0, least));
         drawPlace(shader, on, i, "solid");
       }
-      gl.uniform1f(shader.uniform("cut"), least);
-      drawPlace(shader, on, i, "clear");
-      setSides(false);
+      if (look === "clear") {
+        gl.uniform1f(shader.uniform("cut"), least);
+        drawPlace(shader, on, i, "clear");
+      }
     }
+    setSides(false);
   }
 
   /** as lib/character/body.ts does it */
@@ -366,7 +375,7 @@ export function createLightPainter(
       pictures.begin();
       const dressed: Dressed[] = [];
       places.forEach(({ part, scale }, i) => {
-        if (detail.pixels[i] > 0) {
+        if (detail.lists[i] !== NONE) {
           const surface = model.surfaces[worn[part]];
           pictures.ask(surface, model.parts[part].span * scale * detail.pixels[i]);
           dressed.push([i, surface]);
