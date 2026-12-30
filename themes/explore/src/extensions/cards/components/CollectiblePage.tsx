@@ -13,16 +13,9 @@ import { clearPicture, fullPicture } from "../../../lib/version-pictures";
 import { type CollectibleKind, PARAMETERS } from "../state/address";
 import type { CardsState } from "../state/cards";
 import { alongWith, type ListedCollectible } from "../state/collectibles";
-import { langOf, regionNames } from "../state/names";
+import { langOf, rarityText, regionNames } from "../state/names";
 import { CollectionLink } from "./CollectionLink";
-import {
-  collectibleTile,
-  LOOKS,
-  largePictureOf,
-  PAGE_SHAPES,
-  rarityText,
-  SHAPES,
-} from "./collectibles";
+import { collectibleTile, LOOKS, largePictureOf, PAGE_SHAPES, SHAPES } from "./collectibles";
 import { PageHeader } from "./PageHeader";
 import { WidePictures } from "./WidePictures";
 

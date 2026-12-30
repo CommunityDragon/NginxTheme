@@ -38,7 +38,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
     return (
       <section class="numbers-group" aria-busy="true">
         <h3>{t(FIRST_HEADING[kind] ?? kind)}</h3>
-        <Rows state={state} kind={kind} things={BLANKS} />
+        <Rows t={t} state={state} kind={kind} things={BLANKS} />
       </section>
     );
   }
@@ -52,7 +52,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
         {t(id)}
         <span class="num">{things.length.toLocaleString(window.CD.lang)}</span>
       </h3>
-      <Rows state={state} kind={kind} things={things} />
+      <Rows t={t} state={state} kind={kind} things={things} />
     </section>
   ));
 };
@@ -63,17 +63,18 @@ if (import.meta.env.MODE === "development") {
 
 /** Rows' props */
 interface RowsProps {
+  t: Translate;
   state: CardsState;
   kind: Kind;
   things: (Thing | undefined)[];
 }
 
-function Rows({ state, kind, things }: RowsProps) {
+function Rows({ t, state, kind, things }: RowsProps) {
   const isText = kind === "relics" || kind === "powers" || kind === "items";
   const look = isText ? "text-row" : TILE.look;
   const inside = (thing?: Thing) =>
     isText ? (
-      <TextRow thing={thing && giftRow(state, thing as Relic | Power | Item)} />
+      <TextRow thing={thing && giftRow(state, t, thing as Relic | Power | Item)} />
     ) : (
       <ArtTile thing={thing && tileOf(state, kind, thing)} />
     );

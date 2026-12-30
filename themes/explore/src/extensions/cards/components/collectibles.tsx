@@ -7,7 +7,7 @@ import { pictureOf } from "../../../lib/version-pictures";
 import type { CollectibleKind } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { ListedCollectible } from "../state/collectibles";
-import { langOf, regionNames, wordFor } from "../state/names";
+import { langOf, rarityText, regionNames } from "../state/names";
 import { regionSigns } from "./things";
 
 /** three beside each other on a phone, as the small ones; a card is 7 to 10 */
@@ -47,11 +47,6 @@ export function largePictureOf({ kind, thing }: ListedCollectible) {
     default:
       return thing.picture;
   }
-}
-
-/** the game's word for how rare something is; its files leave out the one for legendary boards */
-export function rarityText(t: Translate, state: CardsState, rarity: string) {
-  return rarity === "legendary" ? t("rarity_legendary") : wordFor(state, "rarities", rarity);
 }
 
 /** The line under a name: the day, by which the lists are in order, and on a wide tile how rare it is.
