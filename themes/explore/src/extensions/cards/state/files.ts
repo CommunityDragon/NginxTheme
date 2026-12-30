@@ -29,7 +29,8 @@ export interface Card extends Named, Described {
   speed: string | null;
   /** ids, as are the others */
   regions: string[];
-  set: string;
+  /** what the game shows and nobody plays is of no set: "Nexus" */
+  set: string | null;
   formats: string[];
   keywords: string[];
   subtypes: string[];

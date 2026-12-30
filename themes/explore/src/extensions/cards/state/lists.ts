@@ -49,7 +49,7 @@ const VALUES: { [K in ThingKind]: (thing: never) => Values } = {
     cost: [costOf(card.cost)],
     type: [card.type ?? ""],
     rarity: [card.rarity ?? ""],
-    set: [card.set],
+    set: [card.set ?? ""],
     keyword: card.keywords,
   }),
   champions: (champion: Champion) => ({

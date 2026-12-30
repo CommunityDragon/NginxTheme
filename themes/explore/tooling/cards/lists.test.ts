@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Filters, ThingKind } from "../../src/extensions/cards/state/address.ts";
+import type { Card } from "../../src/extensions/cards/state/files.ts";
 import { libraryOf } from "./fixture.ts";
 
 const lists = await import("../../src/extensions/cards/state/lists.ts");
@@ -137,6 +138,8 @@ test("what came later has its own heading and its place in the filters, after th
       { id: "blessing", name: "BLESSINGS", kind: "source" },
     ],
   });
+  // the Nexus is in the file as a card
+  later.lists.cards.value.push(card("N", "Nexus", { type: null, set: null }) as unknown as Card);
   const choices = (kind: ThingKind, name: "type" | "rarity" | "region" | "set" | "source") =>
     lists.choicesOf(later, kind, name);
   assert.deepEqual(choices("cards", "type"), ["spell", "hero"]);

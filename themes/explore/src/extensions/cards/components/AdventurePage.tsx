@@ -7,6 +7,7 @@ import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { fullPicture, pictureOf } from "../../../lib/version-pictures";
+import { ownText } from "../../../lib/words";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Encounter } from "../state/files";
 import { pickedFrom, thingOf } from "../state/library";
@@ -33,7 +34,10 @@ export const AdventurePage: FunctionComponent<AdventurePageProps> = (props) => {
   const card = thingOf(state, "cards", boss);
   const encounters = encountersOf(state, id);
   const isPlain = kind === "adventure";
-  const facts = [region && regionLine(state, [region]), !isPlain && t(kind)];
+  const facts = [
+    region && regionLine(state, [region]),
+    !isPlain && (ownText(t, kind) ?? kindText(t, state, "adventure", kind)),
+  ];
 
   return (
     <>
