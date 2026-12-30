@@ -39,7 +39,7 @@ function Stick({ viewer }: Pick<WalkPadProps, "viewer">) {
   const place = stick && { left: stick.left, top: stick.top, bottom: "auto" };
   const thumb = stick && { transform: `translate(${stick.x * STICK}px, ${stick.y * STICK}px)` };
   return (
-    <span class="map-walk__stick" style={place} aria-hidden="true">
+    <span class={`map-walk__stick${stick ? " is-held" : ""}`} style={place} aria-hidden="true">
       <span style={thumb} />
     </span>
   );

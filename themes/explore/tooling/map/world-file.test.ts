@@ -182,6 +182,7 @@ test("one stands on the floor under the feet, and on a step", () => {
   near(floors.under(5, 0, 0), 0);
   near(floors.under(5, 0, 1.2), 1);
   near(floors.closest(5, 0, 0.8), 1);
+  near(floors.usual, 0);
   assert.equal(floors.under(0, 0, -3), undefined);
   assert.equal(floors.under(40, 0, 0), undefined);
 });

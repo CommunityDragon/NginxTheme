@@ -42,8 +42,8 @@ export const twoXkoWorlds: WorldGame = {
   // the fighters stand on 0
   groundAt: () => 0,
   entranceOf(world) {
-    const { position } = world.camera;
-    return { place: [position[0], 0, position[2]], turn: settingOf(world).start.turn };
+    const [x, , z] = world.camera.position;
+    return { x, z, turn: settingOf(world).start.turn };
   },
   far: FAR,
   sky: { above: [0.07, 0.08, 0.1], horizon: [0.07, 0.08, 0.1], below: [0.07, 0.08, 0.1] },

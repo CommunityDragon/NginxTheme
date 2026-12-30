@@ -57,11 +57,11 @@ export interface WorldGame {
   openOverview: OpenOverview<ListedWorld>;
   /** where one may walk */
   areaOf: (world: ListedWorld) => Box;
-  /** about how high the ground is at a place of a map */
-  groundAt: (world: ListedWorld, x: number, z: number) => number;
+  /** about how high the ground is at a place of a map, if the game's files tell */
+  groundAt: (world: ListedWorld, x: number, z: number) => number | undefined;
   /** where one starts to walk while the camera shows the whole map, and which way one looks there: without
    *  that to where the most is to be seen */
-  entranceOf: (world: ListedWorld) => { place: number[]; turn?: number };
+  entranceOf: (world: ListedWorld) => { x: number; z: number; turn?: number };
   /** how far one sees when walking, in metres */
   far: number;
   sky: Sky;

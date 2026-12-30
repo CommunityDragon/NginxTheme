@@ -8,12 +8,16 @@ const STAIR = 0.55;
 const DEEPEST = 14;
 /** so many cubes of a pile are in one number */
 const HALF = 32;
+/** heights that are no further apart than this count as one, in metres */
+const SAME = 0.5;
 
 export interface Floors {
   /** the height of the floor under feet that are so high; undefined where there is none */
   under(x: number, z: number, feet: number): number | undefined;
   /** the floor there whose height is the closest to this one */
   closest(x: number, z: number, y: number): number | undefined;
+  /** the height that most of the floor has */
+  usual: number | undefined;
   /** how many metres one can look from an eye into a direction (as a camera turns), `most` at most */
   view(eye: number[], turn: number, most: number): number;
 }
@@ -56,6 +60,7 @@ export function floorsOf(levels: Levels): Floors {
       const [closest] = [...floorsAt(x, z)].sort((a, b) => Math.abs(a - y) - Math.abs(b - y));
       return closest;
     },
+    usual: commonest(heights.subarray(1)),
     view([x, y, z], turn, most) {
       // a camera looks away from where its back points (lib/scene/view)
       const [aside, ahead] = [-Math.sin(turn), -Math.cos(turn)];
@@ -67,4 +72,14 @@ export function floorsOf(levels: Levels): Floors {
       return most;
     },
   };
+}
+
+function commonest(heights: Float32Array) {
+  const counts = new Map<number, number>();
+  for (const height of heights) {
+    const step = Math.round(height / SAME);
+    counts.set(step, (counts.get(step) ?? 0) + 1);
+  }
+  const [step] = [...counts].sort((one, other) => other[1] - one[1])[0] ?? [];
+  return step === undefined ? undefined : step * SAME;
 }

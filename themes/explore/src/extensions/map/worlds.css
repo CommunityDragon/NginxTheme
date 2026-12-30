@@ -85,7 +85,7 @@
     pointer-events: none;
     transform: translateY(-76px);
   }
-  .map-walk__stick[style] {
+  .map-walk__stick.is-held {
     transform: none;
   }
   .map-walk__stick > span {

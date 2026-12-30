@@ -237,6 +237,7 @@ test("one comes down where the most is to be seen, and not in a corner", () => {
   const floors: Floors = {
     under: () => 2,
     closest: () => 2,
+    usual: 2,
     // a wall all around the place itself; beside it the view goes to where x grows
     view([x], turn, most) {
       const far = Math.sin(turn) < -0.9 ? most : 3;

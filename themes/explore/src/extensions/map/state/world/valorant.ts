@@ -37,10 +37,11 @@ export const valorantWorlds: WorldGame = {
   hasCallouts: true,
   openOverview: flyOver(groundOf),
   areaOf,
-  groundAt: (world, x, z) => nearestTo(world, x, z)?.[1] ?? world.camera.target[1],
+  groundAt: (world, x, z) => nearestTo(world, x, z)?.[1],
   entranceOf(world) {
-    const { target } = world.camera;
-    return { place: nearestTo(world, target[0], target[2]) ?? target };
+    const [middleX, , middleZ] = world.camera.target;
+    const [x, , z] = nearestTo(world, middleX, middleZ) ?? world.camera.target;
+    return { x, z };
   },
   far: FAR,
   sky: { above: [0.36, 0.55, 0.82], horizon: [0.76, 0.85, 0.94], below: [0.5, 0.6, 0.72] },

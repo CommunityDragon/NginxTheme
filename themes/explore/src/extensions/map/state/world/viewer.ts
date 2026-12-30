@@ -221,7 +221,13 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
       } else {
         overview?.open(shown.world, picked.spot);
       }
+      // the keys were the map's: they still are
+      const { activeElement: focused } = document;
+      const hasKeys = parts?.pad === focused || parts?.canvas === focused;
       isWalking.value = picked.eyes !== undefined;
+      if (hasKeys) {
+        focusSoon(picked.eyes ? "pad" : "view");
+      }
       walk?.free();
       clock.redraw();
     },
@@ -255,13 +261,10 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
 
   function comeDown(world: ListedWorld, from: Overview<ListedWorld>) {
     const spot = from.spot();
-    if (!spot) {
-      const { place, turn } = game.entranceOf(world);
-      return landAt(place, floors, turn);
-    }
-    const { turn } = spot;
-    const [x, , z] = spot.target;
-    const near = game.groundAt(world, x, z);
+    const { x, z, turn } = spot
+      ? { x: spot.target[0], z: spot.target[2], turn: spot.turn }
+      : game.entranceOf(world);
+    const near = game.groundAt(world, x, z) ?? floors?.usual ?? heightOf(world);
     return landAt([x, floors?.closest(x, z, near) ?? near, z], floors, turn);
   }
 

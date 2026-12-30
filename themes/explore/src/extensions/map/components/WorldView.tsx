@@ -24,7 +24,12 @@ export const WorldView: FunctionComponent<WorldViewProps> = ({ t, viewer }) => {
       lang={viewer.list.value?.lang}
       tools={
         <>
-          <a class="btn map-view__save" href={file} aria-disabled={!file} download={true}>
+          <a
+            class="btn map-view__save"
+            href={file}
+            aria-disabled={!file}
+            download={viewer.entry.value?.world.file ?? ""}
+          >
             <Icon name="download" class="sm" />
             {t("download")}
           </a>
