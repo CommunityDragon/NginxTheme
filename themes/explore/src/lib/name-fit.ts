@@ -1,0 +1,91 @@
+// How well a name fits what somebody types: "kaisa" is Kai'Sa, "elem lux" is Elementalist Lux. For the site's
+// search and for views that find a thing by its name.
+
+/** a text without what people leave out: accents, apostrophes, capitals */
+export interface Folded {
+  text: string;
+  /** where each letter was in the text before */
+  from: number[];
+  /** where the words start */
+  starts: Set<number>;
+}
+
+const LETTER = /[\p{L}\p{N}]/u;
+const JOINS = /['’`.]/;
+/** scripts that write no spaces between words */
+export const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+
+/** "Kai'Sa" is "kaisa", one word; "Nunu & Willump" is "nunuwillump" with two */
+export function fold(text = ""): Folded {
+  const from: number[] = [];
+  const starts = new Set<number>();
+  let folded = "";
+  let isInside = false;
+
+  for (let at = 0; at < text.length; at++) {
+    if (!LETTER.test(text[at])) {
+      isInside &&= JOINS.test(text[at]);
+      continue;
+    }
+    if (!isInside) {
+      starts.add(folded.length);
+    }
+    isInside = true;
+
+    const plain = text[at].normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    for (const letter of plain) {
+      folded += letter;
+      from.push(at);
+    }
+  }
+  return { text: folded, from, starts };
+}
+
+/** a part of a folded text, [start, end) */
+type Part = [number, number];
+
+/** where a word of the query is in a name: at the start of a word, or anywhere without spaces */
+export function partOf(name: Folded, word: string): Part | undefined {
+  const isAnywhere = NO_SPACES.test(word);
+  for (let at = name.text.indexOf(word); at >= 0; at = name.text.indexOf(word, at + 1)) {
+    if (isAnywhere || name.starts.has(at)) {
+      return [at, at + word.length];
+    }
+  }
+  return undefined;
+}
+
+/** how well a name fits, the lowest best */
+export interface Fit {
+  rank: number;
+  parts: Part[];
+}
+
+/** the ranks */
+export const WHOLE = 0;
+export const START = 1;
+export const WORDS = 2;
+
+/** the name is the text, starts with it, or has all its words */
+export function fitOf(name: Folded, words: string[]): Fit | undefined {
+  const asked = words.join("");
+  if (name.text.startsWith(asked)) {
+    return { rank: name.text === asked ? WHOLE : START, parts: [[0, asked.length]] };
+  }
+  const parts = words.map((word) => partOf(name, word));
+  return parts.every((part) => part !== undefined) ? { rank: WORDS, parts } : undefined;
+}
+
+/** one letter fits too much, unless it is a whole syllable */
+const LEAST_LETTERS = 2;
+
+/** the words of what is typed, as names are folded; none for too few letters */
+export function wordsOf(query: string): string[] {
+  const words = query
+    .split(/\s+/)
+    .map((word) => fold(word).text)
+    .filter((word) => word !== "");
+  const letters = words.join("");
+  const isTooShort = letters.length < LEAST_LETTERS && !NO_SPACES.test(letters);
+  return isTooShort ? [] : words;
+}
