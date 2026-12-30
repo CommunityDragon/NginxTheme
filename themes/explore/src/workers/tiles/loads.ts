@@ -77,18 +77,40 @@ interface Receiver {
   onBytes?(count: number): void;
 }
 
-/** fetches it, and settles when all of its parts were handed over */
+/** the files that the browser's cache is busy with */
+const inCache = new Set<string>();
+
+/** Fetches it, and settles when all of its parts were handed over. A browser lets only one request at a time through
+ *  to a file that it may keep a copy of, and the others wait. So one goes through its cache, and those that come
+ *  while it is on its way go round it. */
 export async function fetchLoad(folder: string, load: Load, receiver: Receiver) {
-  const { file, from, to, parts } = load;
-  const url = folder + file;
-  const response = await fetch(url, { headers: { range: `bytes=${from}-${to - 1}` } }).catch(() => {
+  const url = folder + load.file;
+  if (inCache.has(url)) {
+    await fetchParts(url, load, { ...receiver, cache: "no-store" });
+    return;
+  }
+
+  inCache.add(url);
+  try {
+    await fetchParts(url, load, { ...receiver, cache: "default" });
+  } finally {
+    inCache.delete(url);
+  }
+}
+
+async function fetchParts(
+  url: string,
+  { from, to, parts }: Load,
+  { buffers, onPart, onBytes, cache }: Receiver & { cache: RequestCache },
+) {
+  const headers = { range: `bytes=${from}-${to - 1}` };
+  const response = await fetch(url, { headers, cache }).catch(() => {
     throw new LoadError(url, 0);
   });
   if (!response.ok || !response.body) {
     throw new LoadError(url, response.status);
   }
 
-  const { buffers, onPart, onBytes } = receiver;
   let next = 0;
   // a server that knows no ranges sends the file from its start
   const skipped = response.status === PARTIAL ? 0 : from;
@@ -116,7 +138,8 @@ interface Target {
 }
 
 /** Reads an answer into memory that is there already. `onFilled` gets all there is so far, and how much of that is
- *  new. Gives the memory back, which may have moved to another buffer */
+ *  new. Gives the memory back, which may have moved to another buffer. An answer is read up to its very end: the
+ *  browser keeps no copy of one that was left before. */
 async function readBody(
   body: ReadableStream<Uint8Array<ArrayBuffer>>,
   { room, skipped, size }: Target,
@@ -134,6 +157,10 @@ async function readBody(
       }
       filled += value.length;
       onFilled(new Uint8Array(buffer, 0, filled), value.length);
+    }
+    const { done } = await own.read(new Uint8Array(1));
+    if (!done) {
+      await own.cancel();
     }
     return buffer;
   }

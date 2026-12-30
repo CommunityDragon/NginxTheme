@@ -206,6 +206,27 @@ test("parts are handed over from an answer, whether the server knows ranges or n
   await assert.rejects(fetchLoad(folder, { ...load, file: "short" }, receiver), LoadError);
 });
 
+test("only one request at a time for a file goes through the browser's cache", async (t) => {
+  const asked: string[] = [];
+  const server = createServer((request, response) => {
+    const isRound = request.headers["cache-control"] === "no-cache";
+    asked.push(`${request.url} ${isRound ? "round" : "through"}`);
+    setTimeout(() => response.writeHead(206).end(new Uint8Array(100)), 20);
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+  const folder = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+  const receiver = { buffers: createBuffers(), onPart: () => undefined };
+  const fetchOne = (file: string) =>
+    fetchLoad(folder, { file, from: 0, to: 100, parts: [partAt(0, 100, file)] }, receiver);
+
+  await Promise.all(["one", "one", "two"].map(fetchOne));
+  assert.deepEqual(asked.sort(), ["/one round", "/one through", "/two through"]);
+  asked.length = 0;
+  await fetchOne("one");
+  assert.deepEqual(asked, ["/one through"]);
+});
+
 test("a buffer that comes back is used again, and only for the same size", () => {
   const buffers = createBuffers();
   const buffer = buffers.take(100);
