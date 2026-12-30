@@ -5,6 +5,8 @@ import { createTurns } from "../turns.ts";
 const NOT_FOUND = 404;
 /** who reads a file piece by piece gets no more than so many bytes at once */
 const PIECE = 65_536;
+/** so many bytes are half the way of a file whose size nobody says, as with every packed one */
+const HALF_WAY = 524_288;
 
 /** a set of downloads that show one progress and stop together */
 export interface Downloads {
@@ -52,7 +54,7 @@ export function startDownloads(
   async function* pieces(url: string) {
     const onShare = follow();
     const { body } = await openFile(url, signal);
-    yield* inShortTurns(body);
+    yield* inShortTurns(body?.pipeThrough(counting(onShare)));
     onShare(1);
   }
   return {
@@ -76,8 +78,11 @@ async function fetchBytes(
   const total = response.headers.has("content-encoding")
     ? knownSize
     : Number(response.headers.get("content-length")) || knownSize;
-  if (!response.body || !total) {
+  if (!response.body) {
     return response.arrayBuffer();
+  }
+  if (!total) {
+    return new Response(response.body.pipeThrough(counting(onShare))).arrayBuffer();
   }
 
   const out = new Uint8Array(total);
@@ -93,6 +98,18 @@ async function fetchBytes(
   }
   // a copy takes as much memory once more, which a phone may not have for a large file
   return size === total ? out.buffer : out.buffer.slice(0, size);
+}
+
+/** passes everything on. Each piece brings the share further, and only the end of the file makes it whole */
+function counting(onShare: (share: number) => void) {
+  let size = 0;
+  return new TransformStream<Uint8Array, Uint8Array>({
+    transform(piece, passOn) {
+      size += piece.length;
+      onShare(size / (size + HALF_WAY));
+      passOn.enqueue(piece);
+    },
+  });
 }
 
 async function openFile(url: string, signal: AbortSignal) {
@@ -117,7 +134,7 @@ export async function* piecesOf(downloads: Downloads, url: string): AsyncGenerat
 
 /** Pieces that are here already come one after the other, and a page that reads them all in one go stands still
  *  meanwhile */
-async function* inShortTurns(body: ReadableStream<Uint8Array> | null) {
+async function* inShortTurns(body: ReadableStream<Uint8Array> | undefined) {
   const reader = body?.getReader();
   const pause = createTurns();
   for (let step = await reader?.read(); step && !step.done; step = await reader?.read()) {
