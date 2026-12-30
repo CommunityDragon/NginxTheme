@@ -150,7 +150,7 @@ function Position({ t, player }: PlayerBarProps) {
         min={0}
         max={duration || 1}
         step="any"
-        value={time}
+        value={duration && time}
         disabled={duration === 0}
         aria-label={t("position")}
         aria-valuetext={at}
