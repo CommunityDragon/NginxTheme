@@ -1,6 +1,6 @@
 // The models put together to units: the three stars of a little legend, the tiers of which are a model each,
 // and a champion with what it turns into. A unit has the game's name for it, or its key as words.
-import type { OwnedList, OwnedThing } from "../../../lib/tft-collection.ts";
+import { legendStyle, type OwnedList, type OwnedThing } from "../../../lib/tft-collection.ts";
 import type { Form, ListedModel, Unit } from "./files.ts";
 import { partsOf, wordsIn } from "./names.ts";
 
@@ -165,15 +165,14 @@ function collected(model: ListedModel, thing: OwnedThing | undefined, names: Gam
   const { list, group, maker } =
     listOf(model) === "arenas"
       ? { list: names.arenas, group: "arenas", maker: titled(wordsIn(model.key)) }
-      : { list: names.legends, group: legendGroup(model), maker: wordsIn(foldersOf(model)[0]) };
+      : { list: names.legends, group: legendStyle(model.key), maker: wordsIn(foldersOf(model)[0]) };
   if (!thing) {
     return { name: maker, group };
   }
   return {
-    name: thing.name,
+    ...(thing.name ? { name: thing.name, lang: list.lang } : { name: maker }),
     group,
     about: thing.family,
-    lang: list.lang,
     picture: thing.picture,
     rarity: names.rarityOf(thing.rarity),
   };
@@ -195,15 +194,6 @@ function monsterPictures(models: ListedModel[], pictures: Map<string, string>) {
     }
   }
   return byName;
-}
-
-/** champions drawn small, champions as they are, and the animals. The lists do not say which one it is, only
- *  the keys do; a style that is new stands with the animals */
-function legendGroup({ key }: ListedModel) {
-  if (key.startsWith("chibi")) {
-    return "chibis";
-  }
-  return key.startsWith("styletwo") ? "unbound" : "legends";
 }
 
 /** its key, and the number by which other pages ask for a little legend or an arena */

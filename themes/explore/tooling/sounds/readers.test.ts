@@ -220,6 +220,7 @@ test("what players own is found by its number, or by the folder of its picture",
     { id: "boom_donuts", kind: "boom", effects: 3 },
     { id: "portal_sun", kind: "portal", effects: 1 },
     { id: "boom_shared", kind: "boom", effects: 1 },
+    { id: "boom_nameless", kind: "boom", effects: 1 },
   ];
   const { names } = await namesFrom("tft/latest", lists, {
     "/legends/": { version: "20.1", legends: [thing("fox_a_tier1", 7, "tactician_fox")] },
@@ -229,6 +230,7 @@ test("what players own is found by its number, or by the folder of its picture",
       booms: [
         thing("donuts_tier3", 1, "boom_donuts", { stars: 3 }),
         thing("donuts_tier1", 2, "boom_donuts", { stars: 1 }),
+        thing("star_tier3", 3, "boom_nameless", { name: null }),
       ],
     },
     "/portals/": { version: "20.1", portals: [thing("sun", 9, "portal_sun")] },
@@ -241,6 +243,7 @@ test("what players own is found by its number, or by the folder of its picture",
       ["DONUTS_TIER1", "/tft/latest/?view=collection&boom=donuts_tier1"],
       ["SUN", "/tft/latest/?view=collection&portal=sun"],
       ["Shared", undefined],
+      ["Nameless", "/tft/latest/?view=collection&boom=star_tier3"],
     ],
   );
 });

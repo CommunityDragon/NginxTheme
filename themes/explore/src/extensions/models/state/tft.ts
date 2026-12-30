@@ -5,7 +5,7 @@ import { createFileLibrary } from "../../../lib/file-library.ts";
 import { askService } from "../../../lib/service.ts";
 import { serviceUrl } from "../../../lib/service-url.ts";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url.ts";
-import { collectionPageUrl, hasCollection, loadOwned } from "../../../lib/tft-collection.ts";
+import { collectionPageUrl, hasCollection, loadOwned, PLAIN } from "../../../lib/tft-collection.ts";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set.ts";
 import { fileUrl } from "../../../lib/version-pictures.ts";
 import { wordFor } from "../../../lib/words.ts";
@@ -54,7 +54,7 @@ function openNames(version: string, ended: AbortSignal, t: Translate): Names {
       arenas,
       monsters,
       pictureOf: (path) => fileUrl(version, path),
-      rarityOf: (rarity) => (PLAIN.includes(rarity) ? "" : wordFor(t, "rarity", rarity)),
+      rarityOf: (rarity) => (["", PLAIN].includes(rarity) ? "" : wordFor(t, "rarity", rarity)),
     };
   }
 
@@ -70,9 +70,6 @@ function openNames(version: string, ended: AbortSignal, t: Translate): Names {
     },
   };
 }
-
-/** the rarities that say nothing */
-const PLAIN = ["", "standard"];
 
 /** the names of the pictures that show a monster: large, else as a square. Those of its abilities lie beside them */
 const PICTURES = [/^t_(?!.*(?:_spell|square)\.png$).*\.png$/, /^t_.*square\.png$/];

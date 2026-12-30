@@ -7,8 +7,10 @@ import {
   collectionPageUrl,
   hasCollection,
   loadOwned,
+  makersFolder,
   type OwnedList,
   type OwnedThing,
+  SOUND_KINDS,
 } from "../../../lib/tft-collection.ts";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
@@ -74,14 +76,6 @@ const MOMENTS: Record<string, string> = {
 /** in front of the songs of a set, which are the parts of its music on the page */
 const SONG = "song:";
 
-/** which of the lists of what players own has the names of a kind */
-const OWNED = {
-  tactician: "legends",
-  arena: "arenas",
-  boom: "booms",
-  portal: "portals",
-} as const;
-
 /** a boom has no number in League's client. Its picture has nearly its name: "Boom_AhriPrestigeSpiritBlossom.png"
  *  for boom_ahri_prestige_spiritblossom, "BP_Boom_DonutsT3.png" for the third level of another one */
 export const boomKey = (path: string) =>
@@ -92,9 +86,6 @@ export const boomKey = (path: string) =>
     .replace(/_?t?[123]$/, "")
     .replace(/chibi|_|style(?:two|2)|pet(?=style)|base$/g, "");
 
-/** the folder of the makers that a picture is in: "boom_donuts", which its sounds have too */
-const folderOf = (picture: string) => /\/gamefeatures\/([^/]+)\//.exec(picture)?.[1] ?? "";
-
 /** finds whose sounds a list has: by the number, by the folder, and in League's client by the picture */
 export function finderIn({ things }: OwnedList) {
   // of the levels of a boom the first one
@@ -102,7 +93,7 @@ export function finderIn({ things }: OwnedList) {
   const mapBy = (keyOf: (thing: OwnedThing) => string | number) =>
     new Map(sorted.map((thing) => [keyOf(thing), thing] as const));
   const byNumber = mapBy(({ itemId }) => itemId);
-  const byFolder = mapBy(({ picture }) => folderOf(picture));
+  const byFolder = mapBy(({ picture }) => makersFolder(picture));
   const byPicture = mapBy(({ key, picture }) => key || boomKey(picture));
 
   return ({ id, kind, itemIds: [number = -1] = [] }: ListedSounds) =>
@@ -116,10 +107,10 @@ export async function loadTftNames(sources: NameSources): Promise<Names> {
   const files: (keyof Files)[] = ["champions", "traits"];
   const library = createFileLibrary<Files>(version, files, setLocale(version), signal);
   const [tactician, arena, boom, portal] = await Promise.all([
-    loadOwned(version, OWNED.tactician, signal),
-    loadOwned(version, OWNED.arena, signal),
-    loadOwned(version, OWNED.boom, signal),
-    loadOwned(version, OWNED.portal, signal),
+    loadOwned(version, SOUND_KINDS.tactician, signal),
+    loadOwned(version, SOUND_KINDS.arena, signal),
+    loadOwned(version, SOUND_KINDS.boom, signal),
+    loadOwned(version, SOUND_KINDS.portal, signal),
     ...files.map((file) => library.want(file).catch(() => undefined)),
   ]);
 
@@ -161,19 +152,18 @@ export async function loadTftNames(sources: NameSources): Promise<Names> {
     const found = find?.(list);
     return (
       found && {
-        name: found.name,
-        lang,
+        ...(found.name ? { name: found.name, lang } : ownName(list)),
         picture: smallPicture(found.picture, 80),
         aliases: itemIds.map(String),
-        page: ownedPage(kind as keyof typeof OWNED, found.key, itemIds[0]),
+        page: ownedPage(kind as keyof typeof SOUND_KINDS, found.key, itemIds[0]),
       }
     );
   }
 
   /** what is in the game's own lists has a page, and what has a number a 3D model */
-  function ownedPage(kind: keyof typeof OWNED, key: string, number = 0) {
+  function ownedPage(kind: keyof typeof SOUND_KINDS, key: string, number = 0) {
     if (key && hasCollection(version)) {
-      return collectionPageUrl(version, OWNED[kind], key);
+      return collectionPageUrl(version, SOUND_KINDS[kind], key);
     }
     return number && hasModels(version) ? modelPageUrl(version, String(number)) : undefined;
   }

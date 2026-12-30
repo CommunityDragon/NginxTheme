@@ -42,8 +42,9 @@ export interface Collectible {
   /** the one the game's servers use */
   id: string;
   itemId: number;
-  name: string;
-  description: string;
+  /** a few have none */
+  name: string | null;
+  description: string | null;
   rarity: string;
   stars: number | null;
   /** large, small, in a circle, and beside a reward */
@@ -63,6 +64,7 @@ export interface OwnedThing {
   /** "" in League's client */
   key: string;
   itemId: number;
+  /** "" for the few without one */
   name: string;
   /** the species of a legend, the group of an arena */
   family: string;
@@ -79,6 +81,33 @@ export interface OwnedList {
   /** of the names, when they are not in the page's language */
   lang?: string;
 }
+
+/** "" for one without */
+export const nameOf = ({ name }: Pick<Collectible, "name">) => name?.trim() ?? "";
+
+/** the rarity that says nothing about a thing */
+export const PLAIN = "standard";
+
+/** which of the lists has a thing, by what the lists of the sounds call it */
+export const SOUND_KINDS = {
+  tactician: "legends",
+  arena: "arenas",
+  boom: "booms",
+  portal: "portals",
+} as const;
+
+/** how a legend is drawn: a champion made small, a champion as it is, or an animal. The lists do not say it, only
+ *  the keys do; a way that is new stands with the animals */
+export function legendStyle(key: string) {
+  if (key.startsWith("chibi")) {
+    return "chibis";
+  }
+  return key.startsWith("styletwo") ? "unbound" : "legends";
+}
+
+/** the makers' folder that a picture is in: "boom_donuts", which has the sounds of the thing too */
+export const makersFolder = (picture: string) =>
+  /(?:^|\/)gamefeatures\/([^/]+)\//.exec(picture)?.[1] ?? "";
 
 type OwnedKind = "legends" | "arenas" | "booms" | "portals";
 
@@ -110,7 +139,7 @@ export async function loadOwned(
 const ownedOf = (version: string, thing: Collectible): OwnedThing => ({
   key: thing.key,
   itemId: thing.itemId,
-  name: thing.name.trim(),
+  name: nameOf(thing),
   family: (thing.species ?? thing.group)?.name ?? "",
   rarity: thing.rarity,
   stars: thing.stars ?? 0,
