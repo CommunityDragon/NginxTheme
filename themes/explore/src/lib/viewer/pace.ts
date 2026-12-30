@@ -1,9 +1,17 @@
 // How sharp a model is drawn. While something moves the pictures have to follow each other, so a machine that
 // cannot keep up draws fewer pixels (governor.ts). Once all stands still there is time for a sharp one.
-import { createGovernor, type Limits } from "./governor.ts";
+import { createGovernor, type Effort, type Limits } from "./governor.ts";
 
 /** canvas pixels for a CSS pixel; there are more on some phones, and nobody sees them */
 const SHARP = 2;
+
+interface Machine {
+  limits: Limits;
+  /** the effort of the first pictures, 0 to 1 */
+  start: number;
+  /** what the picture gets that stays when nothing moves any more */
+  atRest: Effort;
+}
 
 /** a model has as many triangles as it has: only the pixels change */
 const sizes = (least: number, most: number): Limits => ({
@@ -11,21 +19,51 @@ const sizes = (least: number, most: number): Limits => ({
   most: { triangles: 1, density: most },
 });
 
-const CARD = { limits: sizes(0.75, SHARP), start: 1, atRest: SHARP };
+const CARD: Machine = {
+  limits: sizes(0.75, SHARP),
+  start: 1,
+  atRest: { triangles: 1, density: SHARP },
+};
+
 /** without a graphics card */
-const PROCESSOR = { limits: sizes(0.5, 1), start: 0, atRest: 1.5 };
+const PROCESSOR: Machine = {
+  limits: sizes(0.5, 1),
+  start: 0,
+  atRest: { triangles: 1, density: 1.5 },
+};
+
+/** the same for models that come with shorter lists of triangles (lib/light-model) */
+const LIGHT_CARD: Machine = {
+  limits: {
+    least: { triangles: 20_000, density: 0.75 },
+    most: { triangles: 1_000_000, density: SHARP },
+  },
+  start: 0.7,
+  atRest: { triangles: 1_000_000, density: SHARP },
+};
+
+const LIGHT_PROCESSOR: Machine = {
+  limits: {
+    least: { triangles: 2000, density: 0.5 },
+    most: { triangles: 40_000, density: 1 },
+  },
+  start: 0.2,
+  atRest: { triangles: 120_000, density: 1.5 },
+};
 
 export type Pace = ReturnType<typeof createPace>;
 
-export function createPace(isSoftware: boolean) {
-  const { limits, start, atRest } = isSoftware ? PROCESSOR : CARD;
+/** `isLight` for a model with shorter lists of triangles */
+export function createPace(isSoftware: boolean, isLight = false) {
+  const { limits, start, atRest } = machineFor(isSoftware, isLight);
   const governor = createGovernor(limits, start);
   let last = 0;
   let wasMoving = false;
 
   return {
-    /** the density of the picture that is drawn now; when something moves the next one follows at once */
-    density(isMoving: boolean, now: number) {
+    isLight,
+    /** what the picture gets that is drawn now; when something moves the next one follows at once */
+    effort(isMoving: boolean, now: number): Effort {
       if (wasMoving) {
         governor.watch(now - last, now);
       } else {
@@ -33,7 +71,15 @@ export function createPace(isSoftware: boolean) {
       }
       last = now;
       wasMoving = isMoving;
-      return Math.min(devicePixelRatio || 1, isMoving ? governor.effort().density : atRest);
+      const { triangles, density } = isMoving ? governor.effort() : atRest;
+      return { triangles, density: Math.min(devicePixelRatio || 1, density) };
     },
   };
+}
+
+function machineFor(isSoftware: boolean, isLight: boolean) {
+  if (isLight) {
+    return isSoftware ? LIGHT_PROCESSOR : LIGHT_CARD;
+  }
+  return isSoftware ? PROCESSOR : CARD;
 }

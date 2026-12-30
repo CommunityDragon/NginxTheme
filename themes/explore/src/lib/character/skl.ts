@@ -31,6 +31,8 @@ export interface Skeleton {
   joints: Joint[];
   /** the joint behind each influence number of a vertex */
   influences: Uint16Array;
+  /** the joints that the card gets matrices for, in this order; all of them where this is not said */
+  moving?: number[];
 }
 
 export function parseSkl(buffer: ArrayBuffer): Skeleton {

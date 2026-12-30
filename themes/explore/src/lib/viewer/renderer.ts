@@ -1,7 +1,7 @@
 // Draws a model with WebGL 2: the figure itself (lib/character/body.ts), the soft spot under its feet, and
 // the effects round it, when there are any, in the places the game draws them.
 
-import type { Stance } from "../character/body.ts";
+import type { DrawingEffort, Stance } from "../character/body.ts";
 import type { Situation } from "../character/drivers.ts";
 import type { Figure } from "../character/figure.ts";
 import { createPose, setPose } from "../character/rig.ts";
@@ -53,6 +53,7 @@ export interface Frame {
   /** one matrix a joint (motion.ts); one that changes nothing for a mesh without a skeleton */
   matrices: Float32Array;
   view: View;
+  effort: Omit<DrawingEffort, "high">;
   effects: EffectLayers | undefined;
   /** what the champion does; flames and running patterns move by its clock */
   now: Situation;
@@ -167,7 +168,8 @@ export function createRenderer<Model extends Figure>(
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, pose);
         setPose(gl, matrices);
-        body.draw(model, { parts, pose, world: IDENTITY, view, now: frame.now });
+        const effort = { ...frame.effort, high: canvas.height };
+        body.draw(model, { parts, pose, world: IDENTITY, view, now: frame.now, effort });
       }
       if (effects) {
         drawFloor(frame);

@@ -166,16 +166,12 @@ export function worldsAt(skeleton: Skeleton, motion: Motion | undefined, time: n
   return worlds;
 }
 
-/** a track between two of its frames */
+/** a track between two of its frames; what never changes may have only one */
 function transformAt({ translations, rotations, scales }: Track, at: number): Transform {
-  const last = translations.length / 3 - 1;
-  const from = Math.min(Math.max(0, Math.floor(at)), last);
-  const to = Math.min(from + 1, last);
-  const amount = Math.min(1, Math.max(0, at - from));
   return {
-    translation: between(translations, 3, { from, to, amount }),
-    rotation: betweenTurns(rotations, { from, to, amount }),
-    scale: between(scales, 3, { from, to, amount }),
+    translation: between(translations, 3, stepAt(translations.length / 3, at)),
+    rotation: betweenTurns(rotations, stepAt(rotations.length / 4, at)),
+    scale: between(scales, 3, stepAt(scales.length / 3, at)),
   };
 }
 
@@ -183,6 +179,12 @@ interface Step {
   from: number;
   to: number;
   amount: number;
+}
+
+function stepAt(frameCount: number, at: number): Step {
+  const last = frameCount - 1;
+  const from = Math.min(Math.max(0, Math.floor(at)), last);
+  return { from, to: Math.min(from + 1, last), amount: Math.min(1, Math.max(0, at - from)) };
 }
 
 function between(values: Float32Array, size: number, { from, to, amount }: Step) {
@@ -209,10 +211,12 @@ function betweenTurns(values: Float32Array, { from, to, amount }: Step) {
 }
 
 /** what moves a vertex from the mesh as stored to where its joint is now, one matrix a joint */
-export function skinMatrices(skeleton: Skeleton, worlds: Matrix[]): Float32Array {
-  const matrices = new Float32Array(skeleton.joints.length * 16);
-  skeleton.joints.forEach(({ inverseBind }, i) => {
-    multiply(worlds[i], inverseBind, matrices.subarray(i * 16, i * 16 + 16));
+export function skinMatrices({ joints, moving }: Skeleton, worlds: Matrix[]): Float32Array {
+  const wanted = moving ?? [...joints.keys()];
+  const matrices = new Float32Array(wanted.length * 16);
+  wanted.forEach((joint, i) => {
+    const { inverseBind } = joints[joint];
+    multiply(worlds[joint], inverseBind, matrices.subarray(i * 16, i * 16 + 16));
   });
   return matrices;
 }

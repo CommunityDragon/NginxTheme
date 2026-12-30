@@ -17,6 +17,7 @@ import { type Downloads, startDownloads } from "../scene/downloads.ts";
 import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
 import { type Angles, type Camera, createCamera, type Outset } from "./camera.ts";
+import type { Effort } from "./governor.ts";
 import { createPace, type Pace } from "./pace.ts";
 import { createRenderer, type EffectLayers, type Painter, type Renderer } from "./renderer.ts";
 
@@ -41,6 +42,9 @@ export interface StagedFigure extends Figure {
   isHanging?: boolean;
   /** all of it is in sight at first, from the tip of its blade to its soles */
   isWhole?: boolean;
+  /** the box around it in the clip of that name, for a model whose vertices are only on the card. `isStanding`
+   *  leaves out what is below the ground */
+  boundsIn?(clip: string | undefined, isStanding: boolean): Bounds;
 }
 
 /** the model at one moment, for what plays along with it */
@@ -254,8 +258,8 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     const start = () => {
       renderer = createRenderer(canvas, createPainter);
       canDraw.value = renderer !== undefined;
+      pace = undefined;
       if (renderer) {
-        pace = createPace(renderer.isSoftware);
         company?.attach(renderer.gl);
       }
       upload();
@@ -281,6 +285,10 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
 
   function upload() {
     if (renderer && model.value) {
+      const isLight = model.value.boundsIn !== undefined;
+      if (pace?.isLight !== isLight) {
+        pace = createPace(renderer.isSoftware, isLight);
+      }
       renderer.setModel(model.value);
     }
   }
@@ -310,7 +318,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     hasJumped = false;
     lastTick = isRunning ? now : 0;
     const isMoving = isRunning || now - lastChange < STILL;
-    draw(pace?.density(isMoving, now) ?? 1);
+    draw(pace?.effort(isMoving, now) ?? { triangles: 1, density: 1 }, isMoving);
     if (isMoving) {
       drawNext();
     }
@@ -331,18 +339,20 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     company?.player()?.move(seconds, playMomentAt(time.value), isAgain);
   }
 
-  function draw(density: number) {
+  function draw({ triangles, density }: Effort, isMoving: boolean) {
     if (!renderer || !camera) {
       return;
     }
     const { parts, now } = momentAt(time.value);
     const { outlook, isHanging } = model.value ?? {};
+    const view = camera.look(renderer.resize(density));
     renderer.draw({
       parts,
       isModelShown: isModelShown.value,
       isGrounded: motion.value !== undefined && !isHanging,
       matrices: matricesAt(time.value),
-      view: camera.look(renderer.resize(density)),
+      view,
+      effort: { triangles, isMoving },
       effects: company?.layers(),
       now,
       ground: outlook || isHanging ? undefined : { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
@@ -367,15 +377,23 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     if (shown?.outlook) {
       camera?.frame(shown.outlook.bounds, shown.outlook);
     } else if (shown) {
-      const poses = MOMENTS.map((moment) => matricesAt(moment * duration.value));
-      const floor = motion.value && !shown.isHanging ? FLOOR_HEIGHT : undefined;
-      const outliers = shown.isWhole ? 0 : undefined;
-      const bounds = boundsOf(shown, momentAt(time.value).parts, poses, floor, outliers);
+      const bounds = boundsNow(shown);
       const { low, high } = bounds;
       const wide = Math.max(high[0] - low[0], high[2] - low[2]);
       ground = [(low[0] + high[0]) / 2, (low[2] + high[2]) / 2, wide * 0.7];
       camera?.frame(bounds, shown.start);
     }
+  }
+
+  function boundsNow(shown: Model) {
+    const isStanding = motion.value !== undefined && !shown.isHanging;
+    if (shown.boundsIn) {
+      return shown.boundsIn(motion.value && clip.value?.name, isStanding);
+    }
+    const poses = MOMENTS.map((moment) => matricesAt(moment * duration.value));
+    const floor = isStanding ? FLOOR_HEIGHT : undefined;
+    const outliers = shown.isWhole ? 0 : undefined;
+    return boundsOf(shown, momentAt(time.value).parts, poses, floor, outliers);
   }
 
   return {
@@ -397,6 +415,8 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     motionOf,
     attach,
     redraw,
+    /** draws what stands still once more: something has arrived for it */
+    refresh: drawNext,
     /** the parts that show now */
     partsNow: () => momentAt(time.value).parts,
     /** the model as it stands now */

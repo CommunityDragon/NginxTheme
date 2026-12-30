@@ -8,6 +8,8 @@ export interface Downloads {
   /** `size` is how many bytes the file has, for a server that sends it packed and does not say */
   bytes(url: string, size?: number): Promise<ArrayBuffer>;
   json<T>(url: string): Promise<T>;
+  /** counts something that is fetched elsewhere: it gets told how much of that has arrived, 0 to 1 */
+  follow(): (share: number) => void;
   signal: AbortSignal;
 }
 
@@ -25,19 +27,23 @@ export function startDownloads(
     onProgress(furthest);
   };
 
-  const bytes = async (url: string, size = 0) => {
+  const follow = () => {
     const place = shares.push(0) - 1;
-    const buffer = await fetchBytes(url, size, signal, (share) => {
+    return (share: number) => {
       shares[place] = share;
       tell();
-    });
-    shares[place] = 1;
-    tell();
+    };
+  };
+  const bytes = async (url: string, size = 0) => {
+    const onShare = follow();
+    const buffer = await fetchBytes(url, size, signal, onShare);
+    onShare(1);
     return buffer;
   };
   return {
     signal,
     bytes,
+    follow,
     json: async <T>(url: string) => JSON.parse(new TextDecoder().decode(await bytes(url))) as T,
   };
 }

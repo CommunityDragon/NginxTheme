@@ -17,7 +17,7 @@ import { SKINNING, uploadMesh } from "./rig.ts";
 import type { Mesh, MeshPart } from "./skn.ts";
 
 /** what is as solid as this lets nothing through that could be seen */
-const FULL = 0.96;
+export const FULL = 0.96;
 
 const VERTEX = `
 in vec3 position;
@@ -59,11 +59,11 @@ void main() {
 }`;
 
 /** how solid the parts are that are drawn in one go: what is solid */
-const WHOLE = [FULL, 2];
+export const WHOLE = [FULL, 2];
 /** what shines through. The game leaves out what is below the first number */
-const CLEAR = [0.3, FULL];
+export const CLEAR = [0.3, FULL];
 /** the part of it that hides what is behind it, so that a sleeve does not show its own inside */
-const CLEAR_FRONT = [0.5, FULL];
+export const CLEAR_FRONT = [0.5, FULL];
 
 /** what a part wears */
 interface Cloth {
@@ -76,7 +76,7 @@ interface Cloth {
 }
 
 /** the grey of a part whose texture is missing or still loading */
-const PLAIN = [140, 140, 146, 255];
+export const PLAIN = [140, 140, 146, 255];
 
 /** a figure as it is in one picture */
 export interface Stance {
@@ -88,6 +88,16 @@ export interface Stance {
   view: View;
   /** what it does; flames and running patterns move by its clock */
   now: Situation;
+  /** what the picture may cost, for a painter that can draw the figure in more ways than one */
+  effort?: DrawingEffort;
+}
+
+export interface DrawingEffort {
+  /** so many triangles at most */
+  triangles: number;
+  /** how many pixels the picture is high */
+  high: number;
+  isMoving: boolean;
 }
 
 export type BodyPainter = ReturnType<typeof createBodyPainter>;
