@@ -6,7 +6,7 @@ import { ArtTiles } from "../../../components/ArtTiles";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
-import { clearPicture, fileUrl, fullPicture } from "../../../lib/version-pictures";
+import { clearPicture, fullPicture } from "../../../lib/version-pictures";
 import { PARAMETERS } from "../state/address";
 import type { CardsState } from "../state/cards";
 import { alongWith, type ListedCollectible } from "../state/collectibles";
@@ -21,8 +21,8 @@ import {
   rarityText,
   SHAPES,
 } from "./collectibles";
-import { MatchPictures } from "./MatchPictures";
 import { PageHeader } from "./PageHeader";
+import { WidePictures } from "./WidePictures";
 
 /** CollectiblePage's props */
 export interface CollectiblePageProps {
@@ -50,13 +50,7 @@ export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) 
             {collection && <CollectionLink state={state} thing={thing} />}
           </>
         }
-      >
-        {kind === "guardians" && thing.background && (
-          <a class="chip" href={fileUrl(state.version, thing.background)}>
-            {t("background")}
-          </a>
-        )}
-      </PageHeader>
+      />
 
       <ArtPage
         shape={PAGE_SHAPES[kind]}
@@ -76,7 +70,20 @@ export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) 
         )}
       </ArtPage>
       {"pictures" in thing && (
-        <MatchPictures t={t} version={state.version} pictures={thing.pictures} />
+        <WidePictures
+          t={t}
+          title={t("inMatch")}
+          version={state.version}
+          pictures={thing.pictures}
+        />
+      )}
+      {kind === "guardians" && thing.background && (
+        <WidePictures
+          t={t}
+          title={t("background")}
+          version={state.version}
+          pictures={[thing.background]}
+        />
       )}
       {alongWith(state, thing).map(({ kind: other, things }) => (
         <ArtTiles

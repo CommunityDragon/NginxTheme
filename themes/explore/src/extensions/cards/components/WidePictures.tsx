@@ -1,28 +1,35 @@
-// What a guardian or a board looks like in a match: a few pictures beside each other, each with its file.
+// More pictures of a guardian or a board, twice as wide as high: what it looks like in a match, and what is
+// behind it. Each leads to its file.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
 
-/** MatchPictures' props */
-export interface MatchPicturesProps {
+/** WidePictures' props */
+export interface WidePicturesProps {
   t: Translate;
+  title: string;
   /** "lor/latest" */
   version: string;
   pictures: string[];
 }
 
 /** nothing when the version has none */
-export const MatchPictures: FunctionComponent<MatchPicturesProps> = ({ t, version, pictures }) => {
+export const WidePictures: FunctionComponent<WidePicturesProps> = ({
+  t,
+  title,
+  version,
+  pictures,
+}) => {
   if (pictures.length === 0) {
     return null;
   }
   return (
     <section class="numbers-group">
       <h3>
-        {t("inMatch")}
-        <span class="num">{pictures.length}</span>
+        {title}
+        {pictures.length > 1 && <span class="num">{pictures.length}</span>}
       </h3>
-      <div class="match-pictures">
+      <div class="wide-pictures">
         {pictures.map((path) => (
           <a
             key={path}
@@ -39,5 +46,5 @@ export const MatchPictures: FunctionComponent<MatchPicturesProps> = ({ t, versio
 };
 
 if (import.meta.env.MODE === "development") {
-  MatchPictures.displayName = "MatchPictures";
+  WidePictures.displayName = "WidePictures";
 }
