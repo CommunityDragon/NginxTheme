@@ -1,7 +1,7 @@
 // What is fetched next: the most important thing, and with it what lies close to it in the file. One request
 // for some neighbours takes about as long as one for each of them.
 
-import type { Buffers } from "./buffers.ts";
+import { type Buffers, release } from "./buffers.ts";
 
 /** a file that could not be fetched; the status is 0 when there was no answer */
 export class LoadError extends Error {
@@ -124,7 +124,12 @@ async function fetchParts(
       next += 1;
     }
   });
-  buffers.giveBack(used);
+  if (size > LARGEST) {
+    // hardly anything else is as large
+    release(used);
+  } else {
+    buffers.giveBack(used);
+  }
   if (next < parts.length) {
     throw new LoadError(url, 0);
   }

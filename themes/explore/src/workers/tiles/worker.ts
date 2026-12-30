@@ -5,33 +5,24 @@
 import {
   plainPicture,
   readWish,
-  TAIL_SIDE,
   type TilesReply,
   type TilesRequest,
 } from "../../lib/tiles/protocol.ts";
-import { levelBytes } from "./blocks.ts";
 import { createBuffers, release } from "./buffers.ts";
 import { inflateInto } from "./inflate.ts";
-import { fetchLoad, type Load, LoadError, nextLoad, type Part } from "./loads.ts";
+import { fetchLoad, type Load, LoadError, type Part } from "./loads.ts";
 import {
-  levelsIn,
-  roomForLevels,
-  type TailFile,
-  tailFileOf,
-  tailLevels,
-  tailsBytes,
-  tailsOf,
-  writeLevel,
-} from "./pictures.ts";
+  benchFor,
+  type OpenPictures,
+  openPictures,
+  picturePart,
+  unpackPicture,
+} from "./picture-file.ts";
 import { pieceBytes, roomForPieces, unpackPiece } from "./piece.ts";
-import { levelsOf, readTree, type TreeFile } from "./tree-file.ts";
+import { createQueue, type Queue } from "./queue.ts";
+import { readTree, type TreeFile } from "./tree-file.ts";
 import { readWalk } from "./walk-file.ts";
 
-/** requests that are on their way at once */
-const AT_ONCE = 4;
-/** after a request that failed the next one waits for so many ms, and twice as long each time after that */
-const PAUSE = 500;
-const MOST_FAILURES = 6;
 const NOT_FOUND = 404;
 
 type OpenRequest = Extract<TilesRequest, { type: "open" }>;
@@ -40,31 +31,18 @@ type OpenRequest = Extract<TilesRequest, { type: "open" }>;
 interface OpenMap extends OpenRequest, TreeFile {
   /** the room for one piece, as it is packed and as the page gets it */
   pieceRoom: number;
-  /** the file with the pictures, and where the levels lie in it */
-  pictureFile: string;
-  levelTable: Uint32Array;
-  tailFile: TailFile;
+  queue: Queue;
+  pictures: OpenPictures;
 }
 
 /** what is sent comes back, to be used again */
 const buffers = createBuffers();
-/** where things are inflated to, when that is not yet what the page gets */
-let bench = new Uint8Array(0);
 
 const send = (reply: TilesReply, transfer: Transferable[] = []) => postMessage(reply, { transfer });
 
 let map: OpenMap | undefined;
 /** the map is known, and not all of it may be there yet */
 let hasTree = false;
-/** what the page misses, the most important first */
-let waiting: Part[] = [];
-/** what is being fetched, and what was sent and may not have arrived */
-const loading = new Set<number>();
-let sent: number[] = [];
-/** how many the page has received of what was sent */
-let received = 0;
-let requests = 0;
-let failures = 0;
 
 addEventListener("message", ({ data }: MessageEvent<TilesRequest>) => {
   if (data.type === "open") {
@@ -74,14 +52,9 @@ addEventListener("message", ({ data }: MessageEvent<TilesRequest>) => {
       send({ type: "failed", isMissing });
     });
   } else if (data.type === "wish" && map) {
-    sent = sent.slice(data.received - received);
-    ({ received } = data);
-    const { wishes } = data;
     const known = map;
-    waiting = Array.from(wishes, (wish) => partFor(known, wish)).filter(
-      ({ wish }) => !loading.has(wish) && !sent.includes(wish),
-    );
-    loadMore();
+    const parts = Array.from(data.wishes, (wish) => partFor(known, wish));
+    known.queue.wish(parts, data.received);
   } else if (data.type === "spent") {
     buffers.giveBack(data.buffer);
   } else if (data.type === "walk" && map) {
@@ -92,7 +65,7 @@ addEventListener("message", ({ data }: MessageEvent<TilesRequest>) => {
 // ---- the first files ----
 
 async function openMap(request: OpenRequest) {
-  const { folder, blocks } = request;
+  const { folder, blocks, layers } = request;
   const url = `${folder}tree.bin`;
   const response = await fetch(url).catch(() => undefined);
   if (!response?.ok) {
@@ -101,7 +74,6 @@ async function openMap(request: OpenRequest) {
 
   const file = readTree(await response.arrayBuffer());
   const kind = blocks === "etc" ? "etc" : "bc";
-  const pictureFile = file.files[kind] ?? "";
   const { tree, first, tails, levels } = file;
   send({ type: "tree", tree });
   hasTree = true;
@@ -114,38 +86,35 @@ async function openMap(request: OpenRequest) {
   };
 
   const pieceRoom = roomForPieces(tree);
-  const open = { ...file, ...request, pictureFile, pieceRoom, levelTable: levels[kind] };
-  const [tailFile] = await Promise.all([
-    sendTails(open, tails[kind] ?? 0, onBytes),
+  const queue = createQueue({
+    folder,
+    buffers,
+    onPart: (part, bytes) => map && take(map, part, bytes),
+  });
+  const open = { ...file, ...request, pieceRoom, queue };
+  const pictureFile = {
+    file: file.files[kind] ?? "",
+    tails: tails[kind] ?? 0,
+    table: tree.pictures,
+    levels: levels[kind],
+    blocks,
+  };
+  const [{ pictures }] = await Promise.all([
+    openPictures(pictureFile, layers, { folder, buffers, onBytes }).then((opened) => {
+      const buffersOfTails = opened.tails.map((tail) => tail.levels[0].buffer);
+      send({ type: "tails", tails: opened.tails }, buffersOfTails);
+      return opened;
+    }),
     fetchLoad(folder, firstPieces(file), {
       buffers,
-      onPart: (part, bytes) => take(open, part, bytes),
+      onPart: (part, bytes) => sendPiece(open, part.wish, bytes),
       onBytes,
     }),
   ]);
-  map = { ...open, tailFile };
+  map = { ...open, pictures };
 }
 
-type Opening = Omit<OpenMap, "tailFile">;
-
-async function sendTails(open: Opening, size: number, onBytes: (count: number) => void) {
-  const { folder, pictureFile: file, tree, blocks, layers } = open;
-  const bytes = new Uint8Array(tailsBytes(tree.pictures));
-  const parts = [{ wish: 0, file, from: 0, to: size }];
-  await fetchLoad(
-    folder,
-    { file, from: 0, to: size, parts },
-    { buffers, onPart: (_, packed) => inflateInto(packed, bytes), onBytes },
-  );
-
-  const tailFile = tailFileOf(bytes, tree.pictures);
-  const tails = tailsOf(tailFile, tree.pictures, { blocks, most: layers });
-  send(
-    { type: "tails", tails },
-    tails.map(({ levels }) => levels[0].buffer),
-  );
-  return tailFile;
-}
+type Opening = Omit<OpenMap, "pictures">;
 
 function firstPieces(file: TreeFile): Load {
   const parts = Array.from({ length: file.tree.first }, (_, piece) => piecePart(file, piece));
@@ -159,72 +128,21 @@ function piecePart({ files, pieces }: TreeFile, piece: number): Part {
   return { wish: piece, file: files.pieces, from, to: from + pieces.sizes[piece] };
 }
 
-function partFor(open: OpenMap, wish: number): Part {
-  const { piece, picture = 0, level = 0 } = readWish(wish);
-  if (piece !== undefined) {
-    return piecePart(open, piece);
-  }
-  const levels = levelsOf(open.levelTable, picture, level);
-  return { wish, file: open.pictureFile, from: levels[0], to: levels[level + 1] };
-}
-
-function loadMore() {
-  while (map && requests < AT_ONCE) {
-    const load = nextLoad(waiting);
-    if (!load) {
-      return;
-    }
-    waiting = waiting.filter((part) => !load.parts.includes(part));
-    requests += 1;
-    request(map, load);
-  }
-}
-
-async function request(open: OpenMap, load: Load) {
-  for (const { wish } of load.parts) {
-    loading.add(wish);
-  }
-  try {
-    await fetchLoad(open.folder, load, {
-      buffers,
-      onPart: (part, bytes) => take(open, part, bytes),
-    });
-    failures = 0;
-  } catch (error) {
-    console.warn(error);
-    failures += 1;
-    if (failures < MOST_FAILURES) {
-      await new Promise((resolve) => setTimeout(resolve, PAUSE * 2 ** failures));
-      waiting.push(...load.parts.filter(({ wish }) => loading.has(wish)));
-    }
-  }
-
-  for (const { wish } of load.parts) {
-    loading.delete(wish);
-  }
-  requests -= 1;
-  loadMore();
-}
+const partFor = (open: OpenMap, wish: number): Part =>
+  readWish(wish).piece === undefined ? picturePart(open.pictures, wish) : piecePart(open, wish);
 
 /** unpacks what somebody waited for, and sends it */
-function take(open: Opening | OpenMap, { wish }: Part, bytes: Uint8Array) {
-  const { piece, picture = 0, level = 0 } = readWish(wish);
-  if (piece !== undefined) {
-    sendPiece(open, piece, bytes);
-  } else if ("tailFile" in open) {
-    sendPicture(open, { picture, level }, bytes);
+function take(open: OpenMap, { wish }: Part, packed: Uint8Array) {
+  if (readWish(wish).piece === undefined) {
+    const { room, ...picture } = unpackPicture(open.pictures, { wish, packed }, buffers);
+    send({ type: "picture", ...picture }, [room]);
+    open.queue.sent(wish);
+  } else {
+    sendPiece(open, wish, packed);
   }
-  loading.delete(wish);
-  sent.push(wish);
 }
 
-/** a place for so many bytes, which are good until it is used again */
-function benchFor(size: number) {
-  bench = bench.length < size ? new Uint8Array(size) : bench;
-  return bench.subarray(0, size);
-}
-
-function sendPiece({ tree, pieces, pieceRoom }: Opening, piece: number, packed: Uint8Array) {
+function sendPiece({ tree, pieces, pieceRoom, queue }: Opening, piece: number, packed: Uint8Array) {
   const shape = {
     vertexCount: tree.vertices[piece],
     looks: pieces.looks.subarray(piece * 3, piece * 3 + 3),
@@ -237,34 +155,7 @@ function sendPiece({ tree, pieces, pieceRoom }: Opening, piece: number, packed: 
   inflateInto(packed, bytes);
   const room = buffers.take(pieceRoom);
   send({ type: "piece", piece, ...unpackPiece(bytes, shape, room) }, [room]);
-}
-
-function sendPicture(
-  { tree, levelTable, tailFile, blocks }: OpenMap,
-  { picture, level }: { picture: number; level: number },
-  packed: Uint8Array,
-) {
-  const hasAlpha = tree.pictures.hasAlpha[picture] === 1;
-  const side = (TAIL_SIDE * 2) << level;
-  const room = buffers.take(roomForLevels(blocks, { side, hasAlpha }));
-  const levels = levelsIn(room, blocks, { side, hasAlpha });
-  const offsets = levelsOf(levelTable, picture, level);
-  const tail = tailLevels(tailFile, picture, hasAlpha);
-
-  // the smallest level lies first in the file, and the largest first on the card
-  levels.forEach((out, i) => {
-    const own = level - i;
-    const shape = { side: side >> i, hasAlpha };
-    if (own < 0) {
-      writeLevel(blocks, tail[-own - 1], shape, out);
-      return;
-    }
-    const part = packed.subarray(offsets[own] - offsets[0], offsets[own + 1] - offsets[0]);
-    const inflated = benchFor(levelBytes(shape.side, hasAlpha));
-    inflateInto(part, inflated);
-    writeLevel(blocks, inflated, shape, out);
-  });
-  send({ type: "picture", picture, side, levels }, [room]);
+  queue.sent(piece);
 }
 
 // ---- walking ----
