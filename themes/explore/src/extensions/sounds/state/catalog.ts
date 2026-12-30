@@ -4,6 +4,7 @@
 import { batch, computed, effect, signal, untracked } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import { copyText } from "../../../lib/clipboard";
+import { languageName } from "../../../lib/language-name";
 import { createListPages } from "../../../lib/list-pages";
 import { riotLocale } from "../../../lib/localized";
 import { ServiceError } from "../../../lib/service";
@@ -21,7 +22,6 @@ import {
   type SoundsIndex,
 } from "./files";
 import { type Entry, gameOf, type Names } from "./games";
-import { languageName } from "./languages";
 import {
   addressOf,
   type FILTERS,

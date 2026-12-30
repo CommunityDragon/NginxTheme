@@ -2,7 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { languageName } from "../state/languages";
+import { languageName } from "../../../lib/language-name";
 
 /** LanguageSelect's props */
 export interface LanguageSelectProps {

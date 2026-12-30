@@ -4,8 +4,8 @@ import type { FunctionComponent } from "preact";
 import { FilterSelect } from "../../../components/FilterSelect";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
+import { languageName } from "../../../lib/language-name";
 import type { Catalog } from "../state/catalog";
-import { languageName } from "../state/languages";
 
 /** CatalogToolbar's props */
 export interface CatalogToolbarProps {
