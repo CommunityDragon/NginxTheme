@@ -1,14 +1,16 @@
 // A guardian, a board, a card back, an emote or an icon: its picture in full, what the game says about it,
 // what it looks like in a match, and what else is in its collection.
 import type { FunctionComponent } from "preact";
+import { t as siteText } from "../../../api";
 import { ArtPage } from "../../../components/ArtPage";
 import { ArtTiles } from "../../../components/ArtTiles";
+import { ModelLink } from "../../../components/ModelLink";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { dayText } from "../../../lib/runeterra";
 import { clearPicture, fullPicture } from "../../../lib/version-pictures";
-import { PARAMETERS } from "../state/address";
+import { type CollectibleKind, PARAMETERS } from "../state/address";
 import type { CardsState } from "../state/cards";
 import { alongWith, type ListedCollectible } from "../state/collectibles";
 import { langOf, regionNames } from "../state/names";
@@ -31,6 +33,9 @@ export interface CollectiblePageProps {
   listed: ListedCollectible;
 }
 
+/** those that the 3D view has models of */
+const IN_3D: CollectibleKind[] = ["guardians", "boards"];
+
 /** what the game's files do not say is left out */
 export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) => {
   const { t, state, listed } = props;
@@ -52,7 +57,16 @@ export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) 
             {collection && <CollectionLink state={state} thing={thing} />}
           </>
         }
-      />
+      >
+        {IN_3D.includes(kind) && (
+          <ModelLink
+            version={state.version}
+            id={thing.id}
+            isListed
+            text={siteText("details.model")}
+          />
+        )}
+      </PageHeader>
 
       <ArtPage
         shape={PAGE_SHAPES[kind]}
