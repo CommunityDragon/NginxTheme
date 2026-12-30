@@ -2,6 +2,7 @@
 import { wordDiff } from "../../../lib/word-diff.ts";
 import type { Ability, Augment, Champion, Described, Item, Rune } from "./files";
 import { amountOf } from "./names.ts";
+import { ATTACK_TIMES, attackTimingOf, TIMES, timingOf } from "./timing.ts";
 
 /** a number or a name that is another one now */
 export interface Difference {
@@ -96,9 +97,15 @@ export function abilitySince(now: Ability, then: Ability | undefined): Since {
   if (!then) {
     return { rows: [], isNew: true };
   }
+  const [timesThen, times] = [timingOf(then), timingOf(now)];
   return describedSince(now, then, [
     ...LISTS.map((what) => ({ what, from: perRank(then[what]), to: perRank(now[what]) })),
     { what: "cost", from: asShown(then.costText), to: asShown(now.costText) },
+    ...TIMES.filter((what) => timesThen[what] && times[what]).map((what) => ({
+      what,
+      from: perRank(timesThen[what]),
+      to: perRank(times[what]),
+    })),
   ]);
 }
 
@@ -129,7 +136,7 @@ export function baseStatOf(champion: KnownChampion, stat: string, isPerLevel: bo
 }
 
 /** what the histories have of a champion too */
-export type KnownChampion = Pick<Champion, "stats" | "abilities">;
+export type KnownChampion = Pick<Champion, "stats" | "abilities" | "attack">;
 
 /** attack speed grows by a share */
 export const baseStatUnit = (stat: string, isPerLevel: boolean) =>
@@ -140,8 +147,17 @@ function baseStat(champion: KnownChampion, stat: string, isPerLevel: boolean) {
   return value === 0 ? "" : `${exact(value)}${baseStatUnit(stat, isPerLevel)}`;
 }
 
-export const statsSince = (now: KnownChampion, then: KnownChampion) =>
-  differing(
+/** how the basic attack is another one */
+function attackRows(now: KnownChampion, then: KnownChampion): Difference[] {
+  const [before, today] = [attackTimingOf(then), attackTimingOf(now)];
+  return ATTACK_TIMES.flatMap((what) => {
+    const [from, to] = [before[what], today[what]];
+    return from === undefined || to === undefined ? [] : { what, from: exact(from), to: exact(to) };
+  });
+}
+
+export const statsSince = (now: KnownChampion, then: KnownChampion) => [
+  ...differing(
     BASE_STATS.flatMap((what) =>
       [false, true].map((isPerLevel) => ({
         what,
@@ -150,7 +166,9 @@ export const statsSince = (now: KnownChampion, then: KnownChampion) =>
         to: baseStat(now, what, isPerLevel),
       })),
     ),
-  );
+  ),
+  ...differing(attackRows(now, then)),
+];
 
 /** what an ability was in an older patch: the same one, or else what its key did */
 export function abilityBefore(

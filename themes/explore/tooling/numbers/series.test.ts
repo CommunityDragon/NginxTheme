@@ -56,6 +56,23 @@ test("a number of a text through the patches, and a stat that hardly moved", () 
   assert.equal(mostChanged(championSeries(versions)).id, "q.text1");
 });
 
+test("a time is known from the first patch whose files have it", () => {
+  const cast = (castTime?: number) => champion(600, [bolt("50/90", { castTime })]);
+  const seriesOf = (...times: (number | undefined)[]) =>
+    championSeries(
+      times.map((time, index) => ({ patch: `14.${times.length - index}`, data: cast(time) })),
+    ).find(({ id }) => id === "q.castTime");
+
+  // 14.3 was not made again yet
+  const slower = seriesOf(0.25, 0.25, undefined, 0.4, undefined);
+  assert.deepEqual(slower?.points, [
+    { patch: "14.2", values: [0.4] },
+    { patch: "14.4", values: [0.25] },
+  ]);
+  assert.equal(seriesOf(0, 0), undefined);
+  assert.equal(seriesOf(undefined), undefined);
+});
+
 test("an ability that was another one has no line from before that", () => {
   const old = bolt("300/400", {
     spell: "OldQ",

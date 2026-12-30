@@ -56,6 +56,11 @@ const LABELS: Record<string, string> = {
   name: "name",
   rarity: "rarity",
   parts: "madeOf",
+  castTime: "castTime",
+  channel: "channel",
+  missileSpeed: "missileSpeed",
+  windup: "windup",
+  attackMissileSpeed: "attackMissileSpeed",
 };
 
 /** rows whose words are the game's; a cost has numbers too */

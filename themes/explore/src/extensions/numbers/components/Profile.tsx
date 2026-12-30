@@ -1,5 +1,6 @@
 // What a champion is like, beside its numbers: where it is played and how, as the client has it.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { type Champion, textLang } from "../state/files";
 
@@ -11,7 +12,7 @@ export interface ProfileProps {
 
 /** nothing for a patch whose files do not have it */
 export const Profile: FunctionComponent<ProfileProps> = ({ t, champion }) => {
-  const { positions = [], attackType, damageType, tags = [], difficulty, since } = champion;
+  const { positions = [], attackType, attack, damageType, tags = [], difficulty, since } = champion;
   const strengths = Object.entries(champion.strengths ?? {});
   if (!attackType && strengths.length === 0) {
     return null;
@@ -24,6 +25,12 @@ export const Profile: FunctionComponent<ProfileProps> = ({ t, champion }) => {
           {positions.map(({ position }) => t(`lane_${position}`)).join(", ")}
         </Fact>
         <Fact name={t("attackType")}>{attackType && t(`attack_${attackType}`)}</Fact>
+        <Fact name={t("windup")}>
+          {attack?.castTime && t("seconds", { n: written(attack.castTime) })}
+        </Fact>
+        <Fact name={t("attackMissileSpeed")}>
+          {attack?.missileSpeed && written(attack.missileSpeed)}
+        </Fact>
         <Fact name={t("damageType")}>{damageType && t(`damage_${damageType}`)}</Fact>
         <Fact name={t("style")} lang={textLang}>
           {tags.join(", ")}

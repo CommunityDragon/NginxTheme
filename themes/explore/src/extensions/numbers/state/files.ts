@@ -51,6 +51,16 @@ export interface Described extends Numbers {
   modes?: Record<string, ModeNumbers>;
 }
 
+/** something an ability throws or shoots */
+export interface Missile {
+  /** the speed it starts at */
+  speed?: number;
+  minSpeed?: number;
+  maxSpeed?: number;
+  /** units per second, every second; below zero it slows down */
+  acceleration?: number;
+}
+
 export interface Ability extends Described {
   /** P, Q, W, E or R */
   slot: string;
@@ -63,6 +73,11 @@ export interface Ability extends Described {
   range?: number[];
   charges?: number[];
   recharge?: number[];
+  /** in seconds; 0 for one that goes off at once */
+  castTime?: number;
+  /** in seconds */
+  channel?: number[];
+  missiles?: Missile[];
   /** what the same key does in another form */
   shapes?: Ability[];
 }
@@ -95,6 +110,8 @@ export interface Champion {
   since?: string;
   /** the one it is most often in first */
   positions?: { position: Lane }[];
+  /** the basic attack of a ranged one: the seconds before the shot at the base attack speed */
+  attack?: { castTime?: number; missileSpeed?: number };
 }
 
 export interface Item extends Described {

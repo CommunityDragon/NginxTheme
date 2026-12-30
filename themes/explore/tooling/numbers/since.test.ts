@@ -106,3 +106,20 @@ test("an item", () => {
   });
   assert.deepEqual(thingSince(cap, undefined, asIs), { rows: [], isNew: true });
 });
+
+test("times that only one patch's files have are no difference", () => {
+  const timed = { ...orb, castTime: 0.25, missiles: [{ speed: 1550 }, { speed: 1550 }] };
+  const [now, before] = [ahri({}, [timed]), ahri({}, [orb])];
+  now.attack = { castTime: 0.3, missileSpeed: 1750 };
+  assert.deepEqual(championSince(now, before, asIs).stats, []);
+  assert.deepEqual(championSince(now, before, asIs).abilities.get("AhriQ")?.rows, []);
+
+  const slower = { ...orb, castTime: 0.4, missiles: [{ speed: 1500 }] };
+  const old = { ...ahri({}, [slower]), attack: { castTime: 0.35, missileSpeed: 1750 } };
+  const { stats, abilities } = championSince(now, old, asIs);
+  assert.deepEqual(stats, [{ what: "windup", from: "0.35", to: "0.3" }]);
+  assert.deepEqual(abilities.get("AhriQ")?.rows, [
+    { what: "castTime", from: "0.4", to: "0.25" },
+    { what: "missileSpeed", from: "1500", to: "1550" },
+  ]);
+});

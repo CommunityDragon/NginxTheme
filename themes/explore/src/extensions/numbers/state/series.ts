@@ -17,6 +17,7 @@ import {
 } from "./since.ts";
 import { STATS_STEPS, THING_STEPS, type Thing, type Version } from "./steps.ts";
 import { follow, isNear, numbersIn, type TextNumber, wordsAround } from "./text-numbers.ts";
+import { ATTACK_TIMES, attackTimingOf, TIMES, timingOf } from "./timing.ts";
 import { atRank, has, isTelling } from "./work-out.ts";
 
 /** what a number was from a patch on: per rank, or one for all; none while there was no such number */
@@ -175,11 +176,19 @@ function abilitySeries(form: Ability, index: number, isForm: boolean, known: Pas
     }),
   );
 
+  const times = TIMES.map((what) => {
+    const saying = past.filter(({ data }) => timingOf(data)[what]);
+    // one that was never more than nothing is no number to show
+    const isAny = saying.some(({ data }) => has(timingOf(data)[what]));
+    const timed = { ...about, id: `${id}.${what}`, what, unit: "" };
+    return named(isAny ? saying : [], timed, (data) => timingOf(data)[what]);
+  });
+
   const texts = past.slice(0, sameText);
   // a text that began later than the ability does not say when that came
   const ofText = { ...about, id, start: texts.length === past.length ? start : undefined };
   return [
-    ...facts.filter(({ points }) => points.length > 0),
+    ...[...facts, ...times].filter(({ points }) => points.length > 0),
     ...telling([...inText(texts, ofText, "description"), ...inText(texts, ofText, "details")]),
   ];
 }
@@ -201,10 +210,16 @@ export function championSeries(versions: Version<KnownChampion>[]): Series[] {
     }),
   ).filter(({ points }) => points.length > 0);
 
+  const attack = ATTACK_TIMES.map((what) => {
+    const saying = known.filter(({ data }) => attackTimingOf(data)[what] !== undefined);
+    const about = { id: `${STATS_STEPS}.${what}`, part: STATS_STEPS, what, unit: "" };
+    return named(saying, about, (champion) => [attackTimingOf(champion)[what] ?? 0]);
+  }).filter(({ points }) => points.length > 0);
+
   const abilities = known[0].data.abilities.flatMap((ability) =>
     forms(ability).flatMap((form, index) => abilitySeries(form, index + 1, index > 0, known)),
   );
-  return [...stats, ...abilities];
+  return [...stats, ...attack, ...abilities];
 }
 
 /** the versions of a thing whose text is about what the newest one is about */
