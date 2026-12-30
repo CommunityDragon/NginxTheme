@@ -33,6 +33,7 @@ const KIND_WORDS = /^(?:play_)?(?:sfx|vo|mus|env)_/;
 /** what its moment says already, and the buttons, which its move says */
 const SAID_BEFORE =
   /^(?:vo|intro|taunt|special|ult|super|defense|def|assist|tag(?:_in)?|thw|normals|hitreacts|nav)(?:_|$)/;
+
 const BUTTON_WORDS = /^(?:s1s2|s[12]|std|crc|fwd|back|air|cast|super|ult|lvl\d)(?:_|$)/;
 
 /** who is called when they are picked: "akaliselectcallout" */
