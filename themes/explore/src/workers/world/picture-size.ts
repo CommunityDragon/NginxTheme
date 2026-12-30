@@ -2,20 +2,21 @@
 // pictures of a map are sorted by it before the first one is unpacked.
 import { FormatError } from "../../lib/scene/bytes.ts";
 
-const PNG = 0x89504e47;
-const JPEG = 0xffd8;
+/** what the files start with */
+const START_OF_PNG = 0x89504e47;
+const START_OF_JPEG = 0xffd8;
 /** where a PNG has its width */
-const PNG_WIDTH = 16;
+const WIDTH_OF_PNG = 16;
 /** the segments with the size are C0 to CF, but these are something else */
 const NO_FRAME = new Set([0xc4, 0xc8, 0xcc]);
 
 /** its width and height */
 export function pictureSize(bytes: Uint8Array): [number, number] {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (view.getUint32(0) === PNG) {
-    return [view.getUint32(PNG_WIDTH), view.getUint32(PNG_WIDTH + 4)];
+  if (view.getUint32(0) === START_OF_PNG) {
+    return [view.getUint32(WIDTH_OF_PNG), view.getUint32(WIDTH_OF_PNG + 4)];
   }
-  if (view.getUint16(0) !== JPEG) {
+  if (view.getUint16(0) !== START_OF_JPEG) {
     throw new FormatError("a picture that is no PNG and no JPEG");
   }
 

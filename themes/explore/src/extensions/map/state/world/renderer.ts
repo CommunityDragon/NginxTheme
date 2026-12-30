@@ -161,11 +161,10 @@ export function createWorldRenderer(canvas: HTMLCanvasElement) {
         gl.enableVertexAttribArray(place);
         gl.vertexAttribPointer(place, size, type, isShare, VERTEX_BYTES, offset);
       };
-      const { position, uv, light } = VERTEX_OFFSETS;
-      add(PLACES.position, 3, gl.FLOAT, false, position);
-      add(PLACES.uv, 2, gl.FLOAT, false, uv);
-      add(PLACES.light, 3, gl.UNSIGNED_BYTE, true, light);
-      add(PLACES.layer, 1, gl.UNSIGNED_BYTE, false, light + 3);
+      add(PLACES.position, 3, gl.FLOAT, false, VERTEX_OFFSETS.position);
+      add(PLACES.uv, 2, gl.FLOAT, false, VERTEX_OFFSETS.uv);
+      add(PLACES.light, 3, gl.UNSIGNED_BYTE, true, VERTEX_OFFSETS.light);
+      add(PLACES.layer, 1, gl.UNSIGNED_BYTE, false, VERTEX_OFFSETS.light + 3);
     }
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pack.indices, gl.STATIC_DRAW);
 

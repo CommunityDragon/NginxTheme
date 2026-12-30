@@ -35,17 +35,23 @@ export const valorantWorlds: WorldGame = {
   pageOf: (version, id) => (hasAgents(version) ? agentsPageUrl(version, "map", id) : undefined),
   pageText: "aboutMap",
   hasCallouts: true,
-  isSeenFromAbove: true,
   openOverview: flyOver(groundOf),
   areaOf,
   groundAt: (world, x, z) => nearestTo(world, x, z)?.[1] ?? world.camera.target[1],
   entranceOf(world) {
     const { target } = world.camera;
-    return nearestTo(world, target[0], target[2]) ?? target;
+    return { place: nearestTo(world, target[0], target[2]) ?? target };
   },
   far: FAR,
   sky: { above: [0.36, 0.55, 0.82], horizon: [0.76, 0.85, 0.94], below: [0.5, 0.6, 0.72] },
-  texts: { overview: "fromAbove", reset: "reset", hint: "hint", hintTouch: "hintTouch" },
+  texts: {
+    title: "title",
+    filter: "filter",
+    overview: "fromAbove",
+    reset: "reset",
+    hint: "hint",
+    hintTouch: "hintTouch",
+  },
 };
 
 async function loadNames(version: string, ended: AbortSignal): Promise<WorldNames> {

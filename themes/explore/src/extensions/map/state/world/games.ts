@@ -53,21 +53,27 @@ export interface WorldGame {
   pageOf: (version: string, id: string) => string | undefined;
   /** the key of the text of the link to it */
   pageText: string;
-  /** at first one looks down on its maps: the scenery far away, round them, would lie over them */
-  isSeenFromAbove: boolean;
   /** the camera that shows a map as a whole */
   openOverview: OpenOverview<ListedWorld>;
   /** where one may walk */
   areaOf: (world: ListedWorld) => Box;
   /** about how high the ground is at a place of a map */
   groundAt: (world: ListedWorld, x: number, z: number) => number;
-  /** where one starts to walk while the camera shows the whole map */
-  entranceOf: (world: ListedWorld) => number[];
+  /** where one starts to walk while the camera shows the whole map, and which way one looks there: without
+   *  that to where the most is to be seen */
+  entranceOf: (world: ListedWorld) => { place: number[]; turn?: number };
   /** how far one sees when walking, in metres */
   far: number;
   sky: Sky;
   /** the keys of the texts that the game has words of its own for */
-  texts: { overview: string; reset: string; hint: string; hintTouch: string };
+  texts: {
+    title: string;
+    filter: string;
+    overview: string;
+    reset: string;
+    hint: string;
+    hintTouch: string;
+  };
 }
 
 const GAMES: Record<string, WorldGame> = { val: valorantWorlds, "2xko": twoXkoWorlds };

@@ -19,15 +19,17 @@ export interface MapChoice {
 export interface MapListProps {
   t: Translate;
   viewer: MapChoice;
+  /** what the filter is for */
+  label?: string;
   /** the pictures are wide ones */
   isWide?: boolean;
 }
 
 /** the filter and the maps */
-export const MapList: FunctionComponent<MapListProps> = ({ t, viewer, isWide }) => {
+export const MapList: FunctionComponent<MapListProps> = ({ t, viewer, label, isWide }) => {
   const list = viewer.list.value;
   return (
-    <SideList t={t} label={t("filter")} isLoaded={list !== undefined}>
+    <SideList t={t} label={label ?? t("filter")} isLoaded={list !== undefined}>
       {(fits) =>
         (list?.groups ?? [])
           .map((group) => ({
@@ -60,7 +62,7 @@ if (import.meta.env.MODE === "development") {
   MapList.displayName = "MapList";
 }
 
-interface MapRowProps extends Omit<MapListProps, "t"> {
+interface MapRowProps extends Omit<MapListProps, "t" | "label"> {
   entry: MapEntry;
   lang: string | undefined;
 }

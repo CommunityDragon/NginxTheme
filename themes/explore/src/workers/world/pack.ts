@@ -203,10 +203,10 @@ function createWriter(file: GlbFile, room: { vertices: number; indices: number }
 }
 
 function readMesh(file: GlbFile, { primitive: { attributes, indices } }: Thing) {
-  const { POSITION = -1, TEXCOORD_0: uv, COLOR_0: light } = attributes;
+  const { POSITION = -1, TEXCOORD_0: places, COLOR_0: light } = attributes;
   return {
     positions: file.numbers(POSITION),
-    uvs: uv === undefined ? undefined : file.numbers(uv),
+    uvs: places === undefined ? undefined : file.numbers(places),
     lights: light === undefined ? undefined : file.numbers(light),
     corners: file.numbers(indices),
   };

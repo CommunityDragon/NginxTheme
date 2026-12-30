@@ -42,7 +42,7 @@ export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) =>
     : ["hintWalk", texts.hint];
   const percent = Math.round(viewer.progress.value * 100);
   const { size = 0, picture = "" } = viewer.entry.value ?? {};
-  const names = { text: "names", isOn: viewer.hasNames, onToggle: viewer.toggleNames };
+  const names = { text: "callouts", isOn: viewer.hasNames, onToggle: viewer.toggleNames };
   return (
     <div class="map-view__main">
       <div class="map-stage dark" ref={stage} aria-busy={isLoading}>
@@ -131,6 +131,7 @@ function Message({ t, viewer }: WorldStageProps) {
       </StageMessage>
     );
   }
+
   if (status === "missing") {
     return <StageMessage text={t("notHere")} isAlert={true} />;
   }
@@ -143,5 +144,6 @@ function Message({ t, viewer }: WorldStageProps) {
       </StageMessage>
     );
   }
+
   return viewer.canDraw.value ? null : <StageMessage text={t("noWebgl")} />;
 }

@@ -19,7 +19,7 @@ export const WorldView: FunctionComponent<WorldViewProps> = ({ t, viewer }) => {
   const file = viewer.fileUrl.value;
   return (
     <MapFrame
-      t={t}
+      title={t(viewer.game.texts.title)}
       name={viewer.name.value}
       lang={viewer.list.value?.lang}
       tools={

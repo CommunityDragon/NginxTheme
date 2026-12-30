@@ -4,6 +4,8 @@
   position: absolute;
   inset: 0;
   touch-action: none;
+  /* the site's bar is over the page's upper edge */
+  scroll-margin-block: 72px 16px;
 }
 /* the game's picture of the map until the map itself is there */
 .map-stage__poster {

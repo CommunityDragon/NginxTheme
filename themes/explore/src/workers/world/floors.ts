@@ -104,28 +104,29 @@ export function createLevels({ low, high }: Box) {
   }
 
   /** a triangle that is small enough, point by point */
-  function measure(t: Float64Array, at: number, isFloor: boolean) {
-    const [ax, ay, az] = [t[at + 3] - t[at], t[at + 4] - t[at + 1], t[at + 5] - t[at + 2]];
-    const [bx, by, bz] = [t[at + 6] - t[at], t[at + 7] - t[at + 1], t[at + 8] - t[at + 2]];
-    const longest = Math.sqrt(Math.max(ax * ax + ay * ay + az * az, bx * bx + by * by + bz * bz));
+  function measure(corners: Float64Array, at: number, isFloor: boolean) {
+    const [sideX, sideY, sideZ] = sideOf(corners, at, 3);
+    const [otherX, otherY, otherZ] = sideOf(corners, at, 6);
+    const longest = Math.max(lengthOf(sideX, sideY, sideZ), lengthOf(otherX, otherY, otherZ));
     const steps = Math.max(1, Math.ceil(longest / STEP));
+
     for (let i = 0; i <= steps; i += 1) {
       for (let j = 0; i + j <= steps; j += 1) {
-        const [u, v] = [i / steps, j / steps];
+        const [along, over] = [i / steps, j / steps];
         addPoint(
-          t[at] + ax * u + bx * v,
-          t[at + 1] + ay * u + by * v,
-          t[at + 2] + az * u + bz * v,
+          corners[at] + sideX * along + otherX * over,
+          corners[at + 1] + sideY * along + otherY * over,
+          corners[at + 2] + sideZ * along + otherZ * over,
           isFloor,
         );
       }
     }
   }
 
-  function isOutside(t: Float64Array, at: number) {
+  function isOutside(corners: Float64Array, at: number) {
     for (let k = 0; k < 3; k += 1) {
-      const [a, b, c] = [t[at + k], t[at + 3 + k], t[at + 6 + k]];
-      if (Math.max(a, b, c) < low[k] || Math.min(a, b, c) > high[k]) {
+      const [first, second, third] = [corners[at + k], corners[at + 3 + k], corners[at + 6 + k]];
+      if (Math.max(first, second, third) < low[k] || Math.min(first, second, third) > high[k]) {
         return true;
       }
     }
@@ -170,20 +171,34 @@ export function createLevels({ low, high }: Box) {
   };
 }
 
-function isFlat(t: Float64Array) {
-  const [ax, ay, az] = [t[3] - t[0], t[4] - t[1], t[5] - t[2]];
-  const [bx, by, bz] = [t[6] - t[0], t[7] - t[1], t[8] - t[2]];
-  const [x, y, z] = [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
-  return Math.abs(y) > FLAT * Math.sqrt(x * x + y * y + z * z);
+/** from the first corner of the triangle at `at` to the one that is so many numbers after it */
+const sideOf = (corners: Float64Array, at: number, corner: number) => [
+  corners[at + corner] - corners[at],
+  corners[at + corner + 1] - corners[at + 1],
+  corners[at + corner + 2] - corners[at + 2],
+];
+
+// Math.hypot is much slower, and there are millions of triangles
+const lengthOf = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z * z);
+
+function isFlat(corners: Float64Array) {
+  const [sideX, sideY, sideZ] = sideOf(corners, 0, 3);
+  const [otherX, otherY, otherZ] = sideOf(corners, 0, 6);
+  const x = sideY * otherZ - sideZ * otherY;
+  const y = sideZ * otherX - sideX * otherZ;
+  const z = sideX * otherY - sideY * otherX;
+  return Math.abs(y) > FLAT * lengthOf(x, y, z);
 }
 
 /** which edge of a triangle is the longest, by the corner it starts at; -1 when none is too long */
-function longEdge(t: Float64Array, at: number) {
+function longEdge(corners: Float64Array, at: number) {
   let longest = LONGEST_EDGE * LONGEST_EDGE;
   let edge = -1;
   for (let corner = 0; corner < 3; corner += 1) {
     const [from, to] = [at + corner * 3, at + ((corner + 1) % 3) * 3];
-    const [x, y, z] = [t[from] - t[to], t[from + 1] - t[to + 1], t[from + 2] - t[to + 2]];
+    const x = corners[from] - corners[to];
+    const y = corners[from + 1] - corners[to + 1];
+    const z = corners[from + 2] - corners[to + 2];
     const square = x * x + y * y + z * z;
     if (square > longest) {
       longest = square;
@@ -194,12 +209,12 @@ function longEdge(t: Float64Array, at: number) {
 }
 
 /** cuts a triangle through the middle of an edge; the second half goes after it */
-function cut(t: Float64Array, at: number, edge: number) {
+function cut(corners: Float64Array, at: number, edge: number) {
   const [from, to] = [edge * 3, ((edge + 1) % 3) * 3];
-  t.copyWithin(at + 9, at, at + 9);
+  corners.copyWithin(at + 9, at, at + 9);
   for (let k = 0; k < 3; k += 1) {
-    const middle = (t[at + from + k] + t[at + to + k]) / 2;
-    t[at + to + k] = middle;
-    t[at + 9 + from + k] = middle;
+    const middle = (corners[at + from + k] + corners[at + to + k]) / 2;
+    corners[at + to + k] = middle;
+    corners[at + 9 + from + k] = middle;
   }
 }

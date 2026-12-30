@@ -1,11 +1,11 @@
 // The frame of a map viewer: its title and buttons, and under them the stage and the list beside it. Every box
 // has its final size from the start, so nothing moves while a map loads.
 import type { ComponentChildren, FunctionComponent } from "preact";
-import type { Translate } from "../../../lib/dict";
 
 /** MapFrame's props */
 export interface MapFrameProps {
-  t: Translate;
+  /** what the page is about */
+  title: string;
   /** the map's name, and its language when it is not the page's */
   name: string;
   lang: string | undefined;
@@ -15,10 +15,16 @@ export interface MapFrameProps {
 }
 
 /** everything of the page */
-export const MapFrame: FunctionComponent<MapFrameProps> = ({ t, name, lang, tools, children }) => (
+export const MapFrame: FunctionComponent<MapFrameProps> = ({
+  title,
+  name,
+  lang,
+  tools,
+  children,
+}) => (
   <div class="map-view">
     <div class="view-frame__header">
-      <h2 class="map-view__title">{t("title")}</h2>
+      <h2 class="map-view__title">{title}</h2>
       <span class="view-frame__subtitle" lang={lang}>
         {name}
       </span>

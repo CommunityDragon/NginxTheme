@@ -40,6 +40,7 @@ const QUALITIES: Quality[] = [
   { hasDistant: false, density: 1.25, smallest: 2.5 },
   { hasDistant: false, density: 1, smallest: 4 },
 ];
+
 /** the one to begin with: a phone has a small picture, and little time for it */
 const FIRST_QUALITY = { computer: 0, phone: 1 };
 /** fewer than 25 pictures a second are too few */
@@ -49,6 +50,8 @@ const TOO_LATE = 40;
 const LARGEST_PICTURE = { computer: 2048, phone: 1024 };
 /** how much of the wait is the download; unpacking the pictures is the rest */
 const DOWNLOAD_SHARE = 0.85;
+/** from higher than this, in metres over the ground, the scenery round a map would lie over it */
+const HIGH_UP = 30;
 /** the address follows the camera once that has been still for so many ms */
 const ADDRESS_AFTER = 250;
 
@@ -252,10 +255,11 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
 
   function comeDown(world: ListedWorld, from: Overview<ListedWorld>) {
     const spot = from.spot();
-    const { turn } = from.shot(1);
     if (!spot) {
-      return landAt(game.entranceOf(world), floors, game.isSeenFromAbove ? undefined : turn);
+      const { place, turn } = game.entranceOf(world);
+      return landAt(place, floors, turn);
     }
+    const { turn } = spot;
     const [x, , z] = spot.target;
     const near = game.groundAt(world, x, z);
     return landAt([x, floors?.closest(x, z, near) ?? near, z], floors, turn);
@@ -284,9 +288,16 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     setTimeout(() => {
       const element = part === "pad" ? parts?.pad : parts?.canvas;
       element?.focus({ preventScroll: true });
+      showStage();
     });
 
+  /** on a phone the lists are under the stage: what was picked there shows up out of sight */
+  const showStage = () =>
+    parts?.view.scrollIntoView({ block: "nearest", behavior: isCalm ? "auto" : "smooth" });
+
   // ---- drawing ----
+
+  const heightOf = ({ camera }: ListedWorld) => camera.target[1];
 
   let parts: StageParts | undefined;
   let renderer: WorldRenderer | undefined;
@@ -316,7 +327,8 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
 
   function draw(passed: number) {
     isOnItsWay = false;
-    if (!renderer || !overview || !walk || !parts || status.value !== "ready") {
+    const { value: shown } = entry;
+    if (!renderer || !overview || !walk || !parts || !shown || status.value !== "ready") {
       return false;
     }
     const { hasDistant, density, smallest } = QUALITIES[quality];
@@ -332,7 +344,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     renderer.draw({
       view,
       sky: game.sky,
-      hasDistant: hasDistant && (isWalking.value || !game.isSeenFromAbove),
+      hasDistant: hasDistant && view.eye[1] < heightOf(shown.world) + HIGH_UP,
       smallest: smallest * pixel,
     });
     if (hasNames.value && !isWalking.value) {
@@ -406,6 +418,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
       newPage();
       history.replaceState(history.state, "", writeAddress({ map: wanted }));
       open({ map: wanted });
+      showStage();
     },
     toggleNames() {
       hasNames.value = !hasNames.value;

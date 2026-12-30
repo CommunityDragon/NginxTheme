@@ -15,8 +15,9 @@ export interface WorldSideProps {
 /** a game without words for its places has one list and no tabs */
 export const WorldSide: FunctionComponent<WorldSideProps> = ({ t, viewer }) => {
   const [picked, setPicked] = useState("maps");
+  const label = t(viewer.game.texts.filter);
   if (!viewer.game.hasCallouts) {
-    return <MapList t={t} viewer={viewer} isWide={true} />;
+    return <MapList t={t} viewer={viewer} label={label} isWide={true} />;
   }
 
   const count = viewer.callouts.value.length;
@@ -38,7 +39,7 @@ export const WorldSide: FunctionComponent<WorldSideProps> = ({ t, viewer }) => {
         ))}
       </div>
       {shown === "maps" ? (
-        <MapList key="maps" t={t} viewer={viewer} isWide={true} />
+        <MapList key="maps" t={t} viewer={viewer} label={label} isWide={true} />
       ) : (
         <CalloutList key={viewer.id.value} t={t} viewer={viewer} />
       )}

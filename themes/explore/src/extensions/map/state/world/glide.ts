@@ -35,6 +35,7 @@ export function createGlide(from: Shot) {
     const between = (one: number, other: number) => one + (other - one) * share;
     // the nearest and the farthest that it sees are a thousand times as much from above
     const grow = (one: number, other: number) => one * (other / one) ** share;
+
     return {
       target: start.place.map((value, k) => between(value, end.place[k])),
       turn: start.turn + turnBetween(start.turn, end.turn) * share,

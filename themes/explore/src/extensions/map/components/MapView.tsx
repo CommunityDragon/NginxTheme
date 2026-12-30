@@ -18,7 +18,7 @@ export interface MapViewProps {
 /** the whole viewer */
 export const MapView: FunctionComponent<MapViewProps> = ({ t, viewer, files }) => (
   <MapFrame
-    t={t}
+    title={t("title")}
     name={viewer.name.value}
     lang={viewer.list.value?.lang}
     tools={

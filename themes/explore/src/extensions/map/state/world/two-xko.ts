@@ -37,15 +37,19 @@ export const twoXkoWorlds: WorldGame = {
     hasFighters(version) ? fightersPageUrl(version, "stage", id) : undefined,
   pageText: "aboutStage",
   hasCallouts: false,
-  isSeenFromAbove: false,
   openOverview: circleIn(settingOf),
   areaOf,
   // the fighters stand on 0
   groundAt: () => 0,
-  entranceOf: ({ camera: { position } }) => [position[0], 0, position[2]],
+  entranceOf(world) {
+    const { position } = world.camera;
+    return { place: [position[0], 0, position[2]], turn: settingOf(world).start.turn };
+  },
   far: FAR,
   sky: { above: [0.07, 0.08, 0.1], horizon: [0.07, 0.08, 0.1], below: [0.07, 0.08, 0.1] },
   texts: {
+    title: "titleStages",
+    filter: "filterStages",
     overview: "fromFront",
     reset: "resetStage",
     hint: "hintStage",
