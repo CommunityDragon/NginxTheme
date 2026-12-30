@@ -81,6 +81,11 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
     why: "a field of tree.bin, which the server writes: the kind of blocks that a computer's card reads",
   },
   {
+    file: "src/lib/light-model/protocol.ts",
+    names: ["bc"],
+    why: "a kind of picture blocks, as WebGL's documentation calls it, in the table of model.bin",
+  },
+  {
     file: "src/extensions/numbers/state/files.ts",
     names: ["by"],
     why: "a field of cdragon/champions/*.json, which the server writes: the stat a number is multiplied by",
