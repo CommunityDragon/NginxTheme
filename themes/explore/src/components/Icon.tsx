@@ -30,6 +30,12 @@ const PATHS: Record<string, JSX.Element> = {
       <path d="M12 15V3" />
     </>
   ),
+  lock: (
+    <>
+      <rect width="18" height="11" x="3" y="11" rx="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="10" />

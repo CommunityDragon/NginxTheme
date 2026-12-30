@@ -43,6 +43,23 @@ export interface ChampionStats {
   critDamage: number | null;
 }
 
+/** one thing a player has to do */
+interface Condition extends Described {
+  /** keys of what it is about */
+  champions?: string[];
+  traits?: string[];
+  items?: string[];
+}
+
+/** what has to happen before the shop offers a champion; null for one the files say nothing about */
+export interface Unlock {
+  description: string | null;
+  markup: string | null;
+  conditions: Condition[] | null;
+  /** the rule in Double Up, when it is another one */
+  doubleUp?: Unlock;
+}
+
 export interface Champion extends Thing {
   /** its place in the shop's odds, from 1 to 5 */
   cost: number;
@@ -50,6 +67,8 @@ export interface Champion extends Thing {
   price?: number;
   /** how many of it all players share; null for a form that the shop never offers */
   copies?: number | null;
+  /** null for one that is there from the start; older sets do not have it */
+  unlock?: Unlock | null;
   /** keys */
   traits: string[];
   portrait: string;

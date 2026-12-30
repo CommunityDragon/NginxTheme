@@ -63,6 +63,55 @@
   text-decoration: underline;
 }
 
+/* a champion to unlock: on the corner of its picture */
+.tftset .numbers-tile.is-two-line {
+  position: relative;
+}
+.tftset .is-two-line > .i {
+  position: absolute;
+  top: calc(50% + 6px);
+  left: 34px;
+  box-sizing: border-box;
+  width: 19px;
+  height: 19px;
+  padding: 3.5px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* ---- what unlocks a champion ---- */
+.numbers-card__note {
+  margin: 0;
+  color: var(--muted);
+}
+.unlock-card__mode {
+  margin-top: 12px;
+}
+.unlock-card__mode h4 {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.unlock-card__needed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.unlock-card__needed .chip {
+  gap: 8px;
+  height: 36px;
+  padding-left: 6px;
+}
+.unlock-card__needed img {
+  width: 24px;
+  height: 24px;
+  border: 2px solid transparent;
+  border-radius: 7px;
+}
+
 /* ---- traits ---- */
 .trait-cards {
   display: grid;

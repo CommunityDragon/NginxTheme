@@ -1,5 +1,6 @@
 // Things of one kind under a heading, as tiles.
 import type { FunctionComponent } from "preact";
+import { Icon } from "../../../components/Icon";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import { COST_COLORS } from "../../../lib/tft-costs";
@@ -20,7 +21,7 @@ export interface TileGroupProps {
   things: (Champion | Item | Trait)[];
 }
 
-/** a champion with its traits, an item with its stats, a trait with its champions; nothing when there are
+/** a champion with its traits and a lock when it has to be unlocked, an item with its stats, a trait with its champions; nothing when there are
  *  none */
 export const TileGroup: FunctionComponent<TileGroupProps> = (props) => {
   const { t, state, title, kind, things } = props;
@@ -40,6 +41,7 @@ export const TileGroup: FunctionComponent<TileGroupProps> = (props) => {
             state={state}
             to={{ kind, key: thing.key }}
             class="numbers-tile is-two-line"
+            title={("unlock" in thing && thing.unlock?.description) || undefined}
           >
             <ThingTile
               lang={state.textLang}
@@ -51,6 +53,7 @@ export const TileGroup: FunctionComponent<TileGroupProps> = (props) => {
                 ring: "cost" in thing ? COST_COLORS[thing.cost] : undefined,
               }}
             />
+            {"unlock" in thing && thing.unlock && <Icon name="lock" class="sm" />}
           </PageLink>
         ))}
       </div>

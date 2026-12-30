@@ -1,5 +1,5 @@
-// A champion: its stats and its ability with one, two or three stars, how likely the shop has it, and its
-// traits.
+// A champion: its stats and its ability with one, two or three stars, what unlocks it, how likely the shop
+// has it, and its traits.
 import { Fragment, type FunctionComponent } from "preact";
 import { t as siteText } from "../../../api";
 import { AllNumbers } from "../../../components/AllNumbers";
@@ -18,6 +18,7 @@ import { PageLink } from "./PageLink";
 import { SetText } from "./SetText";
 import { ShopChance } from "./ShopChance";
 import { Cards } from "./TraitsOverview";
+import { UnlockCard } from "./UnlockCard";
 
 /** ChampionPage's props */
 export interface ChampionPageProps {
@@ -68,6 +69,7 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
             <AllNumbers title={t("allNumbers")} numbers={numbersOf(ability)} />
           </div>
         </section>
+        {champion.unlock && <UnlockCard t={t} state={state} unlock={champion.unlock} />}
         <ShopChance t={t} state={state} champion={champion} />
       </div>
       <Cards state={state} title={t("traits")} traits={traits} />
