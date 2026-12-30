@@ -51,7 +51,7 @@ export interface ListedCollectible {
   stars: number | null;
   /** large */
   picture: string | null;
-  /** small; of the light files only that of the legends has it, where it shows another part */
+  /** small; the light files have it where it is another picture: of legends and emotes */
   icon?: string | null;
   tags: Named[];
   species?: (Named & { id: number }) | null;
