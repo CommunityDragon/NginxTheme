@@ -653,7 +653,7 @@
       "bin": "League'in .bin özellik dosyalarını tarayıcıda oku ve kullandıkları varlıklara atla.",
       "cdn": "Şampiyon görselleri, simgeler ve oyun verileri için kısa, kalıcı URL'ler.",
       "docs": "Ham oyun dosyalarının düzeni: klasörler, yamalar, hash'li adlar ve bunlara nasıl bağlantı verileceği.",
-      "inside": "Bir League of Legends yamasının bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
+      "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
       "sounds": "League of Legends’taki her şampiyonun repliklerini ve ses efektlerini dinle ve indir.",
       "changes": "Her yamanın neyi değiştirdiğini gör: şampiyon ve eşyaların önceki ve sonraki değerleri, yeni olan her şey ve farklı dosyalar.",
       "numbers": "League of Legends'taki her yetenek, eşya, rün ve eklenti gerçek sayılarıyla. Seviye ve eşya seç, ne kadar hasar çıktığını gör.",

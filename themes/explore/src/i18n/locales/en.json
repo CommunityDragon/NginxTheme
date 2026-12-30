@@ -653,7 +653,7 @@
       "bin": "Read League's .bin property files in the browser and jump to the assets they use.",
       "cdn": "Short, stable URLs for champion art, icons and game data.",
       "docs": "How raw game files are organised: folders, patches, hashed names and how to link to them.",
-      "inside": "Find text in every JSON, text and script file of a League of Legends patch at once.",
+      "inside": "Find text in every JSON, text and script file of a patch at once.",
       "sounds": "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
       "changes": "See what each patch changed: numbers of champions and items before and after, everything that is new, and the files that are different.",
       "numbers": "Every ability, item, rune and augment of League of Legends with its real numbers. Pick a level and items, and see what the damage comes to.",

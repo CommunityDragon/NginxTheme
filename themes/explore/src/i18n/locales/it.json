@@ -670,7 +670,7 @@
       "bin": "Leggi i file di proprietà .bin di League nel browser e passa alle risorse che usano.",
       "cdn": "URL brevi e stabili per artwork dei campioni, icone e dati di gioco.",
       "docs": "Come sono organizzati i file di gioco grezzi: cartelle, patch, nomi con hash e come creare link.",
-      "inside": "Trova un testo in tutti i file JSON, di testo e di script di una patch di League of Legends in una volta sola.",
+      "inside": "Trova un testo in tutti i file JSON, di testo e di script di una patch in una volta sola.",
       "sounds": "Ascolta e scarica le battute e gli effetti sonori di ogni campione di League of Legends.",
       "changes": "Guarda cosa ha cambiato ogni patch: valori di campioni e oggetti prima e dopo, tutte le novità e i file diversi.",
       "numbers": "Ogni abilità, oggetto, runa e impianto di League of Legends con i suoi numeri reali. Scegli livello e oggetti e guarda quanti danni ne risultano.",

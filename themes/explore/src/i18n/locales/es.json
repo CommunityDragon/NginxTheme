@@ -670,7 +670,7 @@
       "bin": "Lee los archivos de propiedades .bin de League en el navegador y salta a los recursos que usan.",
       "cdn": "URL cortas y estables para el arte de campeones, iconos y datos del juego.",
       "docs": "Cómo se organizan los archivos del juego sin procesar: carpetas, parches, nombres con hash y cómo enlazarlos.",
-      "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche de League of Legends a la vez.",
+      "inside": "Encuentra texto en todos los archivos JSON, de texto y de script de un parche a la vez.",
       "sounds": "Escucha y descarga las frases y los efectos de sonido de cada campeón de League of Legends.",
       "changes": "Mira qué cambió cada parche: valores de campeones y objetos antes y después, todo lo nuevo y los archivos que son distintos.",
       "numbers": "Todas las habilidades, objetos, runas y aumentos de League of Legends con sus números reales. Elige nivel y objetos y mira cuánto daño resulta.",
