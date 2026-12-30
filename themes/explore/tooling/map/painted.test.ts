@@ -6,6 +6,7 @@ import { finishedFile } from "../../src/extensions/map/state/saved.ts";
 import { createPaintedPlan, Style, shadersFor } from "../../src/lib/tiles/painted-plan.ts";
 import { PAINTED_OFFSETS, UNLIT, Wear } from "../../src/lib/tiles/protocol.ts";
 import { createShelf } from "../../src/lib/tiles/shelf.ts";
+import { strengthenAlpha } from "../../src/workers/tiles/alpha.ts";
 import { pieceBytes, roomForPieces, unpackPiece } from "../../src/workers/tiles/piece.ts";
 import { readTree } from "../../src/workers/tiles/tree-file.ts";
 import { ByteWriter } from "../byte-writer.ts";
@@ -152,6 +153,8 @@ test("the tree of a painted map says what each picture wears and when a tree sho
   assert.deepEqual([...(tree.pictures.colors ?? [])], [0, 1, 0, 0, 0]);
   assert.equal(tree.painted?.vertexBytes, 20);
   assert.equal(tree.painted?.centres.length, 9);
+  // five of eight triangles are seen through
+  assert.equal(tree.painted?.timesDrawn, 1 + 5 / 8);
   assert.deepEqual(tree.painted?.about.modes, [{ layer: 1, pit: 1 }]);
 });
 
@@ -249,4 +252,28 @@ test("the file of a map has the version that shows", () => {
   const plain = "/lol/latest/cdragon/models/maps/map11/base_srx.glb";
   assert.equal(fileOf(1, 1, true), plain);
   assert.equal(fileOf(2, 4, false), `${plain}?layer=infernal&pit=tunnel&figures=none`);
+});
+
+test("a level that is stored fainter than it is gets as strong as its most solid spot", () => {
+  // two blocks for a computer: the strongest and the weakest alpha come first
+  const computer = new Uint8Array(32);
+  computer.set([100, 50, 7], 0);
+  computer.set([40, 40, 9], 16);
+  assert.equal(strengthenAlpha(computer, "bc"), 2.55);
+  assert.deepEqual([...computer.subarray(0, 3)], [255, 127, 7]);
+  assert.deepEqual([...computer.subarray(16, 19)], [102, 102, 9]);
+  // what is solid stays as it is
+  assert.equal(strengthenAlpha(computer, "bc"), 1);
+
+  // for a phone: the middle, and how wide the steps are
+  const phone = new Uint8Array(32);
+  phone.set([85, (0 << 4) | 11], 0);
+  phone.set([40, (2 << 4) | 11], 16);
+  assert.equal(strengthenAlpha(phone, "etc"), 3);
+  assert.deepEqual([...phone.subarray(0, 2)], [255, 11]);
+  assert.deepEqual([...phone.subarray(16, 18)], [120, (6 << 4) | 11]);
+
+  const faint = Uint8Array.from({ length: 16 }, () => 50);
+  assert.equal(strengthenAlpha(faint, "bc", 2), 2);
+  assert.equal(faint[0], 100);
 });

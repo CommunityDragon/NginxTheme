@@ -87,7 +87,7 @@ export function readTree(buffer: ArrayBuffer): TreeFile {
     const { painted, tops, worn, areLit } = readPainted(
       view,
       about as Description & PaintedDescription,
-      { ...tables, counts, rowBytes: ROW_BYTES },
+      { ...tables, counts, rowBytes: ROW_BYTES, looks: pieces.looks },
     );
     Object.assign(tree, { painted, tops });
     Object.assign(tree.pictures, worn);

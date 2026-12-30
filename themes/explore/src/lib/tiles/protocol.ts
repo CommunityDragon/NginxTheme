@@ -159,6 +159,8 @@ export const Wear = {
 export interface Painted {
   /** 16 for each vertex, or more where a picture has its light */
   vertexBytes: number;
+  /** what one sees through is drawn twice (painted-renderer.ts): how many times that makes for a triangle, 1 to 2 */
+  timesDrawn: number;
   /** a light picture counts so many times, and where its alpha is the sun shines from this direction. The sun and
    *  the way a triangle faces are both in the space of the game, whose x goes the other way */
   light: { scale: number; sun: number[]; direction: number[] };

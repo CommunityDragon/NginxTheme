@@ -38,13 +38,8 @@ export interface LoadedMap extends Things {
 /** the maps of a patch that have tiles; none for a patch without */
 export async function tilesIn(root: string) {
   const response = await fetch(`${root}cdragon/tiles.json`).catch(() => undefined);
-  const { models = [] } = response?.ok ? ((await response.json()) as { models?: Tiled[] }) : {};
-  return new Set(models.map(({ key }) => key));
-}
-
-/** a map with tiles, in the list of them */
-interface Tiled {
-  key: string;
+  const list: { maps?: object } = response?.ok ? await response.json().catch(() => ({})) : {};
+  return new Set(Object.keys(list.maps ?? {}));
 }
 
 const thingsIn = (bin: Record<string, unknown>): Things => ({

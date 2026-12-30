@@ -1,7 +1,7 @@
 // What the tree of a painted map (format 2) says besides that of any other: how its pictures are worn, its light, and
 // in which states of the map each tree shows.
 import type { Painted, PictureTable, Top } from "../../lib/tiles/protocol.ts";
-import { LIT_VERTEX_BYTES, VERTEX_BYTES } from "../../lib/tiles/protocol.ts";
+import { LIT_VERTEX_BYTES, LOOKS, VERTEX_BYTES } from "../../lib/tiles/protocol.ts";
 
 /** where a row of the pictures has how it is worn */
 const PICTURE = { wear: 52, color: 54 };
@@ -24,7 +24,12 @@ interface Tables {
   counts: { pieces: number; pictures: number };
 }
 
-export function readPainted(view: DataView, about: PaintedDescription, tables: Tables) {
+/** `looks` are the triangles of each look, three for each piece */
+export function readPainted(
+  view: DataView,
+  about: PaintedDescription,
+  { looks, ...tables }: Tables & { looks: Uint16Array },
+) {
   const { counts, rowBytes } = tables;
   const areLit = Uint8Array.from(
     { length: counts.pieces },
@@ -38,9 +43,16 @@ export function readPainted(view: DataView, about: PaintedDescription, tables: T
     view.getUint16(rowOf(picture) + PICTURE.color, true),
   );
 
+  const counted = [0, 0, 0];
+  looks.forEach((count, i) => {
+    counted[i % LOOKS.length] += count;
+  });
+  const [solid, cut, clear] = counted;
+
   const { trees, light, colors: rows, centres, ...rest } = about;
   const painted: Painted = {
     vertexBytes: areLit.includes(1) ? LIT_VERTEX_BYTES : VERTEX_BYTES,
+    timesDrawn: 1 + clear / Math.max(1, solid + cut + clear),
     light,
     colors: Float32Array.from(rows.flat()),
     centres: Float32Array.from(centres.flat()),

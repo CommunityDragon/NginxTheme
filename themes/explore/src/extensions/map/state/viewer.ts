@@ -43,10 +43,14 @@ export function createMapViewer(ext: PageExt) {
   const map = signal<MapFacts | undefined>(undefined);
   const layers = signal<Layers>({ layer: 1, pit: 1 });
   const list = signal<MapList | undefined>(undefined);
+  /** a machine without room or time for more than the map itself */
+  const isWeak = signal(isPhone || guard.level() > 0);
   /** whether what stands on the map shows: turrets, monsters, animals */
-  const hasFigures = signal(!isPhone && !first.isBare);
+  const wantsFigures = signal(!first.isBare);
+  const hasFigures = computed(() => wantsFigures.value && !isWeak.value);
   /** whether its effects play: fires, waterfalls, glows */
-  const hasEffects = signal(!isPhone && !first.isPlain);
+  const wantsEffects = signal(!first.isPlain);
+  const hasEffects = computed(() => wantsEffects.value && !isWeak.value);
   const canDraw = signal(true);
   /** what there is for a machine that cannot hold the map, once that is so */
   const instead = signal<Instead | undefined>(undefined);
@@ -99,6 +103,7 @@ export function createMapViewer(ext: PageExt) {
     },
     onStands() {
       status.value = map.value?.isEmpty ? "empty" : "ready";
+      writeAddress();
       redraw();
     },
     onTrouble(trouble) {
@@ -157,8 +162,8 @@ export function createMapViewer(ext: PageExt) {
         pit: pit === start.pit ? undefined : pit,
       },
       stand: flight?.stand(),
-      isBare: !isPhone && !hasFigures.value,
-      isPlain: !isPhone && !hasEffects.value,
+      isBare: !wantsFigures.value,
+      isPlain: !wantsEffects.value,
     });
     history.replaceState(history.state, "", hash || location.pathname + location.search);
   }
@@ -214,7 +219,10 @@ export function createMapViewer(ext: PageExt) {
     drawnAs.value === "tiled"
       ? createTiledWay(canvas, {
           root,
-          machineFor: (card) => (guard.level() > 0 ? FLOOR : machineFor({ ...card, isPhone })),
+          machineFor(card) {
+            isWeak.value ||= card.isSoftware;
+            return guard.level() > 0 ? FLOOR : machineFor({ ...card, isPhone });
+          },
           isSmooth: !isPhone && guard.level() === 0,
           extras,
           host,
@@ -304,6 +312,7 @@ export function createMapViewer(ext: PageExt) {
     entry,
     canDraw,
     instead,
+    isWeak,
     hasFigures,
     hasEffects,
     isMoved,
@@ -335,13 +344,13 @@ export function createMapViewer(ext: PageExt) {
       redraw();
     },
     toggleFigures() {
-      hasFigures.value = !hasFigures.value;
+      wantsFigures.value = !wantsFigures.value;
       extras.refresh();
       writeAddress();
       redraw();
     },
     toggleEffects() {
-      hasEffects.value = !hasEffects.value;
+      wantsEffects.value = !wantsEffects.value;
       extras.refresh();
       writeAddress();
       redraw();

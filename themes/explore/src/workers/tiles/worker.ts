@@ -8,7 +8,9 @@ import {
   TAIL_SIDE,
   type TilesReply,
   type TilesRequest,
+  type Tree,
 } from "../../lib/tiles/protocol.ts";
+import { strengthenAlpha } from "./alpha.ts";
 import { levelBytes } from "./blocks.ts";
 import { createBuffers, release } from "./buffers.ts";
 import { inflateInto } from "./inflate.ts";
@@ -139,6 +141,15 @@ async function sendTails(open: Opening, size: number, onBytes: (count: number) =
   );
 
   const tailFile = tailFileOf(bytes, tree.pictures);
+  tree.pictures.sides.forEach((_, picture) => {
+    if (isFaint(tree, picture)) {
+      // the smallest ones have no solid spot any more, so they do as those before them
+      tailLevels(tailFile, picture, true).reduce(
+        (most, level) => strengthenAlpha(level, blocks, most),
+        Number.POSITIVE_INFINITY,
+      );
+    }
+  });
   const tails = tailsOf(tailFile, tree.pictures, { blocks, most: layers });
   send(
     { type: "tails", tails },
@@ -146,6 +157,10 @@ async function sendTails(open: Opening, size: number, onBytes: (count: number) =
   );
   return tailFile;
 }
+
+/** whether a picture is blended and has smaller levels that are fainter than they should be (alpha.ts) */
+const isFaint = ({ painted, pictures }: Tree, picture: number) =>
+  painted !== undefined && pictures.hasAlpha[picture] === 1 && pictures.cuts[picture] > 0;
 
 function firstPieces(file: TreeFile): Load {
   const parts = Array.from({ length: file.tree.first }, (_, piece) => piecePart(file, piece));
@@ -266,6 +281,9 @@ function sendPicture(
     const part = packed.subarray(offsets[own] - offsets[0], offsets[own + 1] - offsets[0]);
     const inflated = benchFor(levelBytes(shape.side, hasAlpha));
     inflateInto(part, inflated);
+    if (isFaint(tree, picture)) {
+      strengthenAlpha(inflated, blocks);
+    }
     writeLevel(blocks, inflated, shape, out);
   });
   send({ type: "picture", picture, side, levels }, [room]);

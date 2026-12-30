@@ -154,11 +154,10 @@ export function createTiles<Plan extends AnyPlan, Look>(
       return effort;
     }
     const share = (step - 1) / (STEPS - 1);
+    const atRest = machine.atRest / (map?.timesDrawn ?? 1);
     return {
       density: machine.limits.most.density,
-      triangles: Math.round(
-        effort.triangles * Math.max(1, machine.atRest / effort.triangles) ** share,
-      ),
+      triangles: Math.round(effort.triangles * Math.max(1, atRest / effort.triangles) ** share),
     };
   }
 
@@ -287,19 +286,21 @@ function createMap<Plan extends AnyPlan, Look>(
 ) {
   const { tops, boxes, errors, children, vertices, triangles, first, pictures } = tree;
   const { vertexBytes } = tree.painted ?? { vertexBytes: VERTEX_BYTES };
-  // the memory stays the same: larger vertices have fewer pages
-  const allPages = Math.floor((machine.pages * VERTEX_BYTES) / vertexBytes);
-  const most = Math.max(machine.atRest, machine.limits.most.triangles);
+  /** the pages that each piece takes */
+  const pagesOf = Array.from(vertices, (count, piece) => pagesFor(count, triangles[piece]));
+  // the memory stays the same: larger vertices have fewer pages. A small map takes what it has and no more
+  const mostPages = Math.floor((machine.pages * VERTEX_BYTES) / vertexBytes);
+  const allPages = Math.min(mostPages, sumOf(pagesOf));
+  const atRest = machine.atRest / (tree.painted?.timesDrawn ?? 1);
+  const most = Math.max(atRest, machine.limits.most.triangles) * SPARE;
   const { layers, isUnpacked } = renderer;
   const { pictureBytes: bytes, shares } = machine;
   const stacks = stacksFor(pictures, { bytes, shares, layers, isUnpacked });
-  const room = { pages: allPages, triangles: Math.ceil(most * SPARE), stacks };
+  const room = { pages: allPages, triangles: Math.ceil(Math.min(most, sumOf(triangles))), stacks };
   renderer.open(room, pictures, tree);
 
   const parents = parentsOf(children);
-  const stay = vertices
-    .subarray(0, first)
-    .reduce((sum, count, piece) => sum + pagesFor(count, triangles[piece]), 0);
+  const stay = sumOf(pagesOf.slice(0, first));
   const chooser = createChooser(tree);
   const sight = createSight(boxes);
   const hidden = createHidden(tree);
@@ -445,6 +446,7 @@ function createMap<Plan extends AnyPlan, Look>(
     get plan() {
       return plan;
     },
+    timesDrawn: tree.painted?.timesDrawn ?? 1,
     addTails(tails: Tail[]) {
       renderer.addTails(tails);
       places = createPlaces(pictures, stacks, tails);
@@ -489,7 +491,7 @@ function createMap<Plan extends AnyPlan, Look>(
       last = { triangles, height, hasDistant, isMoving, time: now, state };
       settle();
       sight.aim({ shot, height, slack: Math.max(SLACK.least, shot.distance * SLACK.share) });
-      const pages = Math.floor((allPages - stay) * (isMoving ? MOVING : 1));
+      const pages = Math.floor((mostPages - stay) * (isMoving ? MOVING : 1));
       choose(scene, { triangles, pages, pixels: PIXELS });
       measurePictures(ground);
       plan.make(near, places.textures, sight.eye());
@@ -519,6 +521,9 @@ function topsOf({ tops, children }: Pick<Tree, "tops" | "children">) {
   });
   return own;
 }
+
+const sumOf = (numbers: ArrayLike<number>) =>
+  Array.from(numbers).reduce((sum, one) => sum + one, 0);
 
 function parentsOf(children: Uint32Array) {
   const parents = new Uint32Array(children.length);

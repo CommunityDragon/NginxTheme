@@ -119,7 +119,8 @@ export async function startChrome({ chrome, cores, isSoftware }: Options) {
     },
     async stop() {
       const gone = new Promise((resolve) => child.once("exit", resolve));
-      await ask("Browser.close").catch(() => child.kill());
+      // it may be gone before it answers
+      ask("Browser.close").catch(() => child.kill());
       await gone;
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     },

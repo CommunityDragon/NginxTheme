@@ -73,30 +73,15 @@ export function createTiledWay(canvas: HTMLCanvasElement, options: Options): Way
     onStands() {
       isStanding = true;
       host.onStands();
-      fetchThings();
+      // what is on the map comes after the map
+      const downloads = startDownloads(stopped, () => undefined);
+      extras.open(downloads, () => loadThings(root, id, downloads));
     },
     onProgress: host.onProgress,
     onFailed: (isMissing) => host.onTrouble(isMissing ? "untiled" : "failed"),
     onWalk: () => undefined,
     redraw: host.redraw,
   });
-
-  /** what is on the map comes after the map */
-  function fetchThings() {
-    const downloads = startDownloads(stopped, () => undefined);
-    loadThings(root, id, downloads).then(
-      (things) => {
-        if (!downloads.signal.aborted) {
-          extras.open(things, downloads);
-        }
-      },
-      (error) => {
-        if (!downloads.signal.aborted) {
-          console.error(error);
-        }
-      },
-    );
-  }
 
   // the canvas is black until something is drawn on it
   const density = Math.min(1, devicePixelRatio || 1);

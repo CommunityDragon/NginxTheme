@@ -29,10 +29,17 @@ export interface Moment {
 
 export type Extras = ReturnType<typeof createExtras>;
 
+/** the map that is open: how to fetch more of it, and what is on it, once somebody wanted that */
+interface Open {
+  downloads: Downloads;
+  load(): Promise<Things>;
+  loading?: Promise<void>;
+  things?: Things;
+}
+
 /** `wanted` says what the visitor wants to see now, and `onNews` runs when something of it arrived */
 export function createExtras(root: string, wanted: () => Wanted, onNews: () => void) {
-  /** the map that is open: what is on it, and how to fetch more of that */
-  let open: { things: Things; downloads: Downloads } | undefined;
+  let open: Open | undefined;
   let gl: WebGL2RenderingContext | undefined;
   let crowd: ReturnType<typeof createCrowd> | undefined;
   let groups: Group[] = [];
@@ -44,9 +51,9 @@ export function createExtras(root: string, wanted: () => Wanted, onNews: () => v
   let hasNews = false;
 
   const stands = () =>
-    open ? whoStands(open.things.rules, wanted().layers) : () => false as boolean;
+    open?.things ? whoStands(open.things.rules, wanted().layers) : () => false as boolean;
 
-  function fetchFigures({ things, downloads }: NonNullable<typeof open>) {
+  function fetchFigures(things: Things, downloads: Downloads) {
     gathered = loadFigures(
       root,
       things.placements,
@@ -65,7 +72,7 @@ export function createExtras(root: string, wanted: () => Wanted, onNews: () => v
   }
 
   /** makes the effects ready: they fetch what they are made of when they come into view */
-  function fetchEffects({ things: { effects }, downloads }: NonNullable<typeof open>) {
+  function fetchEffects({ effects }: Things, downloads: Downloads) {
     hasAskedStage = true;
     if (effects.placed.length === 0) {
       return;
@@ -87,15 +94,40 @@ export function createExtras(root: string, wanted: () => Wanted, onNews: () => v
     onNews();
   }
 
-  /** fetches what the visitor wants and does not have yet */
+  /** fetches what the visitor wants and does not have yet. What is on a map is a long list, which nobody loads for
+   *  nothing */
   function fetchWanted() {
     const { hasFigures, hasEffects } = wanted();
-    if (open && hasFigures && !gathered) {
-      fetchFigures(open);
+    if (!open || !(hasFigures || hasEffects)) {
+      return;
     }
-    if (open && hasEffects && !hasAskedStage) {
-      fetchEffects(open);
+    const { things, downloads } = open;
+    if (!things) {
+      listThings(open);
+      return;
     }
+    if (hasFigures && !gathered) {
+      fetchFigures(things, downloads);
+    }
+    if (hasEffects && !hasAskedStage) {
+      fetchEffects(things, downloads);
+    }
+  }
+
+  function listThings(one: Open) {
+    one.loading ??= one.load().then(
+      (things) => {
+        one.things = things;
+        if (one === open) {
+          fetchWanted();
+        }
+      },
+      (error) => {
+        if (!one.downloads.signal.aborted) {
+          console.error(error);
+        }
+      },
+    );
   }
 
   function clear() {
@@ -108,10 +140,10 @@ export function createExtras(root: string, wanted: () => Wanted, onNews: () => v
   }
 
   return {
-    /** what is on a map is known */
-    open(things: Things, downloads: Downloads) {
+    /** a map is there, and `load` fetches the list of what is on it */
+    open(downloads: Downloads, load: () => Promise<Things>) {
       clear();
-      open = { things, downloads };
+      open = { downloads, load };
       fetchWanted();
     },
     /** the visitor wants more or less than before */
@@ -154,6 +186,7 @@ export function createExtras(root: string, wanted: () => Wanted, onNews: () => v
     ease: () => wanted().hasEffects && stage?.ease() === true,
     /** the figures that show now, once they are there */
     async standing() {
+      await open?.loading;
       await gathered;
       const isThere = stands();
       return wanted().hasFigures

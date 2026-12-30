@@ -81,7 +81,7 @@ export function createWholeWay(canvas: HTMLCanvasElement, options: Options): Way
     const isEmpty = !loaded.pieces.some(({ material }) => material.picture);
     host.onMap({ id, choices: loaded.choices, ground: loaded.ground, isEmpty });
     host.onStands();
-    extras.open(loaded, downloads);
+    extras.open(downloads, () => Promise.resolve(loaded));
 
     pictured = loadPictures(
       root,

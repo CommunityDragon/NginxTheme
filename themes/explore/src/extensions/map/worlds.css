@@ -147,14 +147,6 @@
   padding-inline: 10px;
   contain-intrinsic-size: auto 36px;
 }
-.map-list__row:active {
-  opacity: 0.65;
-}
-/* a link that has no place to go to yet */
-.map-view .view-frame__tools [aria-disabled="true"] {
-  opacity: 0.5;
-  pointer-events: none;
-}
 @media (max-width: 860px) {
   .map-side {
     height: 360px;

@@ -71,10 +71,14 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
       <StageBar
         t={t}
         hint={t(isTouched ? "hintTouch" : "hint")}
-        switches={[
-          { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
-          { text: "effects", isOn: viewer.hasEffects, onToggle: viewer.toggleEffects },
-        ]}
+        switches={
+          viewer.isWeak.value
+            ? []
+            : [
+                { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
+                { text: "effects", isOn: viewer.hasEffects, onToggle: viewer.toggleEffects },
+              ]
+        }
         isIdle={viewer.status.value !== "ready"}
         reset={{ text: t("reset"), isOff: !viewer.isMoved.value, run: viewer.reset }}
         zoomBy={viewer.zoomBy}
