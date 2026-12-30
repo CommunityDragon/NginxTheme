@@ -4,9 +4,8 @@ import { test } from "node:test";
 import { smallPatch } from "./fixture.ts";
 
 const { prepare, skinsIn, skinWith } = await import("../../src/extensions/skins/state/library.ts");
-const { filtersIn, hasGems, hasKind, hasModels, oldestList, placeOf, yearOf } = await import(
-  "../../src/extensions/skins/state/patches.ts"
-);
+const { filtersIn, hasGems, hasKind, hasModels, modelFile, oldestList, placeOf, yearOf } =
+  await import("../../src/extensions/skins/state/patches.ts");
 
 /** the words as their keys, with what they are filled with */
 const say = (key: string, values?: Record<string, unknown>) =>
@@ -76,8 +75,10 @@ test("a patch does not have what came later", () => {
   assert.equal(oldestList("skins"), "7.1");
   assert.equal(hasGems("lol/7.8"), false);
   assert.equal(hasGems("lol/latest"), true);
-  assert.equal(hasModels("lol/10.25"), false);
-  assert.equal(hasModels("lol/11.1"), true);
+  assert.equal(hasModels("lol/10.11"), false);
+  assert.equal(hasModels("lol/10.12"), true);
+  assert.equal(modelFile("lol/9.6", "103015"), undefined);
+  assert.equal(modelFile("lol/9.7", "103015"), "cdragon/models/103015.glb");
 });
 
 test("a filter is only there when the patch has something for it", () => {

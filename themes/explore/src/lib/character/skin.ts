@@ -56,14 +56,23 @@ export interface Skin {
 /** a character has fewer skins than this, the animals and turrets included */
 const MOST_SKINS = 400;
 
+/** the files a skin's file says it needs: "DATA/Characters/PetDuckbill/Animations/BattleAcademia.bin" */
+const linkedFiles = ({ __linked }: BinJson) =>
+  (Array.isArray(__linked) ? __linked.map(String) : []).map((file) =>
+    file
+      .toLowerCase()
+      .replace(/^data\//, "")
+      .replace(/\.bin$/, ""),
+  );
+
 /** the file with the animations a skin links to: "Characters/Ahri/Animations/Skin0". Some files have the
- *  link's number instead ("{1cc9362b}"): then it is one of the lists of the character whose mesh it is */
-function animationsFile(link: string, mesh: string) {
+ *  link's number instead ("{1cc9362b}"): then it is one of the files the skin needs, or one of the lists of
+ *  the character whose mesh it is */
+function animationsFile(bin: BinJson, link: string, mesh: string) {
   const folder = `characters/${mesh.split("/")[2]}/animations`;
+  const ofSkins = Array.from({ length: MOST_SKINS }, (_, skin) => `${folder}/skin${skin}`);
   const path = link.startsWith("{")
-    ? Array.from({ length: MOST_SKINS }, (_, skin) => `${folder}/skin${skin}`).find(
-        (candidate) => nameHash(candidate) === nameHash(link),
-      )
+    ? [...linkedFiles(bin), ...ofSkins].find((candidate) => nameHash(candidate) === nameHash(link))
     : link.toLowerCase();
   return path ? `data/${path}.bin.json` : "";
 }
@@ -93,6 +102,7 @@ export function readSkin(
   return {
     models: nameModels([own, ...forms]),
     animations: animationsFile(
+      bin,
       textField(field(main, "skinAnimationProperties"), "animationGraphData"),
       own.mesh,
     ),
@@ -136,6 +146,20 @@ function readModel(mesh: unknown, materialAt: (link: string) => Material | undef
     hidden: new Set(partNames(textField(mesh, "initialSubmeshToHide"))),
     scale: numberField(mesh, "skinScale", 1),
     order: partNames(textField(mesh, "submeshRenderOrder")),
+  };
+}
+
+/** the model with whole paths: old patches say "SRU_Baron.skn" for a file in the skin's own folder */
+export function withWholePaths(model: SkinModel, character: string, skin: number): SkinModel {
+  const own = skin === 0 ? "base" : `skin${String(skin).padStart(2, "0")}`;
+  const whole = (path: string) =>
+    path === "" || path.includes("/") ? path : `data/characters/${character}/skins/${own}/${path}`;
+  return {
+    ...model,
+    mesh: whole(model.mesh),
+    skeleton: whole(model.skeleton),
+    texture: whole(model.texture),
+    textures: new Map([...model.textures].map(([part, path]) => [part, whole(path)])),
   };
 }
 
