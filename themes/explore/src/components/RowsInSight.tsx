@@ -2,6 +2,7 @@
 // smoothly as twenty. Every row is as high as the others, so the whole has its height from the start.
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { watchSight } from "../lib/watch-sight";
 
 /** RowsInSight's props */
 export interface RowsInSightProps<T> {
@@ -60,22 +61,7 @@ export function RowsInSight<T>(props: RowsInSightProps<T>) {
       );
     };
     look();
-
-    const resizes = new ResizeObserver(look);
-    if (box.current) {
-      resizes.observe(box.current);
-    }
-    const options = { capture: true, passive: true };
-    window.addEventListener("scroll", look, options);
-    window.addEventListener("resize", look);
-    // what slid in has its place now
-    window.addEventListener("animationend", look, options);
-    return () => {
-      resizes.disconnect();
-      window.removeEventListener("scroll", look, options);
-      window.removeEventListener("resize", look);
-      window.removeEventListener("animationend", look, options);
-    };
+    return box.current ? watchSight(box.current, look) : undefined;
   }, [things]);
 
   const pickedRow = Math.floor(picked / columns);
