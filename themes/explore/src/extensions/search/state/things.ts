@@ -120,21 +120,22 @@ export function withFaces(things: Thing[]): Thing[] {
   );
 }
 
-/** VALORANT's names say an ability's key only in its id, and a skin line that came back is there once for each
- *  time: the first one leads to the others */
+/** VALORANT's names say an ability's key only in its id, and a skin line or a bundle that came back is there once for
+ *  each time: the first one leads to the others */
 export function readyForSearch(things: Thing[]): Thing[] {
-  const lines = new Set<string>();
+  const known = new Set<string>();
   return things.flatMap((thing) => {
     const { kind, key, name } = thing;
     if (kind === "ability") {
       const [, slot] = key.split("/");
       return [{ ...thing, slot: slot === "passive" ? "P" : slot }];
     }
-    if (kind !== "theme") {
+    if (kind !== "theme" && kind !== "bundle") {
       return [thing];
     }
-    const isKnown = lines.has(name);
-    lines.add(name);
+    const said = `${kind} ${name}`;
+    const isKnown = known.has(said);
+    known.add(said);
     return isKnown ? [] : [thing];
   });
 }
@@ -194,9 +195,13 @@ const KINDS = [
   "line",
   "move",
   "skin",
+  "bundle",
   "fuse",
   "stage",
   "finisher",
+  "pass",
+  "event",
+  "season",
   "card",
   "trait",
   "relic",
