@@ -10,7 +10,7 @@ import { fullPicture, pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Encounter } from "../state/files";
 import { pickedFrom, thingOf } from "../state/library";
-import { langOf } from "../state/names";
+import { kindText, langOf } from "../state/names";
 import { hasRoundPicture } from "../state/pictures";
 import { encountersOf } from "../state/relations";
 import { GiftRows } from "./GiftRows";
@@ -83,7 +83,7 @@ export const AdventurePage: FunctionComponent<AdventurePageProps> = (props) => {
           <div class="numbers-card foe-list">
             {encounters.map(({ type, foes }) => (
               <div key={type}>
-                <h4>{t(`encounter_${type}`)}</h4>
+                <h4>{kindText(t, state, "encounter", type)}</h4>
                 {foes.map((same) => (
                   <Foe key={same[0].id} t={t} state={state} same={same} />
                 ))}

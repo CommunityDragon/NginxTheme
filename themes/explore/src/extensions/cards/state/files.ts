@@ -17,7 +17,7 @@ interface Named {
 }
 
 export interface Card extends Named, Described {
-  /** "unit", "spell", "ability", "landmark", "equipment", "trap" */
+  /** "unit", "spell": the words of the game name all of them */
   type: string | null;
   rarity: string | null;
   isChampion: boolean;
@@ -60,9 +60,9 @@ export interface CardSet extends Named {
   icon: string | null;
 }
 
-/** a name of the game for a type, a rarity, a tribe … */
+/** a name of the game for one of "types", "rarities", "subtypes", "formats", "playStyles" and "difficulties" */
 export interface Word extends Named {
-  kind: "types" | "rarities" | "subtypes" | "formats" | "playStyles" | "difficulties";
+  kind: string;
 }
 
 /** an item, on a card when it says which */
@@ -79,7 +79,8 @@ interface Given extends Described {
 }
 
 export interface Price {
-  currency: "championFragment" | "gemstone" | "starCrystal" | "novaCrystal";
+  /** "championFragment" */
+  currency: string;
   region: string | null;
   amount: number;
 }
@@ -148,7 +149,8 @@ export interface Item extends Gift {
 
 export interface Adventure extends Named {
   description: string;
-  kind: "adventure" | "monthly" | "arcane";
+  /** "adventure", "monthly", "arcane" */
+  kind: string;
   stars: number | null;
   region: string | null;
   /** a card */

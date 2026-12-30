@@ -2,16 +2,26 @@
 import type { Translate } from "../../../lib/dict.ts";
 import { readable } from "../../../lib/runeterra.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
-import type { Word } from "./files.ts";
+import { ownText, spelledOut, wordIn } from "../../../lib/words.ts";
 import { type Library, pickedFrom } from "./library.ts";
 
 const languageOf = (library: Library) => library.lang.value ?? window.CD.lang;
 
-/** the game's name for a rarity, a type and the like; its id when it has none */
-export function wordFor(library: Library, kind: Word["kind"], id: string) {
-  const word = library.lists.words.value.find((one) => one.kind === kind && one.id === id);
-  return readable(word?.name || id, languageOf(library));
-}
+/** the game's name for a rarity, a type and the like; the makers' word when it has none */
+export const wordFor = (library: Library, kind: string, id: string) =>
+  readable(
+    wordIn(library.lists.words.value, kind, id)?.name || spelledOut(id),
+    languageOf(library),
+  );
+
+/** what the game's files have no names for so far: where a power is from, a kind of encounter, of adventure or of
+ *  price. The page knows those that there are */
+export const kindText = (
+  t: Translate,
+  library: Library,
+  kind: "source" | "encounter" | "adventure" | "price",
+  id: string,
+) => ownText(t, `${kind}_${id}`) ?? wordFor(library, kind, id);
 
 /** the words for how rare something is that the game's files leave out: of legendary boards, and of powers */
 const MISSING_RARITIES: Record<string, string> = {

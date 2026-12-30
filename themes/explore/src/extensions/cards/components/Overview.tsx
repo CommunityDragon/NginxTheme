@@ -7,9 +7,11 @@ import { PageLink } from "../../../components/PageLink";
 import { RowsInSight } from "../../../components/RowsInSight";
 import { TEXT_ROW_HEIGHT, TEXT_ROW_WIDTH, TextRow } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
+import { ownText } from "../../../lib/words";
 import type { Kind } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Card, Champion, Item, Power, Relic, Thing } from "../state/files";
+import { kindText } from "../state/names";
 import { adventureTile, cardTile, championTile, giftRow } from "./things";
 
 /** Overview's props */
@@ -49,7 +51,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
   return groups.map(({ id, things }) => (
     <section key={id} class="numbers-group">
       <h3>
-        {t(id)}
+        {headingOf(t, state, kind, id)}
         <span class="num">{things.length.toLocaleString(window.CD.lang)}</span>
       </h3>
       <Rows t={t} state={state} kind={kind} things={things} />
@@ -59,6 +61,12 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
 
 if (import.meta.env.MODE === "development") {
   Overview.displayName = "Overview";
+}
+
+/** the powers are under where they are from, the adventures under their kind */
+function headingOf(t: Translate, state: CardsState, kind: Kind, id: string) {
+  const word = id.replace("source_", "");
+  return ownText(t, id) ?? kindText(t, state, kind === "powers" ? "source" : "adventure", word);
 }
 
 /** Rows' props */

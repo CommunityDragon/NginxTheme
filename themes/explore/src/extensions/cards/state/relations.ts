@@ -1,6 +1,7 @@
 // Which things belong together: the cards a card comes from, the champions a power or an item belongs to,
 // and the adventures and foes that have a power.
 import { lookupKey } from "../../../lib/file-library.ts";
+import { inOrder } from "../../../lib/words.ts";
 import type { Adventure, Card, Champion, Encounter } from "./files.ts";
 import { type Library, pickedFrom, thingOf } from "./library.ts";
 
@@ -83,7 +84,7 @@ export function foesWith(library: Library, power: string): Encounter[] {
   return [...new Map(foes.map((foe) => [`${foe.name}/${foe.card}`, foe])).values()];
 }
 
-/** where encounters stand on the page of an adventure */
+/** where encounters stand on the page of an adventure; a type that came later is after them */
 const ENCOUNTER_TYPES = [
   "enemy",
   "strongEnemy",
@@ -108,8 +109,9 @@ export function encountersOf(library: Library, adventure: string) {
     const key = `${encounter.type}/${encounter.name}/${encounter.card}`;
     byFoe.set(key, [...(byFoe.get(key) ?? []), encounter]);
   }
-  return ENCOUNTER_TYPES.map((type) => ({
+  const types = own.flatMap(({ type }) => (type ? [type] : []));
+  return inOrder(ENCOUNTER_TYPES, types).map((type) => ({
     type,
     foes: [...byFoe.values()].filter(([foe]) => foe.type === type),
-  })).filter(({ foes }) => foes.length > 0);
+  }));
 }
