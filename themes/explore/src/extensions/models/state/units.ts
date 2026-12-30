@@ -51,13 +51,17 @@ const LIST_OF: Record<string, string> = {
   arena: "arenas",
 };
 
+/** a kind that came later stands with the monsters, under its own name */
+const MONSTERS = "monsters";
+const listOf = ({ kind }: ListedModel) => LIST_OF[kind] ?? MONSTERS;
+
 const foldersOf = ({ package: place }: ListedModel) => place.split("/").filter(Boolean);
 const lastOf = (model: ListedModel) => foldersOf(model).at(-1) ?? "";
 
 /** what the models of a unit have in common */
 function unitOf(model: ListedModel) {
   const folders = foldersOf(model);
-  switch (LIST_OF[model.kind]) {
+  switch (listOf(model)) {
     case "champions":
       return folders.slice(0, 3).join("/");
     case "monsters":
@@ -108,11 +112,11 @@ function describe(
 ): Unit {
   const [model] = models;
   const champion = champions.get(model.champion);
-  const list = LIST_OF[model.kind];
+  const list = listOf(model);
   const unit = {
     id: model.key,
     list,
-    group: list,
+    group: LIST_OF[model.kind] ?? model.kind,
     about: "",
     cost: undefined,
     picture: "",
@@ -131,8 +135,10 @@ function describe(
     };
     return { ...unit, name: wordsIn(folder), ...own };
   }
-  if (list === "monsters") {
-    return { ...unit, name: monsterName(model), picture: names.pictureOf(monsterPicture(model)) };
+  if (list === MONSTERS) {
+    // only the monsters' pictures have names that can be told
+    const picture = LIST_OF[model.kind] ? names.pictureOf(monsterPicture(model)) : "";
+    return { ...unit, name: monsterName(model), picture };
   }
 
   if (list === "legends") {

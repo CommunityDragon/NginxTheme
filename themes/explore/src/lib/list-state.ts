@@ -52,7 +52,7 @@ type Named<Lists> = { [K in keyof Lists]: { id: string; name: string }[] };
 
 /** what a view's lists are made of; `Kind` is a kind of files, or a list of several */
 export interface ListStateOptions<Lists extends Named<Lists>, Kind extends string, Filters, Group> {
-  library: FileLibrary<Lists>;
+  library: Omit<FileLibrary<Lists>, "words">;
   address: ListAddress<Kind, Filters>;
   /** what the address calls one thing of a kind */
   parameters: Record<keyof Lists & string, string>;

@@ -6,6 +6,7 @@ import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import { agentsLocale, agentsPageUrl, hasAgents } from "../../../lib/valorant.ts";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures.ts";
+import { spelledOut } from "../../../lib/words.ts";
 import { clipListOf, clipOf, labelsOf } from "./clips.ts";
 import type { Colour, Form, ListedModel, Unit } from "./files.ts";
 import type { Contents, Game, Heading, Names, TileLook, UnitLink } from "./games.ts";
@@ -109,7 +110,18 @@ function openNames(version: string, ended: AbortSignal): Names {
   };
 }
 
-const ROLES = ["duelist", "initiator", "controller", "sentinel"].map((role) => `role_${role}`);
+const ROLES = ["duelist", "initiator", "controller", "sentinel"];
+
+/** the headings of the agents: a role that came later has the game's name, after the others */
+function rolesOf({ agents, langOf }: ValorantNames): Heading[] {
+  const later = new Map(
+    agents.flatMap(({ role }) => (ROLES.includes(role.id) ? [] : [[role.id, role.name]])),
+  );
+  return [
+    ...ROLES.map((id) => ({ id: `role_${id}` })),
+    ...[...later].map(([id, name]) => ({ id: `role_${id}`, name, lang: langOf(name) })),
+  ];
+}
 
 /** every thing that a model could be made of, and the headings: a gun has the game's name */
 export function contentsOf(models: ListedModel[], names: ValorantNames): Contents {
@@ -125,10 +137,15 @@ export function contentsOf(models: ListedModel[], names: ValorantNames): Content
   const others = models.flatMap(({ weapon = "" }) =>
     weapon && !known.has(weapon) ? [weapon] : [],
   );
-  const guns = [...names.weapons, ...[...new Set(others)].map((id) => ({ id, name: id }))];
+  const guns = [
+    ...names.weapons,
+    ...[...new Set(others)].map((id) => ({ id, name: spelledOut(id) })),
+  ];
   const headings: Heading[] = [
     ...guns.map(({ id, name }) => ({ id, name, lang: langOf(name) })),
-    ...["buddies", ...ROLES, "agents"].map((id) => ({ id })),
+    { id: "buddies" },
+    ...rolesOf(names),
+    { id: "agents" },
   ];
   return { units: [...units.values()].map(describe), headings };
 }
@@ -179,7 +196,7 @@ function describerOf(names: ValorantNames) {
     return {
       ...describe(skin, skin?.picture),
       list: model.kind === "melee" ? "melee" : "weapons",
-      group: model.weapon ?? "",
+      group: model.weapon ?? model.kind,
       place: skin?.isStandard ? 0 : 1,
       forms: models.map((level) => ({
         model: level,

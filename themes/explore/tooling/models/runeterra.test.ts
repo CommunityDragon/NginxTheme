@@ -1,10 +1,9 @@
 // Runeterra's guardians and boards as units: their names, order and animations, and which of them have a link.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import "../list-library.ts";
 import type { ListedModel, Unit } from "../../src/extensions/models/state/files.ts";
 import type { Collectible, RuneterraNames } from "../../src/extensions/models/state/runeterra.ts";
-import type { Translate } from "../../src/lib/dict.ts";
+import { known } from "../list-library.ts";
 
 const { contentsOf, runeterraGame } = await import(
   "../../src/extensions/models/state/runeterra.ts"
@@ -122,16 +121,20 @@ test("a list starts with the newest, and what nobody can get is under the last h
 
 /** the labels of a guardian's animations, in order, and the one it starts with */
 function clipsOf(animations: [name: string, role: string][]) {
-  const t = ((key: string) => key) as Translate;
   const guardian = model("guardian_chip", {
     animations: animations.map(([name, role]) => ({ name, role, seconds: 1 })),
   });
-  const { clips, idle } = runeterraGame.clipsOf(guardian, unitOf("guardian_chip"), t);
+  const { clips, idle } = runeterraGame.clipsOf(
+    guardian,
+    unitOf("guardian_chip"),
+    known("clip_dance"),
+  );
   return { labels: clips.map(({ label }) => label), start: idle?.name };
 }
 
 test("the animations are named after what the game plays them for", () => {
   const { labels, start } = clipsOf([
+    ["Dance Max", "dance"],
     ["Alarm Max", "lose"],
     ["Celebration Max", "win"],
     ["Default TransitionTo Interact", "transition"],
@@ -145,15 +148,16 @@ test("the animations are named after what the game plays them for", () => {
   ]);
   assert.equal(start, "Store Idle");
   assert.deepEqual(labels, [
-    "clip_idle",
-    "clip_win",
-    "clip_lose",
-    "clip_payoff (1)",
-    "clip_payoff (2)",
-    "clip_board_idle (Happy)",
-    "clip_board_idle (Neutral)",
-    "clip_transition (Default to interact)",
-    "clip_transition (Interact to default)",
+    "text: clip_idle",
+    "text: clip_win",
+    "text: clip_lose",
+    "text: clip_payoff (1)",
+    "text: clip_payoff (2)",
+    "text: clip_board_idle (Happy)",
+    "text: clip_board_idle (Neutral)",
+    "text: clip_transition (Default to interact)",
+    "text: clip_transition (Interact to default)",
+    "Dance",
   ]);
 });
 
