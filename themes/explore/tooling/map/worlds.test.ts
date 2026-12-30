@@ -253,6 +253,15 @@ test("one comes down where the most is to be seen, and not in a corner", () => {
   // who says where to look looks there, and without floors one stands on the callout
   near(landAt([0, 2, 0], floors, 1).turn, 1);
   assert.deepEqual(landAt([4, 2, 5], undefined).place, [4, 2 + EYES, 5]);
+  // a place inside a crate, or under the sand: up to what is above it
+  const sand: Floors = {
+    ...floors,
+    closest: () => 5,
+    view: ([, y], _, most) => (y > 5 ? most : 1),
+  };
+  assert.deepEqual(landAt([0, 2, 0], sand).place, [0, 5 + EYES, 0]);
+  // and where there is nothing to see anywhere one is at the callout all the same
+  assert.deepEqual(landAt([0, 2, 0], { ...floors, view: () => 1 }).place, [0, 2 + EYES, 0]);
 });
 
 test("a callout on the roof over its place leads to the ground, and nobody starts on a pillar", () => {
