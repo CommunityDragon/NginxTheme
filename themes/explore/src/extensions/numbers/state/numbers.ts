@@ -211,7 +211,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   async function loadPicked(stopped: AbortSignal) {
     const { kind, key } = picks.value;
     if (kind !== "champions" && key !== "") {
-      await Promise.all([kind, ...restOf(kind, key)].map(want));
+      const rest = restOf(kind, key);
+      await Promise.all((rest.length > 0 ? rest : [kind]).map(want));
       return thing.value !== undefined;
     }
     if (key === "") {
@@ -274,8 +275,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   // a champion is worked out with everything about the build's items
   effect(() => {
     const { items: ids } = build.value;
-    const wanted = ids.flatMap((id) => ["items" as const, ...restOf("items", String(id))]);
-    Promise.all(wanted.map(want)).catch(() => undefined);
+    const rest = ids.flatMap((id) => restOf("items", String(id)));
+    Promise.all(rest.map(want)).catch(() => undefined);
   });
   // the tab's title says whose numbers these are
   effect(() => {

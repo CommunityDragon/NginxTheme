@@ -1,6 +1,7 @@
 // The lists of a game's things and everything about one of them (src/lib/file-library.ts, src/lib/one-thing.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { LightKind } from "../../src/lib/file-library.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "de", edition: "global" } } });
 
@@ -30,7 +31,7 @@ const whole = { version: "13.1", words, skins: [ares, odin] };
 const light = { ...whole, light: true, skins: whole.skins.map(({ id, name }) => ({ id, name })) };
 
 /** a library of a site that has these files, and what it was asked for */
-function openLibrary(files: Record<string, object>, keysOf?: (skin: Skin) => string[]) {
+function openLibrary(files: Record<string, object>, skins: LightKind<Skin> = { word: "skin" }) {
   const asked: string[] = [];
   globalThis.fetch = async (url) => {
     asked.push(String(url));
@@ -39,7 +40,7 @@ function openLibrary(files: Record<string, object>, keysOf?: (skin: Skin) => str
   };
   const { signal } = new AbortController();
   const library = createFileLibrary<Lists>("val/latest", ["skins", "themes"], "de_de", signal, {
-    light: { skins: { word: "skin", keysOf } },
+    light: { skins },
   });
   return { library, asked };
 }
@@ -107,10 +108,40 @@ test("an answer about another thing is none", async () => {
 test("a thing that the links know by several keys is asked for with each", async () => {
   const levels = [1, 2].map((level) => `${LINKS}/skin/ares_${level}/data?lang=de_de`);
   const files = Object.fromEntries(levels.map((level) => [level, ares]));
-  const { library, asked } = openLibrary({ [LIGHT]: light, ...files }, () => ["ares_1", "ares_2"]);
+  const keysOf = () => ["ares_1", "ares_2"];
+  const { library, asked } = openLibrary({ [LIGHT]: light, ...files }, { word: "skin", keysOf });
   await library.want("skins/ares");
   assert.equal(library.whole("skins", "ares")?.story, ares.story);
   assert.deepEqual(asked, [LIGHT, ...levels]);
+});
+
+test("a page about what the links do not have needs only the whole list", async () => {
+  const { library, asked } = openLibrary({ [LIGHT]: light, [WHOLE]: whole }, {});
+  await Promise.all(["skins/ares", "skins/odin"].map((name) => library.want(name as "skins/ares")));
+  await library.want("skins");
+  assert.equal(library.whole("skins", "odin")?.story, odin.story);
+  assert.deepEqual(asked, [WHOLE]);
+});
+
+test("a light list that comes after the whole one does not take its place", async () => {
+  const { library } = openLibrary({ [LIGHT]: light, [WHOLE]: whole }, {});
+  const answerAtOnce = globalThis.fetch;
+  let sendLight = () => {};
+  const isAsked = new Promise<void>((resolve) => {
+    sendLight = resolve;
+  });
+  globalThis.fetch = async (url) => {
+    if (url === LIGHT) {
+      await isAsked;
+    }
+    return answerAtOnce(url);
+  };
+  const listed = library.want("skins");
+  const opened = library.want("skins/ares");
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  sendLight();
+  await Promise.all([listed, opened]);
+  assert.equal(library.whole("skins", "ares")?.story, ares.story);
 });
 
 test("a language that the version does not have yet is read in English", async () => {

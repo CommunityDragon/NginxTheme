@@ -28,7 +28,8 @@ interface Whole {
   augments: Augment;
 }
 
-const LIGHT = { items: { word: "item" }, augments: { word: "augment" } };
+/** the short links have them as the client does, which is not what the pages show */
+const LIGHT = { items: {}, augments: {} };
 
 /** the lists as signals, empty until they are there */
 export function createLibrary(patch: string, ended: AbortSignal) {

@@ -3,8 +3,8 @@
 //
 // The largest files have a light one beside them, cdragon/light-lists/<kind>/<language>.json, with what a list shows of
 // each thing. A kind that is named in `light` is read from there, and everything about one thing (`whole`) comes from the
-// short links when its page opens. Where a version has no light list, or the links do not answer, it is the file with
-// everything that is read, and `whole` finds the thing in there.
+// short links when its page opens. Where a version has no light list, or the links do not answer or do not have the kind,
+// it is the file with everything that is read, and `whole` finds the thing in there.
 import { batch, computed, type ReadonlySignal, signal } from "@preact/signals";
 import { langAttributeOf } from "./localized.ts";
 import { onceByName } from "./once-each.ts";
@@ -104,8 +104,9 @@ export type Prepare<Lists> = <K extends keyof Lists & string>(
 
 /** a kind whose file is large enough for a light one */
 export interface LightKind<Thing> {
-  /** what the short links call one of its things: "skin" */
-  word: string;
+  /** what the short links call one of its things: "skin". Without it they do not have them as the files do, and a page
+   *  needs the file with everything */
+  word?: string;
   /** what they know a thing by that is several there; its id is enough for all others */
   keysOf?: (thing: Thing) => string[];
 }
@@ -147,6 +148,10 @@ export function createFileLibrary<Lists extends AnyLists<Lists>, Whole = object>
     adders[kind] = async (places) => {
       const { file, locale: found } = await loadFile<Lists[K]>(places, ended);
       const others = [...inPart.peek()].filter((one) => one !== kind);
+      const isWhole = loaded.peek().has(kind) && !inPart.peek().has(kind);
+      if (file.light && isWhole) {
+        return; // the larger one was faster
+      }
       batch(() => {
         list.value = prepare(kind, file[kind] as Lists[K]);
         inPart.value = new Set(file.light ? [...others, kind] : others);
@@ -165,17 +170,27 @@ export function createFileLibrary<Lists extends AnyLists<Lists>, Whole = object>
 
   const add = (kind: Kind<Lists>, places: Place[]) => adders[kind]?.(places) ?? Promise.resolve();
 
+  /** the file with everything */
+  const addWhole = onceByName((kind: Kind<Lists>) => add(kind, placesOf(version, kind, wanted)));
+
   const hasLight = (kind: string) => kind in light && isLinked(version);
 
-  function addList(kind: Kind<Lists>) {
+  async function addList(kind: Kind<Lists>) {
+    if (loaded.peek().has(kind)) {
+      return;
+    }
     const lightPlace = { url: fileOf(version, `light-lists/${kind}`, wanted), locale: wanted };
     const places = placesOf(version, kind, wanted);
-    return add(kind, hasLight(kind) ? [lightPlace, ...places] : places);
+    await (hasLight(kind) ? add(kind, [lightPlace, ...places]) : addWhole(kind));
   }
 
   /** the thing as the short links have it */
   async function askFor(kind: Kind<Lists>, id: string) {
     const { word, keysOf } = light[kind] as LightKind<Thing>;
+    if (!word) {
+      await addWhole(kind);
+      return undefined;
+    }
     if (keysOf) {
       await want(kind);
     }
@@ -193,7 +208,7 @@ export function createFileLibrary<Lists extends AnyLists<Lists>, Whole = object>
     if (!one) {
       await want(kind);
       if (inPart.peek().has(kind) && byId[kind].peek().has(id)) {
-        await add(kind, placesOf(version, kind, wanted));
+        await addWhole(kind);
       }
     }
     batch(() => {
