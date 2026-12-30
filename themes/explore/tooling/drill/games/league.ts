@@ -1,0 +1,278 @@
+// League of Legends 17.2: a champion for a lane of its own, a skin of a new rarity in a new line, an item, a rune of a
+// new tree, an augment of a new rarity, a new mode, a banner of a kind nobody knows, and a tier above all others.
+import {
+  added,
+  type Change,
+  filesOf,
+  type Game,
+  inChanges,
+  patchMoves,
+  type Thing,
+  twinOf,
+  versionAdded,
+} from "../game.ts";
+
+const VERSION = "17.2";
+/** the real patch that its changes are a copy of */
+const LIKE = "16.24";
+
+const CHAMPION = { id: 990, name: "Vexora", title: "the Unwritten" };
+const LINE = "Starfall Court";
+const SKIN = `${LINE} Vexora`;
+const ITEM = "Cinderglass Crown";
+const RUNE = "Echo of Dawn";
+const TREE = "Harmony";
+const AUGMENT = "Borrowed Lightning";
+const BANNER = "Drill Season Pennant";
+const TROPHY = "Drill Season Chalice";
+const ICON = "First Fire Drill Icon";
+
+const file = filesOf("lol", VERSION);
+const client = (name: string) => new RegExp(`^/lol/17\\.2/plugins/.*/v1/${name}\\.json$`);
+
+const NUMBERS: Change[] = [
+  added(file("champions/summary"), "champions", [
+    [
+      103,
+      {
+        ...CHAMPION,
+        alias: "Vexora",
+        roles: ["mage", "warden"],
+        positions: [{ position: "ROAMING", share: 0.09 }],
+      },
+    ],
+  ]),
+  {
+    path: /^\/lol\/17\.2\/cdragon\/champions\/\w+\/vexora\.json$/,
+    change: (champion) => ({
+      ...champion,
+      ...CHAMPION,
+      alias: "Vexora",
+      roles: ["mage", "warden"],
+      positions: [{ position: "ROAMING", share: 0.09 }],
+    }),
+  },
+  added(file("items"), "items", [
+    [
+      3089,
+      {
+        id: 9917,
+        name: ITEM,
+        tier: "ascended",
+        playedIn: ["CLASSIC", "SNOW_FIGHT"],
+        stats: { abilityPower: 90, soulPower: 25, soulLinkPercent: 0.1 },
+        categories: ["SoulPower"],
+      },
+    ],
+  ]),
+  added(file("runes"), "runes", [
+    [8369, { id: 9990, name: RUNE, tree: 9900, treeName: TREE }],
+    [8369, { id: 9991, name: "Second Wind Chime", tree: 9900, treeName: TREE, row: "4" }],
+  ]),
+  added(file("augments"), "augments", [
+    [
+      1322,
+      {
+        id: 9905,
+        alias: "SNOW_Bolt",
+        name: AUGMENT,
+        rarity: "celestial",
+        playedIn: ["SNOW_FIGHT"],
+      },
+    ],
+  ]),
+  added(file("names"), "names", [
+    ["ahri", { key: "vexora", name: CHAMPION.name, about: CHAMPION.title }],
+    ["3089", { key: "9917", name: ITEM }],
+    ["8369", { key: "9990", name: RUNE, about: TREE }],
+  ]),
+];
+
+const COLLECTED: Change[] = [
+  added(file("skins"), "skins", [
+    [103000, { id: 990000, name: CHAMPION.name, champion: "vexora", championName: CHAMPION.name }],
+    [
+      103015,
+      {
+        id: 990001,
+        name: SKIN,
+        champion: "vexora",
+        championName: CHAMPION.name,
+        lines: [990],
+        rarity: "starforged",
+        since: "17.2",
+      },
+    ],
+  ]),
+  added(file("lines"), "lines", [[91, { id: 990, name: LINE, since: "17.2", skins: [990001] }]]),
+  added(file("icons"), "icons", [[9, { id: 990009, name: ICON, since: "17.2" }]]),
+  added(file("banners"), "banners", [
+    ["3", { id: "990", type: "pennant", name: BANNER, since: "17.2" }],
+  ]),
+  added(file("trophies"), "trophies", [
+    ["trophy-bandle_city-16", { id: "chalice-1", type: "chalice", name: TROPHY, since: "17.2" }],
+  ]),
+  added(file("collectibles"), "names", [
+    ["103015", { key: "990001", name: SKIN, about: CHAMPION.name }],
+    ["91", { key: "990", name: LINE }],
+    ["9", { kind: "charm", key: "990", name: "Lucky Drill Charm" }],
+  ]),
+];
+
+const PICTURE = "plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/103.png";
+
+const PATCH = versionAdded("lol", VERSION, {
+  like: LIKE,
+  fresh: [
+    { kind: "champions", list: [inChanges(990, CHAMPION.name, PICTURE)] },
+    { kind: "charms", list: [inChanges(991, "Lucky Drill Charm", PICTURE)] },
+  ],
+  changed: [
+    {
+      kind: "drakes",
+      entries: [
+        {
+          ...inChanges(992, "Paper Drake", PICTURE),
+          parts: [
+            {
+              slot: "aura",
+              name: { en: "Rustling" },
+              changes: [
+                { what: "value.foldTime", from: [3], to: [4] },
+                { what: "temper", from: { en: "Calm" }, to: { en: "Wild" } },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+});
+
+const REST: Change[] = [
+  {
+    path: client("champion-summary"),
+    change: (champions: Thing[]) => [
+      ...champions,
+      twinOf(champions, "Ahri", { ...CHAMPION, alias: "Vexora", roles: ["mage", "warden"] }),
+    ],
+  },
+  {
+    path: client("champions/990"),
+    change: (champion) => ({ ...champion, ...CHAMPION, roles: ["mage", "stormWarden"] }),
+  },
+  {
+    path: client("perkstyles"),
+    change: ({ styles, ...rest }) => {
+      const real = twinOf(styles, 8300, {});
+      const slots = (real.slots as { perks: number[] }[]).map((slot, i) =>
+        i === 0 ? { ...slot, perks: [9990, ...slot.perks] } : slot,
+      );
+      return { ...rest, styles: [...styles, { ...real, id: 9900, name: TREE, slots }] };
+    },
+  },
+  {
+    path: client("perks"),
+    change: (perks: Thing[]) => [...perks, twinOf(perks, 8369, { id: 9990, name: RUNE })],
+  },
+  {
+    path: /^\/sounds\/$/,
+    change: ({ patches }) => ({
+      patches: [...patches, { name: "17.2", version: "17.2", release: "1800000000" }],
+    }),
+  },
+  {
+    path: /^\/sounds\/17\.2\/$/,
+    change: (patch) => ({ ...patch, name: "17.2", champions: [...patch.champions, "vexora"] }),
+  },
+  {
+    path: /^\/lol\/latest\/content-metadata\.json$/,
+    change: (metadata) => ({
+      ...metadata,
+      version: "17.2.8800000+branch.releases-17-2.content.release",
+    }),
+  },
+  {
+    // a folder's page: its files are rows of a table
+    path: /^\/lol\/17\.2\/.*\/ranked-emblem\/$/,
+    change: (page: string) =>
+      page.replace(/<tr>(?:(?!<\/tr>).)*emblem-gold\.png.*?<\/tr>/s, (row) =>
+        [row, row.replaceAll("emblem-gold", "emblem-stardust")].join("\n"),
+      ),
+  },
+];
+
+const STATIC = "/lol/17.2/plugins/rcp-fe-lol-static-assets/global/default";
+const CLIENT = "/lol/17.2/plugins/rcp-be-lol-game-data/global/default/v1";
+
+export const LEAGUE: Game = {
+  id: "lol",
+  version: VERSION,
+  moves: [
+    [/\/lol\/17\.2\//, "/lol/latest/"],
+    [/^\/sounds\/17\.2\//, "/sounds/latest/"],
+    ...patchMoves("lol", VERSION, LIKE),
+    [/emblem-stardust/, "emblem-gold"],
+    [/ranked-mini-crests\/stardust/, "ranked-mini-crests/gold"],
+    [/emblem-wings-magic-stardust/, "emblem-wings-magic-gold"],
+    [/position-roaming/, "position-middle"],
+    [/vexora/i, "ahri"],
+    [/(?<!\d)9917(?=\.json)/, "3089"],
+    [/(?<!\d)9990(?=\.json)/, "8369"],
+    [/(?<!\d)9905(?=\.json)/, "1322"],
+    [/(?<!\d)990001(?=\D)/, "103015"],
+    [/(?<!\d)990000(?=\D)/, "103000"],
+    [/(?<!\d)990(?=\.json|\.png)/, "103"],
+  ],
+  changes: [...NUMBERS, ...COLLECTED, ...PATCH, ...REST],
+  raw: [
+    "vexora",
+    "soulPower",
+    "SNOW_FIGHT",
+    "starforged",
+    "celestial",
+    "pennant",
+    "warden",
+    "stardust",
+  ],
+  pages: [
+    { path: "/lol/", words: ["17.2"] },
+    { path: "", words: ["17.2"] },
+    { path: "?view=numbers", pictures: [CHAMPION.name], words: ["Roaming", "Warden"] },
+    { path: "?view=numbers&champion=vexora", pictures: [CHAMPION.name], words: ["Warden"] },
+    { path: "?view=numbers&show=items", pictures: [ITEM], choices: ["Snow fight"] },
+    { path: "?view=numbers&item=9917", pictures: [ITEM], words: ["Soul power", "Snow fight"] },
+    { path: "?view=numbers&show=runes", pictures: [RUNE, "Second Wind Chime"], words: [TREE] },
+    { path: "?view=numbers&rune=9990", pictures: [RUNE], words: [TREE] },
+    {
+      path: "?view=numbers&show=augments&mode=SNOW_FIGHT",
+      pictures: [AUGMENT],
+      words: ["Celestial"],
+    },
+    { path: "?view=numbers&augment=9905", pictures: [AUGMENT], words: ["Celestial", "Snow fight"] },
+    { path: "?view=skins", pictures: [SKIN], choices: ["Starforged", LINE] },
+    { path: "?view=skins&rarity=starforged", pictures: [SKIN] },
+    { path: "?view=skins&skin=990001", pictures: [SKIN], words: ["Starforged", LINE] },
+    { path: "?view=skins&show=lines", pictures: [LINE] },
+    { path: "?view=skins&line=990", pictures: [SKIN], words: [LINE] },
+    { path: "?view=skins&show=icons&q=drill", pictures: [ICON] },
+    { path: "?view=skins&show=banners", pictures: [BANNER], words: ["Pennant"] },
+    { path: "?view=skins&show=trophies", pictures: [TROPHY], words: ["Chalice"] },
+    {
+      path: "?view=changes",
+      pictures: [CHAMPION.name, "Lucky Drill Charm", "Paper Drake"],
+      words: ["17.2", "Charms", "Drakes", "Fold time", "Temper"],
+    },
+    // a phone has the champions in a menu
+    { path: "?view=sounds", choices: [CHAMPION.name] },
+    { path: "?view=sounds&champion=vexora", pictures: [CHAMPION.name] },
+    { path: "?view=cdn&show=champion", pictures: [CHAMPION.name] },
+    { path: "?view=cdn&show=objective", words: ["Baron"] },
+    { path: `${STATIC}/ranked-emblem/`, pictures: ["Stardust"] },
+    { path: `${CLIENT}/champions/`, pictures: [CHAMPION.name] },
+    { path: `${CLIENT}/champions/#990`, pictures: [CHAMPION.name], words: ["storm warden"] },
+    { path: `${CLIENT}/?view=runes#9900/9990`, pictures: [TREE, RUNE] },
+    { path: "", search: "vexora", pictures: [CHAMPION.name, SKIN] },
+    { path: "", search: "lucky drill", pictures: ["Lucky Drill Charm"] },
+  ],
+};

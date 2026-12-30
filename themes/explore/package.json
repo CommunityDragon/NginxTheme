@@ -7,6 +7,7 @@
     "dev": "node tooling/dev.ts",
     "size": "node tooling/size.ts dist",
     "toaster": "node tooling/toaster/toaster.ts",
+    "drill": "node tooling/drill/drill.ts",
     "i18n:check": "node tooling/i18n-check.ts",
     "test": "node --test 'tooling/**/*.test.ts'",
     "typecheck": "tsc && tsc -p src && tsc -p src/workers",

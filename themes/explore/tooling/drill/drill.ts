@@ -1,0 +1,235 @@
+// The fire drill: what the site makes of a patch that nobody here knows. It puts a server in front of the site that
+// adds a new patch to each game, with a champion, a rarity, a kind of round and more that no file of this repo has
+// ever heard of, opens every page about them in Chrome, 1280 and 390 wide, and says whether they are there with a name
+// and a picture, whether a raw key or an error is, and whether something is wider than the page.
+//
+//   npm run drill                                      the site of a dev server on PORT (or 5173)
+//   npm run drill -- https://explore.communitydragon.org
+//   npm run drill -- --game=val                        one game: lol, tft, val, 2xko or lor
+//   npm run drill -- --page=show=passes                only pages with this in their address
+//   npm run drill -- --lang=de                         in another language
+//   npm run drill -- --shots=<folder>                  a picture of each page that fails
+//   npm run drill -- --keep                            and the server stays, to look at the pages by hand
+//
+// Needs Linux and Chrome (CHROME=/path/to/chrome), and takes two to three minutes. What is new is in games/, one file
+// for each game. A page that fails here will fail on the day a game gets such a thing: give it a rule, not a name.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { type Chrome, startChrome } from "../toaster/chrome.ts";
+import type { DrillPage, Game } from "./game.ts";
+import { LEAGUE } from "./games/league.ts";
+import { RUNETERRA } from "./games/runeterra.ts";
+import { TEAMFIGHT_TACTICS } from "./games/tft.ts";
+import { TWO_XKO } from "./games/two-xko.ts";
+import { VALORANT } from "./games/valorant.ts";
+import { type Look, lookAtPage, type Wanted } from "./look.ts";
+import { startServer } from "./server.ts";
+
+const args = process.argv.slice(2);
+const flag = (name: string) =>
+  args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const SITE =
+  args.find((arg) => !arg.startsWith("--")) ?? `http://localhost:${process.env.PORT || 5173}`;
+const GAMES = [LEAGUE, TEAMFIGHT_TACTICS, VALORANT, TWO_XKO, RUNETERRA].filter(
+  ({ id }) => id === (flag("game") ?? id),
+);
+const PART = flag("page") ?? "";
+const LANGUAGE = flag("lang") ?? "en";
+const SHOTS = flag("shots");
+const CHROME = process.env.CHROME ?? "/usr/bin/google-chrome";
+/** pages side by side, and the processors they share */
+const AT_ONCE = Number(flag("at-once") ?? 3);
+const CORES = flag("cores") ?? "0-5";
+
+const SCREENS = [
+  { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false },
+  { width: 390, height: 844, deviceScaleFactor: 1, mobile: true },
+];
+type Screen = (typeof SCREENS)[number];
+
+interface Visit {
+  game: Game;
+  page: DrillPage;
+  screen: Screen;
+}
+
+/** the errors that a page and its workers write to the console, those of the visits side by side each on their own */
+function listenForErrors(chrome: Chrome) {
+  const errors = new Map<string, string[]>();
+  /** a worker's errors are those of its page */
+  const owners = new Map<string, string>();
+
+  chrome.listen(({ method, params = {}, sessionId = "" }) => {
+    if (method === "Target.attachedToTarget" && sessionId) {
+      const worker = String(params.sessionId);
+      owners.set(worker, sessionId);
+      Promise.all([
+        chrome.ask("Runtime.enable", {}, worker),
+        chrome.ask("Runtime.runIfWaitingForDebugger", {}, worker),
+      ]).catch(() => undefined);
+      return;
+    }
+    const text = errorIn(method, params);
+    if (text) {
+      errors.get(owners.get(sessionId) ?? sessionId)?.push(text);
+    }
+  });
+  return {
+    start: (page: string) => errors.set(page, []),
+    of: (page: string) => [...new Set(errors.get(page))],
+  };
+}
+
+function errorIn(method = "", params: Record<string, unknown>) {
+  if (method === "Runtime.exceptionThrown") {
+    const { text, exception } = params.exceptionDetails as {
+      text: string;
+      exception?: { description?: string };
+    };
+    return exception?.description?.split("\n").slice(0, 3).join(" ") ?? text;
+  }
+  if (method === "Runtime.consoleAPICalled" && params.type === "error") {
+    const parts = params.args as { value?: unknown; description?: string }[];
+    return parts.map(({ value, description }) => String(value ?? description)).join(" ");
+  }
+  if (method === "Log.entryAdded") {
+    const { level, text, url = "" } = params.entry as Record<string, string | undefined>;
+    return level === "error" ? `${text} ${url}` : undefined;
+  }
+  return undefined;
+}
+
+type Errors = ReturnType<typeof listenForErrors>;
+
+/** "?view=numbers", and "search: vexora" for what is typed on a page */
+const nameOf = ({ path, search }: DrillPage) => (search ? `${path} search: ${search}` : path);
+
+const addressOf = (address: string, { game, page: { path } }: Visit) =>
+  path.startsWith("/") ? address + path : `${address}/${game.id}/${game.version}/${path}`;
+
+/** opens one page in a tab of its own, and looks at it */
+async function visit(chrome: Chrome, errors: Errors, address: string, one: Visit) {
+  const { targetId } = await chrome.ask("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await chrome.ask("Target.attachToTarget", { targetId, flatten: true });
+  const tab = String(sessionId);
+  const ask = (method: string, params = {}) => chrome.ask(method, params, tab);
+  errors.start(tab);
+  await Promise.all([
+    ask("Page.enable"),
+    ask("Runtime.enable"),
+    ask("Log.enable"),
+    ask("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }),
+    ask("Emulation.setDeviceMetricsOverride", one.screen),
+    ask("Emulation.setTouchEmulationEnabled", { enabled: one.screen.mobile }),
+    // tabs that lie behind another one draw nothing and load no pictures
+    ask("Emulation.setFocusEmulationEnabled", { enabled: true }),
+    ask("Page.addScriptToEvaluateOnNewDocument", {
+      source: `localStorage.setItem("cd.lang", ${JSON.stringify(LANGUAGE)})`,
+    }),
+  ]);
+  const { pictures = [], words = [], choices = [], search = "" } = one.page;
+  const wanted: Wanted = { pictures, words, choices, search, raw: one.game.raw };
+  await ask("Page.navigate", { url: addressOf(address, one) });
+  await loaded(ask);
+  const { result, exceptionDetails } = await ask("Runtime.evaluate", {
+    expression: `(${lookAtPage})(${JSON.stringify(wanted)})`,
+    returnByValue: true,
+    awaitPromise: true,
+  });
+  if (exceptionDetails) {
+    throw new Error(JSON.stringify(exceptionDetails).slice(0, 600));
+  }
+  const look = (result as { value: Look }).value;
+  const problems = problemsIn(look, errors.of(tab));
+  if (SHOTS && problems.length > 0) {
+    const { data } = await ask("Page.captureScreenshot", { format: "png" });
+    mkdirSync(SHOTS, { recursive: true });
+    const name = `${one.game.id}-${one.screen.width}-${nameOf(one.page)}`.replaceAll(
+      /[^\w-]+/g,
+      "_",
+    );
+    writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(String(data), "base64"));
+  }
+  await chrome.ask("Target.closeTarget", { targetId });
+  return problems;
+}
+
+async function loaded(ask: (method: string, params?: object) => Promise<Record<string, unknown>>) {
+  await ask("Runtime.evaluate", {
+    expression: `new Promise((resolve) => {
+      const look = () => location.href !== "about:blank" && document.readyState === "complete"
+        ? resolve() : setTimeout(look, 30);
+      look();
+    })`,
+    awaitPromise: true,
+  }).catch(() => loaded(ask));
+}
+
+const problemsIn = ({ missing, withoutPicture, raw, broken, wide }: Look, console: string[]) =>
+  Object.entries({
+    "not there": missing,
+    "without a picture": withoutPicture,
+    "raw on the page": raw,
+    "broken pictures": broken,
+    "wider than the page": wide,
+    "errors in the console": console,
+  }).flatMap(([what, all]) => (all.length > 0 ? [`${what}: ${all.join(" | ")}`] : []));
+
+/** false while nobody has started the site, and while a dev server builds it */
+const isUp = await fetch(`${SITE}/lol/latest/`).then(
+  ({ ok }) => ok,
+  () => false,
+);
+if (!isUp) {
+  console.error(`${SITE} does not answer: npm run dev`);
+  process.exit(1);
+}
+
+const begun = performance.now();
+const server = await startServer(SITE, GAMES, Number(flag("port") ?? 0));
+const chrome = await startChrome({ chrome: CHROME, cores: CORES, isSoftware: false });
+const errors = listenForErrors(chrome);
+const visits: Visit[] = SCREENS.flatMap((screen) =>
+  GAMES.flatMap((game) =>
+    game.pages
+      .filter((page) => nameOf(page).includes(PART))
+      .map((page) => ({ game, page, screen })),
+  ),
+);
+const waiting = [...visits];
+let failed = 0;
+
+/** one visit after the other, until none is left */
+async function work() {
+  for (let one = waiting.shift(); one; one = waiting.shift()) {
+    const started = performance.now();
+    const problems = await visit(chrome, errors, server.address, one).catch((error: Error) => [
+      error.message,
+    ]);
+    const took = `${((performance.now() - started) / 1000).toFixed(1)} s`;
+    const name = `${one.game.id} ${one.screen.width} ${nameOf(one.page)}`;
+    console.log(problems.length > 0 ? `FAIL ${name}  ${took}` : `ok   ${name}  ${took}`);
+    for (const problem of problems) {
+      console.log(`     ${problem}`);
+    }
+    failed += problems.length > 0 ? 1 : 0;
+  }
+}
+
+await Promise.all(Array.from({ length: AT_ONCE }, work));
+await chrome.stop();
+const seconds = Math.round((performance.now() - begun) / 1000);
+console.log(
+  failed === 0
+    ? `ALL OK: ${visits.length} pages in ${seconds} s`
+    : `${failed} of ${visits.length} pages failed, ${seconds} s`,
+);
+process.exitCode = failed === 0 ? 0 : 1;
+
+if (args.includes("--keep")) {
+  for (const { id, version } of GAMES) {
+    console.log(`${server.address}/${id}/${version}/`);
+  }
+} else {
+  server.stop();
+}

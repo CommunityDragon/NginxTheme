@@ -353,6 +353,17 @@ when the landing block arrives.
 Turned off, a game's links leave the nav, picker, home tiles and footer from the next page on. Its
 own pages keep working.
 
+## What a game gets later
+
+Nothing that a game can get more of is written by name: a role, a rarity, a kind of item, a mode, a
+language of its files. Take its name and its picture from the files, and let `src/lib/words.ts` do the rest:
+`wordFor` has the page's own text, the name in the files or the makers' word written properly, and
+`inOrder` puts what is new after what the page knows. A finished file can bring its own words, in the order
+of the game: `"words": [{"kind": "rarity", "id": "mythic", "name": "Mythic", "icon": "…"}]`.
+
+Try it with `npm run drill`, which opens the pages with a new version of each game, and add the pages of a
+new view to `tooling/drill/games/` ([the fire drill](../../ARCHITECTURE.md#the-fire-drill)).
+
 ## How core loads them
 
 At build time `tooling/extensions/manifests.ts` reads every manifest, checks it and compiles it

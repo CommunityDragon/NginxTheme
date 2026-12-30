@@ -676,6 +676,20 @@ section.changes-card {
   }
 }
 @media (max-width: 640px) {
+  /* what has no room beside a long name goes below it */
+  .changes-entry__header {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .changes-entry__header h4 {
+    flex: 1 1 50%;
+    min-width: min-content;
+    max-width: max-content;
+  }
+  .changes-entry__about {
+    flex: 1 1 0;
+    max-width: max-content;
+  }
   .changes-header .view-frame__find {
     flex: 1;
     width: auto;
