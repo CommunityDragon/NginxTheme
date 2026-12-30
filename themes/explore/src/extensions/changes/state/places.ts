@@ -1,5 +1,6 @@
-// Where a version's page and files are, and the page of a thing in a set of Teamfight Tactics. Up to patch
+// Where a version's page and files are, and the page of a thing of Teamfight Tactics. Up to patch
 // 16.16 that game was a part of League's client: what 12.4 changed in it is at /lol/12.4/ with &game=tft.
+import { COLLECTION, collectionPageUrl, hasCollection } from "../../../lib/tft-collection.ts";
 import { oldSetOf, tftFolder } from "../../../lib/tft-old-sets.ts";
 import { hasOldSet, hasSet, setPageUrl } from "../../../lib/tft-set.ts";
 
@@ -33,8 +34,17 @@ function keyInSet(folder: string, kind: string, key: string) {
   return /^(?:champions|traits)$/.test(kind) ? key.replace(/\d+b?$/, "") : key;
 }
 
-/** the page with a thing's numbers in its set of Teamfight Tactics; undefined when the version has none */
+/** what players collect; the legends are called what League calls them */
+const COLLECTED: Record<string, string> = { ...COLLECTION, companions: COLLECTION.legends };
+
+/** the page of a thing of Teamfight Tactics: with its numbers in its set, or among what players collect; undefined
+ *  when the version has none */
 export function setPageOf(folder: string, kind: string, key: string) {
+  const collected = COLLECTED[kind];
+  if (collected) {
+    return hasCollection(folder) ? collectionPageUrl(folder, collected, key) : undefined;
+  }
+
   const one = WITH_PAGE[kind];
   return one && (hasSet(folder) || hasOldSet(folder))
     ? setPageUrl(folder, one, keyInSet(folder, kind, key))

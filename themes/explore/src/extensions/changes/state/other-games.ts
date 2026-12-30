@@ -44,7 +44,7 @@ export const isTopKind = (game: string, kind: string) =>
   (ON_TOP[game] ?? ON_TOP_OF_LEAGUE).test(kind);
 
 /** words that mean something else in another game: Runeterra's cards, and those players show. In some
- *  languages League's icons are "summoner icons", which Runeterra has none of */
+ *  languages League's icons are "summoner icons", which no other game has */
 const OWN_WORDS: Record<string, string> = {
   "val/cards": "playerCards",
   "2xko/cards": "playerCards",
@@ -52,6 +52,7 @@ const OWN_WORDS: Record<string, string> = {
   "2xko/emotes": "avatarEmotes",
   "2xko/finishers": "fighterFinishers",
   "lor/icons": "playerIcons",
+  "tft/icons": "playerIcons",
 };
 
 /** the title of a list: "New player cards" for ("new", "2xko", "cards"), "New: Charms" for a kind that came later */
