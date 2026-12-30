@@ -3,7 +3,7 @@ import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import type { AgentsState } from "../state/agents";
 import { daysText } from "../state/dates";
-import type { Listed, Pass } from "../state/files";
+import type { Listed, ListedPass } from "../state/files";
 import { langOf, thingOf } from "../state/library";
 import { passName } from "../state/names";
 import { isFree } from "../state/passes";
@@ -15,7 +15,7 @@ import { PassRewards } from "./PassRewards";
 export interface PassPageProps {
   t: Translate;
   state: AgentsState;
-  pass: Pass;
+  pass: ListedPass;
 }
 
 /** the rewards of a battle pass that everybody gets say so, a pass that is free says it once */
@@ -38,7 +38,7 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** the act or the event with its dates, or the agent */
-function ownerRow(state: AgentsState, { of }: Pass): LinkRow | undefined {
+function ownerRow(state: AgentsState, { of }: ListedPass): LinkRow | undefined {
   const thing = of ? thingOf(state, of.kind, of.id) : undefined;
   if (!of || !thing) {
     return undefined;

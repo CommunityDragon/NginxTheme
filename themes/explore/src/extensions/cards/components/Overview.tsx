@@ -10,7 +10,15 @@ import type { Translate } from "../../../lib/dict";
 import { ownText } from "../../../lib/words";
 import type { Kind } from "../state/address";
 import type { CardsState } from "../state/cards";
-import type { Adventure, Card, Champion, Item, Power, Relic, Thing } from "../state/files";
+import type {
+  Adventure,
+  Item,
+  ListedCard,
+  ListedChampion,
+  Power,
+  Relic,
+  Thing,
+} from "../state/files";
 import { kindText } from "../state/names";
 import { adventureTile, cardTile, championTile, giftRow } from "./things";
 
@@ -109,9 +117,9 @@ function Rows({ t, state, kind, things }: RowsProps) {
 
 function tileOf(state: CardsState, kind: Kind, thing: Thing) {
   if (kind === "champions") {
-    return championTile(state, thing as Champion);
+    return championTile(state, thing as ListedChampion);
   }
   return kind === "adventures"
     ? adventureTile(state, thing as Adventure)
-    : cardTile(state, thing as Card);
+    : cardTile(state, thing as ListedCard);
 }

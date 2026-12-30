@@ -1,12 +1,18 @@
 // Everything of a version of Legends of Runeterra, each file loaded when something needs it.
 import { signal } from "@preact/signals";
-import { createFileLibrary, type FileLibrary, pickedIn } from "../../../lib/file-library.ts";
+import {
+  createFileLibrary,
+  type FileLibrary,
+  kindIn,
+  pickedIn,
+  type Wanted,
+} from "../../../lib/file-library.ts";
 import { cardsLocale } from "../../../lib/runeterra.ts";
 import { ServiceError } from "../../../lib/service.ts";
 import { COLLECTIBLES, isCollectible } from "./address.ts";
-import { type FileKind, hasFile, type Lists } from "./files.ts";
+import { type FileKind, hasFile, type Lists, type Whole } from "./files.ts";
 
-export interface Library extends FileLibrary<Lists> {
+export interface Library extends FileLibrary<Lists, Whole> {
   /** false for what the version does not have yet, and for collectibles that the server has no file of */
   has: (kind: FileKind) => boolean;
 }
@@ -30,13 +36,16 @@ const NOT_FOUND = 404;
 
 /** the lists as signals, empty until they are there */
 export function createLibrary(version: string, ended: AbortSignal): Library {
-  const files = createFileLibrary<Lists>(version, FILES, cardsLocale(), ended);
+  const files = createFileLibrary<Lists, Whole>(version, FILES, cardsLocale(), ended, {
+    light: { cards: { word: "card" }, champions: { word: "champion" } },
+  });
   const absent = signal<ReadonlySet<FileKind>>(new Set());
 
   /** not all versions have the files of the collectibles, which only the answer says */
-  async function want(kind: FileKind) {
+  async function want(name: Wanted<Lists>) {
+    const kind = kindIn<Lists>(name);
     try {
-      await files.want(kind);
+      await files.want(name);
     } catch (error) {
       const isMissing = error instanceof ServiceError && error.status === NOT_FOUND;
       if (!isMissing || !isCollectible(kind)) {

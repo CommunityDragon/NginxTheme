@@ -5,21 +5,25 @@ import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
 import type { AgentsState } from "../state/agents";
-import type { Colour, Skin } from "../state/files";
+import type { ListedSkin } from "../state/files";
 import { langOf } from "../state/library";
 
 /** SkinStage's props */
 export interface SkinStageProps {
   t: Translate;
   state: AgentsState;
-  skin: Skin;
+  skin: ListedSkin;
+  /** false as long as the pictures of its colours are not known */
+  isWhole: boolean;
 }
 
+type Colour = ListedSkin["colours"][number];
+
 /** the address has the picked colour */
-export const SkinStage: FunctionComponent<SkinStageProps> = ({ t, state, skin }) => {
-  const { colours } = skin;
+export const SkinStage: FunctionComponent<SkinStageProps> = ({ t, state, skin, isWhole }) => {
+  const colours = isWhole ? skin.colours : outlineOf(skin);
   const picked = colours.find(({ id }) => partOf("colour", id) === state.part.value) ?? colours[0];
-  const nameOf = ({ colour }: Colour) => colour || t("standard");
+  const nameOf = ({ colour }: Colour) => (colour === "" ? t("standard") : (colour ?? ""));
   const name = nameOf(picked);
 
   return (
@@ -59,7 +63,11 @@ if (import.meta.env.MODE === "development") {
   SkinStage.displayName = "SkinStage";
 }
 
-const sourceOf = (state: AgentsState, { picture }: Colour) =>
+/** the first colour is the skin as it is, of which the list has the picture; what the others are called is not known */
+const outlineOf = ({ colours: [first, ...others], picture }: ListedSkin): Colour[] =>
+  first ? [{ ...first, colour: "", picture }, ...others] : [];
+
+const sourceOf = (state: AgentsState, { picture = null }: Colour) =>
   pictureOf(state.version, picture, 512);
 
 /** a colour is there at once when it is pressed */
@@ -70,8 +78,18 @@ function loadAhead(state: AgentsState, colour: Colour) {
   }
 }
 
+/** StagePicture's props */
+interface StagePictureProps {
+  t: Translate;
+  state: AgentsState;
+  colour: Colour;
+}
+
 /** the few colours without a picture keep its room */
-function StagePicture({ t, state, colour }: Omit<SkinStageProps, "skin"> & { colour: Colour }) {
+function StagePicture({ t, state, colour }: StagePictureProps) {
+  if (colour.picture === undefined) {
+    return <div class="skin-stage__picture" />;
+  }
   if (!colour.picture) {
     return <p class="skin-stage__picture is-missing">{t("noPicture")}</p>;
   }
@@ -88,7 +106,7 @@ function StagePicture({ t, state, colour }: Omit<SkinStageProps, "skin"> & { col
 
 /** the game has no swatch for a few: the weapon in that colour is as good */
 function Swatch({ state, colour }: { state: AgentsState; colour: Colour }) {
-  const { swatch, picture } = colour;
+  const { swatch, picture = null } = colour;
   const source = pictureOf(state.version, swatch, 80) ?? pictureOf(state.version, picture, 320);
   return source ? (
     <img src={source} alt="" width={40} height={40} class={swatch ? undefined : "is-weapon"} />

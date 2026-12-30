@@ -12,7 +12,16 @@ import {
   type ThingKind,
 } from "./address.ts";
 import { collectibleValues, collectionOf, collectionsIn } from "./collectibles.ts";
-import type { Adventure, Card, Champion, Collectible, Item, Power, Relic, Thing } from "./files.ts";
+import type {
+  Adventure,
+  Collectible,
+  Item,
+  ListedCard,
+  ListedChampion,
+  Power,
+  Relic,
+  Thing,
+} from "./files.ts";
 import type { Library } from "./library.ts";
 import { wordFor } from "./names.ts";
 
@@ -44,7 +53,7 @@ const forCollectibles = <T>(one: (kind: CollectibleKind) => T) =>
 
 /** what each filter compares with */
 const VALUES: { [K in ThingKind]: (thing: never) => Values } = {
-  cards: (card: Card) => ({
+  cards: (card: ListedCard) => ({
     region: card.regions,
     cost: [costOf(card.cost)],
     type: [card.type ?? ""],
@@ -52,7 +61,7 @@ const VALUES: { [K in ThingKind]: (thing: never) => Values } = {
     set: [card.set ?? ""],
     keyword: card.keywords,
   }),
-  champions: (champion: Champion) => ({
+  champions: (champion: ListedChampion) => ({
     region: champion.regions,
     style: [champion.playStyle ?? ""],
     difficulty: [String(champion.difficulty ?? "")],
@@ -91,7 +100,7 @@ const UNLISTED = RARITIES.length + 2;
 /** what the things of a kind are in order of, before their names */
 const ORDERS: { [K in ThingKind]: (thing: never) => number } = {
   // the few without a picture come last
-  cards: ({ cost, picture }: Card) => (picture ? cost : Number.POSITIVE_INFINITY),
+  cards: ({ cost, picture }: ListedCard) => (picture ? cost : Number.POSITIVE_INFINITY),
   champions: () => 0,
   relics: rarityOrder,
   powers: (power: Power) => (power.isListed ? 0 : UNLISTED) + rarityOrder(power),
@@ -148,7 +157,7 @@ export const foundIn = (
 const GROUPS: { [K in ThingKind]: { ids: string[]; groupOf: (thing: never) => string } } = {
   cards: {
     ids: ["collectible", "others"],
-    groupOf: ({ isCollectible }: Card) => (isCollectible ? "collectible" : "others"),
+    groupOf: ({ isCollectible }: ListedCard) => (isCollectible ? "collectible" : "others"),
   },
   champions: { ids: ["champions"], groupOf: () => "champions" },
   relics: { ids: ["relics"], groupOf: () => "relics" },

@@ -7,12 +7,12 @@ import { langOf } from "../state/library";
 import { sinceOf } from "../state/lists";
 import { hasModels } from "../state/patches";
 import type { SkinsState } from "../state/skins";
-import type { SkinPageProps } from "./SkinPage";
+import type { SkinPartProps } from "./SkinPage";
 import { modelUrl } from "./SkinTools";
 import { patchSentence } from "./texts";
 
 /** the address has the picked one, and first the skin has its own colours */
-export const ChromaStage: FunctionComponent<SkinPageProps> = (props) => {
+export const ChromaStage: FunctionComponent<SkinPartProps> = (props) => {
   const { t, state, skin } = props;
   const { chromas, chromaPicture } = skin;
   if (chromas.length === 0) {
@@ -55,7 +55,7 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** its name and the patch it came with */
-function ChromaHead({ t, state, skin, chroma }: SkinPageProps & { chroma?: Chroma }) {
+function ChromaHead({ t, state, skin, chroma }: SkinPartProps & { chroma?: Chroma }) {
   const { version } = state;
   const name = chroma ? chroma.colour || chroma.name : t("standard");
   return (
@@ -74,7 +74,7 @@ function ChromaHead({ t, state, skin, chroma }: SkinPageProps & { chroma?: Chrom
 }
 
 /** how players got it. All texts lie on each other, so that what is below stays in its place */
-function ChromaTexts({ state, skin, shown }: SkinPageProps & { shown?: string }) {
+function ChromaTexts({ state, skin, shown }: SkinPartProps & { shown?: string }) {
   const texts = new Set(skin.chromas.map(({ description }) => description).filter(Boolean));
   return (
     <div class="chroma-stage__texts">
@@ -92,7 +92,7 @@ function ChromaTexts({ state, skin, shown }: SkinPageProps & { shown?: string })
 }
 
 /** the skin itself stands first, with its picture as it has no colours in the files */
-function Swatches({ t, state, skin, picked }: SkinPageProps & { picked?: Chroma }) {
+function Swatches({ t, state, skin, picked }: SkinPartProps & { picked?: Chroma }) {
   const { chromas, chromaPicture, tile } = skin;
   return (
     <div class="chroma-stage__colours" role="group" aria-label={t("chromas")}>

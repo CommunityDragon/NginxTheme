@@ -1,18 +1,24 @@
 // Everything of a version of VALORANT, each file loaded when something needs it.
 import { computed, type ReadonlySignal, signal } from "@preact/signals";
-import { createFileLibrary, type FileLibrary, lookupKey } from "../../../lib/file-library.ts";
+import {
+  createFileLibrary,
+  type FileLibrary,
+  kindIn,
+  lookupKey,
+  type Wanted,
+} from "../../../lib/file-library.ts";
 import { ServiceError } from "../../../lib/service.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import { agentsLocale } from "../../../lib/valorant.ts";
 import { withFullNames } from "../../../lib/valorant-seasons.ts";
 import { PARAMETERS, type ThingKind } from "./address.ts";
-import type { GameEvent, Lists } from "./files.ts";
+import type { GameEvent, Lists, Whole } from "./files.ts";
 import { createOwners, type Owners } from "./owners.ts";
 import { createPassFinder, type PassFinder } from "./passes.ts";
 import { passesOf } from "./seasons.ts";
 import { hasKind } from "./versions.ts";
 
-export interface Library extends FileLibrary<Lists> {
+export interface Library extends FileLibrary<Lists, Whole> {
   /** what belongs to an agent or a theme, as far as both are loaded */
   owners: ReadonlySignal<Owners>;
   /** the pass that a thing is from, as far as they are loaded */
@@ -26,6 +32,16 @@ const FILES = Object.keys(PARAMETERS) as ThingKind[];
 /** older versions get these files one after another, and only the answer says whether one has them */
 const NEW_FILES: ThingKind[] = ["passes", "bundles", "seasons", "events"];
 
+/** the kinds with a light list; their pages stand before everything about the thing is there */
+const LIGHT = {
+  skins: { word: "skin" },
+  passes: { word: "pass" },
+  sprays: { word: "spray" },
+  buddies: { word: "buddy" },
+};
+
+export const isLight = (kind: string): kind is keyof typeof LIGHT => kind in LIGHT;
+
 const NOT_FOUND = 404;
 
 /** makes the things of a file what the page works with */
@@ -34,13 +50,17 @@ const prepare = <K extends ThingKind>(kind: K, things: Lists[K]) =>
 
 /** the lists as signals, empty until they are there */
 export function createLibrary(version: string, ended: AbortSignal): Library {
-  const files = createFileLibrary<Lists>(version, FILES, agentsLocale(), ended, prepare);
+  const files = createFileLibrary<Lists, Whole>(version, FILES, agentsLocale(), ended, {
+    prepare,
+    light: LIGHT,
+  });
   const { agents, themes, passes } = files.lists;
   const absent = signal<ReadonlySet<ThingKind>>(new Set());
 
-  async function want(kind: ThingKind) {
+  async function want(name: Wanted<Lists>) {
+    const kind = kindIn<Lists>(name);
     try {
-      await files.want(kind);
+      await files.want(name);
     } catch (error) {
       const isMissing = error instanceof ServiceError && error.status === NOT_FOUND;
       if (!isMissing || !NEW_FILES.includes(kind)) {

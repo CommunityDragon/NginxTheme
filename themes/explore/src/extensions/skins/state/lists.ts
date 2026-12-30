@@ -3,7 +3,7 @@ import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
 import { inOrder, orderIn, placeIn } from "../../../lib/words.ts";
 import { FILTERS, type FilterName, type Filters, type Kind } from "./address.ts";
-import { type Line, type Listed, RARITIES, type Skin } from "./files.ts";
+import { type Line, type Listed, type ListedSkin, RARITIES } from "./files.ts";
 import { type Library, skinsIn, thingOf } from "./library.ts";
 import { COMING, OLDER, placeOf, yearOf } from "./patches.ts";
 
@@ -30,7 +30,7 @@ const byName = () => new Intl.Collator(window.CD.lang, { numeric: true }).compar
 const byNumber = (one: Listed, other: Listed) => Number(one.thing.id) - Number(other.thing.id);
 
 /** the newest of its skins, which stands for a line in the lists */
-export function newestIn(library: Library, line: Line): Skin | undefined {
+export function newestIn(library: Library, line: Line): ListedSkin | undefined {
   const [first, ...others] = skinsIn(library, line);
   return others.reduce(
     (newest, skin) => (placeOf(sinceOf(skin)) >= placeOf(sinceOf(newest)) ? skin : newest),
@@ -87,7 +87,7 @@ function orderOf(
 
 const raritiesOf = (library: Library) => orderIn(library.words.value, "rarity", RARITIES);
 
-const rarityPlace = ({ rarity }: Skin, order: readonly string[]) =>
+const rarityPlace = ({ rarity }: ListedSkin, order: readonly string[]) =>
   rarity === null ? order.length + 1 : placeIn(order, rarity);
 
 /** the texts of a thing that the filter looks in, besides its name */

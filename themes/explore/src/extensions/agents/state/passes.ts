@@ -1,5 +1,5 @@
 // What a pass gives, as its page shows it, and which pass a thing is from.
-import type { Pass, Reward } from "./files.ts";
+import type { ListedPass, Reward } from "./files.ts";
 
 /** the types of passes, in the order of their groups */
 export const PASS_TYPES = ["battlepass", "event", "agent", "newplayer"];
@@ -19,11 +19,11 @@ export interface PassPart {
 }
 
 /** a small pass has one chapter, or a level or two in each: a heading over them would say nothing */
-const isSmall = ({ chapters }: Pass) =>
+const isSmall = ({ chapters }: ListedPass) =>
   chapters.length < 2 || chapters.every(({ levels }) => levels.length < 3);
 
 /** chapter by chapter, what everybody gets at the end of one after its levels */
-export function partsOf(pass: Pass): PassPart[] {
+export function partsOf(pass: ListedPass): PassPart[] {
   const parts = pass.chapters.map(({ isEpilogue, levels, rewards }, index) => ({
     chapter: isEpilogue ? undefined : index + 1,
     isEpilogue,
@@ -38,15 +38,15 @@ export function partsOf(pass: Pass): PassPart[] {
 }
 
 /** all of them, in their order */
-export const rewardsOf = (pass: Pass) =>
+export const rewardsOf = (pass: ListedPass) =>
   partsOf(pass).flatMap(({ rewards }) => rewards.map(({ reward }) => reward));
 
 /** nobody has to buy it */
-export const isFree = (pass: Pass) => rewardsOf(pass).every((reward) => reward.isFree);
+export const isFree = (pass: ListedPass) => rewardsOf(pass).every((reward) => reward.isFree);
 
 /** the reward that stands for a pass in the lists: the last skin before the epilogue, which is the melee
  *  weapon of a battle pass, or else the last player card */
-export function mainReward(pass: Pass): Reward | undefined {
+export function mainReward(pass: ListedPass): Reward | undefined {
   const rewards = pass.chapters
     .filter(({ isEpilogue }) => !isEpilogue)
     .flatMap(({ levels }) => levels.map(({ reward }) => reward))
@@ -63,13 +63,13 @@ export function mainReward(pass: Pass): Reward | undefined {
 const keyOf = (kind: string, id: string) => `${kind}/${id}`;
 
 /** finds the pass that a thing is from */
-export type PassFinder = (kind: string, id: string) => Pass | undefined;
+export type PassFinder = (kind: string, id: string) => ListedPass | undefined;
 
 /** every pass has its rewards, but no thing says where it is from */
-export function createPassFinder(passes: Pass[]): PassFinder {
+export function createPassFinder(passes: ListedPass[]): PassFinder {
   const byReward = new Map(
     passes.flatMap((pass) =>
-      rewardsOf(pass).flatMap(({ kind, id }): [string, Pass][] =>
+      rewardsOf(pass).flatMap(({ kind, id }): [string, ListedPass][] =>
         // the same few currencies are in all of them
         id && kind !== "currencies" ? [[keyOf(kind, id), pass]] : [],
       ),

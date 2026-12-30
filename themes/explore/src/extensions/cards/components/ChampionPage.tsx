@@ -4,7 +4,7 @@ import type { FunctionComponent } from "preact";
 import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import type { CardsState } from "../state/cards";
-import type { Champion } from "../state/files";
+import type { Champion, ListedChampion } from "../state/files";
 import { thingOf } from "../state/library";
 import { langOf, wordFor } from "../state/names";
 import { CardText } from "./CardText";
@@ -20,22 +20,21 @@ import { cardTile, regionLine } from "./things";
 export interface ChampionPageProps {
   t: Translate;
   state: CardsState;
-  champion: Champion;
+  /** as the list has it */
+  champion: ListedChampion;
+  /** everything about it, when it is there */
+  whole?: Champion;
 }
 
-/** older versions have three star powers in a row in place of the constellation */
-export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, champion }) => {
-  const { id, regions, card, constellation, deck, levels, lore, playStyle, difficulty } = champion;
-  const own = state.lists.relics.value.filter(({ champions }) => champions.includes(id));
+/** its name stands at once, and what is below it comes in one piece */
+export const ChampionPage: FunctionComponent<ChampionPageProps> = (props) => {
+  const { t, state, champion, whole } = props;
+  const { regions, card, playStyle, difficulty } = champion;
   const facts = [
     regionLine(state, regions),
     difficulty && wordFor(state, "difficulties", String(difficulty)),
     playStyle && wordFor(state, "playStyles", playStyle),
   ];
-  const cards = deck.flatMap(({ card: key, count }) => {
-    const known = thingOf(state, "cards", key);
-    return known ? [{ known, count }] : [];
-  });
 
   return (
     <>
@@ -46,6 +45,32 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
           </PageLink>
         )}
       </PageHeader>
+      {whole ? <Rest t={t} state={state} champion={whole} /> : <div class="page-rest" aria-busy />}
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  ChampionPage.displayName = "ChampionPage";
+}
+
+interface ChampionPartProps {
+  t: Translate;
+  state: CardsState;
+  champion: Champion;
+}
+
+/** older versions have three star powers in a row in place of the constellation */
+function Rest({ t, state, champion }: ChampionPartProps) {
+  const { id, constellation, deck, levels, lore } = champion;
+  const own = state.lists.relics.value.filter(({ champions }) => champions.includes(id));
+  const cards = deck.flatMap(({ card: key, count }) => {
+    const known = thingOf(state, "cards", key);
+    return known ? [{ known, count }] : [];
+  });
+
+  return (
+    <>
       {constellation.length > 0 ? (
         <>
           <StarMap state={state} champion={champion} onPick={state.pickStar} />
@@ -75,13 +100,9 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
       <LevelTable t={t} state={state} levels={levels} />
     </>
   );
-};
-
-if (import.meta.env.MODE === "development") {
-  ChampionPage.displayName = "ChampionPage";
 }
 
-function StarPowers({ t, state, champion }: ChampionPageProps) {
+function StarPowers({ t, state, champion }: ChampionPartProps) {
   return (
     <section class="numbers-group">
       <h3>

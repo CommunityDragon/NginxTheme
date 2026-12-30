@@ -441,6 +441,11 @@ a.name-row:hover {
   margin-top: 14px;
 }
 
+/* what is still on its way below a page that stands already: nobody sees where it will end */
+.page-rest {
+  min-height: 100vh;
+}
+
 /* other forms of the picture */
 .art-page.is-square {
   grid-template-columns: minmax(0, 340px) minmax(0, 1fr);

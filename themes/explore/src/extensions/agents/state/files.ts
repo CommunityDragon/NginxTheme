@@ -61,14 +61,21 @@ export interface Colour extends Named {
   swatch: Picture;
 }
 
-export interface Skin extends InGame {
+/** what the lists know of a skin: the light file has no more (lib/file-library), so a list that needs something else
+ *  has to get it there first */
+export interface ListedSkin extends InGame {
   weapon: string;
   theme: string | null;
   /** the one a weapon comes with */
   isStandard: boolean;
   picture: Picture;
-  levels: Level[];
+  levels: Pick<Level, "level">[];
   /** the first one is the skin as it is */
+  colours: (Pick<Colour, "id" | "swatch"> & Partial<Colour>)[];
+}
+
+export interface Skin extends ListedSkin {
+  levels: Level[];
   colours: Colour[];
 }
 
@@ -153,14 +160,18 @@ export interface Chapter {
   rewards: Reward[];
 }
 
-export interface Pass extends InGame {
+/** what the lists know of a pass */
+export interface ListedPass extends Named {
   /** "battlepass", "event" */
   type: string;
   /** the act, the event or the agent that it belongs to */
   of: { kind: "seasons" | "events" | "agents"; id: string } | null;
+  chapters: Chapter[];
+}
+
+export interface Pass extends ListedPass, InGame {
   /** only few have one */
   picture: Picture;
-  chapters: Chapter[];
 }
 
 /** a bundle of the shop. What is in it and what it costs is not in the files */
@@ -206,7 +217,7 @@ export interface GameEvent extends InGame, Dates {}
 /** everything there is, by file */
 export interface Lists {
   agents: Agent[];
-  skins: Skin[];
+  skins: ListedSkin[];
   weapons: Weapon[];
   themes: Theme[];
   cards: PlayerCard[];
@@ -220,10 +231,16 @@ export interface Lists {
   ranks: Rank[];
   shields: Shield[];
   currencies: Pictured[];
-  passes: Pass[];
+  passes: ListedPass[];
   bundles: Bundle[];
   seasons: Season[];
   events: GameEvent[];
+}
+
+/** everything about a thing, where the lists know less */
+export interface Whole {
+  skins: Skin;
+  passes: Pass;
 }
 
 export type Thing = Lists[ThingKind][number];

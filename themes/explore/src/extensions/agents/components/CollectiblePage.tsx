@@ -19,6 +19,8 @@ export interface CollectiblePageProps {
   t: Translate;
   state: AgentsState;
   listed: Listed;
+  /** what belongs below the picture is still on its way */
+  isOutlined?: boolean;
 }
 
 /** the kinds of which there can be several pictures */
@@ -57,7 +59,7 @@ function setOf({ kind, thing }: Listed): { look: string; pictures: SetPicture[] 
 
 /** a version without pictures says so where there is nothing else to tell */
 export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) => {
-  const { t, state, listed } = props;
+  const { t, state, listed, isOutlined } = props;
   const { kind, thing } = listed;
   const text = kind === "titles" ? t("titleAbout") : "description" in thing && thing.description;
   const about = text && (
@@ -78,7 +80,11 @@ export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) 
       ) : (
         <section class="numbers-card">{about || <NoPictures t={t} />}</section>
       )}
-      <FromPass t={t} state={state} listed={listed} />
+      {isOutlined ? (
+        <div class="page-rest" aria-busy />
+      ) : (
+        <FromPass t={t} state={state} listed={listed} />
+      )}
     </>
   );
 };

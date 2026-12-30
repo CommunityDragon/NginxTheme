@@ -5,7 +5,15 @@ import type { TextThing } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
-import type { Adventure, Card, Champion, Encounter, Item, Power, Relic } from "../state/files";
+import type {
+  Adventure,
+  Encounter,
+  Item,
+  ListedCard,
+  ListedChampion,
+  Power,
+  Relic,
+} from "../state/files";
 import { thingOf } from "../state/library";
 import { kindText, langOf, rarityText, regionNames, wordFor } from "../state/names";
 import { hasRoundPicture, isRoundIcon } from "../state/pictures";
@@ -28,10 +36,14 @@ const titled = (state: CardsState, name: string, picture: string | null) => ({
 });
 
 /** the art of what is played from the hand is a circle */
-const lookOf = (card: Card) => (hasRoundPicture(card) ? "is-round" : undefined);
+const lookOf = (card: ListedCard) => (hasRoundPicture(card) ? "is-round" : undefined);
 
 /** a card with its cost, its regions, and its attack and health or its type */
-export const cardTile = (state: CardsState, card: Card, about?: ComponentChildren): ArtThing => ({
+export const cardTile = (
+  state: CardsState,
+  card: ListedCard,
+  about?: ComponentChildren,
+): ArtThing => ({
   ...titled(state, card.name || card.id, card.picture),
   look: lookOf(card),
   badge: card.cost,
@@ -50,7 +62,7 @@ export const cardTile = (state: CardsState, card: Card, about?: ComponentChildre
 /** a champion of The Path of Champions with its regions and title */
 export const championTile = (
   state: CardsState,
-  champion: Champion,
+  champion: ListedChampion,
   about?: ComponentChildren,
 ): ArtThing => ({
   ...titled(state, champion.name, champion.picture),

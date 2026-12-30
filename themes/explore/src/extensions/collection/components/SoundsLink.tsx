@@ -2,26 +2,24 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
-import type { Collectible } from "../../../lib/tft-collection";
+import type { ListedCollectible } from "../../../lib/tft-collection";
 import type { Kind } from "../state/address";
 import { loadSoundLists, soundsIn } from "../state/sounds";
+import { ONLY_PICTURES } from "./things";
 
 /** SoundsLink's props */
 export interface SoundsLinkProps {
   /** "tft/latest" */
   version: string;
   kind: Kind;
-  thing: Collectible;
+  thing: ListedCollectible;
   text: string;
 }
 
-/** the kinds that never have any */
-const SILENT: Kind[] = ["emotes", "icons"];
-
 /** has its place until it is known that there are none, so nothing beside it moves for all that have some */
 export const SoundsLink: FunctionComponent<SoundsLinkProps> = ({ version, kind, thing, text }) => {
-  const [answer, setAnswer] = useState<{ thing: Collectible; list?: string }>();
-  const canHave = hasSoundLists(version) && !SILENT.includes(kind);
+  const [answer, setAnswer] = useState<{ list?: string }>();
+  const canHave = hasSoundLists(version) && !ONLY_PICTURES.includes(kind);
 
   useEffect(() => {
     if (!canHave) {
@@ -30,7 +28,7 @@ export const SoundsLink: FunctionComponent<SoundsLinkProps> = ({ version, kind, 
     const gone = new AbortController();
     loadSoundLists(version).then((lists) => {
       if (!gone.signal.aborted) {
-        setAnswer({ thing, list: soundsIn(lists, kind, thing) });
+        setAnswer({ list: soundsIn(lists, kind, thing) });
       }
     });
     return () => gone.abort();

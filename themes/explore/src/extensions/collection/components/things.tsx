@@ -25,6 +25,9 @@ const SHAPES: Partial<Record<Kind, TileShape>> = { emotes: SMALL, icons: SMALL }
 /** the classes of the pictures: emotes are cut out */
 export const LOOKS: Partial<Record<Kind, string>> = { emotes: "is-whole" };
 
+/** the kinds that never have sounds or a 3D model */
+export const ONLY_PICTURES: Kind[] = ["emotes", "icons"];
+
 /** the classes of the page of one thing (components/ArtPage) */
 export const PAGE_SHAPES: Record<Kind, string> = {
   legends: "is-square",

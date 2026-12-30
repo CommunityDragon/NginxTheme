@@ -12,7 +12,7 @@ import type { Collectible } from "../../../lib/tft-collection";
 import { clearPicture, fileUrl, fullPicture, pictureOf } from "../../../lib/version-pictures";
 import { wordFor } from "../../../lib/words";
 import type { CollectionState } from "../state/collection";
-import type { Listed } from "../state/files";
+import type { Listed, WholeLook } from "../state/files";
 import { langOf } from "../state/library";
 import { alikeOf } from "../state/lists";
 import { Levels } from "./Levels";
@@ -23,55 +23,76 @@ import { LOOKS, layoutOf, PAGE_SHAPES } from "./things";
 export interface ThingPageProps {
   t: Translate;
   state: CollectionState;
+  /** as the list has it */
   listed: Listed;
+  /** everything about it, when it is there */
+  whole?: WholeLook;
 }
 
 /** where a species has many */
 const MOST_ROWS = 3;
 
-/** what the files do not say is left out */
+/** its name and picture stand at once, and the rest comes in one piece */
 export const ThingPage: FunctionComponent<ThingPageProps> = (props) => {
-  const { t, state, listed } = props;
+  const { t, state, listed, whole } = props;
   const { kind, thing } = listed;
-  const level = state.level.value ?? thing.levels[0];
+  const shown = state.level.value ?? thing.levels[0];
+  const level = whole?.levels.find(({ key }) => key === shown.key);
   const isCutOut = LOOKS[kind] !== undefined;
-  const description = level.description === level.name ? "" : (level.description ?? "");
 
   return (
     <>
-      <PageHeader t={t} state={state} />
+      <PageHeader t={t} state={state} whole={level} />
       <ArtPage
         shape={PAGE_SHAPES[kind]}
         look={LOOKS[kind]}
-        picture={(isCutOut ? clearPicture : fullPicture)(state.version, level.picture)}
+        picture={(isCutOut ? clearPicture : fullPicture)(state.version, shown.picture)}
         label={t("fullPicture")}
       >
-        {description && (
-          <p class="about-text" lang={langOf(state, description)}>
-            {description}
-          </p>
-        )}
-        <Levels t={t} state={state} levels={thing.levels} />
-        <StatGrid
-          stats={[
-            { id: "rarity", name: t("filter_rarity"), value: wordFor(t, "rarity", level.rarity) },
-            { id: "number", name: t("number"), value: String(level.itemId) },
-          ]}
-        />
-        <Features {...props} />
+        {level && <About {...props} level={level} />}
       </ArtPage>
-      <Files t={t} state={state} level={level} name={thing.name} />
-      <Alike {...props} />
-      <div class="look-ids">
-        <ThingId key={level.key} id={level.key} copy={t("copyKey")} />
-        <ThingId key={level.id} id={level.id} copy={t("copyId")} />
-      </div>
+      {level ? (
+        <>
+          <Files t={t} state={state} level={level} name={thing.name} />
+          <Alike {...props} />
+          <div class="look-ids">
+            <ThingId key={level.key} id={level.key} copy={t("copyKey")} />
+            <ThingId key={level.id} id={level.id} copy={t("copyId")} />
+          </div>
+        </>
+      ) : (
+        <div class="page-rest" aria-busy />
+      )}
     </>
   );
 };
 
 if (import.meta.env.MODE === "development") {
   ThingPage.displayName = "ThingPage";
+}
+
+/** beside the picture; what the files do not say is left out */
+function About({ level, ...props }: ThingPageProps & { level: Collectible }) {
+  const { t, state, listed } = props;
+  const { name, rarity, itemId } = level;
+  const description = level.description === name ? "" : (level.description ?? "");
+  return (
+    <>
+      {description && (
+        <p class="about-text" lang={langOf(state, description)}>
+          {description}
+        </p>
+      )}
+      <Levels t={t} state={state} levels={listed.thing.levels} />
+      <StatGrid
+        stats={[
+          { id: "rarity", name: t("filter_rarity"), value: wordFor(t, "rarity", rarity) },
+          { id: "number", name: t("number"), value: String(itemId) },
+        ]}
+      />
+      <Features {...props} />
+    </>
+  );
 }
 
 /** each leads to the list of all that have it */
@@ -144,7 +165,7 @@ function Alike({ t, state, listed: { kind, thing } }: ThingPageProps) {
       title={family.name}
       lang={langOf(state, family.name)}
       to={{ kind, key: "", filters: { of: [family.key] } }}
-      things={alikeOf(state.entries.value, thing).filter((other) => other.thing !== thing)}
+      things={alikeOf(state.entries.value, thing).filter((other) => other.thing.id !== thing.id)}
       layout={layoutOf(t, state, kind)}
       mostRows={MOST_ROWS}
     />

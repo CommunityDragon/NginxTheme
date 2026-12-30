@@ -1,7 +1,7 @@
 // The state of a view with lists of a game's things and a page for each: which of them shows
 // (lib/list-pages), what the files have about it (lib/file-library), and what the filters leave of a list.
 import { computed, effect, type ReadonlySignal } from "@preact/signals";
-import { type AnyLists, type FileLibrary, lookupKey } from "./file-library";
+import { type AnyLists, type FileLibrary, lookupKey, type Wanted } from "./file-library";
 import { createFileLoading } from "./file-loading";
 import { type Entry, filtersAmong } from "./filtered";
 import { createListPages, type ListAddress, type ListPicks } from "./list-pages";
@@ -44,15 +44,23 @@ export interface ListView<Listed extends ListedThing> {
 export type ListStatus = "waiting" | "done" | "none" | "failed";
 
 /** a thing with the kind that it is of, by which its page is found */
-export type ListedIn<Lists extends AnyLists<Lists>> = {
+export type ListedIn<Lists extends AnyLists<Lists, string>> = {
   [K in keyof Lists & string]: { kind: K; thing: Lists[K][number] };
 }[keyof Lists & string];
 
 type Named<Lists> = { [K in keyof Lists]: { id: string; name: string }[] };
 
+/** what the state asks of a library, whatever it knows about its things. One whose lists know everything has nothing
+ *  to say about the rest */
+export interface StateLibrary<Lists extends AnyLists<Lists, string>>
+  extends Pick<FileLibrary<Lists>, "byId" | "loaded" | "want">,
+    Partial<Pick<FileLibrary<Lists>, "restOf">> {
+  whole?: (kind: keyof Lists & string, id: string) => unknown;
+}
+
 /** what a view's lists are made of; `Kind` is a kind of files, or a list of several */
 export interface ListStateOptions<Lists extends Named<Lists>, Kind extends string, Filters, Group> {
-  library: Omit<FileLibrary<Lists>, "words">;
+  library: StateLibrary<Lists>;
   address: ListAddress<Kind, Filters>;
   /** what the address calls one thing of a kind */
   parameters: Record<keyof Lists & string, string>;
@@ -88,21 +96,27 @@ export function createListState<
   /** a view can have pages about something that is in none of the lists: it says itself what is there */
   const isFile = (kind: string): kind is Kind & FileKind => kind in parameters;
 
-  /** what the page is about, undefined on a list */
+  /** what the page is about, undefined on a list. A light list knows only a part of it, and library.whole all */
   const shown = computed((): Listed | undefined => {
     const { kind, key } = picks.value;
     const isThing = isFile(kind) && key !== "";
-    const thing = isThing ? library.byId[kind].value.get(lookupKey(key)) : undefined;
-    return thing && ({ kind, thing } as unknown as Listed);
+    const thing = isThing
+      ? (library.byId[kind].value.get(lookupKey(key)) ?? library.whole?.(kind, key))
+      : undefined;
+    return thing ? ({ kind, thing } as unknown as Listed) : undefined;
   });
 
   const forList = computed(() => options.filesOf(picks.value.kind));
   /** a page waits for all it shows, so that nothing moves later */
-  const needed = computed(() => {
+  const needed = computed((): Wanted<Lists>[] => {
     const { kind, key } = picks.value;
-    return key ? [...forList.value, ...options.filesOfPage(kind)] : forList.value;
+    if (!key) {
+      return forList.value;
+    }
+    const rest = isFile(kind) && forList.value.includes(kind) && library.restOf?.(kind, key);
+    return [...forList.value, ...options.filesOfPage(kind), ...(rest || [])];
   });
-  const loading = createFileLoading<keyof Lists>({ ...library, needed, page: picks }, ended);
+  const loading = createFileLoading<Wanted<Lists>>({ ...library, needed, page: picks }, ended);
 
   const status = computed((): ListStatus => {
     const { kind, key } = picks.value;
@@ -119,6 +133,10 @@ export function createListState<
 
   /** the list is there */
   const isListed = computed(() => forList.value.every((file) => library.loaded.value.has(file)));
+  /** the page can stand with what the list knows of its thing, while the rest is on its way */
+  const isOutlined = computed(
+    () => isListed.value && shown.value !== undefined && status.value === "waiting",
+  );
   const entries = computed(() => (isListed.value ? options.entriesOf(picks.value.kind) : []));
   const groups = computed(() => {
     const { kind } = picks.value;
@@ -148,6 +166,7 @@ export function createListState<
     shown,
     status,
     isListed,
+    isOutlined,
     entries,
     groups,
     found,

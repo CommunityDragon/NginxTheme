@@ -13,7 +13,7 @@ import { pictureOf } from "../../../lib/version-pictures";
 import { isOverview, type ThingKind } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import { daysText, monthsText, monthText } from "../state/dates";
-import type { Listed, Pass, Skin } from "../state/files";
+import type { Listed, ListedPass, ListedSkin } from "../state/files";
 import { langOf, thingOf } from "../state/library";
 import { abilityNamed, nameOf, timeOf } from "../state/lists";
 import { hasPage } from "../state/names";
@@ -72,7 +72,7 @@ const firstSkinOf = (state: AgentsState, ids: string[]) => thingOf(state, "skins
 
 /** what a pass gives stands for it: the game has pictures of very few passes. A card is large in a tile, and
  *  a pass has only its smallest picture */
-function rewardIcon(state: AgentsState, pass: Pass | undefined) {
+function rewardIcon(state: AgentsState, pass: ListedPass | undefined) {
   const reward = pass && mainReward(pass);
   const wide = reward?.kind === "cards" ? thingOf(state, "cards", reward.id)?.wide : undefined;
   return { path: wide ?? reward?.picture ?? null, look: reward && lookOf(reward.kind) };
@@ -147,7 +147,7 @@ function datesOf(state: AgentsState, { kind, thing }: Listed) {
 }
 
 /** the colours that a skin has besides its own */
-function swatchesOf({ version, hasPictures }: AgentsState, { colours }: Skin) {
+function swatchesOf({ version, hasPictures }: AgentsState, { colours }: ListedSkin) {
   const swatches = colours.slice(1).map(({ swatch }) => pictureOf(version, swatch, 80));
   return hasPictures && swatches.some(Boolean)
     ? swatches.map(

@@ -9,7 +9,7 @@ import { cardsLocale } from "../../../lib/runeterra";
 import { COLLECTIBLES, isCollectible, TABS, tabOf } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { ListedCollectible } from "../state/collectibles";
-import type { Adventure, Card, Champion, Item, Power, Relic } from "../state/files";
+import type { Adventure, Item, ListedCard, ListedChampion, Power, Relic } from "../state/files";
 import { zipsOf } from "../state/picture-zips";
 import { AdventurePage } from "./AdventurePage";
 import { CardPage } from "./CardPage";
@@ -94,17 +94,24 @@ function Things({ t, state }: CardsViewProps) {
 function Page({ t, state }: CardsViewProps) {
   const { kind } = state.picks.value;
   const thing = state.thing.value;
-  if (state.status.value !== "done" || !thing) {
+  const isDone = state.status.value === "done";
+  const isOutlined = (kind === "cards" || kind === "champions") && state.isOutlined.value;
+  if (!thing || !(isDone || isOutlined)) {
     return <Notice t={t} state={state} />;
   }
+
   if (isCollectible(kind)) {
     return <CollectiblePage t={t} state={state} listed={{ kind, thing } as ListedCollectible} />;
   }
   switch (kind) {
-    case "cards":
-      return <CardPage t={t} state={state} card={thing as Card} />;
-    case "champions":
-      return <ChampionPage t={t} state={state} champion={thing as Champion} />;
+    case "cards": {
+      const whole = isDone ? state.whole("cards", thing.id) : undefined;
+      return <CardPage t={t} state={state} card={thing as ListedCard} whole={whole} />;
+    }
+    case "champions": {
+      const whole = isDone ? state.whole("champions", thing.id) : undefined;
+      return <ChampionPage t={t} state={state} champion={thing as ListedChampion} whole={whole} />;
+    }
     case "adventures":
       return <AdventurePage t={t} state={state} adventure={thing as Adventure} />;
     default:

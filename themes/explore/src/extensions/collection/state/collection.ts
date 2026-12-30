@@ -3,7 +3,7 @@ import { batch, computed, effect } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
 import { createListState } from "../../../lib/list-state";
-import { COLLECTION, type Collectible, hasCollection } from "../../../lib/tft-collection";
+import { COLLECTION, hasCollection, type ListedCollectible } from "../../../lib/tft-collection";
 import { createVersionChoice } from "../../../lib/version-choice";
 import {
   addressOf,
@@ -43,8 +43,8 @@ export function createCollection(version: string, t: Translate, ended: AbortSign
   const englishOf = createEnglish({ version, locale: library.locale, text: list.text }, ended);
 
   /** the part of the address for a level: the page starts with the lowest one */
-  const partFor = ({ levels }: Look, level: Collectible) =>
-    level === levels[0] ? "" : partOf(STARS, String(level.stars));
+  const partFor = ({ levels }: Look, level: ListedCollectible) =>
+    level.key === levels[0].key ? "" : partOf(STARS, String(level.stars));
 
   /** the level that shows */
   const level = computed(() => {
@@ -75,7 +75,7 @@ export function createCollection(version: string, t: Translate, ended: AbortSign
     /** the version is older than the lists */
     isTooOld: !isThere,
     level,
-    pickLevel(picked: Collectible) {
+    pickLevel(picked: ListedCollectible) {
       const look = list.shown.peek()?.thing;
       if (look) {
         list.pickPart(partFor(look, picked));

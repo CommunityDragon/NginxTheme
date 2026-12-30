@@ -2,26 +2,26 @@
 // and the adventures and foes that have a power.
 import { lookupKey } from "../../../lib/file-library.ts";
 import { inOrder } from "../../../lib/words.ts";
-import type { Adventure, Card, Champion, Encounter } from "./files.ts";
+import type { Adventure, Card, Encounter, ListedCard, ListedChampion } from "./files.ts";
 import { type Library, pickedFrom, thingOf } from "./library.ts";
 
 /** the cards on the page of a card, by the key of their heading */
 export interface RelatedCards {
   /** a champion's other levels */
-  levels: Card[];
-  makes: Card[];
-  madeBy: Card[];
-  versions: Card[];
-  championSpell: Card[];
+  levels: ListedCard[];
+  makes: ListedCard[];
+  madeBy: ListedCard[];
+  versions: ListedCard[];
+  championSpell: ListedCard[];
 }
 
-const isLevelOf = (card: Card, other: Card) =>
+const isLevelOf = (card: ListedCard, other: ListedCard) =>
   card.isChampion && other.isChampion && other.name === card.name && other.type === card.type;
 
 /** the cards that belong to one, each under a single heading */
 export function relatedCards(library: Library, card: Card): RelatedCards {
   const shown = new Set([lookupKey(card.id)]);
-  const take = (cards: Card[]) =>
+  const take = (cards: ListedCard[]) =>
     cards.filter(({ id }) => {
       const isNew = !shown.has(lookupKey(id));
       shown.add(lookupKey(id));
@@ -34,7 +34,7 @@ export function relatedCards(library: Library, card: Card): RelatedCards {
     ...(base ? [base] : []),
     ...pickedFrom(library, "cards", [...card.alternateCards, ...(base?.alternateCards ?? [])]),
   ];
-  const isLinkedTo = (other: Card) =>
+  const isLinkedTo = (other: ListedCard) =>
     other.associatedCards.some((id) => lookupKey(id) === lookupKey(card.id));
 
   return {
@@ -50,14 +50,14 @@ export function relatedCards(library: Library, card: Card): RelatedCards {
 
 /** a champion that has a thing, and the star or level that gives it */
 export interface Holder {
-  champion: Champion;
+  champion: ListedChampion;
   star?: number | null;
   level?: number;
 }
 
 /** the champions whose stars or levels give a power or an item, and those the files name */
 export function holdersOf(library: Library, id: string, named: string[] = []): Holder[] {
-  const holders = new Map<Champion, Holder>();
+  const holders = new Map<ListedChampion, Holder>();
   const key = lookupKey(id);
   const gives = ({ powers, items }: { powers: string[]; items: { item: string }[] }) =>
     [...powers, ...items.map(({ item }) => item)].some((one) => lookupKey(one) === key);

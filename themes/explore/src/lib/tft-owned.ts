@@ -3,7 +3,13 @@
 import { createFileLibrary } from "./file-library.ts";
 import { gameDataRoot, lolGameDataUrl } from "./game-data.ts";
 import { getLocalized, langAttributeOf } from "./localized.ts";
-import { type Collectible, hasCollectionLists, nameOf } from "./tft-collection.ts";
+import {
+  COLLECTION,
+  type Collectible,
+  hasCollectionLists,
+  type ListedCollectible,
+  nameOf,
+} from "./tft-collection.ts";
 import { setLocale } from "./tft-set.ts";
 import { fileUrl } from "./version-pictures.ts";
 
@@ -47,6 +53,7 @@ export async function loadOwned(
     [kind],
     setLocale(version),
     ended,
+    { light: { legends: { word: COLLECTION.legends } } },
   );
   try {
     await files.want(kind);
@@ -57,7 +64,7 @@ export async function loadOwned(
   return { things, lang: files.lang.value };
 }
 
-const ownedOf = (version: string, thing: Collectible): OwnedThing => ({
+const ownedOf = (version: string, thing: ListedCollectible): OwnedThing => ({
   key: thing.key,
   itemId: thing.itemId,
   name: nameOf(thing),
