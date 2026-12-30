@@ -70,6 +70,10 @@ export const GAME_VIEW_DESCRIPTIONS: Record<string, [string, string]> = {
     "views.models_2xko",
     "Turn 2XKO's fighters around in every skin and colour, and watch them move.",
   ],
+  "lor/models": [
+    "views.models_lor",
+    "Runeterra's guardians with all their animations, and the boards, in 3D.",
+  ],
 };
 
 /** seo.v.<view> -> the view's English description */

@@ -64,7 +64,7 @@ const TOOLS: Record<string, Tool[]> = {
     { ...CHANGES, text: "views.changes_2xko" },
     INSIDE,
   ],
-  lor: [CARDS, { ...CHANGES, text: "views.changes_lor" }, INSIDE],
+  lor: [CARDS, modelsOf("lor"), { ...CHANGES, text: "views.changes_lor" }, INSIDE],
 };
 
 /** the home page's: some of every game */
