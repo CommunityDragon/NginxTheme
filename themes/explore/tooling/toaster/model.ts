@@ -3,6 +3,7 @@
 //
 //   node tooling/toaster/model.ts                      a weapon, from the dev server on PORT (or 5173)
 //   node tooling/toaster/model.ts https://explore.communitydragon.org '/tft/latest/?view=models&model=yuumicat'
+//   node tooling/toaster/model.ts '/lol/latest/game/data/characters/jinx/?view=model#skin=60'
 //     --cores=0,1  the processors   --density=1  pixels of the screen for a CSS pixel
 //
 // Memory is counted for the page and for the process that draws, each over an empty page and over the same page with
@@ -27,7 +28,9 @@ const SCREEN = {
 const TURN = 5000;
 const TOUCH = 16;
 const REST = 2200;
-const FILES = /\/cdragon\/(light-models\/|models\/.*\.glb)/;
+/** what a model is made of: the files made of it on the server, or League's own ones and the small copies of them */
+const FILES =
+  /\/cdragon\/(light-models\/|models\/.*\.glb)|\/lol\/[^/]+\/game\/.*\.(skn|skl|anm|scb|json|png)$/;
 /** else Chrome keeps all that was fetched for its tools, in the memory of the page */
 const KEEP_NOTHING = { maxTotalBufferSize: 0, maxResourceBufferSize: 0 };
 
@@ -100,9 +103,9 @@ function countBytes() {
       if (FILES.test((params.request as { url: string }).url)) {
         wanted.add(id);
       }
-    } else if (method === "Network.responseReceived" && wanted.has(id)) {
-      const { headers } = params.response as { headers: Record<string, string> };
-      arrived.bytes += Number(headers["content-length"] ?? headers["Content-Length"] ?? 0);
+    } else if (method === "Network.loadingFinished" && wanted.has(id)) {
+      // as they were sent: a text comes packed
+      arrived.bytes += Number(params.encodedDataLength);
     }
   });
   return arrived;
@@ -130,7 +133,10 @@ type Memory = Awaited<ReturnType<typeof memory>>;
 
 try {
   const arrived = countBytes();
-  const bare = PAGE.replace(/model=[\w-]+/, "model=none");
+  // League's viewer is a page of its own, and without it there is the folder's list
+  const bare = PAGE.includes("model=")
+    ? PAGE.replace(/model=[\w-]+/, "model=none")
+    : PAGE.replace(/\?.*$/, "");
   await wait(500);
   const empty = await memory();
   const tab = await openTab();
@@ -145,11 +151,12 @@ try {
   const first = arrived.bytes;
   await wait(REST);
   const start = await memory();
+  const settling = await run<Notes>("toasterNotes()");
+  const late = settling.tasks.filter(({ start: begun }) => begun > stands);
 
   const { x, y, reach } = await run<{ x: number; y: number; reach: number }>(MIDDLE);
   const touch = (type: string, touchPoints: { x: number; y: number }[]) =>
     ask("Input.dispatchTouchEvent", { type, touchPoints });
-  await run("toasterNotes()");
   const before = await chrome.work();
   const begun = performance.now();
   await touch("touchStart", [{ x, y }]);
@@ -169,6 +176,7 @@ try {
   await wait(REST);
   const left = await memory();
 
+  const longest = (list: Notes["tasks"]) => Math.max(0, ...list.map(({ ms }) => ms));
   const megabytes = (bytes: number) => Number((bytes / 1e6).toFixed(2));
   const each = (ms: number) => Math.round(ms / Math.max(1, pictures.length));
   const drawing = after.drawing - before.drawing;
@@ -179,7 +187,8 @@ try {
     "seconds until then": Number((stands / 1000).toFixed(1)),
     "MB of the model in all": megabytes(arrived.bytes),
     "pictures/s": Number(((pictures.length * 1000) / took).toFixed(1)),
-    "longest task, ms": Math.round(Math.max(0, ...tasks.map(({ ms }) => ms))),
+    "longest task once it stands, ms": Math.round(longest(late)),
+    "and while it is turned": Math.round(longest(tasks)),
     "processor ms/picture: page": each(own),
     "and drawing": each(drawing),
     "others on them, %": Math.round((others * 100) / (took * CORES.split(",").length)),
