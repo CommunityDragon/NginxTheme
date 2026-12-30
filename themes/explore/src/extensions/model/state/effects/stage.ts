@@ -49,9 +49,10 @@ export function createStage({ root, character, signal, onFile }: StageOptions): 
       const shared = await loadDefinitions(folder, model, downloads);
       const source = { root, bin, texts: [...shared, ...effects], ...effectSizes() };
       const opened = openLibrary(source, downloads, onFile);
+      const ready = await createPlayer(opened, model, moment);
       if (worn === model) {
         library = opened;
-        player = createPlayer(opened, model, moment);
+        player = ready;
       }
       return opened.entries;
     },

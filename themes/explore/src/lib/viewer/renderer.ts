@@ -72,6 +72,7 @@ export interface EffectLayers {
 /** the model as it is on the graphics card, for the effects that draw it once more */
 export interface Picture extends Pick<Frame, "parts" | "matrices" | "view"> {
   model: MeshBuffers | undefined;
+  effort: DrawingEffort;
   /** where a part's triangles are, for a picture that has fewer of them */
   placeOf(part: MeshPart): MeshPart;
 }
@@ -105,6 +106,9 @@ export interface Renderer<Model> {
   /** shorter lists of its triangles, the longest first */
   addLists(lists: ShortList[]): void;
   draw(frame: Frame): void;
+  /** whether the processor still draws the last picture. The next ones would only wait, and with them all that asks the
+   *  card for something */
+  isBusy(): boolean;
   /** the canvas's width by its height, after giving it so many pixels for a CSS pixel */
   resize(density: number): number;
   dispose(): void;
@@ -124,6 +128,8 @@ export function createRenderer<Model extends Figure>(
   const pose = createPose(gl);
   const body = createPainter(gl);
   let model: MeshBuffers | undefined;
+  /** says when the last picture is done */
+  let drawing: WebGLSync | null = null;
 
   const drawSquare = ({ view }: Frame, place: number[], tint: number[]) => {
     gl.useProgram(groundShader.program);
@@ -180,7 +186,7 @@ export function createRenderer<Model extends Figure>(
       const { effects, isModelShown, isGrounded, parts, matrices, view } = frame;
       const effort = { ...frame.effort, high: canvas.height };
       const placeOf = (model && body.placesFor?.(model, { parts, effort })) ?? asItIs;
-      const picture = { model, parts, matrices, view, placeOf };
+      const picture = { model, parts, matrices, view, effort, placeOf };
       if (isModelShown) {
         drawSpot(frame);
       }
@@ -198,7 +204,15 @@ export function createRenderer<Model extends Figure>(
         drawFloor(frame);
         effects.drawAir(picture);
       }
+      if (isSoftware(gl)) {
+        gl.deleteSync(drawing);
+        drawing = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      }
     },
+    isBusy: () =>
+      drawing !== null &&
+      !gl.isContextLost() &&
+      gl.getSyncParameter(drawing, gl.SYNC_STATUS) !== gl.SIGNALED,
     resize: (density) => fitCanvas(canvas, density),
     dispose() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();

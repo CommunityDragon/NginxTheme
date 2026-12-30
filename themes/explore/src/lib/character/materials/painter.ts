@@ -10,6 +10,7 @@ import {
   type Shader,
 } from "../../scene/graphics.ts";
 import type { Matrix } from "../../scene/matrix.ts";
+import { type Show, showAll } from "../../scene/unseen.ts";
 import type { View } from "../../scene/view.ts";
 import type { Condition, Situation } from "../drivers.ts";
 import { SKINNING } from "../rig.ts";
@@ -53,6 +54,8 @@ export interface Scene {
   now: Situation;
   /** where a part's triangles are */
   placeOf(part: MeshPart): Pick<MeshPart, "firstIndex" | "indexCount">;
+  /** leaves out what would show nothing; without it all is drawn */
+  show?: Show<MeshPart>;
 }
 
 export function createDresser(gl: WebGL2RenderingContext) {
@@ -104,6 +107,7 @@ export function createDresser(gl: WebGL2RenderingContext) {
   };
 
   const drawAll = (scene: Scene, { vertices }: MeshBuffers, isSolid: number) => {
+    const { show = showAll } = scene;
     const worn = scene.parts
       .flatMap((part) => {
         const coat = coats.get(part);
@@ -115,7 +119,7 @@ export function createDresser(gl: WebGL2RenderingContext) {
       wear(coat, scene);
       gl.uniform1f(coat.shader.uniform("isSolid"), isSolid);
       const { firstIndex, indexCount } = scene.placeOf(part);
-      gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, firstIndex * 4);
+      show(part, () => gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, firstIndex * 4));
     }
     gl.disable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);

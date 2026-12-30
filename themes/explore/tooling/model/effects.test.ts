@@ -224,6 +224,26 @@ test("smoke whose outline stays in place only moves inside it", () => {
   assert.deepEqual(colours(smoke), outline(smoke));
 });
 
+test("a ribbon in a hurry has fewer pieces, and still begins and ends where it did", () => {
+  const ribbon = {
+    rate: value(60),
+    particleLifetime: value(1),
+    birthVelocity: value([0, 0, 100]),
+    primitive: { __type: "VfxPrimitiveCameraTrail" },
+  };
+  const { run: started, source } = run(ribbon, 1);
+  const cornersWith = (grain?: number) => {
+    const list = createVertexList();
+    addParticles(list, started, source, { ...VIEW, grain });
+    return Array.from({ length: list.count }, (_, i) => [
+      ...list.values.subarray(i * VERTEX_SIZE, i * VERTEX_SIZE + 3),
+    ]);
+  };
+  const [all, few] = [cornersWith(), cornersWith(20)];
+  assert.ok(few.length > 0 && few.length < all.length / 2, `${few.length} of ${all.length}`);
+  assert.deepEqual([few[0], few.at(-1)], [all[0], all.at(-1)]);
+});
+
 // ---- beams ----
 
 const BEAM = {

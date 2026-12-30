@@ -93,22 +93,24 @@ export function createVertices(gl: WebGL2RenderingContext) {
   };
 }
 
-/** Makes room for so many more indices after those that a mesh has, which must have been put there last: says where the
- *  room begins */
-export function growIndices(gl: WebGL2RenderingContext, mesh: MeshBuffers, more: number) {
+/** Makes room for more indices after those that a mesh has, which must have been put there last. `count` is how many it has
+ *  and gets: to ask the card would take until all that waits is drawn */
+export function growIndices(
+  gl: WebGL2RenderingContext,
+  mesh: MeshBuffers,
+  count: { old: number; now: number },
+) {
   const old = mesh.buffers.pop() as WebGLBuffer;
   const grown = gl.createBuffer();
   gl.bindVertexArray(mesh.vertices);
-  const size: number = gl.getBufferParameter(gl.ELEMENT_ARRAY_BUFFER, gl.BUFFER_SIZE);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, grown);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, size + more * 4, gl.STATIC_DRAW);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, count.now * 4, gl.STATIC_DRAW);
   gl.bindBuffer(gl.COPY_READ_BUFFER, old);
-  gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.ELEMENT_ARRAY_BUFFER, 0, 0, size);
+  gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.ELEMENT_ARRAY_BUFFER, 0, 0, count.old * 4);
   gl.bindBuffer(gl.COPY_READ_BUFFER, null);
   gl.bindVertexArray(null);
   gl.deleteBuffer(old);
   mesh.buffers.push(grown);
-  return size / 4;
 }
 
 export function dropMesh(gl: WebGL2RenderingContext, { vertices, buffers }: MeshBuffers) {

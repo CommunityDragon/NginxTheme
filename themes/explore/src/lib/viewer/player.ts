@@ -370,6 +370,8 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     if (pace?.isLight !== isLight) {
       pace = createPace({ isSoftware: on.isSoftware, isLight, isLeast: isLeast() });
     }
+    // before all that goes on the card, or the canvas would wait for that
+    on.resize(pace.first().density);
     on.setModel(shown);
     pictures?.release();
     pictures?.sharpen((old, image) => {
@@ -417,6 +419,10 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
 
   function tick(now: number) {
     nextFrame = 0;
+    if (renderer?.isBusy()) {
+      drawNext();
+      return;
+    }
     const isRunning = playing.value && isAnythingMoving();
     if (isRunning) {
       // a page that was in the background goes on where it was

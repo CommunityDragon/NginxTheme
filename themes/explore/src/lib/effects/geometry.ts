@@ -28,6 +28,12 @@ export interface VertexList {
   count: number;
 }
 
+/** what the camera sees, and how finely */
+export interface Sight extends View {
+  /** how long a piece of a ribbon is at least, for each unit that it is away; all of them are drawn without it */
+  grain?: number;
+}
+
 export const createVertexList = (): VertexList => ({
   values: new Float32Array(VERTEX_SIZE * 6 * 64),
   count: 0,
@@ -90,7 +96,7 @@ function spotOf({ erosion, ramp }: Emitter, { speed, random }: Particle, fractio
 }
 
 /** adds the emitter's particles to the list */
-export function addParticles(list: VertexList, run: EffectRun, source: EmitterRun, view: View) {
+export function addParticles(list: VertexList, run: EffectRun, source: EmitterRun, view: Sight) {
   const { emitter, particles } = source;
   if (emitter.shape === "trail" || emitter.shape === "cameraTrail") {
     addTrail(list, run, source, view);
@@ -261,9 +267,10 @@ function addTrail(
   list: VertexList,
   run: EffectRun,
   { emitter, particles }: EmitterRun,
-  view: View,
+  view: Sight,
 ) {
   const { ribbon, shape } = emitter;
+  const { grain = 0 } = view;
   const points = ribbon.isTailFirst ? particles : [...particles].reverse();
   if (points.length < 2) {
     return;
@@ -278,6 +285,8 @@ function addTrail(
     return after.map((value, k) => value - before[k]);
   };
   let distance = 0;
+  /** where the piece began that comes next */
+  let begun = 0;
   let last: { corners: Corner[]; look: Look } | undefined;
 
   for (const [i, particle] of points.entries()) {
@@ -288,6 +297,11 @@ function addTrail(
     if (ribbon.cutoff > 0 && distance > ribbon.cutoff) {
       return;
     }
+    const isEnd = i === 0 || i === points.length - 1;
+    if (!isEnd && distance - begun < grain * distanceOf(view, place)) {
+      continue;
+    }
+    begun = distance;
 
     const [half] = sizeOf(emitter, particle, run.scale);
     const side =
@@ -316,6 +330,10 @@ function addTrail(
     last = now;
   }
 }
+
+/** how far a place is from the camera, along the way it looks */
+const distanceOf = ({ viewProjection: matrix }: View, [x, y, z]: number[]) =>
+  matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
 
 /** a point of a smooth ribbon: the middle of it and its neighbours, as many on either side */
 function middleOf(places: number[][], i: number) {

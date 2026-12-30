@@ -1,9 +1,10 @@
 // Fetches the files a 3D view needs and counts how far they are.
 import { HttpError } from "../http-error.ts";
+import { createTurns } from "../turns.ts";
 
 const NOT_FOUND = 404;
-/** who reads a file piece by piece lets the page draw after so many ms */
-const TURN = 8;
+/** who reads a file piece by piece gets no more than so many bytes at once */
+const PIECE = 65_536;
 
 /** a set of downloads that show one progress and stop together */
 export interface Downloads {
@@ -118,12 +119,11 @@ export async function* piecesOf(downloads: Downloads, url: string): AsyncGenerat
  *  meanwhile */
 async function* inShortTurns(body: ReadableStream<Uint8Array> | null) {
   const reader = body?.getReader();
-  let begun = performance.now();
+  const pause = createTurns();
   for (let step = await reader?.read(); step && !step.done; step = await reader?.read()) {
-    yield step.value;
-    if (performance.now() - begun > TURN) {
-      await new Promise((resolve) => setTimeout(resolve));
-      begun = performance.now();
+    for (let from = 0; from < step.value.length; from += PIECE) {
+      yield step.value.subarray(from, from + PIECE);
+      await pause();
     }
   }
 }

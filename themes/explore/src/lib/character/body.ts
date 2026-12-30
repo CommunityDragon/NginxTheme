@@ -1,5 +1,6 @@
 // Draws figures with WebGL 2: characters, monsters, turrets. A figure's mesh follows its joints, and each
 // part wears its texture, or a shader of its own where the skin says so (materials/).
+import { isSoftware } from "../scene/card.ts";
 import {
   colorTexture,
   createShader,
@@ -10,6 +11,7 @@ import {
   type MeshBuffers,
 } from "../scene/graphics.ts";
 import { type Matrix, multiply } from "../scene/matrix.ts";
+import { createUnseen, type Show, showAll } from "../scene/unseen.ts";
 import type { View } from "../scene/view.ts";
 import { type Clearness, clearnessOf, putSolidFirst } from "./clearness.ts";
 import type { Situation } from "./drivers.ts";
@@ -89,6 +91,8 @@ interface Kept {
   mesh: Mesh;
   /** shorter lists, the longest first: where each part is in them */
   lists: Map<MeshPart, Range>[];
+  /** how many indices all of them have on the card */
+  count: number;
 }
 
 /** the grey of a part whose texture is missing or still loading */
@@ -127,6 +131,9 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
   const images = new Map<ImageBitmap, WebGLTexture>();
   const clearness = new WeakMap<ImageBitmap, Clearness>();
   const bodies = new Map<MeshBuffers, Kept>();
+  const unseen = new Map(
+    [WHOLE, CLEAR_FRONT, CLEAR].map((range) => [range, createUnseen<MeshPart>(gl)]),
+  );
 
   /** what a part wears whose texture is missing or still loading */
   const bare = ({ indexCount }: MeshPart): Cloth => ({
@@ -177,9 +184,16 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
     return lists.find((list) => countIn(list) <= most) ?? lists.at(-1);
   }
 
+  /** While a figure moves, the processor does not draw what shows nothing */
+  const showing = ({ effort }: Stance, range: number[]): Show<MeshPart> => {
+    const isThrifty = effort?.isMoving && isSoftware(gl);
+    return (isThrifty && unseen.get(range)?.draw) || showAll;
+  };
+
   /** the parts that have a texture and no more, as far as they are this solid */
   function drawPlain(stance: Stance, { body, list }: Drawn, range: number[]) {
     const { parts, view, world } = stance;
+    const show = showing(stance, range);
     gl.useProgram(shader.program);
     gl.uniformMatrix4fv(shader.uniform("view"), false, view.viewProjection);
     gl.uniform1i(shader.uniform("pose"), 1);
@@ -199,8 +213,10 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
         gl.uniform1f(shader.uniform("cut"), Math.max(0, cloth.cut));
         drawCopies({ ...shown, indexCount: solidCount }, world);
       }
-      gl.uniform1f(shader.uniform("cut"), cloth.cut);
-      drawCopies(clearOf(shown, solidCount), world);
+      if (solidCount < shown.indexCount) {
+        gl.uniform1f(shader.uniform("cut"), cloth.cut);
+        show(part, () => drawCopies(clearOf(shown, solidCount), world));
+      }
       gl.disable(gl.CULL_FACE);
     }
   }
@@ -238,7 +254,7 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
       }
 
       const body = uploadMesh(gl, sorted, skeleton);
-      bodies.set(body, { mesh, lists: [] });
+      bodies.set(body, { mesh, lists: [], count: mesh.indices.length });
       for (const [part, dress] of dresses) {
         try {
           dresser.dress(part, dress);
@@ -256,9 +272,11 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
       if (!kept) {
         return;
       }
-      const { mesh, lists } = kept;
+      const { mesh, lists, count: first } = kept;
       const sorted = { ...mesh, indices: indices.slice() };
-      const first = growIndices(gl, body, sorted.indices.length);
+      kept.count += sorted.indices.length;
+      growIndices(gl, body, { old: first, now: kept.count });
+
       const list = new Map<MeshPart, Range>();
       parts.forEach((place, i) => {
         const part = mesh.parts[i];
@@ -330,7 +348,7 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
       gl.depthFunc(gl.LEQUAL);
       drawPlain(stance, drawn, CLEAR);
       gl.depthFunc(gl.LESS);
-      dresser.drawClear({ ...stance, placeOf }, body);
+      dresser.drawClear({ ...stance, placeOf, show: showing(stance, CLEAR) }, body);
       gl.disable(gl.BLEND);
     },
 
@@ -346,6 +364,9 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
       images.clear();
       cloths.clear();
       dresser.clear();
+      for (const calls of unseen.values()) {
+        calls.clear();
+      }
     },
   };
 }
