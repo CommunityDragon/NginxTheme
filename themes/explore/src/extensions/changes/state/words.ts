@@ -23,6 +23,7 @@ const LISTED: Record<string, string> = {
   regions: "regions",
   deck: "cards",
   tribes: "words",
+  features: "features",
 };
 
 const named = (words: Words, key: string, text: Text = {}): Text => {

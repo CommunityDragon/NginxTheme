@@ -305,6 +305,8 @@
     "agentsDesc": "Semua agen beserta ability-nya, dan semua skin senjata.",
     "skins": "Skin League",
     "skinsDesc": "Semua skin dengan chroma-nya, serta semua icon, emote, dan ward.",
+    "collection": "Koleksi TFT",
+    "collectionDesc": "Semua Little Legend dengan bintangnya, serta semua arena, boom, portal, emote, dan icon.",
     "compare": "Bandingkan patch",
     "model": "Penampil 3D",
     "modelDesc": "Putar champion dan skin mereka, lalu lihat gerakannya.",
@@ -366,6 +368,7 @@
     "fighters": "Jurus setiap champion dengan videonya, skin, dan semua yang bisa dikoleksi.",
     "agents": "Semua agen dan ability, semua skin senjata dengan level dan variannya, serta semua koleksi.",
     "skins": "Semua skin dengan chroma-nya, semua seri skin, icon, emote, dan ward, serta patch kemunculannya.",
+    "collection": "Semua Little Legend dengan bintangnya, serta semua arena, boom, portal, emote, dan icon.",
     "changes": "Yang diubah setiap patch: champion, item, dan semua yang baru.",
     "changes_val": "Yang diubah setiap patch: agen, skin, dan semua yang baru.",
     "changes_2xko": "Yang diubah setiap patch: champion, skin, dan semua yang baru.",
@@ -602,6 +605,10 @@
     "ward": "Skin ward",
     "banner": "Banner",
     "trophy": "Trofi",
+    "legend": "Little Legend",
+    "arena": "Arena",
+    "boom": "Boom",
+    "portal": "Portal",
     "partial": "Menampilkan file yang sudah terindeks",
     "nResults": {
       "other": "{n} hasil"
@@ -692,6 +699,7 @@
       "fighters": "Setiap champion 2XKO dengan semua jurus, tombol, dan videonya, serta skin, stiker, kartu pemain, dan semua yang bisa dikoleksi.",
       "agents": "Semua agen VALORANT beserta ability-nya, semua skin senjata dengan level dan variannya, battlepass, bundel, dan season, serta player card, spray, gantungan, dan koleksi lainnya.",
       "skins": "Semua skin League of Legends dengan chroma-nya, semua seri skin, serta icon summoner, emote, ward, dan koleksi lainnya, dengan patch kemunculannya.",
+      "collection": "Semua Little Legend di Teamfight Tactics dengan bintangnya, serta semua arena, boom, portal, emote, dan icon, dengan gambar, kelangkaan, dan model 3D.",
       "compare": "Letakkan dua patch dari satu file game berdampingan dan lihat setiap nilai, baris, atau gambar yang berbeda.",
       "model": "Putar champion League of Legends dan skin mereka dalam 3D, lihat animasinya, dan unduh modelnya.",
       "map": "Terbang dalam 3D di atas peta League of Legends: Summoner's Rift dengan setiap naga, Howling Abyss, dan semua arena Teamfight Tactics.",
@@ -720,6 +728,7 @@
       "fighters": "{name} di {g}: efeknya, tampilannya, dan semua yang terkait.",
       "agents": "{name} di {g}: efeknya, tampilannya, dan semua yang terkait.",
       "skins": "{name} di {g}: tampilannya, patch kemunculannya, dan semua yang terkait.",
+      "collection": "{name} di {g}: tampilannya, kelangkaannya, dan semua gambarnya dalam ukuran penuh.",
       "cdn": "{name} di {g}: semua tautan pendeknya, dengan gambar, siap disalin.",
       "compare": "{name} di {g}: apa yang berbeda di antara dua patch, nilai demi nilai.",
       "model": "{name} di {g}: semua skin dalam 3D untuk diputar, lengkap dengan animasi dan model untuk diunduh."

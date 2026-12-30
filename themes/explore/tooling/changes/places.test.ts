@@ -71,6 +71,14 @@ test("a thing leads to its page in its set", () => {
   assert.equal(page("tft/19.2", "items", "arcanist19_emblem"), "/tft/19.2/item=arcanist_emblem");
 });
 
+test("what players of Teamfight Tactics collect leads to its page, since the version that lists it", () => {
+  const collection = "/tft/19.2/?view=collection";
+  assert.equal(setPageOf("tft/19.2", "companions", "fox_red"), `${collection}&legend=fox_red`);
+  assert.equal(setPageOf("tft/19.2", "arenas", "ionicspark"), `${collection}&arena=ionicspark`);
+  assert.equal(pageOf("tft/19.2", "icons", "7"), `${collection}&icon=7`);
+  assert.equal(setPageOf("tft/18.6", "arenas", "ionicspark"), undefined);
+});
+
 test("what has no page leads to none", () => {
   assert.equal(setPageOf("lol/12.4", "rules", "rules"), undefined);
   assert.equal(setPageOf("lol/16.17", "champions", "ahri17"), undefined);

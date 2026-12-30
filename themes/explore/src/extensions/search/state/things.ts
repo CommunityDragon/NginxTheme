@@ -1,5 +1,5 @@
 // What a search finds by name next to files: champions, abilities, items, runes and augments, League's skins,
-// skin lines, icons, emotes and wards, the traits of Teamfight Tactics, the cards, relics, powers,
+// skin lines, icons, emotes and wards, the traits and collectibles of Teamfight Tactics, the cards, relics, powers,
 // adventures and collectibles of Legends of Runeterra, 2XKO's fighters, moves, skins and collectibles, and
 // VALORANT's agents, skins and collectibles. Pure: the names come from the server's lists (./use-things.ts reads them).
 import {
@@ -13,10 +13,12 @@ import {
   WORDS,
   wordsOf,
 } from "../../../lib/name-fit.ts";
+import { withoutLevel } from "../../../lib/tft-collection.ts";
 import { placeIn } from "../../../lib/words.ts";
 import type { Span } from "./types";
 
-/** one entry of cdragon/names/<language>.json, or of cdragon/collectibles/ for what players of League collect */
+/** one entry of cdragon/names/<language>.json, or of cdragon/collectibles/ for what players of League and of Teamfight
+ *  Tactics collect */
 export interface Thing {
   /** "champion", "item": a game can get more of them */
   kind: string;
@@ -35,7 +37,7 @@ export interface Thing {
   /** of an augment of Teamfight Tactics, a skin or a collectible of 2XKO */
   tier?: string;
   icon?: string;
-  /** what players of League collect, which has pages of its own */
+  /** it is of cdragon/collectibles/, which has pages of its own */
   isCollected?: boolean;
 }
 
@@ -74,6 +76,17 @@ export function withFaces(things: Thing[]): Thing[] {
   return things.map((thing) =>
     thing.icon ? thing : { ...thing, icon: faces.get(thing.about ?? "") },
   );
+}
+
+/** of a legend and a boom of Teamfight Tactics the first level, which leads to the others */
+export function withoutLevels(things: Thing[]): Thing[] {
+  const looks = new Map<string, Thing>();
+  for (const thing of things) {
+    const key = withoutLevel(thing.key);
+    const id = `${thing.kind} ${key}`;
+    looks.set(id, looks.get(id) ?? { ...thing, key });
+  }
+  return [...looks.values()];
 }
 
 /** VALORANT's names say an ability's key only in its id, and a skin line or a bundle that came back is there once for
@@ -167,6 +180,10 @@ const KINDS = [
   "augment",
   "power",
   "adventure",
+  "legend",
+  "arena",
+  "boom",
+  "portal",
   "guardian",
   "board",
   "cardback",

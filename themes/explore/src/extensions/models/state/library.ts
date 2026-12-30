@@ -36,7 +36,8 @@ export function createLibrary(
 
   const want = onceEach({
     async models() {
-      const [models, contentsOf] = await Promise.all([loadModels(version, ended), names.load()]);
+      const asked = loadModels(version, ended);
+      const [models, contentsOf] = await Promise.all([asked, names.load(asked)]);
       batch(() => {
         contents.value = contentsOf(models);
         loaded.value = new Set(["models"]);

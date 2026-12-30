@@ -198,3 +198,16 @@ test("an ability that replaced another has its own words, but forms in League sh
   assert.deepEqual(namesIn("val"), ["Neu", "Alt"]);
   assert.deepEqual(namesIn("lol"), ["Neu", "Neu"]);
 });
+
+test("the features of an arena have the names of their language", () => {
+  const music = { id: 0, key: "ownMusic", name: { en: "Own music" } };
+  const changes = [{ what: "features", from: [], to: [music] }];
+  const entries = [{ key: "harbour", name: { en: "Harbour" }, parts: [{ changes }] }];
+  const names = { "features/ownmusic": "Eigene Musik" };
+  const inPatch = { ...patch, new: [], numbers: [{ kind: "arenas", entries }] };
+  const [group] = withWords("tft", inPatch, { names }).numbers;
+
+  assert.deepEqual(group.entries[0].parts[0].changes[0].to, [
+    { ...music, name: { en: "Own music", own: "Eigene Musik" } },
+  ]);
+});

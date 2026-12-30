@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
+import { ThingId } from "../../../components/ThingId";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
 import { agentsLocale } from "../../../lib/valorant";
@@ -26,7 +27,6 @@ import { SeasonPage } from "./SeasonPage";
 import { SeasonTimeline } from "./SeasonTimeline";
 import { SkinPage } from "./SkinPage";
 import { ThemePage } from "./ThemePage";
-import { ThingId } from "./ThingId";
 import { WeaponNumbers } from "./WeaponNumbers";
 import { WeaponPage } from "./WeaponPage";
 
@@ -126,7 +126,7 @@ function Page({ t, state }: AgentsViewProps) {
   return (
     <>
       <PageOf t={t} state={state} listed={listed} />
-      <ThingId key={listed.thing.id} t={t} uuid={listed.thing.uuid} />
+      <ThingId key={listed.thing.id} id={listed.thing.uuid} copy={t("copyId")} />
     </>
   );
 }

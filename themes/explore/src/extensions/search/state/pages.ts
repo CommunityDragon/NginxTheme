@@ -4,6 +4,7 @@ import { TWO_XKO_KINDS, VALORANT_KINDS } from "../../../lib/kind-words.ts";
 import { abilityId, championNumbersUrl } from "../../../lib/numbers-url.ts";
 import { cardsPageUrl } from "../../../lib/runeterra.ts";
 import { skinsPageUrl } from "../../../lib/skins.ts";
+import { COLLECTION, type CollectionWord, collectionPageUrl } from "../../../lib/tft-collection.ts";
 import { setPageUrl } from "../../../lib/tft-set.ts";
 import { fightersPageUrl } from "../../../lib/two-xko.ts";
 import { agentsPageUrl } from "../../../lib/valorant.ts";
@@ -21,10 +22,16 @@ interface Pages {
   url: (patch: string, thing: Thing) => string;
 }
 
-/** what players of League collect */
-const COLLECTED: Pages = {
-  kinds: ["skin", "line", "icon", "emote", "ward", "banner", "trophy", "finisher"],
-  url: (patch, { kind, key }) => skinsPageUrl(patch, kind, key),
+/** what players collect, where that has a list and a page of its own */
+const COLLECTED: Record<string, Pages> = {
+  lol: {
+    kinds: ["skin", "line", "icon", "emote", "ward", "banner", "trophy", "finisher"],
+    url: (patch, { kind, key }) => skinsPageUrl(patch, kind, key),
+  },
+  tft: {
+    kinds: Object.values(COLLECTION),
+    url: (patch, { kind, key }) => collectionPageUrl(patch, kind as CollectionWord, key),
+  },
 };
 
 /** an ability is on the page of its champion, a move on that of its fighter */
@@ -78,7 +85,7 @@ const ONLY_WORDS = ["lor/keyword", "lor/rune", "val/tier"];
 const gameOf = (patch: string) => patch.split("/")[0];
 
 function pagesOf(patch: string, { kind, isCollected }: Thing) {
-  const pages = isCollected ? COLLECTED : PAGES[gameOf(patch)];
+  const pages = (isCollected ? COLLECTED : PAGES)[gameOf(patch)];
   return pages?.kinds.includes(kind) ? pages : undefined;
 }
 

@@ -18,6 +18,12 @@ export const nameLang = (text?: Text) => {
   return window.CD.lang.startsWith(lang.slice(0, 2)) ? undefined : lang;
 };
 
+/** a rarity: the files' word in the page's language, else the page's own for the English one */
+export const rarityName = (rarity: Text, t: Translate) =>
+  nameLang(rarity)
+    ? wordFor(t, "rarity", (rarity.en ?? "").toLowerCase(), nameOf(rarity))
+    : nameOf(rarity);
+
 /** "Patch 16.24", or that it is the next one */
 export const patchName = (patch: string, t: Translate) =>
   patch === "pbe" ? t("nextPatch") : t("patch", { patch });

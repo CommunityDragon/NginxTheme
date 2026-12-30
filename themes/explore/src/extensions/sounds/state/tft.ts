@@ -1,10 +1,16 @@
 // Teamfight Tactics' lists: the champions of the set, its music, the arenas, the little legends, the booms, and
-// everything else. Its own files name the champions and traits; the rest has its names in League's client.
+// everything else. The files of the set name the champions and traits, those of what players own the rest.
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
-import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data.ts";
-import { getLocalized, langAttributeOf } from "../../../lib/localized.ts";
 import { hasModels, modelPageUrl } from "../../../lib/models-url.ts";
 import { smallPicture } from "../../../lib/small-picture.ts";
+import {
+  COLLECTION,
+  collectionPageUrl,
+  hasCollection,
+  makersFolder,
+  SOUND_KINDS,
+} from "../../../lib/tft-collection.ts";
+import { loadOwned, type OwnedList, type OwnedThing } from "../../../lib/tft-owned.ts";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
 import type { Line, ListedSounds, SoundKind } from "./files.ts";
@@ -22,19 +28,6 @@ interface SetThing {
 interface Files {
   champions: SetThing[];
   traits: SetThing[];
-}
-
-/** a little legend, an arena or a boom in League's client */
-interface ClientThing {
-  itemId: number;
-  name: string;
-  loadoutsIcon: string;
-}
-
-/** the things of the client, and the language of their names */
-interface ClientList {
-  things: ClientThing[];
-  lang?: string;
 }
 
 const GROUPS: Record<string, string> = {
@@ -82,23 +75,7 @@ const MOMENTS: Record<string, string> = {
 /** in front of the songs of a set, which are the parts of its music on the page */
 const SONG = "song:";
 
-/** League's client has the names of the newest version and of the next one */
-async function loadClientList(version: string, file: string): Promise<ClientList> {
-  const client = version === "tft/pbe" ? "lol/pbe" : "lol/latest";
-  try {
-    const url = `${gameDataRoot(client)}v1/${file}.json`;
-    const [things, locale] = await getLocalized<ClientThing[]>(url);
-    const withPictures = things.map((thing) => ({
-      ...thing,
-      loadoutsIcon: lolGameDataUrl(client, thing.loadoutsIcon),
-    }));
-    return { things: withPictures, lang: langAttributeOf(locale) };
-  } catch {
-    return { things: [] };
-  }
-}
-
-/** a boom has no number in the files. Its picture has nearly its name: "Boom_AhriPrestigeSpiritBlossom.png"
+/** a boom has no number in League's client. Its picture has nearly its name: "Boom_AhriPrestigeSpiritBlossom.png"
  *  for boom_ahri_prestige_spiritblossom, "BP_Boom_DonutsT3.png" for the third level of another one */
 export const boomKey = (path: string) =>
   (path.toLowerCase().split("/").at(-1) ?? "")
@@ -108,14 +85,31 @@ export const boomKey = (path: string) =>
     .replace(/_?t?[123]$/, "")
     .replace(/chibi|_|style(?:two|2)|pet(?=style)|base$/g, "");
 
+/** finds whose sounds a list has: by the number, by the folder, and in League's client by the picture */
+export function finderIn({ things }: OwnedList) {
+  // of the levels of a boom the first one
+  const sorted = [...things].sort((a, b) => b.stars - a.stars);
+  const mapBy = (keyOf: (thing: OwnedThing) => string | number) =>
+    new Map(sorted.map((thing) => [keyOf(thing), thing] as const));
+  const byNumber = mapBy(({ itemId }) => itemId);
+  const byFolder = mapBy(({ picture }) => makersFolder(picture));
+  const byPicture = mapBy(({ key, picture }) => key || boomKey(picture));
+
+  return ({ id, kind, itemIds: [number = -1] = [] }: ListedSounds) =>
+    byNumber.get(number) ??
+    byFolder.get(id) ??
+    (kind === "boom" ? byPicture.get(boomKey(id)) : undefined);
+}
+
 export async function loadTftNames(sources: NameSources): Promise<Names> {
   const { version, index, t, translated, signal } = sources;
   const files: (keyof Files)[] = ["champions", "traits"];
   const library = createFileLibrary<Files>(version, files, setLocale(version), signal);
-  const [legends, arenas, booms] = await Promise.all([
-    loadClientList(version, "companions"),
-    loadClientList(version, "tftmapskins"),
-    loadClientList(version, "tftdamageskins"),
+  const [tactician, arena, boom, portal] = await Promise.all([
+    loadOwned(version, SOUND_KINDS.tactician, signal),
+    loadOwned(version, SOUND_KINDS.arena, signal),
+    loadOwned(version, SOUND_KINDS.boom, signal),
+    loadOwned(version, SOUND_KINDS.portal, signal),
     ...files.map((file) => library.want(file).catch(() => undefined)),
   ]);
 
@@ -124,11 +118,11 @@ export async function loadTftNames(sources: NameSources): Promise<Names> {
   const champions = byKey(library.lists.champions.value);
   const traits = byKey(library.lists.traits.value);
   const setLang = library.lang.value;
-  const byNumber = new Map(
-    [...legends.things, ...arenas.things].map((thing) => [thing.itemId, thing] as const),
-  );
-  const boomsByKey = new Map(
-    booms.things.map((boom) => [boomKey(boom.loadoutsIcon), boom] as const),
+  const owned = new Map(
+    Object.entries({ tactician, arena, boom, portal }).map(([kind, list]) => [
+      kind,
+      { find: finderIn(list), lang: list.lang },
+    ]),
   );
 
   /** the page and the names of a champion or a trait of the set */
@@ -150,20 +144,27 @@ export async function loadTftNames(sources: NameSources): Promise<Names> {
     );
   }
 
-  /** the names of what League's client knows */
-  function namesInClient({ id, kind = "", itemIds = [] }: ListedSounds) {
-    const found = kind === "boom" ? boomsByKey.get(boomKey(id)) : byNumber.get(itemIds[0]);
-    const { lang } = { tactician: legends, arena: arenas, boom: booms }[kind] ?? {};
-    const hasModel = itemIds.length > 0 && hasModels(version);
+  /** the names of what players own */
+  function namesOfOwned(list: ListedSounds) {
+    const { kind = "", itemIds = [] } = list;
+    const { find, lang } = owned.get(kind) ?? {};
+    const found = find?.(list);
     return (
       found && {
-        name: found.name,
-        lang,
-        picture: smallPicture(found.loadoutsIcon, 80),
+        ...(found.name ? { name: found.name, lang } : ownName(list)),
+        picture: smallPicture(found.picture, 80),
         aliases: itemIds.map(String),
-        page: hasModel ? modelPageUrl(version, String(itemIds[0])) : undefined,
+        page: ownedPage(kind as keyof typeof SOUND_KINDS, found.key, itemIds[0]),
       }
     );
+  }
+
+  /** what is in the game's own lists has a page, and what has a number a 3D model */
+  function ownedPage(kind: keyof typeof SOUND_KINDS, key: string, number = 0) {
+    if (key && hasCollection(version)) {
+      return collectionPageUrl(version, COLLECTION[SOUND_KINDS[kind]], key);
+    }
+    return number && hasModels(version) ? modelPageUrl(version, String(number)) : undefined;
   }
 
   /** the makers' words, which are English */
@@ -180,7 +181,7 @@ export async function loadTftNames(sources: NameSources): Promise<Names> {
       id,
       group: GROUPS[kind] ?? "others",
       counts: { voice, effects, music },
-      ...(namesInSet(list) ?? namesInClient(list) ?? ownName(list)),
+      ...(namesInSet(list) ?? namesOfOwned(list) ?? ownName(list)),
     };
   };
 

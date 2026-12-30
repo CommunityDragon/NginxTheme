@@ -398,37 +398,6 @@
   object-fit: contain;
 }
 
-/* ---- the id of a thing, at the end of its page ---- */
-.thing-id {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  margin: 24px 2px 0;
-  color: var(--faint);
-  font-size: 12px;
-}
-.thing-id code {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.thing-id__copy {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  color: var(--muted);
-}
-.thing-id__copy:hover {
-  background: var(--hover-strong);
-  color: var(--fg);
-}
-.thing-id__copy:active {
-  background: var(--hover);
-}
-
 /* ---- several pictures of a thing ---- */
 .picture-set {
   display: grid;
@@ -530,10 +499,6 @@
 }
 @media (pointer: coarse) {
   .timeline__links .chip {
-    height: 44px;
-  }
-  .thing-id__copy {
-    width: 44px;
     height: 44px;
   }
 }

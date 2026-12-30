@@ -5,7 +5,7 @@ import { afterEach, mock, test } from "node:test";
 import "../list-library.ts";
 
 const { gameOf } = await import("../../src/extensions/sounds/state/games.ts");
-const { boomKey } = await import("../../src/extensions/sounds/state/tft.ts");
+const { boomKey, finderIn } = await import("../../src/extensions/sounds/state/tft.ts");
 type Line = import("../../src/extensions/sounds/state/files.ts").Line;
 type SoundKind = import("../../src/extensions/sounds/state/files.ts").SoundKind;
 
@@ -203,7 +203,52 @@ test("what VALORANT and 2XKO got later is said in the makers' words", async () =
   assert.equal(twoXko.say(1, { moment: "taunt", mood: "smug", skin: "base" }), "taunt: Smug @base");
 });
 
-test("a boom is found by the name of its picture", () => {
+test("what players own is found by its number, or by the folder of its picture", async () => {
+  const thing = (key: string, itemId: number, folder: string, more = {}) => ({
+    key,
+    itemId,
+    name: key.toUpperCase(),
+    rarity: "standard",
+    stars: null,
+    picture: `tft/plugins/gamefeatures/${folder}/content/t_${key}.png`,
+    tags: [],
+    ...more,
+  });
+  const lists = [
+    { id: "tactician_fox_a", kind: "tactician", name: "Makers' fox", itemIds: [7, 8] },
+    { id: "arena_den", kind: "arena", itemIds: [7] },
+    { id: "boom_donuts", kind: "boom", effects: 3 },
+    { id: "portal_sun", kind: "portal", effects: 1 },
+    { id: "boom_shared", kind: "boom", effects: 1 },
+    { id: "boom_nameless", kind: "boom", effects: 1 },
+  ];
+  const { names } = await namesFrom("tft/latest", lists, {
+    "/legends/": { version: "20.1", legends: [thing("fox_a_tier1", 7, "tactician_fox")] },
+    "/arenas/": { version: "20.1", arenas: [thing("den", 7, "arena_den")] },
+    "/booms/": {
+      version: "20.1",
+      booms: [
+        thing("donuts_tier3", 1, "boom_donuts", { stars: 3 }),
+        thing("donuts_tier1", 2, "boom_donuts", { stars: 1 }),
+        thing("star_tier3", 3, "boom_nameless", { name: null }),
+      ],
+    },
+    "/portals/": { version: "20.1", portals: [thing("sun", 9, "portal_sun")] },
+  });
+  assert.deepEqual(
+    names.entries.map(({ name, page }) => [name, page]),
+    [
+      ["FOX_A_TIER1", "/tft/latest/?view=collection&legend=fox_a_tier1"],
+      ["DEN", "/tft/latest/?view=collection&arena=den"],
+      ["DONUTS_TIER1", "/tft/latest/?view=collection&boom=donuts_tier1"],
+      ["SUN", "/tft/latest/?view=collection&portal=sun"],
+      ["Shared", undefined],
+      ["Nameless", "/tft/latest/?view=collection&boom=star_tier3"],
+    ],
+  );
+});
+
+test("a boom of League's client is found by the name of its picture", () => {
   const cases: [string, string][] = [
     ["boom_ahri_prestige_spiritblossom", "/x/Boom_AhriPrestigeSpiritBlossom.png"],
     ["boom_donuts", "/x/BP_Boom_DonutsT3.png"],
@@ -211,5 +256,7 @@ test("a boom is found by the name of its picture", () => {
   ];
   for (const [id, picture] of cases) {
     assert.equal(boomKey(id), boomKey(picture));
+    const boom = { key: "", itemId: 1, name: "Boom", family: "", rarity: "", stars: 0, picture };
+    assert.equal(finderIn({ things: [boom] })({ id, kind: "boom" })?.name, "Boom");
   }
 });
