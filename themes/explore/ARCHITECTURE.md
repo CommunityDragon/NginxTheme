@@ -674,16 +674,17 @@ WebGL (`graphics`), the camera's projection (`view`) and putting a `.glb` togeth
 
 ### The 3D models of the other games (`models`)
 
-`?view=models` on a version of Teamfight Tactics, VALORANT or 2XKO lists its 3D models, `&show=` picks
-another of the game's lists, and `&model=elise19` shows one. A program on the server makes a `.glb` of
-each, with a list of all in `cdragon/models/models.json`; the page reads both and plays them in the viewer
-above. The lists, the filter and the addresses are the ones of the other pages with lists
+`?view=models` on a version of Teamfight Tactics, VALORANT, 2XKO or Legends of Runeterra lists its 3D
+models, `&show=` picks another of the game's lists, and `&model=elise19` shows one. A program on the server
+makes a `.glb` of each, with a list of all in `cdragon/models/models.json`; the page reads both and plays
+them in the viewer above. The lists, the filter and the addresses are the ones of the other pages with lists
 (`src/lib/list-state.ts`). Under `src/extensions/models/state/`:
 
 | Files                        | What they do                                                                           |
 | ---------------------------- | -------------------------------------------------------------------------------------- |
 | `games`                      | what a game says about its models (`Game`), and which games there are                  |
 | `tft`, `valorant`, `two-xko` | a game each: its lists, headings, names, links, animations, and the side to start from |
+| `runeterra`                  | the same for its guardians and boards                                                  |
 | `units`, `names`             | TFT: which models are one unit, and what it is called                                  |
 | `address`                    | the lists and the shareable address                                                    |
 | `files`                      | what `models.json` holds, and what the page makes of it                                |
@@ -704,16 +705,21 @@ above. The lists, the filter and the addresses are the ones of the other pages w
 - **Two painters.** TFT's models are drawn as League's champions are (`lib/character/body`). A game with
   `hasSurfaces` has materials: `painter` lights them with a studio that turns with the camera, so that they
   look like the game's own pictures. What the file marks as unlit (2XKO) keeps its painted colours and gets
-  a contour, which is the back of the same model, a little larger and in a dark shade of its colours.
+  a contour, which is the back of the same model, a little larger and in a dark shade of its colours. A game
+  whose painted models have none says `hasNoContours` (Runeterra).
+- **Flat things.** Runeterra's boards have a front and nothing behind it. A pose with `isFlat`
+  (`lib/viewer/camera`) looks at them from far away, so that there is hardly any perspective, lets them fill the
+  stage, and tilts them without turning them round.
 - **Colours.** All colours of a model are in its one `.glb` (`KHR_materials_variants`), so another one is
   there at once. `outfit` unpacks the pictures of a colour when the pointer comes near it, and keeps those of
   the last three. The address has it as `&colour=`.
 - **Names.** For TFT, the set's file (`cdragon/tft/`) names the champions, and League's client files name
   the little legends and arenas, by the name of a picture. Where that differs from the model's, `names` has a
-  line for it: add one there when a new legend shows its key as words. VALORANT's and 2XKO's come from the
-  files of the same version by the id that the model has. Without these files the page still works.
+  line for it: add one there when a new legend shows its key as words. VALORANT's, 2XKO's and Runeterra's come
+  from the files of the same version by the id that the model has. Without these files the page still works.
 - **Links to a model.** `components/ModelLink.tsx` asks whether the file is there before it shows, as the
-  list of all models is too large for one link.
+  list of all models is too large for one link. Runeterra's files are named after the makers' names and not
+  after the things: with `isListed` the link looks into its list, which is short.
 - **What is missing.** What could not be made has no `file` in the list: for TFT the page says so on the
   stage, and the others leave it out.
 
