@@ -168,10 +168,17 @@ export interface OpenLightModel extends LightModel {
 
 // ---- messages ----
 
+/** the .glb of a model: its path from the folder of the light files, and its size as the list of models has it */
+export interface SavedFile {
+  path: string;
+  size: number;
+}
+
 export type LightRequest =
-  /** The first message: everything but the pictures comes at once. `finest` is the path of the .glb from the folder,
-   *  when its pictures may be used; `clip` is the name of the animation it begins with */
-  | { type: "open"; folder: string; finest: string | undefined; clip: string | undefined }
+  /** The first message, and once more when a graphics card has lost everything: all but the pictures comes at once.
+   *  `saved` is the .glb that one saves, when its pictures may be used; `clip` is the name of the animation it
+   *  begins with */
+  | { type: "open"; folder: string; saved: SavedFile | undefined; clip: string | undefined }
   /** the small levels of all pictures. `layers` is how many pictures of one size the card takes together */
   | { type: "tails"; blocks: BlockKind; layers: number }
   /** a list, with all shorter ones before it */

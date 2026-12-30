@@ -49,6 +49,9 @@ let listCount = 1;
 
 addEventListener("message", ({ data }: MessageEvent<LightRequest>) => {
   if (data.type === "open") {
+    wardrobe = undefined;
+    listCount = 1;
+    loaded = 0;
     opening = openModel(data);
     opening.then((file) => sendClip(file, startOf(file))).catch(fail);
   } else if (data.type === "tails") {
@@ -103,7 +106,7 @@ async function openModel(request: Ask<"open">): Promise<OpenFile> {
   return { ...request, ...file };
 }
 
-async function sendTails({ folder, finest, model }: OpenFile, { blocks, layers }: Ask<"tails">) {
+async function sendTails({ folder, saved, model }: OpenFile, { blocks, layers }: Ask<"tails">) {
   const kind = blocks === "etc" ? "etc" : "bc";
   const { tails, levels } = model.pictures;
   const file: PictureFile = {
@@ -120,7 +123,9 @@ async function sendTails({ folder, finest, model }: OpenFile, { blocks, layers }
   );
   const queue = createQueue({ folder, buffers, onPart: takePicture });
   wardrobe = { pictures: opened.pictures, queue };
-  finestFile = finest ? { path: finest, model, above: LARGEST[kind] } : undefined;
+  // the places of its pictures were counted in a .glb of this size
+  const isSame = saved?.size === model.glbSize;
+  finestFile = saved && isSame ? { path: saved.path, model, above: LARGEST[kind] } : undefined;
 }
 
 // ---- pictures ----
