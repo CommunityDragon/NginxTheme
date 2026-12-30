@@ -3,7 +3,7 @@
 // A numbered patch never changes; latest / pbe are checked with a HEAD request.
 
 import { patchOrLatest } from "../../../lib/game-data";
-import { HttpError } from "../../../lib/localized";
+import { HttpError } from "../../../lib/http-error";
 import { idbGet, idbSet } from "../../../lib/store";
 import type { PlannerData, WorkerReply, WorkerRequest } from "../../../workers/tftplan/protocol";
 

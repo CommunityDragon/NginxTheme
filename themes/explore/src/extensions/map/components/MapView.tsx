@@ -41,7 +41,7 @@ const SaveButton: FunctionComponent<Omit<MapViewProps, "files">> = ({ t, viewer 
   if (viewer.drawnAs.value === "tiled") {
     const file = viewer.fileUrl.value;
     return (
-      <a class="btn map-view__save" href={file} aria-disabled={!file} download={true}>
+      <a class="btn map-view__save" href={file} aria-disabled={!file} download="">
         <Icon name="download" class="sm" />
         {t("download")}
       </a>

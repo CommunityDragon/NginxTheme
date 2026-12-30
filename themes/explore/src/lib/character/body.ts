@@ -160,7 +160,8 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
 
   return {
     /** puts a figure on the card */
-    add({ mesh, skeleton, textures, solid, cuts, oneSided, dresses }: Figure): MeshBuffers {
+    add(figure: Figure): MeshBuffers {
+      const { mesh, skeleton, textures, solid, cuts, oneSided, dresses, solidCounts } = figure;
       // the file's own order stays as it is, for who saves the model
       const sorted = { ...mesh, indices: mesh.indices.slice() };
       for (const [part, { image }] of textures) {
@@ -168,7 +169,10 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
           const texture = images.get(image) ?? imageTexture(gl, image);
           images.set(image, texture);
           const cut = solid.has(part) ? 0 : (cuts?.get(part) ?? -1);
-          const solidCount = cut < 0 ? sortTriangles(sorted, part, image) : part.indexCount;
+          const solidCount =
+            cut < 0
+              ? (solidCounts?.get(part) ?? sortTriangles(sorted, part, image))
+              : part.indexCount;
           cloths.set(part, { texture, cut, solidCount, isOneSided: oneSided?.has(part) ?? false });
         }
       }
@@ -184,6 +188,23 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
         }
       }
       return body;
+    },
+
+    /** takes one of them off the card, with the pictures that no other wears */
+    remove({ textures }: Pick<Figure, "textures">, body: MeshBuffers) {
+      for (const part of textures.keys()) {
+        cloths.delete(part);
+      }
+      const worn = new Set([...cloths.values()].map(({ texture }) => texture));
+      for (const { image } of textures.values()) {
+        const texture = image && images.get(image);
+        if (texture && !worn.has(texture)) {
+          gl.deleteTexture(texture);
+          images.delete(image);
+        }
+      }
+      bodies.splice(bodies.indexOf(body), 1);
+      dropMesh(gl, body);
     },
 
     /** first what is solid, then what shines through: it needs what is behind it */

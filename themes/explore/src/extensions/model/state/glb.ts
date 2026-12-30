@@ -2,8 +2,8 @@
 // that shows and hides parts can't say so in glTF: the file holds the parts it is given.
 
 import { materialOf, writePart } from "../../../lib/character/glb-part.ts";
+import { jointsOf } from "../../../lib/character/joints.ts";
 import type { Motion } from "../../../lib/character/motion.ts";
-import { jointsOf } from "../../../lib/character/rig.ts";
 import type { Skeleton } from "../../../lib/character/skl.ts";
 import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
 import {

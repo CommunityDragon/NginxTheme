@@ -2,8 +2,18 @@
 // the textures it needs.
 
 import { always, type Condition, type Situation } from "../drivers.ts";
-import { isPlain, type Material, type Swap } from "../material.ts";
+import { isBlank, isPlain, type Material, type Swap } from "../material.ts";
 import { LOOKS, type Look, SOLID_SHADERS } from "./looks.ts";
+
+/** a part's material with its pictures loaded */
+export interface Dress {
+  material: Material;
+  look: Look;
+  /** by their paths; one that is missing is left out */
+  images: Map<string, ImageBitmap>;
+  /** its turn among the parts that shine through */
+  turn: number;
+}
 
 /** the game writes its switches in capitals, and nothing else in the looks is */
 const SWITCH = /\b[A-Z][A-Z0-9_]{4,}\b/g;
@@ -96,7 +106,8 @@ export function isWhole(material: Material) {
 /** how much of a part shows at most: 0 for a box that is only there to be clicked on */
 export function opacityOf(material: Material) {
   const usual = lookOf(material)?.values.Alpha;
-  const [opacity] = (usual && material.values.get("Alpha")) ?? usual ?? [1];
+  // an empty list stands for zeros
+  const [opacity = 0] = (usual && material.values.get("Alpha")) ?? usual ?? [1];
   return Math.min(1, opacity);
 }
 
@@ -129,7 +140,7 @@ export function picturesOf(look: Look, material: Material): Picture[] {
 /** `isWhite` is the colour of a texture the material does not have */
 function sourceOf({ holds, path }: Swap, isWhite: boolean): Source {
   // "blank" is see-through, so it is a file like any other
-  const isColor = isPlain(path) && !path.endsWith("blank.png");
+  const isColor = isPlain(path) && !isBlank(path);
   return isColor
     ? { holds, path: "", isWhite: path.endsWith("white.png") }
     : { holds, path, isWhite };

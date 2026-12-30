@@ -10,6 +10,7 @@ import { parseSkl } from "../character/skl.ts";
 import { parseSkn } from "../character/skn.ts";
 import type { Downloads } from "../scene/downloads.ts";
 import { nameHash } from "../scene/name-hash.ts";
+import { readPicture } from "../small-picture.ts";
 import { type Effect, type Emitter, readEffect } from "./definition.ts";
 import { isNamed } from "./names.ts";
 import type { Assets, SkinnedMesh } from "./painter.ts";
@@ -36,9 +37,18 @@ interface Pending<Value> {
   done: Promise<void>;
 }
 
+/** where the effects of a skin or a map are */
+interface Source {
+  root: string;
+  bin: BinJson;
+  texts: string[];
+  /** the longer side of their pictures at most, in pixels; without it they stay as they are */
+  side?: number;
+}
+
 /** the effects of a skin. `onFile` runs when a file is there that was not when something wanted it */
 export function openLibrary(
-  { root, bin, texts }: { root: string; bin: BinJson; texts: string[] },
+  { root, bin, texts, side }: Source,
   downloads: Downloads,
   onFile: () => void,
 ): Library {
@@ -82,7 +92,8 @@ export function openLibrary(
     return pending;
   };
   const bytes = (file: string) => downloads.bytes(root + file);
-  const askImage = (file: string) => ask(images, file, () => bytes(file).then(readImage));
+  const askImage = (file: string) =>
+    ask(images, file, () => bytes(file).then((picture) => readPicture(new Blob([picture]), side)));
   const askMesh = (file: string) => ask(meshes, file, () => bytes(file).then(parseScb));
   const askSkinned = (emitter: Emitter) => {
     const { skinned: file, animation, parts, partsAlways } = emitter.mesh;
@@ -163,9 +174,6 @@ function readLinks(bin: BinJson) {
   }
   return links;
 }
-
-const readImage = (bytes: ArrayBuffer) =>
-  createImageBitmap(new Blob([bytes]), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
 
 /** a mesh whose animation is not there does without it */
 const standStill = (): Animation | undefined => undefined;

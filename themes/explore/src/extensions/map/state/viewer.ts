@@ -43,14 +43,18 @@ export function createMapViewer(ext: PageExt) {
   const map = signal<MapFacts | undefined>(undefined);
   const layers = signal<Layers>({ layer: 1, pit: 1 });
   const list = signal<MapList | undefined>(undefined);
-  /** a machine without room or time for more than the map itself */
-  const isWeak = signal(isPhone || guard.level() > 0);
+  /** what this machine may show besides the map */
+  const allowance = signal(
+    (guard.level() > 0 ? FLOOR : machineFor({ isSoftware: false, isPhone })).allowance,
+  );
   /** whether what stands on the map shows: turrets, monsters, animals */
   const wantsFigures = signal(!first.isBare);
-  const hasFigures = computed(() => wantsFigures.value && !isWeak.value);
-  /** whether its effects play: fires, waterfalls, glows */
-  const wantsEffects = signal(!first.isPlain);
-  const hasEffects = computed(() => wantsEffects.value && !isWeak.value);
+  const hasFigures = computed(() => wantsFigures.value && allowance.value.triangles > 0);
+  /** whether its effects play: fires, waterfalls, glows. The machine says so until the visitor does */
+  const wantsEffects = signal(first.isPlain ? false : undefined);
+  const hasEffects = computed(
+    () => (wantsEffects.value ?? allowance.value.playsEffects) && allowance.value.effects > 0,
+  );
   const canDraw = signal(true);
   /** what there is for a machine that cannot hold the map, once that is so */
   const instead = signal<Instead | undefined>(undefined);
@@ -163,7 +167,7 @@ export function createMapViewer(ext: PageExt) {
       },
       stand: flight?.stand(),
       isBare: !wantsFigures.value,
-      isPlain: !wantsEffects.value,
+      isPlain: wantsEffects.value === false,
     });
     history.replaceState(history.state, "", hash || location.pathname + location.search);
   }
@@ -215,14 +219,18 @@ export function createMapViewer(ext: PageExt) {
   });
   const { redraw } = clock;
 
+  /** what the machine can do, once its card is known. After a crash it gets as little as there is */
+  function machineWith(isSoftware: boolean, isTrusted: boolean) {
+    const machine = isTrusted ? machineFor({ isSoftware, isPhone }) : FLOOR;
+    allowance.value = machine.allowance;
+    return machine;
+  }
+
   const startWay = (canvas: HTMLCanvasElement) =>
     drawnAs.value === "tiled"
       ? createTiledWay(canvas, {
           root,
-          machineFor(card) {
-            isWeak.value ||= card.isSoftware;
-            return guard.level() > 0 ? FLOOR : machineFor({ ...card, isPhone });
-          },
+          machineFor: ({ isSoftware }) => machineWith(isSoftware, guard.level() === 0),
           isSmooth: !isPhone && guard.level() === 0,
           extras,
           host,
@@ -236,6 +244,8 @@ export function createMapViewer(ext: PageExt) {
             return all.find((candidate) => candidate.id === wanted)?.size ?? 0;
           },
           isPhone,
+          allowanceFor: (isSoftware) =>
+            machineWith(isSoftware, keeper.weight().hasExtras).allowance,
           layers: () => layers.value,
           seconds: clock.seconds,
           onBegin: keeper.begin,
@@ -312,7 +322,7 @@ export function createMapViewer(ext: PageExt) {
     entry,
     canDraw,
     instead,
-    isWeak,
+    allowance,
     hasFigures,
     hasEffects,
     isMoved,
@@ -350,7 +360,7 @@ export function createMapViewer(ext: PageExt) {
       redraw();
     },
     toggleEffects() {
-      wantsEffects.value = !wantsEffects.value;
+      wantsEffects.value = !hasEffects.value;
       extras.refresh();
       writeAddress();
       redraw();

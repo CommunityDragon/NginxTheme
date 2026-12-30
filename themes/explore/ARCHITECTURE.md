@@ -744,17 +744,27 @@ map, and the hash what was picked since: another map, its version, where the cam
 | `files`, `pictures`              | `loadMap`: all of the above for one map; then the pictures its meshes wear                   |
 | `ground`, `flight`               | where the game is played, and the camera over it: drag, wheel, two fingers, keys             |
 | `placements`                     | who stands on the map and where: turrets, monsters, animals, props                           |
-| `figures`, `group`               | `loadFigures`: loads them, each skin once; what such a group does at a moment                |
-| `crowd`                          | draws them, and only the ones in view (`lib/scene/sight`)                                    |
+| `things`                         | asks the worker `workers/things` for the list of what is on a map                            |
+| `figures`, `group`               | `loadFigures`: loads them, each skin once; what such a group is                              |
+| `stills`                         | the same for a weak machine: those near the camera, one after the other, standing still      |
+| `crowd`                          | draws them: the largest in view first, until the machine has enough of them                  |
 | `placed-effects`, `effects`      | the fires, waterfalls and lights of the map: where they are, and playing the ones in view    |
+| `extras`                         | all of these together, within what the machine allows (`Allowance` in `lib/tiles/machines`)  |
 | `clock`                          | when the next picture is due: all of them while the camera moves, 30 a second otherwise      |
-| `renderer`                       | draws it all with WebGL 2                                                                    |
+| `way`                            | what a way of drawing a map can do. There are two:                                           |
+| `tiled`                          | from its tiles ([Map tiles](#map-tiles))                                                     |
+| `whole`, `renderer`              | from the game's own files, all of it at once, for a map that has no tiles                    |
+| `instead`                        | what there is for a map that is too much for the machine                                     |
 | `glb`, `colors`, `save`          | write what shows as a `.glb`, with the light in the vertices                                 |
 | `glb-looks`, `glb-figures`       | its materials and pictures; the figures in it, in the pose they have                         |
 | `names`                          | the maps of the patch and what they are called                                               |
 | `weight`                         | how much of a map a device gets, and less of it after a crash                                |
 | `viewer`                         | the state the components read                                                                |
 
+- **Two ways.** A map is drawn from its tiles. Where there are none (404), it is drawn from the game's files, as all
+  of them were before. That way holds a whole map in the memory, so a large one is not opened by itself on a phone
+  or without a graphics card: the page says so, shows the minimap, and offers the `.glb` and a try. What is said
+  below about files, light, bushes and pictures is about that way; for the tiles the server has done it all.
 - **The file stays as it is.** Summoner's Rift is 92 MB of vertices (35 on their way here, nginx packs them).
   They go to the graphics card byte for byte; only the view mirrors them, as the game is left-handed.
 - **Light.** The game paints the light on a map once, in pictures: their colours are the light from all
@@ -776,8 +786,16 @@ map, and the hash what was picked since: another map, its version, where the cam
   place. They come after the map itself and in small pictures (512), and play the animation they have at rest.
   Every place of the same skin shows the same moment of it, so a pose is worked out once per picture. The dragon
   pit has one dragon, that of the version on screen; Baron has the other pit to himself. The switch
-  `Characters` takes them all away. They stand still on a touch screen, for who asked for less motion, and
-  when the computer can't keep up.
+  `Characters` takes them all away.
+  - _On a computer_ the nearest 48 groups move and the others stand still. One that is far away has a quarter of its
+    triangles; the worker makes that shorter list (`lib/character/shorter`, `folding`).
+  - _On a phone or without a graphics card_ all of them stand still, and only those are fetched that are large enough
+    in the picture, one at a time and while the camera rests. The worker does the work and hands over what the card
+    needs: the pose in the mesh, 1,500 or 4,000 triangles close by and 300 far away, pictures of 128 or 256 pixels.
+    When their pictures take more than their share, those go that nobody has seen for longest.
+  - Figures nobody can see are left out: boxes to click on, and skins that wear the game's blank picture.
+  - The map comes first: the worker starts once the map stands, and goes a second after its last answer. When a map
+    was too much for a machine, there are neither figures nor effects.
 - **Effects.** The same file places the map's own effects (`MapParticle`): 340 on the Rift, up to 700 in an
   arena. Many arenas get their floor or their sky from them. `src/lib/effects/` plays them.
   - _Which ones._ Those that are there from the start. An effect that waits for something to happen
@@ -785,12 +803,13 @@ map, and the hash what was picked since: another map, its version, where the cam
   - _Which version._ Effects have layers like meshes. In an arena with a mask they also ask for the number
     of their version, so the renderer hands over the number that the version on screen would have written.
   - _How many._ Only effects in view that are larger than a dot, the ones that fill most of the picture
-    first, 240 at most. The room each takes is measured once, by playing it for a second out of sight.
+    first, 240 at most, and fewer on a weak machine. The room each takes is measured once, by playing it for a second out of sight.
     Every effect starts one and a half seconds in, so a fire burns when it appears. That is a lot of sums,
     so starting is spread over the pictures.
   - _When it is too much._ A slow computer plays half as many, and half of that again. When that does not
-    help either, everything stands still, as it does on a touch screen and for who asked for less motion.
-  - The switch `Effects` takes them all away.
+    help either, everything stands still, as it does for who asked for less motion.
+  - The switch `Effects` takes them all away. On a phone and without a graphics card they are off until somebody
+    wants them; then they come with small pictures.
 - **`Download .glb`** saves what shows, with every picture in its full size: 10 MB for a TFT arena,
   42 for the Howling Abyss, 246 for the Rift. glTF has no second picture for light, so the light and the
   bushes' colour go into the vertices, which is coarser than the shader. Glows, shadows laid over the ground

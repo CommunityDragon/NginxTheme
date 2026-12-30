@@ -3,7 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { t } from "../api";
 import { plainListingUrl } from "../lib/game-data";
-import { HttpError } from "../lib/localized";
+import { HttpError } from "../lib/http-error";
 
 /** ViewError's props */
 export interface ViewErrorProps {

@@ -1,5 +1,5 @@
 // Fetches the files a 3D view needs and counts how far they are.
-import { HttpError } from "../localized";
+import { HttpError } from "../http-error.ts";
 
 const NOT_FOUND = 404;
 

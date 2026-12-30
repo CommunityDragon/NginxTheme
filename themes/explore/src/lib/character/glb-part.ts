@@ -7,7 +7,7 @@ import {
   METRES,
   VERTEX_DATA,
 } from "../scene/glb-file.ts";
-import type { Rig } from "./rig.ts";
+import type { Rig } from "./joints.ts";
 import type { Mesh, MeshPart } from "./skn.ts";
 
 /** see-through texture spots below this are cut out, as in the viewers */

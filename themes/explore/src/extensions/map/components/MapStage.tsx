@@ -72,7 +72,7 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
         t={t}
         hint={t(isTouched ? "hintTouch" : "hint")}
         switches={
-          viewer.isWeak.value
+          viewer.allowance.value.triangles === 0
             ? []
             : [
                 { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
