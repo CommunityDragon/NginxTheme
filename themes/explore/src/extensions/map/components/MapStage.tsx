@@ -5,6 +5,7 @@ import type { Translate } from "../../../lib/dict";
 import type { Option } from "../state/layers";
 import type { MapViewer } from "../state/viewer";
 import { LoadingBar } from "./LoadingBar";
+import { MapMark } from "./MapMark";
 import { StageBar } from "./StageBar";
 import { StageMessage } from "./StageMessage";
 import { TooLarge } from "./TooLarge";
@@ -45,6 +46,7 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
         >
           {t("noWebgl")}
         </canvas>
+        <MapMark t={t} viewer={viewer} />
         <div class="map-stage__versions">
           <Versions
             t={t}

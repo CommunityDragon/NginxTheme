@@ -743,6 +743,7 @@ map, and the hash what was picked since: another map, its version, where the cam
 | `layers`, `arena`, `board`       | which meshes show: the dragons' versions and the baron's pit; the versions of a TFT arena    |
 | `files`, `pictures`              | `loadMap`: all of the above for one map; then the pictures its meshes wear                   |
 | `ground`, `flight`               | where the game is played, and the camera over it: drag, wheel, two fingers, keys             |
+| `places`, `pin`                  | the towers, camps and starts one can fly to; the mark over one of them, or over a position   |
 | `placements`                     | who stands on the map and where: turrets, monsters, animals, props                           |
 | `things`                         | asks the worker `workers/things` for the list of what is on a map                            |
 | `figures`, `group`               | `loadFigures`: loads them, each skin once; what such a group is                              |
@@ -810,6 +811,11 @@ map, and the hash what was picked since: another map, its version, where the cam
     help either, everything stands still, as it does for who asked for less motion.
   - The switch `Effects` takes them all away. On a phone and without a graphics card they are off until somebody
     wants them; then they come with small pictures.
+- **Places.** `cdragon/maps/places.json` lists them for every map of a patch, and `cdragon/maps/<language>.json` has the
+  names of the monsters. They come after the map, which needs nothing of them; the tab `Places` stays off for a map
+  without any. A camp of a kind that nobody has seen before shows the name in the list.
+- **A position in the address.** `#at=9866,4414`, the game's x and z as a match has them, looks at that spot from close
+  by and puts a mark over it. When the camera moves on, the mark stays in the address as `mark=9866,4414`.
 - **`Download .glb`** saves what shows, with every picture in its full size: 10 MB for a TFT arena,
   42 for the Howling Abyss, 246 for the Rift. glTF has no second picture for light, so the light and the
   bushes' colour go into the vertices, which is coarser than the shader. Glows, shadows laid over the ground
@@ -821,7 +827,8 @@ map, and the hash what was picked since: another map, its version, where the cam
   file again. After a crash the map opens lighter, see below.
 - **Not drawn:** water that flows, meshes that bend what is behind them.
 - `.mapgeo` files are online for the newest live patch and PBE only. Versions 13 to 18 of the format are read.
-- **Tests.** `tooling/map/*.test.ts`, on a map of a few square tiles that they make themselves.
+- **Tests.** `tooling/map/*.test.ts`, on a map of a few square tiles that they make themselves; `things.test.ts` is about the
+  budget of the figures, `places.test.ts` about the places.
 
 #### VALORANT's maps and 2XKO's stages
 

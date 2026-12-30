@@ -1,10 +1,10 @@
-// The viewer of League's maps: the stage with its bar, and the list of maps beside it.
+// The viewer of League's maps: the stage with its bar, and beside it its maps and the places on the one that shows.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import type { MapViewer } from "../state/viewer";
 import { MapFrame } from "./MapFrame";
-import { MapList } from "./MapList";
+import { MapSide } from "./MapSide";
 import { MapStage } from "./MapStage";
 
 /** MapView's props */
@@ -31,7 +31,7 @@ export const MapView: FunctionComponent<MapViewProps> = ({ t, viewer, files }) =
     }
   >
     <MapStage t={t} viewer={viewer} />
-    <MapList t={t} viewer={viewer} />
+    <MapSide t={t} viewer={viewer} />
   </MapFrame>
 );
 

@@ -3,6 +3,7 @@
 // only when something changed (clock.ts).
 import { batch, computed, signal } from "@preact/signals";
 import { type PageExt, patchRoot } from "../../../api";
+import { viewFrom } from "../../../lib/scene/view.ts";
 import { FLOOR, machineFor, TILE_GUARD } from "../../../lib/tiles/machines.ts";
 import { createGuard, tabStore, watchStage } from "../../../lib/viewer/guard.ts";
 import { mapOf, type Picks, picksHash, readPicks } from "./address.ts";
@@ -14,6 +15,8 @@ import { type Instead, whatElse } from "./instead.ts";
 import type { Layers } from "./layers.ts";
 import { loadMaps, type MapList, wordsOf } from "./names.ts";
 import { isOnPhone } from "./pictures.ts";
+import { createPin, type Mark } from "./pin.ts";
+import { loadPlaces, type Place } from "./places.ts";
 import { finishedFile } from "./saved.ts";
 import { createTiledWay } from "./tiled.ts";
 import type { Host, MapFacts, Way } from "./way.ts";
@@ -55,6 +58,11 @@ export function createMapViewer(ext: PageExt) {
   const hasEffects = computed(
     () => (wantsEffects.value ?? allowance.value.playsEffects) && allowance.value.effects > 0,
   );
+  /** where one can fly to on this map */
+  const places = signal<Place[]>([]);
+  /** what has a mark over it: a place somebody flew to, or the position in the address */
+  const mark = signal<Mark | undefined>(first.mark && { id: "", name: "", ...first.mark });
+  const pin = createPin();
   const canDraw = signal(true);
   /** what there is for a machine that cannot hold the map, once that is so */
   const instead = signal<Instead | undefined>(undefined);
@@ -109,6 +117,7 @@ export function createMapViewer(ext: PageExt) {
       status.value = map.value?.isEmpty ? "empty" : "ready";
       writeAddress();
       redraw();
+      fetchPlaces();
     },
     onTrouble(trouble) {
       if (trouble === "untiled") {
@@ -123,6 +132,24 @@ export function createMapViewer(ext: PageExt) {
     },
     redraw: () => redraw(),
   };
+
+  /** the map needs nothing of them, so they come after it */
+  async function fetchPlaces() {
+    if (places.value.length > 0) {
+      return;
+    }
+    const wanted = id.value;
+    const found = await loadPlaces(root, wanted, ext.t);
+    if (id.value !== wanted || ext.signal.aborted) {
+      return;
+    }
+    batch(() => {
+      places.value = found;
+      // the address may be a link to one of them
+      const { value: marked } = mark;
+      mark.value = (marked && found.find((place) => isAt(place, marked))) ?? marked;
+    });
+  }
 
   /** says so once it is known what there is instead */
   async function sayTooLarge() {
@@ -166,6 +193,7 @@ export function createMapViewer(ext: PageExt) {
         pit: pit === start.pit ? undefined : pit,
       },
       stand: flight?.stand(),
+      mark: mark.value,
       isBare: !wantsFigures.value,
       isPlain: wantsEffects.value === false,
     });
@@ -202,7 +230,8 @@ export function createMapViewer(ext: PageExt) {
   let way: Way | undefined;
   let flight: Flight | undefined;
   /** a small screen gets tired of it, and some visitors do too */
-  const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches || isPhone;
+  const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isStill = isCalm || isPhone;
   const extras = createExtras(
     root,
     () => ({
@@ -302,8 +331,10 @@ export function createMapViewer(ext: PageExt) {
     if (!way || !flight || !stage || !map.value) {
       return isFlying;
     }
+    const shot = flight.shot(stage.clientWidth / Math.max(1, stage.clientHeight));
+    pin.place(viewFrom(shot).viewProjection, mark.value, map.value.ground.height);
     const goesOn = way.draw({
-      shot: flight.shot(stage.clientWidth / Math.max(1, stage.clientHeight)),
+      shot,
       layers: layers.value,
       seconds: clock.seconds(),
     });
@@ -330,9 +361,27 @@ export function createMapViewer(ext: PageExt) {
     save,
     fileUrl,
     attach,
+    places,
+    mark,
+    pin,
+    redraw,
+    /** flies to a place and puts the mark over it */
+    flyTo(place: Place) {
+      mark.value = place;
+      flight?.flyTo(place);
+      // on a phone the list is under the stage
+      stage?.parentElement?.scrollIntoView({
+        block: "nearest",
+        behavior: isCalm ? "auto" : "smooth",
+      });
+    },
     async pick(wanted: string) {
-      id.value = wanted;
-      map.value = undefined;
+      batch(() => {
+        id.value = wanted;
+        map.value = undefined;
+        places.value = [];
+        mark.value = undefined;
+      });
       picks = { layers: {} };
       // where the last map had no tiles this one may have some
       const isTiled = !tiled || (await tiled).has(wanted);
@@ -371,3 +420,7 @@ export function createMapViewer(ext: PageExt) {
     zoomBy: (factor: number) => flight?.zoomBy(factor),
   };
 }
+
+/** positions in an address are whole numbers */
+const isAt = (one: { x: number; z: number }, other: { x: number; z: number }) =>
+  Math.abs(one.x - other.x) < 1 && Math.abs(one.z - other.z) < 1;

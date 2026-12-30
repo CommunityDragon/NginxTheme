@@ -45,6 +45,8 @@
   overflow: hidden;
   color: var(--fg);
   background: radial-gradient(90% 80% at 50% 40%, #23262f, #121317);
+  /* the site's bar is over the page's upper edge */
+  scroll-margin-block: 72px 16px;
 }
 .map-stage:fullscreen {
   height: 100%;
@@ -114,6 +116,39 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+}
+/* the place somebody flew to, or a position of a match: its tip is at the place (state/pin.ts) */
+.map-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.map-mark__name {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  color: var(--fg);
+  background: rgb(18 19 23 / 82%);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.map-mark__name::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 7px solid transparent;
+  border-top-color: rgb(18 19 23 / 82%);
+  border-bottom-width: 0;
+  transform: translateX(-50%);
 }
 /* a load that is over in a moment shows nothing */
 .map-stage__loading {
@@ -192,6 +227,29 @@
   justify-content: center;
   width: 40px;
   padding: 0;
+}
+
+/* ---- the lists beside it ---- */
+.map-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  height: calc(var(--stage) + 46px);
+}
+.map-side__tabs {
+  flex: none;
+  margin: 0;
+}
+/* on a narrow page tabs are as wide as their texts elsewhere */
+.map-side .map-side__tabs button {
+  flex: 1;
+  height: 30px;
+}
+.map-side .map-list {
+  flex: 1;
+  height: auto;
+  min-height: 0;
 }
 
 /* ---- the maps ---- */
@@ -285,11 +343,17 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+.map-list__row.is-text {
+  height: 36px;
+  padding-inline: 10px;
+  contain-intrinsic-size: auto 36px;
+}
 @media (max-width: 860px) {
   .map-view__body {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
+  .map-side,
   .map-list {
     height: 360px;
   }
@@ -330,6 +394,13 @@
   .map-bar__button {
     width: 44px;
   }
+  .map-side .map-side__tabs button,
+  .map-list__row.is-text {
+    height: 44px;
+  }
+  .map-list__row.is-text {
+    contain-intrinsic-size: auto 44px;
+  }
 }
 /* a phone has three rows: the hint, the switches, the buttons */
 @media (pointer: coarse) and (max-width: 640px) {
@@ -339,6 +410,7 @@
     height: 136px;
   }
   /* what the other rows take, the list gives: the page keeps the room it had */
+  .map-side,
   .map-list {
     height: 312px;
   }
