@@ -13,17 +13,19 @@ export interface MapEntry {
   picture: string;
   /** how many bytes its shape has */
   size: number;
+  /** what tells it from another one with its name */
+  note?: string;
 }
 
-export interface MapGroup {
-  /** the map's number in the game: 11 for Summoner's Rift */
-  map: number;
+export interface MapGroup<Entry = MapEntry> {
+  /** the map's number in the game: 11 for Summoner's Rift; other games have words for their kinds of maps */
+  map: number | string;
   name: string;
-  maps: MapEntry[];
+  maps: Entry[];
 }
 
-export interface MapList {
-  groups: MapGroup[];
+export interface MapList<Entry = MapEntry> {
+  groups: MapGroup<Entry>[];
   /** the language of the names, when it is not the page's */
   lang: string | undefined;
 }

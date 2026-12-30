@@ -1,10 +1,12 @@
 // The stage: the canvas the map is drawn on, its versions on top of it, and under it how to move about.
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { ToggleSwitch } from "../../../components/ToggleSwitch";
 import type { Translate } from "../../../lib/dict";
 import type { Option } from "../state/layers";
 import type { MapViewer } from "../state/viewer";
+import { LoadingBar } from "./LoadingBar";
+import { StageBar } from "./StageBar";
+import { StageMessage } from "./StageMessage";
 
 /** MapStage's props */
 export interface MapStageProps {
@@ -26,6 +28,8 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
 
   const { layers: versions = [], pits = [] } = viewer.map.value?.choices ?? {};
   const { layer, pit } = viewer.layers.value;
+  const percent = Math.round(viewer.progress.value * 100);
+  const isTouched = matchMedia("(pointer: coarse)").matches;
   return (
     <div class="map-view__main">
       <div class="map-stage dark" ref={stage} aria-busy={viewer.status.value === "loading"}>
@@ -53,10 +57,25 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
             onPick={(bit) => viewer.setLayers({ pit: bit })}
           />
         </div>
-        <StageMessage t={t} viewer={viewer} />
-        <LoadingBar t={t} viewer={viewer} />
+        <Message t={t} viewer={viewer} />
+        <LoadingBar
+          isLoading={viewer.status.value === "loading"}
+          percent={percent}
+          text={t("loading", { percent })}
+        />
       </div>
-      <StageBar t={t} viewer={viewer} onFull={() => toggleFull(stage.current)} />
+      <StageBar
+        t={t}
+        hint={t(isTouched ? "hintTouch" : "hint")}
+        switches={[
+          { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
+          { text: "effects", isOn: viewer.hasEffects, onToggle: viewer.toggleEffects },
+        ]}
+        isIdle={viewer.status.value !== "ready"}
+        reset={{ text: t("reset"), isOff: !viewer.isMoved.value, run: viewer.reset }}
+        zoomBy={viewer.zoomBy}
+        stage={stage}
+      />
     </div>
   );
 };
@@ -93,101 +112,18 @@ function Versions({ t, label, options, picked, onPick }: VersionsProps) {
 }
 
 /** why there is nothing to see */
-function StageMessage({ t, viewer }: MapStageProps) {
+function Message({ t, viewer }: MapStageProps) {
   const status = viewer.status.value;
   if (status === "missing" || status === "failed" || status === "empty") {
     return (
-      <div class="map-stage__message" role="alert">
-        <p>{t(status)}</p>
+      <StageMessage text={t(status)} isAlert={true}>
         {status === "failed" && (
           <button type="button" class="chip" onClick={viewer.retry}>
             {t("retry")}
           </button>
         )}
-      </div>
+      </StageMessage>
     );
   }
-  return viewer.canDraw.value ? null : (
-    <div class="map-stage__message" role="status">
-      <p>{t("noWebgl")}</p>
-    </div>
-  );
-}
-
-/** how far the map on its way is */
-function LoadingBar({ t, viewer }: MapStageProps) {
-  const isLoading = viewer.status.value === "loading";
-  const percent = Math.round(viewer.progress.value * 100);
-  return (
-    <div class={`map-stage__loading${isLoading ? " is-loading" : ""}`} aria-hidden={!isLoading}>
-      <span class="num">{t("loading", { percent })}</span>
-      <progress max={100} value={percent} aria-label={t("loading", { percent })} />
-    </div>
-  );
-}
-
-/** how a zoom button changes the distance */
-const ZOOM_STEP = 0.6;
-
-function StageBar({ t, viewer, onFull }: MapStageProps & { onFull(): void }) {
-  const isTouched = matchMedia("(pointer: coarse)").matches;
-  const isIdle = viewer.status.value !== "ready";
-  const switches = [
-    { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
-    { text: "effects", isOn: viewer.hasEffects, onToggle: viewer.toggleEffects },
-  ];
-
-  const buttons = [
-    { text: "zoomIn", path: "M12 5v14M5 12h14", run: () => viewer.zoomBy(ZOOM_STEP) },
-    { text: "zoomOut", path: "M5 12h14", run: () => viewer.zoomBy(1 / ZOOM_STEP) },
-    {
-      text: "fullscreen",
-      path: "M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3",
-      run: onFull,
-    },
-  ];
-
-  return (
-    <div class="map-bar">
-      <p class="map-bar__hint">{t(isTouched ? "hintTouch" : "hint")}</p>
-      {switches.map(({ text, isOn, onToggle }) => (
-        <label key={text} class="map-bar__switch">
-          {t(text)}
-          <ToggleSwitch checked={isOn.value} label={t(text)} onToggle={onToggle} />
-        </label>
-      ))}
-      <button
-        type="button"
-        class="chip"
-        disabled={isIdle || !viewer.isMoved.value}
-        onClick={viewer.reset}
-      >
-        {t("reset")}
-      </button>
-      {buttons.map(({ text, path, run }) => (
-        <button
-          key={text}
-          type="button"
-          class="chip map-bar__button"
-          disabled={isIdle}
-          aria-label={t(text)}
-          title={t(text)}
-          onClick={run}
-        >
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-            <path d={path} />
-          </svg>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function toggleFull(stage: HTMLElement | null) {
-  if (document.fullscreenElement) {
-    document.exitFullscreen();
-  } else {
-    // an iPhone has no full screen for a page's parts
-    stage?.requestFullscreen?.().catch(() => {});
-  }
+  return viewer.canDraw.value ? null : <StageMessage text={t("noWebgl")} />;
 }
