@@ -54,7 +54,6 @@
   "from": "war {path}",
   "before": "Vorher",
   "now": "Jetzt",
-  "testFiles": "Auf dem Testserver sind nur neue, verschobene und entfernte Dateien bekannt.",
   "new_champions": "Neue Champions",
   "new_classic": "Neu in League Classic",
   "new_modes": "Neu in anderen Modi",

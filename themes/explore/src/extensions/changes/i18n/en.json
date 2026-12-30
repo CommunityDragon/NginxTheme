@@ -54,7 +54,6 @@
   "from": "was {path}",
   "before": "Before",
   "now": "Now",
-  "testFiles": "On the test server only new, moved and removed files are known.",
   "new_champions": "New champions",
   "new_classic": "New in League Classic",
   "new_modes": "New in other modes",

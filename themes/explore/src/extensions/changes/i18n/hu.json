@@ -54,7 +54,6 @@
   "from": "régen: {path}",
   "before": "Előtte",
   "now": "Most",
-  "testFiles": "A tesztszerveren csak az új, áthelyezett és törölt fájlok ismertek.",
   "new_champions": "Új hősök",
   "new_classic": "Újdonság a League Classicban",
   "new_modes": "Újdonság más módokban",

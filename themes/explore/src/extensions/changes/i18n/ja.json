@@ -51,7 +51,6 @@
   "from": "移動前：{path}",
   "before": "変更前",
   "now": "変更後",
-  "testFiles": "テストサーバーでは、新規・移動・削除されたファイルのみわかります。",
   "new_champions": "新チャンピオン",
   "new_classic": "League Classicの新要素",
   "new_modes": "他モードの新要素",

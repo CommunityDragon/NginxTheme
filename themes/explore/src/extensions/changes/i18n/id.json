@@ -51,7 +51,6 @@
   "from": "dulu {path}",
   "before": "Sebelum",
   "now": "Sekarang",
-  "testFiles": "Di server uji hanya file baru, dipindahkan, dan dihapus yang diketahui.",
   "new_champions": "Champion baru",
   "new_classic": "Baru di League Classic",
   "new_modes": "Baru di mode lain",

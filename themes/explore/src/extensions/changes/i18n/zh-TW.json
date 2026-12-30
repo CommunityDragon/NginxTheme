@@ -51,7 +51,6 @@
   "from": "原為 {path}",
   "before": "之前",
   "now": "現在",
-  "testFiles": "測試伺服器只能得知新增、移動和刪除的檔案。",
   "new_champions": "新英雄",
   "new_classic": "經典模式新內容",
   "new_modes": "其他模式新內容",

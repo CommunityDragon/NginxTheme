@@ -54,7 +54,6 @@
   "from": "was {path}",
   "before": "Voor",
   "now": "Nu",
-  "testFiles": "Op de testserver zijn alleen nieuwe, verplaatste en verwijderde bestanden bekend.",
   "new_champions": "Nieuwe champions",
   "new_classic": "Nieuw in League Classic",
   "new_modes": "Nieuw in andere modi",

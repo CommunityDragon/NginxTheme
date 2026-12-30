@@ -57,7 +57,6 @@
   "from": "era {path}",
   "before": "Înainte",
   "now": "Acum",
-  "testFiles": "Pe serverul de test se știu doar fișierele noi, mutate și eliminate.",
   "new_champions": "Campioni noi",
   "new_classic": "Nou în League Classic",
   "new_modes": "Nou în alte moduri",

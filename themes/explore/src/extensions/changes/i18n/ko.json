@@ -51,7 +51,6 @@
   "from": "이전 위치: {path}",
   "before": "이전",
   "now": "현재",
-  "testFiles": "테스트 서버에서는 새 파일, 이동한 파일, 삭제된 파일만 알 수 있습니다.",
   "new_champions": "신규 챔피언",
   "new_classic": "League Classic 신규",
   "new_modes": "다른 모드 신규",

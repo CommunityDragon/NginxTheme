@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { createFileList, type FileList } from "../state/changed-files";
-import { type Changes, TEST_SERVER } from "../state/changes";
+import type { Changes } from "../state/changes";
 import type { Fate, Folder } from "../state/file-tree";
 import { changesFolder, type PatchChanges } from "../state/files";
 import { FileRow } from "./FileRow";
@@ -71,9 +71,6 @@ export const FileChanges: FunctionComponent<FileChangesProps> = ({ t, changes, p
           />
         </label>
       </div>
-      {patch.patch === TEST_SERVER && !patch.build && (
-        <p class="changes-files__note">{t("testFiles")}</p>
-      )}
       <Crumbs t={t} changes={changes} folder={folder} />
       <Rows
         key={`${folder}/${list.fate.value}/${list.word.value}`}

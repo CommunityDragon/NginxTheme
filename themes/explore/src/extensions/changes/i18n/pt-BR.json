@@ -57,7 +57,6 @@
   "from": "era {path}",
   "before": "Antes",
   "now": "Agora",
-  "testFiles": "No servidor de teste, só se sabe quais arquivos são novos, movidos e removidos.",
   "new_champions": "Campeões novos",
   "new_classic": "Novidades no League Classic",
   "new_modes": "Novidades em outros modos",
