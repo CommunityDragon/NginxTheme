@@ -6,6 +6,7 @@ import { ArtTiles } from "../../../components/ArtTiles";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
+import { dayText } from "../../../lib/runeterra";
 import { clearPicture, fullPicture } from "../../../lib/version-pictures";
 import { PARAMETERS } from "../state/address";
 import type { CardsState } from "../state/cards";
@@ -14,7 +15,6 @@ import { langOf, regionNames } from "../state/names";
 import { CollectionLink } from "./CollectionLink";
 import {
   collectibleTile,
-  dayText,
   LOOKS,
   largePictureOf,
   PAGE_SHAPES,

@@ -7,6 +7,7 @@ import { libraryOf } from "./fixture.ts";
 
 const lists = await import("../../src/extensions/cards/state/lists.ts");
 const names = await import("../../src/extensions/cards/state/names.ts");
+const { readable } = await import("../../src/lib/runeterra.ts");
 
 const card = (id: string, name: string, more = {}) => ({
   id,
@@ -119,9 +120,9 @@ test("a filter offers what the version has", () => {
 });
 
 test("words in capitals are written as other words are", () => {
-  assert.equal(names.readable("SEA MONSTER", "en"), "Sea monster");
-  assert.equal(names.readable("Champion", "en"), "Champion");
-  assert.equal(names.readable("普通", "zh-CN"), "普通");
+  assert.equal(readable("SEA MONSTER", "en"), "Sea monster");
+  assert.equal(readable("Champion", "en"), "Champion");
+  assert.equal(readable("普通", "zh-CN"), "普通");
   assert.equal(names.wordFor(library, "subtypes", "Dragon"), "Dragon");
   assert.equal(names.wordFor(library, "subtypes", "Gone"), "Gone");
 });

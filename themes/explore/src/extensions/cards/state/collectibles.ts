@@ -1,6 +1,7 @@
 // Guardians, boards, card backs, emotes and icons: the order of their lists, what the filters compare
 // with, and what belongs to the same collection.
 import type { FilterIds } from "../../../lib/filtered.ts";
+import { newestFirst } from "../../../lib/runeterra.ts";
 import { COLLECTIBLES, type CollectibleKind } from "./address.ts";
 import type { Collectible, Listed } from "./files.ts";
 import { type Library, thingOf } from "./library.ts";
@@ -10,14 +11,6 @@ export type ListedCollectible = Extract<Listed, { kind: CollectibleKind }>;
 
 /** what a filter has that only asks whether something is so */
 export const YES = "1";
-
-const DAY_MS = 86_400_000;
-/** more days than there are since 1970 */
-const FAR = 1e6;
-
-/** the newest first, then what has no day; what nobody can own comes after all others */
-export const newestFirst = ({ released, isCollectible }: Collectible) =>
-  (isCollectible ? 0 : 2 * FAR) + (released ? -Date.parse(released) / DAY_MS : FAR);
 
 /** what the filters compare with; only icons have a region */
 export const collectibleValues = (thing: Collectible & { region?: string | null }): FilterIds => ({

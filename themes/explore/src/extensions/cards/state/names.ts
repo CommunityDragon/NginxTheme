@@ -1,13 +1,8 @@
 // The game's own names for its regions, rarities, types and tribes, and in what language a text is.
+import { readable } from "../../../lib/runeterra.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import type { Word } from "./files.ts";
 import { type Library, pickedFrom } from "./library.ts";
-
-/** "SEA MONSTER" is "Sea monster" in the middle of other text; a name in small letters stays as it is */
-export function readable(name: string, lang: string) {
-  const isLoud = name === name.toLocaleUpperCase(lang) && name !== name.toLocaleLowerCase(lang);
-  return isLoud ? name.slice(0, 1) + name.slice(1).toLocaleLowerCase(lang) : name;
-}
 
 const languageOf = (library: Library) => library.lang.value ?? window.CD.lang;
 

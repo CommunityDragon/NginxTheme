@@ -1,6 +1,7 @@
 // The lists of the overviews: what the filters and the typed text leave of a kind, in order and in groups.
 import { type Entry, filtered } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
+import { newestFirst } from "../../../lib/runeterra.ts";
 import {
   COLLECTIBLES,
   type CollectibleKind,
@@ -9,7 +10,7 @@ import {
   type Kind,
   type ThingKind,
 } from "./address.ts";
-import { collectibleValues, collectionOf, collectionsIn, newestFirst } from "./collectibles.ts";
+import { collectibleValues, collectionOf, collectionsIn } from "./collectibles.ts";
 import type { Adventure, Card, Champion, Collectible, Item, Power, Relic, Thing } from "./files.ts";
 import type { Library } from "./library.ts";
 import { wordFor } from "./names.ts";

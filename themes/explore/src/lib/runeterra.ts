@@ -19,3 +19,42 @@ const WITH_TEXTS =
 
 /** Riot's name of the language the texts are in */
 export const cardsLocale = () => (WITH_TEXTS.test(riotLocale()) ? riotLocale() : "en_us");
+
+/** the tiles of guardians and boards, twice as wide as high (components/ArtTile) */
+export const WIDE_TILE = { width: 158, ratio: 1 / 2, look: "art-tile is-wide" };
+
+/** the pictures of a guardian and a board: paths, or null for what it does not have */
+interface Pictures {
+  picture: string | null;
+  portrait?: string | null;
+  background: string | null;
+  pictures: string[];
+}
+
+/** the picture that shows most of one; some boards have none of a match */
+export const LARGE_PICTURE = {
+  guardian: ({ portrait, picture }: Pictures) => portrait ?? picture,
+  board: ({ pictures, background, picture }: Pictures) => pictures[0] ?? background ?? picture,
+};
+
+const DAY_MS = 86_400_000;
+/** more days than there are since 1970 */
+const FAR = 1e6;
+
+/** the order of what players collect: the newest first, then what has no day; what nobody can own comes
+ *  after all others */
+export const newestFirst = (thing: { released: string | null; isCollectible: boolean }) =>
+  (thing.isCollectible ? 0 : 2 * FAR) +
+  (thing.released ? -Date.parse(thing.released) / DAY_MS : FAR);
+
+/** "23 Nov 2021" of 2021-11-23, as the visitor's language writes it */
+export const dayText = (day: string) =>
+  new Intl.DateTimeFormat(window.CD.lang, { dateStyle: "medium", timeZone: "UTC" }).format(
+    new Date(day),
+  );
+
+/** "SEA MONSTER" is "Sea monster" in the middle of other text; a name in small letters stays as it is */
+export function readable(name: string, lang: string) {
+  const isLoud = name === name.toLocaleUpperCase(lang) && name !== name.toLocaleLowerCase(lang);
+  return isLoud ? name.slice(0, 1) + name.slice(1).toLocaleLowerCase(lang) : name;
+}

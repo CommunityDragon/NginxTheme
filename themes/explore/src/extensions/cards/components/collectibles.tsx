@@ -2,6 +2,7 @@
 import { type ArtThing, ArtTile, type TileShape, tileHeight } from "../../../components/ArtTile";
 import type { ShelfLayout } from "../../../components/ShelfRows";
 import type { Translate } from "../../../lib/dict";
+import { dayText, LARGE_PICTURE, WIDE_TILE } from "../../../lib/runeterra";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { CollectibleKind } from "../state/address";
 import type { CardsState } from "../state/cards";
@@ -9,14 +10,13 @@ import type { ListedCollectible } from "../state/collectibles";
 import { langOf, regionNames, wordFor } from "../state/names";
 import { regionSigns } from "./things";
 
-const WIDE: TileShape = { width: 158, ratio: 1 / 2, look: "art-tile is-wide" };
 /** three beside each other on a phone, as the small ones; a card is 7 to 10 */
 const UPRIGHT: TileShape = { width: 108, ratio: 10 / 7, look: "art-tile is-upright" };
 const SMALL: TileShape = { width: 108, ratio: 1, look: "art-tile is-square" };
 
 export const SHAPES: Record<CollectibleKind, TileShape> = {
-  guardians: WIDE,
-  boards: WIDE,
+  guardians: WIDE_TILE,
+  boards: WIDE_TILE,
   cardbacks: UPRIGHT,
   emotes: SMALL,
   icons: SMALL,
@@ -37,23 +37,17 @@ export const LOOKS: Partial<Record<CollectibleKind, string>> = {
   icons: "is-disc",
 };
 
-/** the picture that shows most of a thing; some boards have none of a match */
+/** the picture that shows most of a thing */
 export function largePictureOf({ kind, thing }: ListedCollectible) {
   switch (kind) {
     case "guardians":
-      return thing.portrait ?? thing.picture;
+      return LARGE_PICTURE.guardian(thing);
     case "boards":
-      return thing.pictures[0] ?? thing.background ?? thing.picture;
+      return LARGE_PICTURE.board(thing);
     default:
       return thing.picture;
   }
 }
-
-/** "23 Nov 2021" of 2021-11-23, as the visitor's language writes it */
-export const dayText = (day: string) =>
-  new Intl.DateTimeFormat(window.CD.lang, { dateStyle: "medium", timeZone: "UTC" }).format(
-    new Date(day),
-  );
 
 /** the game's word for how rare something is; its files leave out the one for legendary boards */
 export function rarityText(t: Translate, state: CardsState, rarity: string) {
@@ -75,7 +69,7 @@ function lineAbout(t: Translate, state: CardsState, { kind, thing }: ListedColle
   }
 
   const rarity = thing.rarity ? rarityText(t, state, thing.rarity) : "";
-  const isWide = SHAPES[kind] === WIDE;
+  const isWide = SHAPES[kind] === WIDE_TILE;
   return <span>{isWide ? [rarity, day].filter(Boolean).join(" · ") : day || rarity}</span>;
 }
 
