@@ -2,14 +2,27 @@
 import { computed, effect, signal } from "@preact/signals";
 import { lookupKey } from "../../../lib/file-library";
 import { createFileLoading } from "../../../lib/file-loading";
+import { filtersAmong } from "../../../lib/filtered";
 import { createListPages, type ListAddress } from "../../../lib/list-pages";
 import { hasCards } from "../../../lib/runeterra";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { showSubject } from "../../../lib/view-subject";
-import { addressOf, type Filters, KINDS, type Kind, PARAMETERS, placeInAddress } from "./address";
-import type { FileKind, Thing } from "./files";
+import {
+  addressOf,
+  areAlike,
+  COLLECTIBLES,
+  FILTERS,
+  type Filters,
+  isCollectible,
+  KINDS,
+  type Kind,
+  PARAMETERS,
+  placeInAddress,
+  TABS,
+} from "./address";
+import type { FileKind, Listed, Thing } from "./files";
 import { createLibrary } from "./library";
-import { entriesOf, foundIn, groupsOf } from "./lists";
+import { entriesOf, foundIn, groupsOf, kindsIn } from "./lists";
 
 /** `none`: the version has no such card, champion … */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -30,17 +43,30 @@ const FOR_LIST: Record<Kind, FileKind[]> = {
   powers: ["powers", "words"],
   items: ["items", "words"],
   adventures: ["adventures", "regions", "words"],
+  collection: [...COLLECTIBLES, "regions", "words"],
+  guardians: ["guardians", "words"],
+  boards: ["boards", "words"],
+  cardbacks: ["cardbacks", "words"],
+  emotes: ["emotes", "words"],
+  icons: ["icons", "regions", "words"],
 };
 
 /** what a page of a kind shows besides */
-const FOR_PAGE: Record<Kind, FileKind[]> = {
-  cards: [],
+const FOR_PAGE: Partial<Record<Kind, FileKind[]>> = {
   champions: ["cards", "keywords", "powers", "items", "relics"],
   relics: ["cards", "keywords", "regions", "champions"],
   powers: ["cards", "keywords", "regions", "champions", "adventures", "encounters"],
   items: ["cards", "keywords", "regions", "champions"],
   adventures: ["cards", "keywords", "champions", "powers", "encounters"],
 };
+
+/** what only a thing itself says: a champion's card leads to its page, and a collection has other things */
+function filesFor(thing: Thing): readonly FileKind[] {
+  if ("isChampion" in thing && thing.isChampion) {
+    return ["champions"];
+  }
+  return "collection" in thing && thing.collection ? COLLECTIBLES : [];
+}
 
 /** the lists and filters in the address; a picked star of a champion is a part of its page */
 const ADDRESS: ListAddress<Kind, Filters> = {
@@ -50,6 +76,7 @@ const ADDRESS: ListAddress<Kind, Filters> = {
     return { ...place, part: star ? String(star) : "" };
   },
   write: ({ part, ...place }) => addressOf({ ...place, star: Number(part) }),
+  isAlike: areAlike,
 };
 
 /** everything of a version ("lor/latest") */
@@ -62,38 +89,49 @@ export function createCards(version: string, ended: AbortSignal) {
   /** the word whose meaning is open, and where it stands */
   const asked = signal<Asked | undefined>(undefined);
 
-  /** the kinds the version has: older ones have only cards */
-  const kinds = KINDS.filter(library.has);
-  if (!kinds.includes(picks.peek().kind) && picks.peek().key === "") {
+  const hasList = (kind: Kind) => kindsIn(kind).some(library.has);
+  /** the lists the version has: older ones have no adventures */
+  const tabs = TABS.filter(hasList);
+  if (!hasList(picks.peek().kind) && picks.peek().key === "") {
     picks.value = { kind: "cards", key: "" };
   }
 
   /** what the page is about, undefined on a list */
   const thing = computed((): Thing | undefined => {
     const { kind, key } = picks.value;
-    return key ? library.byId[kind].value.get(lookupKey(key)) : undefined;
+    return key && kind !== "collection" ? library.byId[kind].value.get(lookupKey(key)) : undefined;
   });
 
   /** the list beside a page: the cards for one of a kind that the version does not have */
-  const listed = computed((): Kind => (library.has(picks.value.kind) ? picks.value.kind : "cards"));
+  const listed = computed((): Kind => (hasList(picks.value.kind) ? picks.value.kind : "cards"));
+  /** the filters that the list has */
+  const narrowed = computed(() => filtersAmong(FILTERS[listed.value], filters.value));
 
-  /** a card says only when it is there whether it is a champion's */
+  /** what the list is drawn with. A picked collection has the id of one of its things, which can be of
+   *  another kind than those of the list */
+  const forList = computed(() => {
+    const [collection] = narrowed.value.collection ?? [];
+    const isElsewhere =
+      collection !== undefined &&
+      isCollectible(listed.value) &&
+      !library.byId[listed.value].value.has(lookupKey(collection));
+    return [...FOR_LIST[listed.value], ...(isElsewhere ? COLLECTIBLES : [])].filter(library.has);
+  });
   const needed = computed(() => {
     const { kind, key } = picks.value;
-    const isChampionCard = thing.value && "isChampion" in thing.value && thing.value.isChampion;
-    const files = [
-      ...FOR_LIST[listed.value],
-      ...(key ? FOR_PAGE[kind] : []),
-      ...(isChampionCard ? (["champions"] as const) : []),
+    const forPage = [
+      ...((key && FOR_PAGE[kind]) || []),
+      ...(thing.value ? filesFor(thing.value) : []),
     ];
-    return files.filter(library.has);
+    return [...forList.value, ...forPage.filter(library.has)];
   });
   const loading = createFileLoading({ ...library, needed, page: picks }, ended);
 
   const status = computed<Status>(() => {
     const { kind, key } = picks.value;
-    const isKnown = !library.has(kind) || library.loaded.value.has(kind);
-    if (key && isKnown && !thing.value) {
+    const isThere = hasList(kind);
+    const isKnown = !isThere || (kind !== "collection" && library.loaded.value.has(kind));
+    if (!isThere || (key && isKnown && !thing.value)) {
       return "none";
     }
     if (loading.isReady.value) {
@@ -103,16 +141,25 @@ export function createCards(version: string, ended: AbortSignal) {
   });
 
   /** the list is there */
-  const isListed = computed(() =>
-    FOR_LIST[listed.value].every((kind) => library.loaded.value.has(kind)),
+  const isListed = computed(() => forList.value.every((kind) => library.loaded.value.has(kind)));
+  const entries = computed(() =>
+    isListed.value
+      ? kindsIn(listed.value).map((kind) => ({ kind, all: entriesOf(library, kind) }))
+      : [],
   );
-  const entries = computed(() => (isListed.value ? entriesOf(library, listed.value) : []));
   const groups = computed(() => {
-    const shown = { kind: listed.value, filters: filters.value, text: text.value };
-    return groupsOf(listed.value, foundIn(library, entries.value, shown));
+    const isOverview = listed.value === "collection";
+    return entries.value.flatMap(({ kind, all }) => {
+      const shown = { kind, filters: narrowed.value, text: text.value };
+      const things = foundIn(library, all, shown);
+      const whole = things.length > 0 ? [{ id: kind, kind, things }] : [];
+      return isOverview ? whole : groupsOf(kind, things);
+    });
   });
   /** all of the groups, one after the other */
-  const found = computed(() => groups.value.flatMap(({ things }) => things));
+  const found = computed(() =>
+    groups.value.flatMap(({ kind, things }) => things.map((thing) => ({ kind, thing }) as Listed)),
+  );
 
   const versionChoice = createVersionChoice(version, hasCards, pages.writeAddress, ended);
 
@@ -121,7 +168,7 @@ export function createCards(version: string, ended: AbortSignal) {
     const { kind: shown, key } = picks.value;
     if (key === "") {
       showSubject(undefined);
-    } else if (thing.value) {
+    } else if (thing.value && shown !== "collection") {
       const { id, name } = thing.value;
       showSubject({ name: name || id, params: { [PARAMETERS[shown]]: id } });
     }
@@ -131,7 +178,8 @@ export function createCards(version: string, ended: AbortSignal) {
     ...library,
     ...pages,
     ...versionChoice,
-    kinds,
+    tabs,
+    narrowed,
     star,
     asked,
     thing,

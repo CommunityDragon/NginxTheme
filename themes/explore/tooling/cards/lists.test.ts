@@ -2,7 +2,7 @@
 // under which headings.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Filters, Kind } from "../../src/extensions/cards/state/address.ts";
+import type { Filters, ThingKind } from "../../src/extensions/cards/state/address.ts";
 import { libraryOf } from "./fixture.ts";
 
 const lists = await import("../../src/extensions/cards/state/lists.ts");
@@ -62,7 +62,7 @@ const library = libraryOf({
   words: [{ id: "Dragon", name: "DRAGON", kind: "subtypes" }],
 });
 
-const found = (kind: Kind, filters: Filters = {}, text = "") =>
+const found = (kind: ThingKind, filters: Filters = {}, text = "") =>
   lists
     .foundIn(library, lists.entriesOf(library, kind), { kind, filters, text })
     .map(({ id }) => id);

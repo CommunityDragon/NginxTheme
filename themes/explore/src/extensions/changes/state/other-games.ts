@@ -33,13 +33,15 @@ const ON_TOP_OF_LEAGUE = /^(?:champions|traits|skins)$/;
 export const isTopKind = (game: string, kind: string) =>
   (ON_TOP[game] ?? ON_TOP_OF_LEAGUE).test(kind);
 
-/** words that mean something else in another game: Runeterra's cards, and those players show */
+/** words that mean something else in another game: Runeterra's cards, and those players show. In some
+ *  languages League's icons are "summoner icons", which Runeterra has none of */
 const OWN_WORDS: Record<string, string> = {
   "val/cards": "playerCards",
   "2xko/cards": "playerCards",
   "val/modes": "gameModes",
   "2xko/emotes": "avatarEmotes",
   "2xko/finishers": "fighterFinishers",
+  "lor/icons": "playerIcons",
 };
 
 /** the key of a list's title: ("new", "2xko", "cards") */
@@ -62,7 +64,10 @@ const ONE_OF: Record<string, string> = {
 /** "skin" of the skins */
 export const oneOf = (kind: string) => ONE_OF[kind] ?? kind.replace(/s$/, "");
 
-const WITH_PAGE = /^(?:card|champion|relic|power|item|adventure)$/;
+/** what the page of Runeterra's cards has */
+const WITH_PAGE =
+  /^(?:card|champion|relic|power|item|adventure|guardian|board|cardback|emote|icon)$/;
+
 /** what players of League collect, by its number; skins are elsewhere (components/NewThings) */
 const COLLECTED = /^(?:icon|emote|ward|finisher)$/;
 

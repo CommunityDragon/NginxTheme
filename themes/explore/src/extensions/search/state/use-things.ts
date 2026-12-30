@@ -48,7 +48,19 @@ function localeOf(patch: string) {
 }
 
 /** in Legends of Runeterra the names of keywords and runes are in the list too, which have no page */
-const RUNETERRA_KINDS = ["champion", "card", "relic", "power", "item", "adventure"];
+const RUNETERRA_KINDS = [
+  "champion",
+  "card",
+  "relic",
+  "power",
+  "item",
+  "adventure",
+  "guardian",
+  "board",
+  "cardback",
+  "emote",
+  "icon",
+];
 
 /** how much skins cost, which VALORANT's files say of no skin */
 const WITHOUT_PAGE = "tier";
@@ -150,7 +162,7 @@ function rowOf(patch: string, { thing, name }: Match, translate: Translate): Row
     picture: thing.icon && `/${patch}/${thing.icon}`,
     look: lookOf(patch, thing),
     name,
-    folder: aboutOf(thing, translate),
+    folder: aboutOf(patch, thing, translate),
     lang: langAttributeOf(localeOf(patch)),
     isPage: true,
     isCollected: thing.isCollected,
@@ -162,13 +174,13 @@ const SIGNS = ["trait", "augment", "taunt", "emote", "fuse"];
 const VALORANT_SIGNS = ["ability", "shield", "currency"];
 
 /** traits and augments are signs without a background of their own, and so are 2XKO's taunts, emotes and fuses;
- *  the art of Runeterra's spells and powers is round, and that of the others is as good in a circle */
+ *  the art of Runeterra's spells, powers and icons is round */
 function lookOf(patch: string, { kind, tier, icon, isCollected }: Thing) {
   if (isCollected) {
     return undefined;
   }
   if (isRuneterra(patch)) {
-    return icon?.includes("/illustrations/") ? "is-round" : undefined;
+    return kind === "icon" || icon?.includes("/illustrations/") ? "is-round" : undefined;
   }
   if (isValorant(patch)) {
     return VALORANT_SIGNS.includes(kind) ? "is-sign" : undefined;
@@ -208,14 +220,16 @@ function urlOf(patch: string, { kind, key, slot, isCollected }: Thing) {
 }
 
 /** the line under its name */
-function aboutOf({ kind, slot, about = "" }: Thing, translate: Translate) {
+function aboutOf(patch: string, { kind, slot, about = "" }: Thing, translate: Translate) {
   if (kind === "champion" || kind === "fighter" || kind === "agent") {
     return about;
   }
   if (kind === "ability") {
     return `${about} · ${slotName(slot, translate)}`;
   }
-  const label = translate(`palette.${kind}`);
+  // those of League are "summoner icons"
+  const word = kind === "icon" && isRuneterra(patch) ? "playerIcon" : kind;
+  const label = translate(`palette.${word}`);
   // a weapon's class is in capitals
   return about && kind !== "weapon" ? `${label} · ${about}` : label;
 }

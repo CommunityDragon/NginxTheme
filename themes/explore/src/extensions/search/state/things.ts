@@ -1,7 +1,7 @@
 // What a search finds by name next to files: champions, abilities, items, runes and augments, League's skins,
-// skin lines, icons, emotes and wards, the traits of Teamfight Tactics, the cards, relics, powers and
-// adventures of Legends of Runeterra, 2XKO's fighters, moves, skins and collectibles, and VALORANT's agents,
-// skins and collectibles. Pure: the names come from the server's lists (./use-things.ts reads them).
+// skin lines, icons, emotes and wards, the traits of Teamfight Tactics, the cards, relics, powers,
+// adventures and collectibles of Legends of Runeterra, 2XKO's fighters, moves, skins and collectibles, and
+// VALORANT's agents, skins and collectibles. Pure: the names come from the server's lists (./use-things.ts reads them).
 import type { Span } from "./types";
 
 /** one entry of cdragon/names/<language>.json, or of cdragon/collectibles/ for what players of League collect */
@@ -17,6 +17,9 @@ export interface Thing {
     | "relic"
     | "power"
     | "adventure"
+    | "guardian"
+    | "board"
+    | "cardback"
     | "fighter"
     | "move"
     | "skin"
@@ -54,7 +57,7 @@ export interface Thing {
   /** when that is another name */
   english?: string;
   /** a champion's title or traits, the champion of an ability, the tree of a rune, the regions of a card,
-   *  the nickname of a fighter, the fighter of a move, a skin or a collectible, an agent's role */
+   *  the collection of a guardian, the nickname of a fighter, the fighter of a move, a skin or a collectible, an agent's role */
   about?: string;
   /** of an augment of Teamfight Tactics, a skin or a collectible of 2XKO */
   tier?: string;
@@ -262,6 +265,9 @@ const KINDS = [
   "augment",
   "power",
   "adventure",
+  "guardian",
+  "board",
+  "cardback",
   "taunt",
   "sticker",
   "icon",

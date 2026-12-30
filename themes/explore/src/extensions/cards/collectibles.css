@@ -1,0 +1,51 @@
+/* Runeterra's guardians, boards, card backs, emotes and icons (?view=cards&show=collection) */
+
+/* ---- the forms of their pictures ---- */
+.art-tile.is-wide .art-tile__picture,
+.wide-pictures .art-page__picture {
+  aspect-ratio: 2 / 1;
+}
+/* a card back stands in the middle of a square, as high as that and with nothing beside it */
+.art-tile.is-upright .art-tile__picture,
+.cards .art-page.is-upright .art-page__picture {
+  aspect-ratio: 7 / 10;
+}
+/* its corners are cut off */
+.cards .is-upright a.art-page__picture {
+  background: none;
+}
+.art-tile__picture.is-disc,
+.art-page__picture.is-disc,
+.side-picture.is-disc {
+  border-radius: 50%;
+}
+
+/* all zips are in sight where there is room */
+.cards .picture-menu__list {
+  max-height: min(640px, 70vh);
+}
+
+/* ---- the page of one ---- */
+/* a day and how to get it stay on one line */
+.cards .list-pages .art-page .stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
+.wide-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 12px;
+}
+.wide-pictures img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (pointer: coarse) {
+  .cards .numbers-chips .chip {
+    height: 44px;
+  }
+}

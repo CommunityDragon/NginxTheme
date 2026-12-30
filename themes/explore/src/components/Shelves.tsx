@@ -15,7 +15,7 @@ export interface Shelf<Listed extends ListedThing> {
 
 /** Shelves' props */
 export interface ShelvesProps<Listed extends ListedThing> {
-  state: ListView<Listed>;
+  state: Pick<ListView<Listed>, "isListed" | "clearFilters" | "linkTo">;
   /** those that are found */
   shelves: Shelf<Listed>[];
   /** those that stand in their place until the list is there */

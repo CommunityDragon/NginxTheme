@@ -90,7 +90,7 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
   "seo.v.models":
     "Turn the champions, monsters, little legends and arenas of Teamfight Tactics around in 3D, watch their animations and download the models.",
   "seo.v.cards":
-    "Every card of Legends of Runeterra with its picture and its words explained, and the star powers, relics and adventures of The Path of Champions.",
+    "Every card of Legends of Runeterra with its picture and its words explained, the star powers, relics and adventures of The Path of Champions, and all guardians, boards, card backs, emotes and icons.",
   "seo.v.fighters":
     "Every fighter of 2XKO with all moves, their buttons and videos, and the skins, stickers, player cards and everything else to collect.",
   "seo.v.skins":

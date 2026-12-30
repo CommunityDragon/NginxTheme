@@ -2,13 +2,13 @@
 // before it.
 import { Fragment, type FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
+import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import type { CardsState } from "../state/cards";
 import type { Champion, Star } from "../state/files";
 import { langOf, regionNames } from "../state/names";
 import { openedBy } from "../state/star-map";
 import { CardText } from "./CardText";
-import { PageLink } from "./PageLink";
 import { StarPicture } from "./StarMap";
 import { type Gift, giftsOf } from "./stars";
 

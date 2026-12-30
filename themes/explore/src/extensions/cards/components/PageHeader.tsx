@@ -4,6 +4,7 @@ import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
 import { pictureOf } from "../../../lib/version-pictures";
+import type { Kind } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { Thing } from "../state/files";
 import { langOf } from "../state/names";
@@ -19,8 +20,8 @@ export interface PageHeaderProps {
   children?: ComponentChildren;
 }
 
-/** the browser's own list gets slow with thousands of names */
-const MOST_NAMES = 400;
+/** the browser's own list gets slow with hundreds of names: the side column has these */
+const LONG_LISTS: Kind[] = ["cards", "powers", "icons"];
 
 const iconOf = (thing: Thing) => ("icon" in thing ? thing.icon : thing.picture);
 
@@ -30,21 +31,24 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
   const { kind } = state.picks.value;
   const thing = state.thing.value;
   const icon = thing ? iconOf(thing) : null;
-  const all = state.lists[kind].value as Thing[];
-  const isLong = all.length > MOST_NAMES || kind === "cards" || kind === "powers";
-  const found = state.found.value;
+  const found = state.found.value.map((one) => one.thing);
   // a filter that leaves out the thing itself would leave the list without it
   const listed = !thing || found.includes(thing) ? found : [thing, ...found];
+  const isCircle = kind === "icons" || (thing && "icon" in thing && isRoundIcon(icon));
 
   return (
     <ThingHeader
       icon={pictureOf(state.version, icon, 80)}
-      look={isRoundIcon(icon) && "icon" in (thing ?? {}) ? "is-circle" : undefined}
+      look={isCircle ? "is-circle" : undefined}
       label={t(kind)}
       name={thing && (thing.name || thing.id)}
       lang={thing && langOf(state, thing.name)}
       picked={thing?.id ?? ""}
-      rows={isLong ? undefined : listed.map(({ id, name }) => ({ key: id, name: name || id }))}
+      rows={
+        LONG_LISTS.includes(kind)
+          ? undefined
+          : listed.map(({ id, name }) => ({ key: id, name: name || id }))
+      }
       onPick={(key) => state.pick({ kind, key })}
       subtitle={subtitle}
     >

@@ -1,10 +1,13 @@
 // Everything of a version of Legends of Runeterra, each file loaded when something needs it.
+import { signal } from "@preact/signals";
 import { createFileLibrary, type FileLibrary, pickedIn } from "../../../lib/file-library.ts";
 import { cardsLocale } from "../../../lib/runeterra.ts";
+import { ServiceError } from "../../../lib/service.ts";
+import { COLLECTIBLES, isCollectible } from "./address.ts";
 import { type FileKind, hasFile, type Lists } from "./files.ts";
 
 export interface Library extends FileLibrary<Lists> {
-  /** false for what the version does not have yet */
+  /** false for what the version does not have yet, and for collectibles that the server has no file of */
   has: (kind: FileKind) => boolean;
 }
 
@@ -15,6 +18,7 @@ const FILES: FileKind[] = [
   "powers",
   "items",
   "adventures",
+  ...COLLECTIBLES,
   "encounters",
   "keywords",
   "regions",
@@ -22,11 +26,32 @@ const FILES: FileKind[] = [
   "words",
 ];
 
+const NOT_FOUND = 404;
+
 /** the lists as signals, empty until they are there */
-export const createLibrary = (version: string, ended: AbortSignal): Library => ({
-  ...createFileLibrary<Lists>(version, FILES, cardsLocale(), ended),
-  has: (kind) => hasFile(version, kind),
-});
+export function createLibrary(version: string, ended: AbortSignal): Library {
+  const files = createFileLibrary<Lists>(version, FILES, cardsLocale(), ended);
+  const absent = signal<ReadonlySet<FileKind>>(new Set());
+
+  /** not all versions have the files of the collectibles, which only the answer says */
+  async function want(kind: FileKind) {
+    try {
+      await files.want(kind);
+    } catch (error) {
+      const isMissing = error instanceof ServiceError && error.status === NOT_FOUND;
+      if (!isMissing || !isCollectible(kind)) {
+        throw error;
+      }
+      absent.value = new Set([...absent.peek(), kind]);
+    }
+  }
+
+  return {
+    ...files,
+    want,
+    has: (kind) => hasFile(version, kind) && !absent.value.has(kind),
+  };
+}
 
 /** the things with these ids, without those the files do not have */
 export const pickedFrom = <K extends FileKind>(

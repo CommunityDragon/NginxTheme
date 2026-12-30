@@ -1,7 +1,7 @@
 // The files of Legends of Runeterra, which CommunityDragon puts together from the game's own:
 // cdragon/<kind>/<language>.json below a version of the game.
 import { byVersion } from "../../../lib/versions.ts";
-import type { Kind } from "./address.ts";
+import type { ThingKind } from "./address.ts";
 
 /** a text, plain and with the game's tags */
 export interface Described {
@@ -167,6 +167,45 @@ export interface Encounter extends Named {
   adventures: string[];
 }
 
+/** what players collect besides cards */
+export interface Collectible extends Named {
+  description: string;
+  /** what it belongs to: "RUINATION COLLECTION" */
+  collection: string | null;
+  rarity: string | null;
+  /** in coins, null for what is not in the store */
+  price: number | null;
+  /** the day it came out: "2021-11-23" */
+  released: string | null;
+  /** only there for a time */
+  isLegacy: boolean;
+  /** everybody has it from the start */
+  isFree: boolean;
+  /** false for what no player can own */
+  isCollectible: boolean;
+  picture: string | null;
+}
+
+/** a companion beside the board */
+export interface Guardian extends Collectible {
+  /** in front of its background */
+  portrait: string | null;
+  background: string | null;
+  /** in a match */
+  pictures: string[];
+}
+
+export interface Board extends Collectible {
+  /** what shows while a match loads */
+  background: string | null;
+  /** in a match */
+  pictures: string[];
+}
+
+export interface PlayerIcon extends Collectible {
+  region: string | null;
+}
+
 /** everything there is, by file */
 export interface Lists {
   cards: Card[];
@@ -175,6 +214,11 @@ export interface Lists {
   powers: Power[];
   items: Item[];
   adventures: Adventure[];
+  guardians: Guardian[];
+  boards: Board[];
+  cardbacks: Collectible[];
+  emotes: Collectible[];
+  icons: PlayerIcon[];
   encounters: Encounter[];
   keywords: Keyword[];
   regions: Region[];
@@ -184,7 +228,10 @@ export interface Lists {
 
 export type FileKind = keyof Lists;
 
-export type Thing = Lists[Kind][number];
+export type Thing = Lists[ThingKind][number];
+
+/** a thing with the kind that it is of, by which its page is found */
+export type Listed = { [K in ThingKind]: { kind: K; thing: Lists[K][number] } }[ThingKind];
 
 /** the first version that has a file; the others are there from the start */
 const SINCE: Partial<Record<FileKind, string>> = {
