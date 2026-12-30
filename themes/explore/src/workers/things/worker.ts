@@ -2,11 +2,11 @@
 // megabytes of JSON, and a figure takes a while to read. There is one of these at a time, and only while it has
 // something to do.
 
+import { entriesOf } from "../../lib/character/entries.ts";
 import { shorten } from "../../lib/character/shorter.ts";
 import type { Mesh } from "../../lib/character/skn.ts";
 import { HttpError } from "../../lib/http-error.ts";
 import { startDownloads } from "../../lib/scene/downloads.ts";
-import { entriesOf } from "./entries.ts";
 import type { Still, ThingsReply, ThingsRequest } from "./protocol.ts";
 import { makeStill } from "./still.ts";
 

@@ -2,12 +2,13 @@
 // character's effects, plays them on a model and draws them.
 
 import { loadDefinitions } from "../../../../lib/character/definitions.ts";
-import { type EffectEntry, openLibrary } from "../../../../lib/effects/library.ts";
+import { type EffectEntry, type Library, openLibrary } from "../../../../lib/effects/library.ts";
 import { createPainter, type Painter } from "../../../../lib/effects/painter.ts";
 import { type Downloads, startDownloads } from "../../../../lib/scene/downloads.ts";
 import type { PlayMoment } from "../../../../lib/viewer/player.ts";
 import type { EffectLayers } from "../../../../lib/viewer/renderer.ts";
 import type { Model } from "../model.ts";
+import { effectSizes } from "../pictures.ts";
 import { createPlayer, type Player } from "./player.ts";
 
 /** where the character's files are */
@@ -29,24 +30,36 @@ export interface EffectStage extends EffectLayers {
 }
 
 export function createStage({ root, character, signal, onFile }: StageOptions): EffectStage {
+  const folder = `${root}data/characters/${character}/`;
   const downloads: Downloads = startDownloads(signal, () => {});
-  let texts: Promise<string[]> | undefined;
   let player: Player | undefined;
+  let library: Library | undefined;
+  /** the model that is on the stage */
+  let worn: Model | undefined;
   let painter: Painter | undefined;
   let gl: WebGL2RenderingContext | undefined;
 
   return {
     async open(model, moment) {
       player = undefined;
-      texts ??= loadDefinitions(root, character, downloads);
-      const library = openLibrary({ root, bin: model.bin, texts: await texts }, downloads, onFile);
-      player = createPlayer(library, model, moment);
-      return library.entries;
+      library = undefined;
+      painter?.clear();
+      worn = model;
+      const { bin, effects = [] } = model;
+      const shared = await loadDefinitions(folder, model, downloads);
+      const source = { root, bin, texts: [...shared, ...effects], ...effectSizes() };
+      const opened = openLibrary(source, downloads, onFile);
+      if (worn === model) {
+        library = opened;
+        player = createPlayer(opened, model, moment);
+      }
+      return opened.entries;
     },
     player: () => player,
     attach(context) {
       gl = context;
       painter = undefined;
+      library?.forgetImages();
     },
     drawGround(picture) {
       if (gl && player) {

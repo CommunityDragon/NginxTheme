@@ -10,6 +10,7 @@ import type { Figure } from "../character/figure.ts";
 import { isMoving } from "../character/materials/shader.ts";
 import { type Moment, momentOf } from "../character/moment.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "../character/motion.ts";
+import type { ShortList } from "../character/shorter.ts";
 import type { MeshPart } from "../character/skn.ts";
 import type { SkinState } from "../character/states.ts";
 import { HttpError } from "../http-error";
@@ -35,6 +36,8 @@ const ARRIVALS = 150;
 /** what the guard over a crash notes in the tab, and that it knows two weights: what the machine can do, and as little
  *  as there is */
 const MODEL_GUARD = { name: "models", levels: 2, first: 0 };
+/** so many animations stay, the last ones that played: a champion has a hundred, and the browser keeps their files */
+const MOTIONS = 4;
 /** before there is a model */
 const EMPTY: Moment = { parts: [], now: AT_REST, states: [] };
 
@@ -54,6 +57,21 @@ export interface StagedFigure extends Figure {
   /** the box around it in the clip of that name, for a model whose vertices are only on the card. `isStanding`
    *  leaves out what is below the ground */
   boundsIn?(clip: string | undefined, isStanding: boolean): Bounds;
+  /** what it wears, when the page keeps that only until it is on the card */
+  pictures?: StagedPictures;
+  /** shorter lists of its triangles, for a machine without a card that cannot draw as many as show now */
+  shortLists?(shown: MeshPart[]): Promise<ShortList[]>;
+}
+
+export interface StagedPictures {
+  /** the page does not have them any more */
+  isAway(): boolean;
+  /** they are on the card: the page lets go of them */
+  release(): void;
+  /** brings them back, for a card that has lost them */
+  restore(): Promise<void>;
+  /** brings sharper ones where the first ones were small. `change` puts one in the place of another */
+  sharpen(change: (old: ImageBitmap, image: ImageBitmap) => void): Promise<void>;
 }
 
 /** the model at one moment, for what plays along with it */
@@ -241,9 +259,16 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     let fitted = motions.get(wanted);
     if (fitted === undefined && shown?.skeleton) {
       fitted = options.loadMotion(wanted, shown, downloads);
-      motions.set(wanted, fitted);
       // a failed file may be asked for again
       fitted.catch(() => motions.delete(wanted));
+    }
+    if (fitted) {
+      // the last one asked for is the last one to go
+      motions.delete(wanted);
+      motions.set(wanted, fitted);
+      for (const clip of [...motions.keys()].slice(0, -MOTIONS)) {
+        motions.delete(clip);
+      }
     }
     return fitted as Promise<Motion>;
   }
@@ -322,14 +347,42 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     });
   }
 
+  /** puts the model on the card */
   function upload() {
-    if (renderer && model.value) {
-      const isLight = model.value.boundsIn !== undefined;
-      if (pace?.isLight !== isLight) {
-        pace = createPace({ isSoftware: renderer.isSoftware, isLight, isLeast: isLeast() });
-      }
-      renderer.setModel(model.value);
+    const [on, shown] = [renderer, model.value];
+    if (!on || !shown) {
+      return;
     }
+    const { pictures } = shown;
+    const isStill = () => renderer === on && model.value === shown;
+    if (pictures?.isAway()) {
+      pictures.restore().then(() => {
+        if (isStill()) {
+          upload();
+          redraw();
+        }
+      });
+      return;
+    }
+
+    const lists = on.isSoftware ? shown.shortLists : undefined;
+    const isLight = shown.boundsIn !== undefined || lists !== undefined;
+    if (pace?.isLight !== isLight) {
+      pace = createPace({ isSoftware: on.isSoftware, isLight, isLeast: isLeast() });
+    }
+    on.setModel(shown);
+    pictures?.release();
+    pictures?.sharpen((old, image) => {
+      if (isStill()) {
+        on.change(old, image);
+        refresh();
+      }
+    });
+    lists?.(momentAt(time.value).parts).then((made) => {
+      if (isStill()) {
+        on.addLists(made);
+      }
+    }, console.error);
   }
 
   /** something changed */

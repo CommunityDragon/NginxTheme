@@ -10,6 +10,7 @@ import {
   colorTexture,
   createShader,
   createVertices,
+  dropMesh,
   INPUTS,
   imageTexture,
   type MeshBuffers,
@@ -83,6 +84,8 @@ export interface Painter {
   drawGround(scene: Scene): void;
   /** all others, over the model */
   drawAir(scene: Scene): void;
+  /** takes what the effects are made of off the card */
+  clear(): void;
 }
 
 // ---- the shaders ----
@@ -566,6 +569,7 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
       drawLayer(scene, true);
     },
     drawAir: (scene) => drawLayer(scene, false),
+    clear: card.clear,
   };
 }
 
@@ -671,25 +675,36 @@ function createSamplers(gl: WebGL2RenderingContext): Record<Layer["edge"], WebGL
   };
 }
 
-/** what is on the graphics card already */
+/** What is on the graphics card already. A picture that is there is no longer in the page: the picture is only what it
+ *  is known by */
 function createCard(gl: WebGL2RenderingContext) {
-  const textures = new WeakMap<ImageBitmap, WebGLTexture>();
-  const plain = new WeakMap<ScbMesh, MeshBuffers>();
-  const skinned = new WeakMap<Mesh, MeshBuffers>();
-  const known = <Key extends object, Value>(
-    kept: WeakMap<Key, Value>,
-    key: Key,
-    make: () => Value,
-  ) => {
+  const textures = new Map<ImageBitmap, WebGLTexture>();
+  const meshes = new Map<ScbMesh | Mesh, MeshBuffers>();
+  const known = <Key extends object, Value>(kept: Map<Key, Value>, key: Key, make: () => Value) => {
     const value = kept.get(key) ?? make();
     kept.set(key, value);
     return value;
   };
   return {
-    texture: (image: ImageBitmap) => known(textures, image, () => imageTexture(gl, image)),
-    plain: (mesh: ScbMesh) => known(plain, mesh, () => uploadPlain(gl, mesh)),
+    texture: (image: ImageBitmap) =>
+      known(textures, image, () => {
+        const texture = imageTexture(gl, image);
+        image.close();
+        return texture;
+      }),
+    plain: (mesh: ScbMesh) => known(meshes, mesh, () => uploadPlain(gl, mesh)),
     skinned: ({ mesh, skeleton }: SkinnedMesh) =>
-      known(skinned, mesh, () => uploadMesh(gl, mesh, skeleton)),
+      known(meshes, mesh, () => uploadMesh(gl, mesh, skeleton)),
+    clear() {
+      for (const texture of textures.values()) {
+        gl.deleteTexture(texture);
+      }
+      for (const buffers of meshes.values()) {
+        dropMesh(gl, buffers);
+      }
+      textures.clear();
+      meshes.clear();
+    },
   };
 }
 

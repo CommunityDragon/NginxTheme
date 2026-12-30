@@ -4,6 +4,8 @@ import {
   colorTexture,
   createShader,
   dropMesh,
+  fillTexture,
+  growIndices,
   imageTexture,
   type MeshBuffers,
 } from "../scene/graphics.ts";
@@ -14,6 +16,7 @@ import type { Situation } from "./drivers.ts";
 import type { Figure } from "./figure.ts";
 import { createDresser } from "./materials/painter.ts";
 import { SKINNING, uploadMesh } from "./rig.ts";
+import type { ShortList } from "./shorter.ts";
 import type { Mesh, MeshPart } from "./skn.ts";
 
 /** what is as solid as this lets nothing through that could be seen */
@@ -75,6 +78,19 @@ interface Cloth {
   isOneSided: boolean;
 }
 
+/** some of a figure's triangles in its list on the card */
+interface Range extends Pick<MeshPart, "firstIndex" | "indexCount"> {
+  /** how many indices let nothing through, which come first */
+  solidCount: number;
+}
+
+/** what is on the card of a figure beside its cloths */
+interface Kept {
+  mesh: Mesh;
+  /** shorter lists, the longest first: where each part is in them */
+  lists: Map<MeshPart, Range>[];
+}
+
 /** the grey of a part whose texture is missing or still loading */
 export const PLAIN = [140, 140, 146, 255];
 
@@ -110,7 +126,7 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
   /** the textures by their picture: several parts often share one */
   const images = new Map<ImageBitmap, WebGLTexture>();
   const clearness = new WeakMap<ImageBitmap, Clearness>();
-  const bodies: MeshBuffers[] = [];
+  const bodies = new Map<MeshBuffers, Kept>();
 
   /** what a part wears whose texture is missing or still loading */
   const bare = ({ indexCount }: MeshPart): Cloth => ({
@@ -130,8 +146,40 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
     return putSolidFirst(mesh.indices, part, mesh.uvs, squares);
   }
 
+  const imageOf = (texture: WebGLTexture) =>
+    [...images].find(([, candidate]) => candidate === texture)?.[0];
+
+  /** the triangles of the parts that wear a texture sorted anew, for a picture that shows more of what is clear */
+  function sortAgain(texture: WebGLTexture, image: ImageBitmap) {
+    for (const [body, { mesh }] of bodies) {
+      gl.bindVertexArray(body.vertices);
+      for (const part of mesh.parts) {
+        const cloth = cloths.get(part);
+        if (cloth?.texture === texture && cloth.cut < 0) {
+          const indices = mesh.indices.slice(part.firstIndex, part.firstIndex + part.indexCount);
+          const own = { ...mesh, indices };
+          cloth.solidCount = sortTriangles(own, { ...part, firstIndex: 0 }, image);
+          gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, part.firstIndex * 4, indices);
+        }
+      }
+      gl.bindVertexArray(null);
+    }
+  }
+
+  /** the list for a picture that may have so many triangles: the longest that has no more, else the shortest */
+  function listFor(body: MeshBuffers, parts: MeshPart[], most: number) {
+    const lists = bodies.get(body)?.lists ?? [];
+    const countIn = (list: Map<MeshPart, Range> | undefined) =>
+      parts.reduce((sum, part) => sum + (list?.get(part) ?? part).indexCount / 3, 0);
+    if (lists.length === 0 || countIn(undefined) <= most) {
+      return undefined;
+    }
+    return lists.find((list) => countIn(list) <= most) ?? lists.at(-1);
+  }
+
   /** the parts that have a texture and no more, as far as they are this solid */
-  function drawPlain({ parts, view, world }: Stance, body: MeshBuffers, range: number[]) {
+  function drawPlain(stance: Stance, { body, list }: Drawn, range: number[]) {
+    const { parts, view, world } = stance;
     gl.useProgram(shader.program);
     gl.uniformMatrix4fv(shader.uniform("view"), false, view.viewProjection);
     gl.uniform1i(shader.uniform("pose"), 1);
@@ -140,17 +188,19 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
 
     for (const part of parts.filter((candidate) => !dresser.has(candidate))) {
       const cloth = cloths.get(part) ?? bare(part);
-      const { texture, solidCount, isOneSided } = cloth;
+      const { texture, isOneSided } = cloth;
+      const { solidCount, ...place } = list?.get(part) ?? { ...part, ...cloth };
+      const shown = { ...part, ...place };
       gl.bindTexture(gl.TEXTURE_2D, texture);
       if (isOneSided) {
         gl.enable(gl.CULL_FACE);
       }
       if (range === WHOLE) {
         gl.uniform1f(shader.uniform("cut"), Math.max(0, cloth.cut));
-        drawCopies({ ...part, indexCount: solidCount }, world);
+        drawCopies({ ...shown, indexCount: solidCount }, world);
       }
       gl.uniform1f(shader.uniform("cut"), cloth.cut);
-      drawCopies(clearOf(part, solidCount), world);
+      drawCopies(clearOf(shown, solidCount), world);
       gl.disable(gl.CULL_FACE);
     }
   }
@@ -188,7 +238,7 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
       }
 
       const body = uploadMesh(gl, sorted, skeleton);
-      bodies.push(body);
+      bodies.set(body, { mesh, lists: [] });
       for (const [part, dress] of dresses) {
         try {
           dresser.dress(part, dress);
@@ -198,6 +248,50 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
         }
       }
       return body;
+    },
+
+    /** puts another list of its triangles on the card, shorter than those before */
+    addList(body: MeshBuffers, { indices, parts }: ShortList) {
+      const kept = bodies.get(body);
+      if (!kept) {
+        return;
+      }
+      const { mesh, lists } = kept;
+      const sorted = { ...mesh, indices: indices.slice() };
+      const first = growIndices(gl, body, sorted.indices.length);
+      const list = new Map<MeshPart, Range>();
+      parts.forEach((place, i) => {
+        const part = mesh.parts[i];
+        const { firstIndex, indexCount } = place;
+        const cloth = cloths.get(part);
+        const image = cloth && imageOf(cloth.texture);
+        const isSorted = cloth !== undefined && cloth.cut < 0 && image !== undefined;
+        const solidCount = isSorted ? sortTriangles(sorted, place, image) : indexCount;
+        list.set(part, { firstIndex: first + firstIndex, indexCount, solidCount });
+      });
+      gl.bindVertexArray(body.vertices);
+      gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, first * 4, sorted.indices);
+      gl.bindVertexArray(null);
+      lists.push(list);
+    },
+
+    /** where a part's triangles are for a picture that may have so many in all */
+    placesFor(body: MeshBuffers, { parts, effort }: Pick<Stance, "parts" | "effort">) {
+      const list = effort && listFor(body, parts, effort.triangles);
+      return (part: MeshPart): MeshPart => ({ ...part, ...list?.get(part) });
+    },
+
+    /** another picture takes the place of one they wear, such as a sharper one */
+    change(old: ImageBitmap, image: ImageBitmap) {
+      gl.activeTexture(gl.TEXTURE0);
+      const texture = images.get(old);
+      if (texture) {
+        fillTexture(gl, texture, image);
+        images.delete(old);
+        images.set(image, texture);
+        sortAgain(texture, image);
+      }
+      dresser.change(old, image);
     },
 
     /** takes one of them off the card, with the pictures that no other wears */
@@ -213,35 +307,39 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
           images.delete(image);
         }
       }
-      bodies.splice(bodies.indexOf(body), 1);
+      bodies.delete(body);
       dropMesh(gl, body);
     },
 
     /** first what is solid, then what shines through: it needs what is behind it */
     draw(body: MeshBuffers, stance: Stance) {
+      const list = stance.effort && listFor(body, stance.parts, stance.effort.triangles);
+      const drawn = { body, list };
+      const placeOf = (part: MeshPart) => list?.get(part) ?? part;
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, stance.pose);
       gl.activeTexture(gl.TEXTURE0);
-      drawPlain(stance, body, WHOLE);
-      dresser.drawSolid(stance, body);
+      drawPlain(stance, drawn, WHOLE);
+      dresser.drawSolid({ ...stance, placeOf }, body);
 
       gl.colorMask(false, false, false, false);
-      drawPlain(stance, body, CLEAR_FRONT);
+      drawPlain(stance, drawn, CLEAR_FRONT);
       gl.colorMask(true, true, true, true);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthFunc(gl.LEQUAL);
-      drawPlain(stance, body, CLEAR);
+      drawPlain(stance, drawn, CLEAR);
       gl.depthFunc(gl.LESS);
-      dresser.drawClear(stance, body);
+      dresser.drawClear({ ...stance, placeOf }, body);
       gl.disable(gl.BLEND);
     },
 
     /** takes all of them off the card */
     clear() {
-      for (const body of bodies.splice(0)) {
+      for (const body of bodies.keys()) {
         dropMesh(gl, body);
       }
+      bodies.clear();
       for (const texture of images.values()) {
         gl.deleteTexture(texture);
       }
@@ -250,6 +348,12 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
       dresser.clear();
     },
   };
+}
+
+/** a figure on the card, and which of its lists a picture is drawn from: undefined for all triangles */
+interface Drawn {
+  body: MeshBuffers;
+  list: Map<MeshPart, Range> | undefined;
 }
 
 /** the triangles of a part after its solid ones */

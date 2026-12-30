@@ -63,7 +63,7 @@ importing each other. How to write a function and space it:
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                            |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)        |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `light-model` (3D models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                               |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                               |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                     |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                      |
 | `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                  |
@@ -613,7 +613,8 @@ characters too:
 | `glb-part`                              | writes one part of a mesh, and what it looks like, into a `.glb`                    |
 | `material`, `materials/`                | how the parts that are more than a texture look, see below                          |
 | `drivers`, `states`                     | what a skin shows only while something is so: effects, parts and colours, see below |
-| `fields`, `objects`, `definitions`      | find things in a `.bin.json`, where Riot writes a field's name in any case          |
+| `fields`                                | finds things in a `.bin.json`, where Riot writes a field's name in any case         |
+| `definitions`, `entries`                | read those files as they arrive and keep what a skin names, its effects as text     |
 
 - **No 3D library.** Drawing one skinned model takes a shader and about 300 lines. The whole
   extension is a few dozen KB gzipped, loaded only by its view; three.js alone is several times that.

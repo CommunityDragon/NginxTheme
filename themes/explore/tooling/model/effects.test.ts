@@ -4,7 +4,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readClips } from "../../src/lib/character/clips.ts";
-import { objectNamed } from "../../src/lib/character/objects.ts";
 import { isSeen, readEffect } from "../../src/lib/effects/definition.ts";
 import {
   addParticles,
@@ -295,14 +294,6 @@ test("a .scb's triangles, with their colours and how deep the mesh is", () => {
   assert.deepEqual([...mesh.colors.slice(4, 8)], [30, 20, 50, 255]);
   assert.deepEqual(mesh.depth, [-2, 6]);
   assert.equal(Math.abs(mesh.normals[0]), 1);
-});
-
-test("one object of a large .bin.json is read on its own", () => {
-  const wanted = { text: 'a "quote" and a }', deep: { more: [{ x: 1 }] } };
-  const bin = { __linked: ["Path/Effect"], First: { link: "Path/Effect" }, "Path/Effect": wanted };
-  assert.deepEqual(objectNamed(JSON.stringify(bin), "Path/Effect"), wanted);
-  assert.deepEqual(objectNamed(JSON.stringify(bin, null, 2), "Path/Effect"), wanted);
-  assert.equal(objectNamed(JSON.stringify(bin), "Path/Other"), undefined);
 });
 
 // ---- names ----

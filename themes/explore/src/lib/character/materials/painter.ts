@@ -4,6 +4,7 @@
 import {
   colorTexture,
   createShader,
+  fillTexture,
   imageTexture,
   type MeshBuffers,
   type Shader,
@@ -50,6 +51,8 @@ export interface Scene {
   world: Matrix;
   /** what the champion does; the looks move by its clock */
   now: Situation;
+  /** where a part's triangles are */
+  placeOf(part: MeshPart): Pick<MeshPart, "firstIndex" | "indexCount">;
 }
 
 export function createDresser(gl: WebGL2RenderingContext) {
@@ -111,7 +114,8 @@ export function createDresser(gl: WebGL2RenderingContext) {
     for (const { part, coat } of worn) {
       wear(coat, scene);
       gl.uniform1f(coat.shader.uniform("isSolid"), isSolid);
-      gl.drawElements(gl.TRIANGLES, part.indexCount, gl.UNSIGNED_INT, part.firstIndex * 4);
+      const { firstIndex, indexCount } = scene.placeOf(part);
+      gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, firstIndex * 4);
     }
     gl.disable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
@@ -137,6 +141,16 @@ export function createDresser(gl: WebGL2RenderingContext) {
           }),
         })),
       });
+    },
+
+    /** another picture takes the place of one of them */
+    change(old: ImageBitmap, image: ImageBitmap) {
+      const texture = images.get(old);
+      if (texture) {
+        fillTexture(gl, texture, image);
+        images.delete(old);
+        images.set(image, texture);
+      }
     },
 
     drawSolid(scene: Scene, model: MeshBuffers) {

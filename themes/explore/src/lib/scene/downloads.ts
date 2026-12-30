@@ -2,12 +2,16 @@
 import { HttpError } from "../http-error.ts";
 
 const NOT_FOUND = 404;
+/** who reads a file piece by piece lets the page draw after so many ms */
+const TURN = 8;
 
 /** a set of downloads that show one progress and stop together */
 export interface Downloads {
   /** `size` is how many bytes the file has, for a server that sends it packed and does not say */
   bytes(url: string, size?: number): Promise<ArrayBuffer>;
   json<T>(url: string): Promise<T>;
+  /** the file's bytes as they arrive, with time for other work in between. Not there where a file comes as a whole */
+  pieces?(url: string): AsyncIterable<Uint8Array>;
   signal: AbortSignal;
 }
 
@@ -44,9 +48,16 @@ export function startDownloads(
     onShare(1);
     return buffer;
   };
+  async function* pieces(url: string) {
+    const onShare = follow();
+    const { body } = await openFile(url, signal);
+    yield* inShortTurns(body);
+    onShare(1);
+  }
   return {
     signal,
     bytes,
+    pieces,
     follow,
     json: async <T>(url: string) => JSON.parse(new TextDecoder().decode(await bytes(url))) as T,
   };
@@ -59,13 +70,7 @@ async function fetchBytes(
   signal: AbortSignal,
   onShare: (share: number) => void,
 ) {
-  const response = await fetch(url, { signal }).catch((error: unknown) => {
-    signal.throwIfAborted();
-    throw error instanceof TypeError ? new HttpError(url, 0) : error;
-  });
-  if (!response.ok) {
-    throw new HttpError(url, response.status);
-  }
+  const response = await openFile(url, signal);
   // a compressed file's length counts other bytes than the ones that come out
   const total = response.headers.has("content-encoding")
     ? knownSize
@@ -87,6 +92,40 @@ async function fetchBytes(
   }
   // a copy takes as much memory once more, which a phone may not have for a large file
   return size === total ? out.buffer : out.buffer.slice(0, size);
+}
+
+async function openFile(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { signal }).catch((error: unknown) => {
+    signal.throwIfAborted();
+    throw error instanceof TypeError ? new HttpError(url, 0) : error;
+  });
+  if (!response.ok) {
+    throw new HttpError(url, response.status);
+  }
+  return response;
+}
+
+/** the pieces of a file for whoever reads it */
+export async function* piecesOf(downloads: Downloads, url: string): AsyncGenerator<Uint8Array> {
+  if (downloads.pieces) {
+    yield* downloads.pieces(url);
+  } else {
+    yield new Uint8Array(await downloads.bytes(url));
+  }
+}
+
+/** Pieces that are here already come one after the other, and a page that reads them all in one go stands still
+ *  meanwhile */
+async function* inShortTurns(body: ReadableStream<Uint8Array> | null) {
+  const reader = body?.getReader();
+  let begun = performance.now();
+  for (let step = await reader?.read(); step && !step.done; step = await reader?.read()) {
+    yield step.value;
+    if (performance.now() - begun > TURN) {
+      await new Promise((resolve) => setTimeout(resolve));
+      begun = performance.now();
+    }
+  }
 }
 
 export const isMissing = (error: unknown) =>

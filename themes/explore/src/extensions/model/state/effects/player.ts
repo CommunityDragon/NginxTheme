@@ -261,7 +261,7 @@ export function createPlayer(library: Library, model: Model, start: PlayMoment):
       }
     },
     isBusy: () => worn.length > 0 || picked !== undefined,
-    sceneOf({ view, model: buffers, matrices, parts }) {
+    sceneOf({ view, model: buffers, matrices, parts, placeOf }) {
       const frame = now.time * FRAMES_PER_SECOND;
       const isIdleShown =
         now.clip?.idleSwitches.filter(({ from }) => frame >= from).at(-1)?.isShown ?? true;
@@ -273,7 +273,7 @@ export function createPlayer(library: Library, model: Model, start: PlayMoment):
         wearer: buffers && {
           buffers,
           matrices,
-          partsFor: (emitter) => partsFor(emitter, parts, model.mesh.parts),
+          partsFor: (emitter) => partsFor(emitter, parts, model.mesh.parts).map(placeOf),
         },
       };
     },
