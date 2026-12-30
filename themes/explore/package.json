@@ -6,6 +6,7 @@
     "build": "vite build && node tooling/i18n-check.ts --summary && node tooling/size.ts dist",
     "dev": "node tooling/dev.ts",
     "size": "node tooling/size.ts dist",
+    "toaster": "node tooling/toaster/toaster.ts",
     "i18n:check": "node tooling/i18n-check.ts",
     "test": "node --test 'tooling/**/*.test.ts'",
     "typecheck": "tsc && tsc -p src && tsc -p src/workers",
