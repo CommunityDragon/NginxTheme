@@ -181,7 +181,9 @@ function Choice({ t, state, name }: FilterProps) {
       case "difficulty":
         return wordFor(state, "difficulties", id);
       default:
-        return rarityText(t, state, id);
+        return tabOf(kind) === "collection"
+          ? rarityText(t, state, id)
+          : wordFor(state, "rarities", id);
     }
   }
 }

@@ -20,7 +20,18 @@
   border-radius: 50%;
 }
 
+/* all zips are in sight where there is room */
+.cards .picture-menu__list {
+  max-height: min(640px, 70vh);
+}
+
 /* ---- the page of one ---- */
+/* a day and how to get it stay on one line */
+.cards .list-pages .art-page .stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+}
 .wide-pictures {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));

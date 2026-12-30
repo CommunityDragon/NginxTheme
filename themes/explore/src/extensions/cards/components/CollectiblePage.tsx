@@ -35,7 +35,9 @@ export interface CollectiblePageProps {
 export const CollectiblePage: FunctionComponent<CollectiblePageProps> = (props) => {
   const { t, state, listed } = props;
   const { kind, thing } = listed;
-  const { description, collection } = thing;
+  const { collection } = thing;
+  // the boards of the labs have their name for a text
+  const description = thing.description === thing.name ? "" : thing.description;
   const facts = factsOf(props);
 
   return (
