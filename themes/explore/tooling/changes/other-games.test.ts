@@ -30,6 +30,13 @@ test("cards that players show are not those of Runeterra", () => {
   assert.equal(titleKey("new", "lol", "skins"), "new_skins");
 });
 
+test("Runeterra's icons are not those of summoners", () => {
+  assert.equal(titleKey("new", "lor", "icons"), "new_playerIcons");
+  assert.equal(titleKey("changed", "lor", "icons"), "changed_playerIcons");
+  assert.equal(titleKey("new", "lol", "icons"), "new_icons");
+  assert.equal(titleKey("new", "lor", "cardbacks"), "new_cardbacks");
+});
+
 test("what people look for first is on top", () => {
   assert.ok(isTopKind("val", "agents"));
   assert.ok(isTopKind("lor", "cards"));
@@ -54,6 +61,13 @@ test("a thing leads to its page, in the versions that have one", () => {
     "/val/13.11.00.6022148/?view=agents&currency=vp",
   );
   assert.equal(pageOf("lol/16.24", "icons", "5001"), "/lol/16.24/?view=skins&icon=5001");
+  const collected = ["guardians", "boards", "cardbacks", "emotes", "icons"];
+  assert.deepEqual(
+    collected.map((kind) => pageOf("lor/7.11.16", kind, "c96f2196")),
+    ["guardian", "board", "cardback", "emote", "icon"].map(
+      (one) => `/lor/7.11.16/?view=cards&${one}=c96f2196`,
+    ),
+  );
   assert.equal(pageOf("lol/pbe", "finishers", "3"), "/lol/pbe/?view=skins&finisher=3");
   assert.equal(pageOf("lol/16.24", "items", "3078"), undefined);
   assert.equal(pageOf("val/11.00.00.3635925", "agents", "terra"), undefined);
