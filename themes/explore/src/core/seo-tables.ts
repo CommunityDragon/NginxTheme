@@ -21,7 +21,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   numbers: ["tools.numbers", "Champions and items"],
   skins: ["tools.skins", "League skins"],
   tftset: ["tools.tftset", "TFT champions and traits"],
-  models: ["tools.models", "TFT 3D models"],
+  models: ["seo.models", "3D models"],
   cards: ["tools.cards", "Runeterra cards"],
   fighters: ["tools.fighters", "2XKO fighters"],
   agents: ["tools.agents", "VALORANT agents and skins"],
@@ -61,6 +61,14 @@ export const GAME_VIEW_DESCRIPTIONS: Record<string, [string, string]> = {
   "tft/sounds": [
     "views.sounds_tft",
     "The sounds of champions, Little Legends, arenas and booms, the announcers and the music, to play and download.",
+  ],
+  "val/models": [
+    "views.models_val",
+    "Turn VALORANT's weapon skins, knives, gun buddies and agents around, in all of their colours.",
+  ],
+  "2xko/models": [
+    "views.models_2xko",
+    "Turn 2XKO's fighters around in every skin and colour, and watch them move.",
   ],
 };
 
@@ -109,8 +117,7 @@ export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
   "seo.s.changes": "{name} in {g}: every number and text a patch changed, before and after.",
   "seo.s.numbers": "{name} in {g}: the real numbers behind every text, for any level and items.",
   "seo.s.tftset": "{name} in {g}: what it does in the current set, with its real numbers.",
-  "seo.s.models":
-    "{name} in {g}: in 3D to turn around, with its animations and the model to download.",
+  "seo.s.models": "{name} in {g}: in 3D to turn around, with the model to download.",
   "seo.s.cards": "{name} in {g}: what it does, its picture, and everything that belongs to it.",
   "seo.s.fighters": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
   "seo.s.skins":

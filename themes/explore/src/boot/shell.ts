@@ -151,8 +151,10 @@ function fillViewHeading(heading: HTMLElement, blurb: HTMLElement) {
   if (!viewTitle) {
     return;
   }
-  heading.textContent = t(`tools.${view}`, viewTitle);
+  // some have a name or a line of their own in a game: data-vmodels_val
   const ofGame = `${view}_${segments[0]}`;
+  const title = heading.dataset[`v${ofGame}`];
+  heading.textContent = t(`tools.${title ? ofGame : view}`, title || viewTitle);
   const key = blurb.dataset[`v${ofGame}`] ? ofGame : view;
   blurb.textContent = t(`views.${key}`, blurb.dataset[`v${key}`] || "");
 }

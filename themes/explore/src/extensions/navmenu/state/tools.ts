@@ -8,8 +8,10 @@ import { icon } from "./words";
 
 /** a tool: a view (?view=) of a game */
 interface Tool {
-  /** the view's name; its title is the text tools.<view> */
+  /** the view's name */
   view: string;
+  /** its title's key, when it is not tools.<view> */
+  title?: string;
   icon: string;
   /** the text's key, when it is not tools.<view>Desc */
   text?: string;
@@ -31,24 +33,33 @@ const MAP: Tool = { view: "map", icon: "map", folder: "game/data/maps/mapgeometr
 const CDN: Tool = { view: "cdn", icon: "globe" };
 
 const TFT_SET: Tool = { view: "tftset", icon: "sword" };
-const TFT_MODELS: Tool = { view: "models", icon: "cube" };
+const MODELS: Tool = { view: "models", icon: "cube" };
 const TFT_PLANNER: Tool = { view: "tftplan", icon: "layers", text: "views.tftplan" };
 
 const AGENTS: Tool = { view: "agents", icon: "sword" };
 const FIGHTERS: Tool = { view: "fighters", icon: "sword" };
 const CARDS: Tool = { view: "cards", icon: "sword" };
 
+/** the 3D models of a game that is not the first to have them */
+const modelsOf = (game: string): Tool => ({
+  ...MODELS,
+  title: `tools.models_${game}`,
+  text: `views.models_${game}`,
+});
+
 const TOOLS: Record<string, Tool[]> = {
   lol: [NUMBERS, SKINS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, CDN],
-  tft: [TFT_SET, TFT_MODELS, TFT_PLANNER, { ...SOUNDS, text: "views.sounds_tft" }, CHANGES, INSIDE],
+  tft: [TFT_SET, MODELS, TFT_PLANNER, { ...SOUNDS, text: "views.sounds_tft" }, CHANGES, INSIDE],
   val: [
     AGENTS,
+    modelsOf("val"),
     { ...SOUNDS, text: "views.sounds_val" },
     { ...CHANGES, text: "views.changes_val" },
     INSIDE,
   ],
   "2xko": [
     FIGHTERS,
+    modelsOf("2xko"),
     { ...SOUNDS, text: "views.sounds_2xko" },
     { ...CHANGES, text: "views.changes_2xko" },
     INSIDE,
@@ -65,7 +76,7 @@ const MIXED: GameTool[] = [
   ["lol", SOUNDS],
   ["lol", CHANGES],
   ["tft", TFT_SET],
-  ["tft", TFT_MODELS],
+  ["tft", MODELS],
   ["val", AGENTS],
   ["2xko", FIGHTERS],
   ["lor", CARDS],
@@ -85,7 +96,7 @@ function toolLink([game, tool]: GameTool, channel: string): HTMLAnchorElement {
   link.href = `/${game}/${channel}/${tool.folder ?? ""}?view=${tool.view}`;
   link.classList.toggle("on", window.CD.view === tool.view);
 
-  const title = escapeHtml(t(`tools.${tool.view}`));
+  const title = escapeHtml(t(tool.title ?? `tools.${tool.view}`));
   const text = escapeHtml(t(tool.text ?? `tools.${tool.view}Desc`));
   link.innerHTML = `${icon(tool.icon)}<span class=tx><span>${title}</span><small>${text}</small></span>`;
   return link;
