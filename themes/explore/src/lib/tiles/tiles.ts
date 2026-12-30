@@ -26,6 +26,7 @@ import {
 } from "./protocol.ts";
 import { type Reader, readTiles } from "./reader.ts";
 import type { Room, Sky, TileRenderer } from "./renderer.ts";
+import { createRest } from "./rest.ts";
 import { createShelf, type Kept, type Shelf } from "./shelf.ts";
 import { createSight } from "./sight.ts";
 import { stacksFor } from "./stacks.ts";
@@ -41,10 +42,7 @@ const WISHES_LAST = 100;
 const MOST_WISHES = 256;
 /** what has arrived is put on the card for so many ms at once; the rest waits for the next picture */
 const SETTLING = 6;
-/** the camera counts as moving until it has not moved for so many ms. Until then the pictures go on: only from
- *  pictures that follow each other the governor sees how long one takes */
-const STILL = 100;
-/** then the picture gets sharp in so many steps, so many ms apart */
+/** once the camera rests (rest.ts) the picture gets sharp in so many steps, so many ms apart */
 const STEPS = 3;
 const STEP_LASTS = 100;
 /** a picture of things that have arrived is drawn so many ms later: then there are more of them */
@@ -120,11 +118,7 @@ export function createTiles<Plan extends AnyPlan, Look>(
   let stopped = new AbortController();
   /** how sharp the picture of a map that stands still is: from 0, as while it moves, up to STEPS */
   let step = 0;
-  /** what the last picture showed, and when it was drawn and when the camera moved last */
-  let lastMatrix: Matrix | undefined;
-  let lastPicture = 0;
-  let lastMove = 0;
-  let wasMoving = false;
+  const rest = createRest();
   let timer = 0;
 
   /** draws again in a while, unless that is already going to happen */
@@ -165,19 +159,13 @@ export function createTiles<Plan extends AnyPlan, Look>(
    *  how long the last picture took, if it is */
   function watch(matrix: Matrix) {
     const now = performance.now();
-    const hasMoved = !lastMatrix?.every((value, i) => value === matrix[i]);
-    if (hasMoved) {
-      lastMove = now;
-      lastMatrix = matrix;
-    }
-    if (wasMoving) {
-      governor.watch(now - lastPicture, now);
-    } else {
+    const { hasMoved, isMoving, took } = rest.watch(matrix, now);
+    if (took === undefined) {
       governor.restart();
+    } else if (took > 0) {
+      governor.watch(took, now);
     }
-    lastPicture = now;
-    wasMoving = now - lastMove < STILL;
-    return { hasMoved, isMoving: wasMoving };
+    return { hasMoved, isMoving };
   }
 
   return {
@@ -188,7 +176,7 @@ export function createTiles<Plan extends AnyPlan, Look>(
       stopWaiting();
       renderer.clear();
       step = 0;
-      lastMatrix = undefined;
+      rest.clear();
       map = undefined;
       const { signal } = stopped;
       const { blocks, layers } = renderer;

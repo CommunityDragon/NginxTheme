@@ -898,6 +898,7 @@ levels meet without a gap. The scenery far behind a map is a tree of its own.
 | `renderer`, `shaders` | the card: one call for a list                                                                              |
 | `card-pictures`       | the stacks and the small levels as textures, for maps and models                                           |
 | `machines`            | how much memory there is, and between what the governor chooses                                            |
+| `rest`                | whether the camera is on its way or rests, and how long the pictures take on its way                       |
 | `reader`, `protocol`  | the messages to the worker and back; an extension starts the worker (`startWorker`)                        |
 
 **In the worker**, `src/workers/tiles/`: `loads` fetches the most important thing first, and what lies close to it
@@ -913,8 +914,12 @@ the memory for that, which goes to the page and comes back.
   see-through) and texture array: 7 to 10 calls for all of Ascent.
 - **The governor** (`src/lib/viewer/governor.ts`, the models have it too) watches how long pictures take that follow each other. It goes down as far as it has to at once
   and up in small steps, and does not try a step again soon that was too much. It starts low on a phone and
-  without a graphics card. When nothing moves, the picture gets sharp in three steps, and then nothing is drawn. A
-  phone that saves its battery never draws more than 30 pictures a second, so that pace is not taken for a slow one.
+  without a graphics card. A phone that saves its battery never draws more than 30 pictures a second, so that pace is
+  not taken for a slow one.
+- **When nothing moves** the picture gets sharp in three steps, and then nothing is drawn. The camera rests (`rest`)
+  when it has not moved for 100 ms **and** two pictures in a row showed the same. The time alone is not enough: a
+  slow machine takes longer than that for one picture, so between two moves of a finger it would draw a sharp one,
+  which takes longer still.
 - **Fewer pixels** are drawn into a corner of the canvas, which is then shown larger. For a canvas of another size
   the page would have to wait until the card has drawn all that it was given before.
 - **Requests.** A browser lets only one request at a time through its cache to the same file, and all parts of a map
@@ -928,8 +933,8 @@ the memory for that, which goes to the page and comes back.
   long the longest task was, what was fetched and how much memory the page takes more than the same page without a
   map. Run it when the computer has nothing else to do; it says how much others used of the two cores.
 - **Trying it** needs the files: `TILES=<folder> npm run dev` takes them from `<folder>/<game>/<map>/`.
-- **Tests.** `tooling/map/tiles.test.ts` (choosing, memory, governor) and `tiles-worker.test.ts` (files, unpacking,
-  fetching).
+- **Tests.** `tooling/map/tiles.test.ts` (choosing, memory, governor), `rest.test.ts` (when the camera rests) and
+  `tiles-worker.test.ts` (files, unpacking, fetching).
 
 ### Voice lines (`sounds`)
 
