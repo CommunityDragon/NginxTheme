@@ -204,7 +204,8 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
         stopWaiting();
       }
       const { triangles, density } = effortNow();
-      const { height, isNew } = renderer.resize(Math.min(density, devicePixelRatio || 1));
+      const most = Math.min(machine.limits.most.density, devicePixelRatio || 1);
+      const { height, isNew } = renderer.resize(Math.min(density, most), most);
       const isOther = map?.prepare(scene, { triangles, height, isMoving }) ?? false;
       // somebody may walk against the end of the map: nothing changes then
       if (hasMoved || isNew || isOther) {

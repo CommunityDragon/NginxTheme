@@ -99,6 +99,9 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
   let map: Loaded | undefined;
   /** which list of triangles is drawn */
   let turn = 0;
+  /** the part of the canvas that is drawn, from its lower left corner */
+  let wide = 0;
+  let high = 0;
   setUp();
 
   function setUp() {
@@ -109,6 +112,7 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
       gl.uniform1i(shader.uniform("pictures"), UNITS.pictures);
     }
     gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.SCISSOR_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
@@ -327,7 +331,8 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
     setPlan,
     /** without a plan there is only the sky */
     draw(plan: Plan | undefined, matrix: Matrix, sky: Sky) {
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.viewport(0, 0, wide, high);
+      gl.scissor(0, 0, wide, high);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (map && plan) {
         gl.activeTexture(gl.TEXTURE0 + UNITS.frames);
@@ -352,12 +357,25 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
       }
       gl.bindVertexArray(null);
     },
-    /** Fits the canvas to its box, with so many of its pixels in a CSS pixel. Says how many it is high, and whether
-     *  it is another size now: then there is nothing on it */
-    resize(density: number) {
+    /** Makes the picture so many pixels large for a CSS pixel; it is never going to be more than `most`. Says how
+     *  many it is high, and whether that is another size now: then it has to be drawn. The canvas itself always has
+     *  room for `most`, and a smaller picture is drawn into its corner and shown larger: for a canvas of another
+     *  size a page has to wait until the card has drawn all that it was given before. */
+    resize(density: number, most: number) {
+      const [lastWide, lastHigh, lastCanvas] = [wide, high, canvas.width * canvas.height];
+      fitCanvas(canvas, most);
       const { width, height } = canvas;
-      fitCanvas(canvas, density);
-      return { height: canvas.height, isNew: canvas.width !== width || canvas.height !== height };
+      wide = Math.max(2, Math.round((width * density) / most));
+      high = Math.max(2, Math.round((height * density) / most));
+
+      const isNew = wide !== lastWide || high !== lastHigh || width * height !== lastCanvas;
+      if (isNew) {
+        // the last pixel stays out of sight: it would be mixed with what is beside it
+        const isWhole = wide === width && high === height;
+        const scale = `scale(${width / (wide - 1)}, ${height / (high - 1)})`;
+        canvas.style.transform = isWhole ? "" : scale;
+      }
+      return { height: high, isNew };
     },
     clear,
     dispose() {
