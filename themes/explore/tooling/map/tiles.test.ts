@@ -397,8 +397,16 @@ test("a pause is no slow picture", () => {
   const governor = createGovernor(LIMITS, 0.5);
   const before = governor.effort();
   governor.watch(5000, 5000);
-  governor.watch(5000, 10_000);
+  governor.watch(16, 5016);
+  governor.watch(5000, 10_016);
   assert.deepEqual(governor.effort(), before);
+});
+
+test("a machine that takes seconds for each picture gets the least at once", () => {
+  const governor = createGovernor(LIMITS, 0.5);
+  governor.watch(3000, 3000);
+  governor.watch(3000, 6000);
+  assert.deepEqual(governor.effort(), LIMITS.least);
 });
 
 test("the memory of every machine has room for what it draws", () => {
