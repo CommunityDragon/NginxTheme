@@ -5,10 +5,16 @@ import type { Box } from "../../lib/scene/sight.ts";
 
 export interface WorldRequest {
   file: ArrayBuffer;
-  /** the longest side that a picture may have */
-  largestPicture: number;
+  pictures: PictureLimits;
   /** where people walk about: only there are floors looked for */
   area: Box;
+}
+
+export interface PictureLimits {
+  /** the longest side that a picture may have */
+  longest: number;
+  /** so many bytes of the card they may take together */
+  room: number;
 }
 
 /** sent back for each picture: the next one may come */

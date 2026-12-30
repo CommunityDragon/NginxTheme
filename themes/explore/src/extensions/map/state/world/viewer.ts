@@ -20,6 +20,7 @@ import type { Overview } from "./overview.ts";
 import { readWorld } from "./reader.ts";
 import { createWorldRenderer, type WorldRenderer } from "./renderer.ts";
 import { createWalk, type Stick, shotOf, type Walk } from "./walk.ts";
+import { createKeeper, tabStore } from "./weight.ts";
 
 /** `none` is a version without maps, `missing` a map that it does not have */
 export type Status = "loading" | "ready" | "none" | "missing" | "failed";
@@ -38,17 +39,16 @@ interface Quality {
 const QUALITIES: Quality[] = [
   { hasDistant: true, density: 2, smallest: 1.5 },
   { hasDistant: true, density: 1.5, smallest: 2.5 },
-  { hasDistant: false, density: 1.25, smallest: 2.5 },
-  { hasDistant: false, density: 1, smallest: 4 },
+  { hasDistant: true, density: 1.5, smallest: 5 },
+  { hasDistant: false, density: 1.25, smallest: 5 },
+  { hasDistant: false, density: 1, smallest: 8 },
 ];
 
-/** the one to begin with: a phone has a small picture, and little time for it */
-const FIRST_QUALITY = { computer: 0, phone: 1 };
 /** fewer than 25 pictures a second are too few */
 const TOO_LATE = 40;
 
 /** the longest side of the pictures that a map wears */
-const LARGEST_PICTURE = { computer: 2048, phone: 1024 };
+const LARGEST_PICTURE = 2048;
 /** how much of the wait is the download; unpacking the pictures is the rest */
 const DOWNLOAD_SHARE = 0.85;
 /** from higher than this, in metres over the ground, the scenery round a map would lie over it */
@@ -69,6 +69,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
   const version = ext.route.patch || ext.route.home;
   const isPhone = matchMedia("(pointer: coarse)").matches;
   const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const keeper = createKeeper(tabStore(), isPhone);
 
   const status = signal<Status>("loading");
   /** how far the map is, 0 to 1 */
@@ -126,6 +127,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
         return;
       }
       settle(opened.world, stay);
+      keeper.begin();
       await read(opened.world, stopped);
     } catch (error) {
       if (!stopped.aborted) {
@@ -146,12 +148,12 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     }
     const file = await downloads.bytes(`${folderOf(version)}${world.file}`, world.bytes);
     const area = game.areaOf(world);
-    const largestPicture = isPhone ? LARGEST_PICTURE.phone : LARGEST_PICTURE.computer;
+    const pictureLimits = { longest: LARGEST_PICTURE, room: keeper.weight().pictureRoom };
     let pictures = 1;
     let done = 0;
 
     await readWorld(
-      { file, area, largestPicture },
+      { file, area, pictures: pictureLimits },
       {
         onPack(pack, stacks) {
           pictures = stacks.reduce((sum, { count }) => sum + count, 0);
@@ -313,7 +315,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
   let walk: Walk | undefined;
   let glide: ReturnType<typeof createGlide> | undefined;
   const labels = createLabels();
-  let quality = isPhone ? FIRST_QUALITY.phone : FIRST_QUALITY.computer;
+  let { quality } = keeper.weight();
   let isOnItsWay = false;
   let lastShot: Shot | undefined;
 
@@ -373,8 +375,15 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     overview = game.openOverview(view, { redraw, signal: gone });
     walk = createWalk(pad, { stick, redraw, onRest: saveSoon, onLeave: leave, signal: gone });
     const start = () => {
-      renderer = createWorldRenderer(canvas);
+      const { isSmooth, quality: first } = keeper.weight();
+      renderer = createWorldRenderer(canvas, isSmooth);
       canDraw.value = renderer !== undefined;
+      quality = Math.max(quality, first);
+      if (keeper.isTooMuch()) {
+        status.value = "failed";
+        loadList().catch(console.error);
+        return;
+      }
       // what was on the card is gone with it
       open({
         map: readAddress(location).map,
@@ -383,12 +392,24 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     };
     start();
 
-    // a phone may take the graphics card away from a page in the background
-    canvas.addEventListener("webglcontextlost", (e) => e.preventDefault(), { signal: gone });
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      // a phone may take the graphics card away from a page in the background; from one in sight, it was too much
+      if (!document.hidden) {
+        keeper.lighten();
+      }
+    };
+    canvas.addEventListener("webglcontextlost", onLost, { signal: gone });
     canvas.addEventListener("webglcontextrestored", start, { signal: gone });
+
+    const onSight = () => (document.hidden || !entry.value ? keeper.rest() : keeper.begin());
+    document.addEventListener("visibilitychange", onSight, { signal: gone });
+    window.addEventListener("pagehide", keeper.rest, { signal: gone });
+    window.addEventListener("pageshow", onSight, { signal: gone });
     const watch = new ResizeObserver(redraw);
     watch.observe(canvas);
     gone.addEventListener("abort", () => {
+      keeper.rest();
       watch.disconnect();
       clock.stop();
       clearTimeout(saving);

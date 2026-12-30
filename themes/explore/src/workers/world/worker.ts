@@ -31,7 +31,7 @@ addEventListener("message", async ({ data }: MessageEvent<WorldRequest | typeof 
   }
 });
 
-async function readWorld({ file: buffer, largestPicture, area }: WorldRequest) {
+async function readWorld({ file: buffer, pictures, area }: WorldRequest) {
   const file = readGlb(buffer);
   const things = readScene(file);
   const sizes = new Map<number, [number, number]>([[NO_PICTURE, [1, 1]]]);
@@ -39,7 +39,7 @@ async function readWorld({ file: buffer, largestPicture, area }: WorldRequest) {
     sizes.set(image, pictureSize(file.pictureBytes(image)));
   });
 
-  const stacks = stacksOf(sizes, largestPicture);
+  const stacks = stacksOf(sizes, pictures);
   const pack = packScene(file, things, stacks);
   send({ type: "pack", pack, stacks: stacks.stacks }, [pack.vertices.buffer, pack.indices.buffer]);
   await sendPictures(file, stacks);

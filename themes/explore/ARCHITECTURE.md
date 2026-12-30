@@ -815,6 +815,7 @@ maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map
 | `glide`                     | the way from one camera to the other                                                 |
 | `callouts`                  | where the ground is at a callout, which may be on the roof over its place            |
 | `labels`                    | puts the callouts where they are on the picture                                      |
+| `weight`                    | how much of a map a device gets, and less of it after a crash                        |
 | `viewer`                    | the state the components read                                                        |
 
 - **The worker** (`src/workers/world/`) reads the file, so that the page never stands still. `scene` lists every
@@ -827,7 +828,12 @@ maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map
 - **What is left out.** What is out of sight, and what would be smaller than a pixel or two; what has many
   triangles a little sooner. The scenery round a map (`Vista` in the name of a node at the top) would lie over
   it from high above, and shows from 30 metres down. Where pictures take too long, `QUALITIES` in `viewer` goes on
-  to less of everything; a phone starts at the second of them, with pictures of 1024 at most.
+  to less of everything.
+- **Phones** have one memory for everything, and the browser closes a page that takes too much of it. `weight`
+  says how many bytes of the card the pictures may take: all of them get smaller by halves until they fit.
+  Ascent's take 207 MB as they are and 52 MB on a phone. While a map is in sight the tab remembers it; when the
+  page comes back and that is still there, it crashed, and the map opens lighter. When the lightest crashes too,
+  the visitor has to ask for it.
 - **Light** is in the vertices, times the picture. There are no lamps, shadows or reflections.
 - **Walking.** Nothing is in the way. The feet follow the highest floor that is no more than a step above
   them, and keep their height where there is none. One comes down at a callout, or beside it when that is a
@@ -837,7 +843,7 @@ maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map
   `lib/models-url.ts`, and texts.
 - **A new map** needs its key in the manifest's `fileActions`: its file lies among those of the models, and only
   the name tells them apart. Without it the file's button leads to the page of the models.
-- **Tests.** `tooling/map/world-file.test.ts` and `worlds.test.ts`, on a file that they make themselves.
+- **Tests.** `tooling/map/world-file.test.ts`, `worlds.test.ts` and `weight.test.ts`, on a file that they make themselves.
 
 ### Voice lines (`sounds`)
 

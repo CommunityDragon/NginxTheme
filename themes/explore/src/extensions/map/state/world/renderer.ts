@@ -14,6 +14,10 @@ import {
 import { createChooser, type Detail, type Draw } from "./choice.ts";
 
 const ANISOTROPY = 8;
+/** the shape of a map goes to the card in pieces of so many bytes: at once, a phone holds all of it twice more */
+const PIECE = 4 << 20;
+/** a list that the card still reads cannot be written, so each picture takes the next one of a few */
+const PLACE_LISTS = 3;
 
 /** the inputs of the shaders: a place in the map has three rows of a matrix */
 const PLACES = { position: 0, uv: 2, light: 5, layer: 8, row: 12 };
@@ -111,8 +115,8 @@ interface Shown {
   /** its vertices as they are drawn once, and as they are drawn in many places */
   alone: WebGLVertexArrayObject;
   together: WebGLVertexArrayObject;
-  /** the places that are seen, new for each picture */
-  places: WebGLBuffer;
+  /** the places that are seen: a list for each of the last pictures */
+  places: WebGLBuffer[];
   buffers: WebGLBuffer[];
   choose: ReturnType<typeof createChooser>;
 }
@@ -125,10 +129,10 @@ export interface WorldScene extends Detail {
 
 export type WorldRenderer = NonNullable<ReturnType<typeof createWorldRenderer>>;
 
-/** undefined for a browser without WebGL 2 */
-export function createWorldRenderer(canvas: HTMLCanvasElement) {
+/** undefined for a browser without WebGL 2; `isSmooth` asks for smooth edges */
+export function createWorldRenderer(canvas: HTMLCanvasElement, isSmooth: boolean) {
   const context = canvas.getContext("webgl2", {
-    antialias: true,
+    antialias: isSmooth,
     alpha: false,
     powerPreference: "high-performance",
   });
@@ -146,13 +150,23 @@ export function createWorldRenderer(canvas: HTMLCanvasElement) {
   const filter = gl.getExtension("EXT_texture_filter_anisotropic");
   let world: Shown | undefined;
   let stacks: WebGLTexture[] = [];
+  let pictures = 0;
+
+  /** fills the buffer that is bound, piece by piece */
+  function fill(target: GLenum, values: Uint8Array | Uint32Array) {
+    const bytes = new Uint8Array(values.buffer, values.byteOffset, values.byteLength);
+    gl.bufferData(target, bytes.length, gl.STATIC_DRAW);
+    for (let start = 0; start < bytes.length; start += PIECE) {
+      gl.bufferSubData(target, start, bytes.subarray(start, start + PIECE));
+    }
+  }
 
   function uploadPack(pack: Pack): Shown {
-    const [vertices, indices, places] = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];
+    const [vertices, indices] = [gl.createBuffer(), gl.createBuffer()];
     // what stands in one place is drawn without a list of places
     const [alone, together] = [gl.createVertexArray(), gl.createVertexArray()];
     gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-    gl.bufferData(gl.ARRAY_BUFFER, pack.vertices, gl.STATIC_DRAW);
+    fill(gl.ARRAY_BUFFER, pack.vertices);
 
     for (const array of [alone, together]) {
       gl.bindVertexArray(array);
@@ -166,14 +180,22 @@ export function createWorldRenderer(canvas: HTMLCanvasElement) {
       add(PLACES.light, 3, gl.UNSIGNED_BYTE, true, VERTEX_OFFSETS.light);
       add(PLACES.layer, 1, gl.UNSIGNED_BYTE, false, VERTEX_OFFSETS.light + 3);
     }
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pack.indices, gl.STATIC_DRAW);
+    fill(gl.ELEMENT_ARRAY_BUFFER, pack.indices);
 
     for (const row of [0, 1, 2]) {
       gl.enableVertexAttribArray(PLACES.row + row);
       gl.vertexAttribDivisor(PLACES.row + row, 1);
     }
     gl.bindVertexArray(null);
-    const buffers = [vertices, indices, places];
+
+    const placeBytes = pack.crowds.reduce((sum, crowd) => sum + crowd.places.byteLength, 0);
+    const places = Array.from({ length: PLACE_LISTS }, () => {
+      const list = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, list);
+      gl.bufferData(gl.ARRAY_BUFFER, placeBytes, gl.DYNAMIC_DRAW);
+      return list;
+    });
+    const buffers = [vertices, indices, ...places];
     return { alone, together, places, buffers, choose: createChooser(pack) };
   }
 
@@ -226,8 +248,9 @@ export function createWorldRenderer(canvas: HTMLCanvasElement) {
 
   function drawWorld({ alone, together, places, choose }: Shown, scene: WorldScene) {
     const choice = choose(scene.view, scene);
-    gl.bindBuffer(gl.ARRAY_BUFFER, places);
-    gl.bufferData(gl.ARRAY_BUFFER, choice.places, gl.STREAM_DRAW);
+    pictures += 1;
+    gl.bindBuffer(gl.ARRAY_BUFFER, places[pictures % PLACE_LISTS]);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, choice.places);
     for (const row of [0, 1, 2]) {
       // the rows of a matrix that changes nothing
       gl.vertexAttrib4fv(

@@ -75,7 +75,8 @@ async function fetchBytes(
     size += step.value.length;
     onShare(size / total);
   }
-  return out.buffer.slice(0, size);
+  // a copy takes as much memory once more, which a phone may not have for a large file
+  return size === total ? out.buffer : out.buffer.slice(0, size);
 }
 
 export const isMissing = (error: unknown) =>

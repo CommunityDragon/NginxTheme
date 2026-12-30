@@ -10,7 +10,7 @@ import { NO_PICTURE, packScene } from "../../src/workers/world/pack.ts";
 import { pictureSize } from "../../src/workers/world/picture-size.ts";
 import { PLACE_FLOATS, VERTEX_BYTES } from "../../src/workers/world/protocol.ts";
 import { readScene } from "../../src/workers/world/scene.ts";
-import { stacksOf } from "../../src/workers/world/stacks.ts";
+import { bytesOf, stacksOf } from "../../src/workers/world/stacks.ts";
 import { floats, indices, shares, smallGlb } from "../models/small-glb.ts";
 
 /** a plate two metres wide, around the middle, in so many triangles */
@@ -62,7 +62,8 @@ const file = readGlb(
   ),
 );
 const things = readScene(file);
-const pack = packScene(file, things, stacksOf(new Map([[NO_PICTURE, [1, 1]]]), 1024));
+const LIMITS = { longest: 1024, room: Number.POSITIVE_INFINITY };
+const pack = packScene(file, things, stacksOf(new Map([[NO_PICTURE, [1, 1]]]), LIMITS));
 
 /** from so high over a place, straight down */
 const above = (x: number, height: number) =>
@@ -194,7 +195,7 @@ test("pictures are sorted by their size into stacks", () => {
     [2, [2048, 2048]],
     [3, [300, 20]],
   ]);
-  const { stacks, slots } = stacksOf(sizes, 1024);
+  const { stacks, slots } = stacksOf(sizes, LIMITS);
   assert.deepEqual(stacks, [
     { side: 256, count: 1 },
     { side: 512, count: 2 },
@@ -204,9 +205,25 @@ test("pictures are sorted by their size into stacks", () => {
 
   const many = new Map(Array.from({ length: 300 }, (_, i) => [i, [8, 8] as [number, number]]));
   assert.deepEqual(
-    stacksOf(many, 1024).stacks.map(({ count }) => count),
+    stacksOf(many, LIMITS).stacks.map(({ count }) => count),
     [256, 44],
   );
+});
+
+test("all pictures get smaller by half until there is room for them", () => {
+  const sizes = new Map<number, [number, number]>([
+    [0, [64, 64]],
+    [1, [512, 256]],
+    [2, [1024, 1024]],
+  ]);
+  const sidesIn = (room: number) =>
+    stacksOf(sizes, { longest: 1024, room }).stacks.map(({ side }) => side);
+  const all = bytesOf(stacksOf(sizes, LIMITS).stacks);
+  assert.deepEqual(sidesIn(all), [256, 512, 1024]);
+  assert.deepEqual(sidesIn(all - 1), [128, 256, 512]);
+  assert.deepEqual(sidesIn(all / 16), [64, 128, 256]);
+  // nothing is left of a picture that is made smaller again and again
+  assert.deepEqual(sidesIn(1), [32, 64, 128]);
 });
 
 test("the size of a picture is read from its first bytes", () => {
