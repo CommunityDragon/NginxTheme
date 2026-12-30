@@ -1,4 +1,5 @@
 // The WebGL pieces the 3D views share: shaders, the inputs of a mesh, textures.
+import { smallerFilter } from "./card.ts";
 
 /** where each input of the shaders comes in: the same place in every shader, so a mesh put on the card
  *  once can be drawn with any of them */
@@ -113,7 +114,7 @@ export function imageTexture(gl: WebGL2RenderingContext, image: ImageBitmap) {
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
   gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smallerFilter(gl));
   return texture;
 }
 

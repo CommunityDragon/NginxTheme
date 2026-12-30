@@ -592,6 +592,7 @@ animations and the parts. The state of that is in `src/lib/viewer/`, its compone
 | `player`           | `createModelPlayer`: the model on the stage, the clip it plays, its parts |
 | `renderer`         | draws the model, its floor and what a game adds to it (League's effects)  |
 | `bounds`, `camera` | the space an animation takes, and where to look from                      |
+| `pace`, `governor` | fewer pixels while something moves on a machine that cannot keep up       |
 
 Reading a character and drawing its body is in `src/lib/character/`, because the map viewer has
 characters too:
@@ -604,6 +605,7 @@ characters too:
 | `motion`, `rig`                         | the pose at a moment                                                                |
 | `moment`                                | what the figure does right now: the parts that show, the state its materials read   |
 | `body`                                  | draws figures with WebGL 2, each in its place in the world                          |
+| `clearness`                             | which triangles can be seen through: only those are drawn more than once            |
 | `glb-part`                              | writes one part of a mesh, and what it looks like, into a `.glb`                    |
 | `material`, `materials/`                | how the parts that are more than a texture look, see below                          |
 | `drivers`, `states`                     | what a skin shows only while something is so: effects, parts and colours, see below |
@@ -672,7 +674,7 @@ characters too:
 
 What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
 and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`), a few at a time (`in-line`),
-WebGL (`graphics`, `srgb`), the camera's projection (`view`) and what is in its sight (`sight`), putting a
+WebGL (`graphics`, `srgb`, and `card`: whether a graphics card draws or the processor), the camera's projection (`view`) and what is in its sight (`sight`), putting a
 `.glb` together (`glb-file`), and reading one (`glb-reader`) with what its materials say (`surface`).
 
 ### The 3D models of the other games (`models`)
@@ -867,7 +869,6 @@ levels meet without a gap. The scenery far behind a map is a tree of its own.
 | `stacks`, `places`    | the memory of the pictures: texture arrays with a fixed number of places for each size                     |
 | `plan`                | puts everything with the same look and texture array in one list, the nearest first                        |
 | `renderer`, `shaders` | the card: one call for a list                                                                              |
-| `governor`            | how many triangles and pixels a picture gets                                                               |
 | `machines`            | how much memory there is, and between what the governor chooses                                            |
 | `reader`              | the messages to the worker and back                                                                        |
 
@@ -882,9 +883,10 @@ the memory for that, which goes to the page and comes back.
   them, and the first pieces and the small levels of all pictures stay for good.
 - **Few calls.** The page writes the corners of all chosen triangles into one list for each look (solid, with holes,
   see-through) and texture array: 7 to 10 calls for all of Ascent.
-- **The governor** watches how long pictures take that follow each other. It goes down as far as it has to at once
+- **The governor** (`src/lib/viewer/governor.ts`, the models have it too) watches how long pictures take that follow each other. It goes down as far as it has to at once
   and up in small steps, and does not try a step again soon that was too much. It starts low on a phone and
-  without a graphics card. When nothing moves, the picture gets sharp in three steps, and then nothing is drawn.
+  without a graphics card. When nothing moves, the picture gets sharp in three steps, and then nothing is drawn. A
+  phone that saves its battery never draws more than 30 pictures a second, so that pace is not taken for a slow one.
 - **Without a graphics card** Chrome draws with the processor. There every pixel is what costs, so there are fewer
   of them while something moves, no smooth edges and no blending between levels.
 - **After a crash** the map opens with the least there is (`guard`): a phone that closes a page does it without a

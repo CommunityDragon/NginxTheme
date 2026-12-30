@@ -5,6 +5,7 @@
 import { createPose, SKINNING, setPose, uploadMesh } from "../character/rig.ts";
 import type { Skeleton } from "../character/skl.ts";
 import type { Mesh, MeshPart } from "../character/skn.ts";
+import { smallerFilter } from "../scene/card.ts";
 import {
   colorTexture,
   createShader,
@@ -659,7 +660,7 @@ function createSamplers(gl: WebGL2RenderingContext): Record<Layer["edge"], WebGL
     const sampler = gl.createSampler();
     gl.samplerParameteri(sampler, gl.TEXTURE_WRAP_S, wrap);
     gl.samplerParameteri(sampler, gl.TEXTURE_WRAP_T, wrap);
-    gl.samplerParameteri(sampler, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.samplerParameteri(sampler, gl.TEXTURE_MIN_FILTER, smallerFilter(gl));
     gl.samplerParameteri(sampler, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     return sampler;
   };

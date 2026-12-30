@@ -6,7 +6,6 @@ import {
   type Listed,
   pagesFor,
 } from "../../src/extensions/map/state/tiles/choice.ts";
-import { createGovernor } from "../../src/extensions/map/state/tiles/governor.ts";
 import { createHeap } from "../../src/extensions/map/state/tiles/heap.ts";
 import { createHidden } from "../../src/extensions/map/state/tiles/hidden.ts";
 import { FLOOR, machineFor } from "../../src/extensions/map/state/tiles/machines.ts";
@@ -16,6 +15,7 @@ import { createShelf } from "../../src/extensions/map/state/tiles/shelf.ts";
 import { createSight } from "../../src/extensions/map/state/tiles/sight.ts";
 import { stackBytes, stacksFor } from "../../src/extensions/map/state/tiles/stacks.ts";
 import type { Shot } from "../../src/lib/scene/view.ts";
+import { createGovernor } from "../../src/lib/viewer/governor.ts";
 import {
   type PictureTable,
   type Piece,

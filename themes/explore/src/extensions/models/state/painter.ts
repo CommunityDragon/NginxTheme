@@ -3,6 +3,7 @@
 import type { Stance } from "../../../lib/character/body.ts";
 import { uploadMesh } from "../../../lib/character/rig.ts";
 import type { MeshPart } from "../../../lib/character/skn.ts";
+import { sharpen, smallerFilter } from "../../../lib/scene/card.ts";
 import {
   colorTexture,
   createShader,
@@ -36,6 +37,9 @@ const BLANKS: Record<PictureUse, number[]> = {
 
 const USES = Object.keys(BLANKS) as PictureUse[];
 
+/** what stands at a slant is read so many times at most */
+const ANISOTROPY = 4;
+
 /** these are colours, and the others are numbers */
 const COLOURS: PictureUse[] = ["colour", "glow"];
 
@@ -62,7 +66,6 @@ export function createSurfacePainter(
   const blanks = Object.fromEntries(
     USES.map((use) => [use, colorTexture(gl, BLANKS[use])]),
   ) as Record<PictureUse, WebGLTexture>;
-  const sharpness = gl.getExtension("EXT_texture_filter_anisotropic");
 
   let figure: Figure | undefined;
   let shown: Worn | undefined;
@@ -86,10 +89,8 @@ export function createSurfacePainter(
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, format, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    if (sharpness) {
-      gl.texParameteri(gl.TEXTURE_2D, sharpness.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smallerFilter(gl));
+    sharpen(gl, gl.TEXTURE_2D, ANISOTROPY);
     textures.set(image, texture);
     return texture;
   }

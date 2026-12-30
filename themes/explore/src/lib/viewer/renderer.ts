@@ -6,6 +6,7 @@ import type { Situation } from "../character/drivers.ts";
 import type { Figure } from "../character/figure.ts";
 import { createPose, setPose } from "../character/rig.ts";
 import type { MeshPart } from "../character/skn.ts";
+import { isSoftware, openCard } from "../scene/card.ts";
 import {
   createShader,
   createVertices,
@@ -41,8 +42,6 @@ void main() {
 
 /** how wide the floor is that nothing shows through */
 const FLOOR_WIDTH = 20000;
-/** sharper than this costs a lot of drawing for little to see */
-const MAX_PIXEL_RATIO = 2;
 
 /** what one picture shows */
 export interface Frame {
@@ -84,11 +83,13 @@ export interface Painter<Model> {
 
 export interface Renderer<Model> {
   gl: WebGL2RenderingContext;
+  /** whether it draws without a graphics card */
+  isSoftware: boolean;
   /** the model to draw from now on */
   setModel(model: Model): void;
   draw(frame: Frame): void;
-  /** the canvas's width by its height, after fitting its pixels to its size on the page */
-  resize(): number;
+  /** the canvas's width by its height, after giving it so many pixels for a CSS pixel */
+  resize(density: number): number;
   dispose(): void;
 }
 
@@ -97,7 +98,7 @@ export function createRenderer<Model extends Figure>(
   canvas: HTMLCanvasElement,
   createPainter: (gl: WebGL2RenderingContext) => Painter<Model>,
 ): Renderer<Model> | undefined {
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, stencil: true });
+  const gl = openCard(canvas, { antialias: true, alpha: true, stencil: true });
   if (!gl) {
     return undefined;
   }
@@ -142,6 +143,7 @@ export function createRenderer<Model extends Figure>(
 
   return {
     gl,
+    isSoftware: isSoftware(gl),
     setModel(figure) {
       body.clear();
       model = body.add(figure);
@@ -172,7 +174,7 @@ export function createRenderer<Model extends Figure>(
         effects.drawAir(picture);
       }
     },
-    resize: () => fitCanvas(canvas, Math.min(MAX_PIXEL_RATIO, devicePixelRatio)),
+    resize: (density) => fitCanvas(canvas, density),
     dispose() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },

@@ -5,6 +5,7 @@
 // how much of it a picture uses. Nothing in here knows what game the map is from.
 import type { Matrix } from "../../../../lib/scene/matrix.ts";
 import type { Shot } from "../../../../lib/scene/view.ts";
+import { createGovernor } from "../../../../lib/viewer/governor.ts";
 import {
   type Picture,
   type Piece,
@@ -15,7 +16,6 @@ import {
   type Walkable,
 } from "../../../../workers/tiles/protocol.ts";
 import { type Budget, createChooser, pagesFor } from "./choice.ts";
-import { createGovernor } from "./governor.ts";
 import { createHeap } from "./heap.ts";
 import { createHidden } from "./hidden.ts";
 import type { Machine } from "./machines.ts";

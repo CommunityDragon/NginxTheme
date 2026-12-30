@@ -15,8 +15,9 @@ export interface Limits {
   most: Effort;
 }
 
-/** a mean of more ms than this between two pictures is too slow, and this is where it goes then */
-const SLOW = 30;
+/** A mean of more ms than this between two pictures is too slow, and GOAL is where it goes then. A phone that saves
+ *  its battery draws 30 pictures a second, one in 33 ms, whatever they cost: that is no reason for less */
+const SLOW = 35;
 const GOAL = 25;
 /** below this a machine keeps up with a screen of 60 pictures a second, and may get more */
 const QUICK = 18.5;
@@ -73,8 +74,9 @@ export function createGovernor({ least, most }: Limits, start: number) {
     ceiling = effort;
     waryUntil = now + waryFor;
     waryFor *= 2;
-    // twice the effort takes about twice as long
-    const range = Math.log(most.triangles / least.triangles);
+    // twice the triangles or twice the pixels take about twice as long
+    const pixels = (most.density / least.density) ** 2;
+    const range = Math.log(Math.max(pixels, most.triangles / least.triangles));
     change(effort - Math.max(SMALLEST_STEP, Math.log(mean / GOAL) / Math.max(1, range)));
   }
 

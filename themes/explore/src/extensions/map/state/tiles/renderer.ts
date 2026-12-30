@@ -1,6 +1,7 @@
 // Draws a map from its tiles with WebGL 2. All memory on the card is asked for when a map opens: one long list
 // of vertices, stacks of pictures, and two lists of triangles that take turns. While one moves about, only what
 // is in them changes.
+import { isSoftware, openCard, sharpen, smallerFilter } from "../../../../lib/scene/card.ts";
 import { createShader, fitCanvas } from "../../../../lib/scene/graphics.ts";
 import type { Matrix } from "../../../../lib/scene/matrix.ts";
 import {
@@ -50,8 +51,6 @@ const INDEX_LISTS = 2;
 const ANISOTROPY = 8;
 /** the texture units */
 const UNITS = { stack: 0, frames: 1, pictures: 2 };
-/** the names of programs that draw without a graphics card */
-const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 /** a map on the card */
 interface Loaded {
@@ -70,23 +69,13 @@ interface Loaded {
 
 export type TileRenderer = NonNullable<ReturnType<typeof createTileRenderer>>;
 
-/** Smooth edges cost a picture that is kept four times. A computer with a graphics card has room for that; when
- *  the first try finds none, the second one does without. */
-function contextOf(canvas: HTMLCanvasElement, isSmooth: boolean) {
-  const wanted = { alpha: false, powerPreference: "high-performance" } as const;
-  const smooth = isSmooth
-    ? canvas.getContext("webgl2", {
-        ...wanted,
-        antialias: true,
-        failIfMajorPerformanceCaveat: true,
-      })
-    : undefined;
-  return smooth ?? canvas.getContext("webgl2", { ...wanted, antialias: false });
-}
-
 /** undefined for a browser without WebGL 2; `isSmooth` asks for smooth edges */
 export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean) {
-  const context = contextOf(canvas, isSmooth);
+  const context = openCard(canvas, {
+    alpha: false,
+    antialias: isSmooth,
+    powerPreference: "high-performance",
+  });
   if (!context) {
     return undefined;
   }
@@ -95,7 +84,6 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
   const backdrop = createShader(gl, SKY_VERTEX, SKY_FRAGMENT);
   const nothing = gl.createVertexArray();
   const blocks = blocksOf(gl);
-  const isSoftware = SOFTWARE.test(cardName(gl));
   let map: Loaded | undefined;
   /** which list of triangles is drawn */
   let turn = 0;
@@ -176,14 +164,9 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, texture);
     const levels = Math.log2(side / SMALLEST_SIDE) + 1;
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, formatOf(hasAlpha), side, side, count);
-    // between two sizes of a picture a card mixes both, which is twice the work
-    const smaller = isSoftware ? gl.LINEAR_MIPMAP_NEAREST : gl.LINEAR_MIPMAP_LINEAR;
-    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, smaller);
-    const filter = isSoftware ? null : gl.getExtension("EXT_texture_filter_anisotropic");
-    if (filter && side > TAIL_SIDE) {
-      const most = gl.getParameter(filter.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
-      const sharp = Math.min(ANISOTROPY, most);
-      gl.texParameterf(gl.TEXTURE_2D_ARRAY, filter.TEXTURE_MAX_ANISOTROPY_EXT, sharp);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, smallerFilter(gl));
+    if (side > TAIL_SIDE) {
+      sharpen(gl, gl.TEXTURE_2D_ARRAY, ANISOTROPY);
     }
     return texture;
   }
@@ -304,9 +287,9 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
 
   return {
     blocks: blocks.kind,
-    isSoftware,
+    isSoftware: isSoftware(gl),
     /** a picture takes four bytes for each pixel, however small it is in the file: a processor unpacks it to draw */
-    isUnpacked: isSoftware || blocks.kind === "plain",
+    isUnpacked: isSoftware(gl) || blocks.kind === "plain",
     /** the most pictures in a stack */
     layers: gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) as number,
     open,
@@ -380,9 +363,4 @@ function blocksOf(gl: WebGL2RenderingContext): { kind: BlockKind; solid: number;
     return { kind: "etc", solid, clear };
   }
   return { kind: "plain", solid: gl.RGBA8, clear: gl.RGBA8 };
-}
-
-function cardName(gl: WebGL2RenderingContext) {
-  const details = gl.getExtension("WEBGL_debug_renderer_info");
-  return String(gl.getParameter(details ? details.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
 }

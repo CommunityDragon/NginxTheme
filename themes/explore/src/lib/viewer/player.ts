@@ -1,7 +1,7 @@
 // A model on its stage, whatever game it is from: what is loaded, what plays and which parts show, as signals
 // that the components read (components/ModelStage, PlayerBar, PartList), and the actions behind their
-// buttons. It draws only when something changed: every frame while an animation plays, else once after a
-// change.
+// buttons. It draws only when something changed: every frame while an animation plays, else for a moment after a
+// change, and then once as sharp as it gets (pace.ts).
 import { batch, computed, signal } from "@preact/signals";
 import { createBodyPainter } from "../character/body.ts";
 import type { Clip } from "../character/clips.ts";
@@ -17,10 +17,14 @@ import { type Downloads, startDownloads } from "../scene/downloads.ts";
 import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
 import { type Angles, type Camera, createCamera, type Outset } from "./camera.ts";
+import { createPace, type Pace } from "./pace.ts";
 import { createRenderer, type EffectLayers, type Painter, type Renderer } from "./renderer.ts";
 
 /** the moments of an animation the camera makes room for, from 0 to 1 */
 const MOMENTS = [0, 0.25, 0.5, 0.75];
+/** After a change the pictures go on for so many ms: then the next change finds them going, and only from pictures
+ *  that follow each other one sees how long they take */
+const STILL = 100;
 /** before there is a model */
 const EMPTY: Moment = { parts: [], now: AT_REST, states: [] };
 
@@ -232,7 +236,10 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
 
   let renderer: Renderer<Model> | undefined;
   let camera: Camera | undefined;
+  let pace: Pace | undefined;
   let nextFrame = 0;
+  /** when something changed last */
+  let lastChange = 0;
   let lastTick = 0;
   /** the slider was moved: the effects have to go there too */
   let hasJumped = false;
@@ -248,6 +255,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       renderer = createRenderer(canvas, createPainter);
       canDraw.value = renderer !== undefined;
       if (renderer) {
+        pace = createPace(renderer.isSoftware);
         company?.attach(renderer.gl);
       }
       upload();
@@ -277,7 +285,13 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     }
   }
 
+  /** something changed */
   function redraw() {
+    lastChange = performance.now();
+    drawNext();
+  }
+
+  function drawNext() {
     if (nextFrame === 0) {
       nextFrame = requestAnimationFrame(tick);
     }
@@ -295,9 +309,10 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     }
     hasJumped = false;
     lastTick = isRunning ? now : 0;
-    draw();
-    if (isRunning) {
-      redraw();
+    const isMoving = isRunning || now - lastChange < STILL;
+    draw(pace?.density(isMoving, now) ?? 1);
+    if (isMoving) {
+      drawNext();
     }
   }
 
@@ -316,7 +331,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     company?.player()?.move(seconds, playMomentAt(time.value), isAgain);
   }
 
-  function draw() {
+  function draw(density: number) {
     if (!renderer || !camera) {
       return;
     }
@@ -327,7 +342,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       isModelShown: isModelShown.value,
       isGrounded: motion.value !== undefined && !isHanging,
       matrices: matricesAt(time.value),
-      view: camera.look(renderer.resize()),
+      view: camera.look(renderer.resize(density)),
       effects: company?.layers(),
       now,
       ground: outlook || isHanging ? undefined : { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
