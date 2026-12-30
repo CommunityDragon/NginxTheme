@@ -184,6 +184,12 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
     return lists.find((list) => countIn(list) <= most) ?? lists.at(-1);
   }
 
+  function forgetUnseen() {
+    for (const calls of unseen.values()) {
+      calls.clear();
+    }
+  }
+
   /** While a figure moves, the processor does not draw what shows nothing */
   const showing = ({ effort }: Stance, range: number[]): Show<MeshPart> => {
     const isThrifty = effort?.isMoving && isSoftware(gl);
@@ -327,6 +333,7 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
       }
       bodies.delete(body);
       dropMesh(gl, body);
+      forgetUnseen();
     },
 
     /** first what is solid, then what shines through: it needs what is behind it */
@@ -364,9 +371,7 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
       images.clear();
       cloths.clear();
       dresser.clear();
-      for (const calls of unseen.values()) {
-        calls.clear();
-      }
+      forgetUnseen();
     },
   };
 }
