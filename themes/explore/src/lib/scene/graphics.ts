@@ -93,6 +93,26 @@ export function createVertices(gl: WebGL2RenderingContext) {
   };
 }
 
+/** Makes room for more indices after those that a mesh has, which must have been put there last. `count` is how many it has
+ *  and gets: to ask the card would take until all that waits is drawn */
+export function growIndices(
+  gl: WebGL2RenderingContext,
+  mesh: MeshBuffers,
+  count: { old: number; now: number },
+) {
+  const old = mesh.buffers.pop() as WebGLBuffer;
+  const grown = gl.createBuffer();
+  gl.bindVertexArray(mesh.vertices);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, grown);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, count.now * 4, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.COPY_READ_BUFFER, old);
+  gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.ELEMENT_ARRAY_BUFFER, 0, 0, count.old * 4);
+  gl.bindBuffer(gl.COPY_READ_BUFFER, null);
+  gl.bindVertexArray(null);
+  gl.deleteBuffer(old);
+  mesh.buffers.push(grown);
+}
+
 export function dropMesh(gl: WebGL2RenderingContext, { vertices, buffers }: MeshBuffers) {
   gl.deleteVertexArray(vertices);
   for (const buffer of buffers) {
@@ -111,11 +131,16 @@ export function colorTexture(gl: WebGL2RenderingContext, color: number[]) {
 
 export function imageTexture(gl: WebGL2RenderingContext, image: ImageBitmap) {
   const texture = gl.createTexture();
+  fillTexture(gl, texture, image);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smallerFilter(gl));
+  return texture;
+}
+
+/** puts a picture in a texture, also in one that had another before */
+export function fillTexture(gl: WebGL2RenderingContext, texture: WebGLTexture, image: ImageBitmap) {
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
   gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smallerFilter(gl));
-  return texture;
 }
 
 /** fits a canvas to its box, with so many of its pixels in a CSS pixel; how wide it is for its height */

@@ -5,6 +5,7 @@ import type { DrawingEffort, Stance } from "../character/body.ts";
 import type { Situation } from "../character/drivers.ts";
 import type { Figure } from "../character/figure.ts";
 import { createPose, setPose } from "../character/rig.ts";
+import type { ShortList } from "../character/shorter.ts";
 import type { MeshPart } from "../character/skn.ts";
 import { isSoftware, openCard } from "../scene/card.ts";
 import {
@@ -71,6 +72,9 @@ export interface EffectLayers {
 /** the model as it is on the graphics card, for the effects that draw it once more */
 export interface Picture extends Pick<Frame, "parts" | "matrices" | "view"> {
   model: MeshBuffers | undefined;
+  effort: DrawingEffort;
+  /** where a part's triangles are, for a picture that has fewer of them */
+  placeOf(part: MeshPart): MeshPart;
 }
 
 /** draws the model itself: League's champions are drawn by lib/character/body.ts */
@@ -78,6 +82,15 @@ export interface Painter<Model> {
   /** puts a model on the card */
   add(model: Model): MeshBuffers;
   draw(body: MeshBuffers, stance: Stance): void;
+  /** another picture takes the place of one that a model wears */
+  change?(old: ImageBitmap, image: ImageBitmap): void;
+  /** puts another list of a model's triangles on the card, shorter than those before */
+  addList?(body: MeshBuffers, list: ShortList): void;
+  /** where a part's triangles are in the list that a picture is drawn from */
+  placesFor?(
+    body: MeshBuffers,
+    stance: Pick<Stance, "parts" | "effort">,
+  ): (part: MeshPart) => MeshPart;
   /** takes everything off the card */
   clear(): void;
 }
@@ -88,7 +101,14 @@ export interface Renderer<Model> {
   isSoftware: boolean;
   /** the model to draw from now on */
   setModel(model: Model): void;
+  /** another picture takes the place of one it wears */
+  change(old: ImageBitmap, image: ImageBitmap): void;
+  /** shorter lists of its triangles, the longest first */
+  addLists(lists: ShortList[]): void;
   draw(frame: Frame): void;
+  /** whether the processor still draws the last picture. The next ones would only wait, and with them all that asks the
+   *  card for something */
+  isBusy(): boolean;
   /** the canvas's width by its height, after giving it so many pixels for a CSS pixel */
   resize(density: number): number;
   dispose(): void;
@@ -108,6 +128,8 @@ export function createRenderer<Model extends Figure>(
   const pose = createPose(gl);
   const body = createPainter(gl);
   let model: MeshBuffers | undefined;
+  /** says when the last picture is done */
+  let drawing: WebGLSync | null = null;
 
   const drawSquare = ({ view }: Frame, place: number[], tint: number[]) => {
     gl.useProgram(groundShader.program);
@@ -149,6 +171,12 @@ export function createRenderer<Model extends Figure>(
       body.clear();
       model = body.add(figure);
     },
+    change: (old, image) => body.change?.(old, image),
+    addLists(lists) {
+      for (const list of model ? lists : []) {
+        body.addList?.(model as MeshBuffers, list);
+      }
+    },
     draw(frame) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -156,7 +184,9 @@ export function createRenderer<Model extends Figure>(
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       const { effects, isModelShown, isGrounded, parts, matrices, view } = frame;
-      const picture = { model, parts, matrices, view };
+      const effort = { ...frame.effort, high: canvas.height };
+      const placeOf = (model && body.placesFor?.(model, { parts, effort })) ?? asItIs;
+      const picture = { model, parts, matrices, view, effort, placeOf };
       if (isModelShown) {
         drawSpot(frame);
       }
@@ -168,20 +198,29 @@ export function createRenderer<Model extends Figure>(
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, pose);
         setPose(gl, matrices);
-        const effort = { ...frame.effort, high: canvas.height };
         body.draw(model, { parts, pose, world: IDENTITY, view, now: frame.now, effort });
       }
       if (effects) {
         drawFloor(frame);
         effects.drawAir(picture);
       }
+      if (isSoftware(gl)) {
+        gl.deleteSync(drawing);
+        drawing = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      }
     },
+    isBusy: () =>
+      drawing !== null &&
+      !gl.isContextLost() &&
+      gl.getSyncParameter(drawing, gl.SYNC_STATUS) !== gl.SIGNALED,
     resize: (density) => fitCanvas(canvas, density),
     dispose() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }
+
+const asItIs = (part: MeshPart) => part;
 
 function groundSquare(gl: WebGL2RenderingContext) {
   const { floats, done } = createVertices(gl);

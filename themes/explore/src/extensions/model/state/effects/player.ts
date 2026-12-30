@@ -24,6 +24,7 @@ import {
   setMove,
 } from "../../../../lib/effects/space.ts";
 import { nameHash } from "../../../../lib/scene/name-hash.ts";
+import { createTurns } from "../../../../lib/turns.ts";
 import { FLOOR_HEIGHT } from "../../../../lib/viewer/bounds.ts";
 import type { PlayMoment } from "../../../../lib/viewer/player.ts";
 import type { Picture } from "../../../../lib/viewer/renderer.ts";
@@ -68,7 +69,11 @@ export interface Player {
   sceneOf(picture: Picture): Scene;
 }
 
-export function createPlayer(library: Library, model: Model, start: PlayMoment): Player {
+export async function createPlayer(
+  library: Library,
+  model: Model,
+  start: PlayMoment,
+): Promise<Player> {
   const joints = new Map(model.skeleton?.joints.map(({ name }, i) => [nameHash(name), i]));
   let worn: Worn[] = [];
   /** the clip's effects that started in this round of it */
@@ -139,9 +144,11 @@ export function createPlayer(library: Library, model: Model, start: PlayMoment):
   }
 
   followStates(start);
+  const pause = createTurns();
   for (let passed = 0; passed < HEAD_START; passed += REPLAY_STEP) {
     for (const { run, placeAt: where } of worn) {
       advance(run, REPLAY_STEP, where(start));
+      await pause();
     }
   }
 
@@ -261,7 +268,7 @@ export function createPlayer(library: Library, model: Model, start: PlayMoment):
       }
     },
     isBusy: () => worn.length > 0 || picked !== undefined,
-    sceneOf({ view, model: buffers, matrices, parts }) {
+    sceneOf({ view, model: buffers, matrices, parts, effort, placeOf }) {
       const frame = now.time * FRAMES_PER_SECOND;
       const isIdleShown =
         now.clip?.idleSwitches.filter(({ from }) => frame >= from).at(-1)?.isShown ?? true;
@@ -270,10 +277,12 @@ export function createPlayer(library: Library, model: Model, start: PlayMoment):
         assets: library,
         view,
         floor: FLOOR_HEIGHT,
+        // who picked an effect wants to see all of it
+        hurry: effort.isMoving && !picked ? { high: effort.high } : undefined,
         wearer: buffers && {
           buffers,
           matrices,
-          partsFor: (emitter) => partsFor(emitter, parts, model.mesh.parts),
+          partsFor: (emitter) => partsFor(emitter, parts, model.mesh.parts).map(placeOf),
         },
       };
     },

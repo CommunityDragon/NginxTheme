@@ -81,8 +81,14 @@ export function createPace(options: Options) {
   const governor = createGovernor(limits, start);
   let last = 0;
   let wasMoving = false;
+  const fitted = ({ triangles, density }: Effort) => ({
+    triangles,
+    density: Math.min(devicePixelRatio || 1, density),
+  });
 
   return {
+    /** what the first picture gets */
+    first: () => fitted(governor.effort()),
     isLight: options.isLight,
     /** what the picture gets that is drawn now; when something moves the next one follows at once */
     effort(isMoving: boolean, now: number): Effort {
@@ -93,8 +99,7 @@ export function createPace(options: Options) {
       }
       last = now;
       wasMoving = isMoving;
-      const { triangles, density } = isMoving ? governor.effort() : atRest;
-      return { triangles, density: Math.min(devicePixelRatio || 1, density) };
+      return fitted(isMoving ? governor.effort() : atRest);
     },
   };
 }

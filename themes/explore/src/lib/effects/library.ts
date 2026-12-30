@@ -1,16 +1,16 @@
-// Finds a character's effects and fetches what they are made of. The definitions of all skins together
-// are one large file (14 MB of JSON for Ahri), so it stays text: each effect is looked up in it and read
-// when something wants to play it.
+// Finds a character's effects and fetches what they are made of. Their definitions stay text (lib/character/
+// definitions.ts): each is read when something wants to play it.
 
 import { type Animation, parseAnm } from "../character/anm.ts";
+import { EFFECT_CLASS } from "../character/definitions.ts";
+import { classOf } from "../character/entries.ts";
 import { durationOf, fitMotion, skinMatrices, worldsAt } from "../character/motion.ts";
-import { objectNamed } from "../character/objects.ts";
 import type { BinJson } from "../character/skin.ts";
 import { parseSkl } from "../character/skl.ts";
 import { parseSkn } from "../character/skn.ts";
 import type { Downloads } from "../scene/downloads.ts";
 import { nameHash } from "../scene/name-hash.ts";
-import { readPicture } from "../small-picture.ts";
+import { readPicture, type Side, smallBytes } from "../small-picture.ts";
 import { type Effect, type Emitter, readEffect } from "./definition.ts";
 import { isNamed } from "./names.ts";
 import type { Assets, SkinnedMesh } from "./painter.ts";
@@ -29,6 +29,8 @@ export interface Library extends Assets, RunContext {
   entries: EffectEntry[];
   /** fetches everything an effect needs, what it carries included */
   prepare(effect: Effect): Promise<void>;
+  /** the card that had the pictures is another one now: they come again */
+  forgetImages(): void;
 }
 
 /** a file that was asked for: here once `value` is */
@@ -41,25 +43,31 @@ interface Pending<Value> {
 interface Source {
   root: string;
   bin: BinJson;
-  texts: string[];
+  /** the objects that are not in it, by name */
+  texts: Iterable<[name: string, text: string]>;
   /** the longer side of their pictures at most, in pixels; without it they stay as they are */
   side?: number;
+  /** they come as the server's small copies of this size; without it the files themselves come */
+  served?: Side;
 }
 
 /** the effects of a skin. `onFile` runs when a file is there that was not when something wanted it */
 export function openLibrary(
-  { root, bin, texts, side }: Source,
+  { root, bin, texts: rest, side, served }: Source,
   downloads: Downloads,
   onFile: () => void,
 ): Library {
   const links = readLinks(bin);
+  const texts = new Map(rest);
   const effects = new Map<string, Effect | undefined>();
   const images = new Map<string, Pending<ImageBitmap>>();
   const meshes = new Map<string, Pending<ReturnType<typeof parseScb>>>();
   const skinned = new Map<string, Pending<SkinnedMesh>>();
 
+  const isKnown = (link: string) =>
+    isEffect(bin[link]) || classOf(texts.get(link) ?? "") === EFFECT_CLASS;
   const find = (link: string): unknown =>
-    isEffect(bin[link]) ? bin[link] : firstOf(texts, (text) => objectNamed(text, link));
+    isEffect(bin[link]) ? bin[link] : JSON.parse(texts.get(link) ?? "null");
 
   const effectOf = (key: string) => {
     const link = links.get(nameHash(key))?.link ?? key;
@@ -93,7 +101,10 @@ export function openLibrary(
   };
   const bytes = (file: string) => downloads.bytes(root + file);
   const askImage = (file: string) =>
-    ask(images, file, () => bytes(file).then((picture) => readPicture(new Blob([picture]), side)));
+    ask(images, file, async () => {
+      const picture = await (served ? smallBytes(root + file, served, downloads) : bytes(file));
+      return readPicture(new Blob([picture]), side);
+    });
   const askMesh = (file: string) => ask(meshes, file, () => bytes(file).then(parseScb));
   const askSkinned = (emitter: Emitter) => {
     const { skinned: file, animation, parts, partsAlways } = emitter.mesh;
@@ -121,7 +132,7 @@ export function openLibrary(
   return {
     // a skin may know one effect under several names
     entries: [...new Map([...links.values()].map((entry) => [entry.link, entry])).values()]
-      .filter(({ link }) => isEffect(find(link)))
+      .filter(({ link }) => isKnown(link))
       .map(({ key, link }) => ({ key, name: link.split("/").at(-1) ?? key })),
     effectOf,
     jointOf(emitter, joint, age) {
@@ -145,21 +156,12 @@ export function openLibrary(
         });
       await Promise.all(waits);
     },
+    forgetImages: () => images.clear(),
   };
 }
 
-function firstOf<Item, Found>(items: Item[], find: (item: Item) => Found | undefined) {
-  for (const item of items) {
-    const found = find(item);
-    if (found !== undefined) {
-      return found;
-    }
-  }
-  return undefined;
-}
-
 const isEffect = (value: unknown) =>
-  (value as { __type?: string } | undefined)?.__type === "VfxSystemDefinitionData";
+  (value as { __type?: string } | null | undefined)?.__type === EFFECT_CLASS;
 
 /** the skin's names for its effects, by their hash, and the object each stands for */
 function readLinks(bin: BinJson) {

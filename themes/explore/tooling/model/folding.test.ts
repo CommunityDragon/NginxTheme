@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { foldEdges } from "../../src/lib/character/folding.ts";
-import { shorten } from "../../src/lib/character/shorter.ts";
+import { shorten, shorterLists } from "../../src/lib/character/shorter.ts";
 import type { Mesh } from "../../src/lib/character/skn.ts";
 
 const SQUARES = 16;
@@ -113,4 +113,69 @@ test("single leaves have no edges to fold, and get fewer all the same", () => {
   );
   const count = shorten(tree, 200).indices.length / 3;
   assert.ok(count <= 200 && count > 20, `${count} triangles`);
+});
+
+test("a small part keeps its triangles while a large one loses many", () => {
+  const whole = ground(() => 0);
+  const small = 40 * 3;
+  const large = whole.indices.length - small;
+  whole.parts = [
+    { name: "body", firstIndex: 0, indexCount: large },
+    { name: "eye", firstIndex: large, indexCount: small },
+  ];
+  const { isLeft } = foldEdges(whole, 300);
+  const left = isLeft.subarray(large / 3).reduce((sum, one) => sum + one, 0);
+  assert.ok(left > small / 3 / 2, `${left} triangles`);
+});
+
+test("shorter lists use the vertices the mesh has, and keep its parts in their order", () => {
+  const whole = ground((x, z) => Math.sin(x * 9) * Math.cos(z * 7) * 0.2);
+  const half = whole.indices.length / 2;
+  whole.parts = [
+    { name: "left", firstIndex: 0, indexCount: half },
+    { name: "right", firstIndex: half, indexCount: half },
+  ];
+  const lists = [...shorterLists(whole, [600, 200])];
+  assert.deepEqual(
+    lists.map(({ indices }) => indices.length / 3 <= 600),
+    [true, true],
+  );
+  assert.ok(lists[1].indices.length / 3 <= 200);
+  for (const { indices, parts } of lists) {
+    assert.deepEqual(
+      parts.map(({ name }) => name),
+      ["left", "right"],
+    );
+    assert.equal(parts[1].firstIndex, parts[0].indexCount);
+    assert.ok(indices.every((vertex) => vertex < whole.positions.length / 3));
+  }
+});
+
+test("the two sides of a leaf keep facing their own ways", () => {
+  const front = ground((x, z) => Math.sin(x * 5) * Math.cos(z * 4) * 0.1);
+  const count = front.positions.length / 3;
+  const turned = Array.from(front.indices, (_, i) => front.indices[i + [0, 1, -1][i % 3]] + count);
+  const leaf = meshOf(
+    [1, -1].flatMap(() =>
+      Array.from({ length: count }, (_, i) => ({
+        position: [...front.positions.subarray(i * 3, i * 3 + 3)],
+        worn: [...front.uvs.subarray(i * 2, i * 2 + 2)],
+      })),
+    ),
+    [...front.indices, ...turned],
+  );
+  leaf.normals.fill(0);
+  leaf.normals.forEach((_, i) => {
+    if (i % 3 === 1) {
+      leaf.normals[i] = i < count * 3 ? 1 : -1;
+    }
+  });
+
+  const { corners, isLeft } = foldEdges(leaf, 200);
+  const half = front.indices.length;
+  corners.forEach((vertex, i) => {
+    if (isLeft[Math.floor(i / 3)] === 1) {
+      assert.equal(vertex < count, i < half);
+    }
+  });
 });

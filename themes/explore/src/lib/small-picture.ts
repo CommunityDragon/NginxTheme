@@ -1,5 +1,6 @@
 // Pictures made small by the server, under /thumb/: a splash of 2 MB is about 20 KB as a card.
 
+import type { Downloads } from "./scene/downloads.ts";
 import { serviceUrl } from "./service-url.ts";
 
 /** the shorter side the server makes, in pixels: a search result's, a small tile's, a grid card's, a
@@ -31,4 +32,13 @@ export async function readPicture(file: Blob, side = Number.POSITIVE_INFINITY) {
   });
   image.close();
   return small;
+}
+
+/** The file of a picture's small copy, or of the picture itself when that does not come: some patches lie where nothing
+ *  makes small ones */
+export async function smallBytes(url: string, side: Side, downloads: Downloads) {
+  const small = smallPicture(url, side);
+  const bytes = small ? await downloads.bytes(small).catch(() => undefined) : undefined;
+  downloads.signal.throwIfAborted();
+  return bytes ?? downloads.bytes(url);
 }

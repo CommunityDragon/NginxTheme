@@ -7,12 +7,14 @@ import { loadSkins, type SkinList } from "../../../lib/champion-skins";
 import { loadMotion } from "../../../lib/character/figure.ts";
 import type { Skeleton } from "../../../lib/character/skl.ts";
 import type { EffectEntry } from "../../../lib/effects/library.ts";
+import { startDownloads } from "../../../lib/scene/downloads.ts";
 import { offerGlb } from "../../../lib/scene/glb-file.ts";
 import { showSubject } from "../../../lib/view-subject";
 import { createModelPlayer } from "../../../lib/viewer/player.ts";
 import { type Picks, picksHash, readPicks, subjectOf } from "./address.ts";
 import { createEffects, type Effects } from "./effects.ts";
 import { loadModel, type Model } from "./model.ts";
+import { fetchFiles } from "./pictures.ts";
 import { makeGlb } from "./save.ts";
 
 export type Viewer = ReturnType<typeof createViewer>;
@@ -92,16 +94,24 @@ export function createViewer(ext: PageExt) {
     };
 
     onProgress(0);
+    const parts = player.partsNow();
+    const worn = new Set(parts.flatMap((part) => shown.textures.get(part) ?? []));
     try {
+      const files = await fetchFiles(
+        [...worn],
+        root,
+        startDownloads(stopped, () => {}),
+      );
       const { file, missing } = await makeGlb({
         name,
         model: shown,
-        parts: player.partsNow(),
+        parts,
         clips: wanted,
         motionOf: player.motionOf,
         onProgress,
         signal: stopped,
       });
+      files.drop();
       offerGlb(file, name + suffix);
       if (missing > 0) {
         ext.toast(ext.t("partial", { n: missing }));

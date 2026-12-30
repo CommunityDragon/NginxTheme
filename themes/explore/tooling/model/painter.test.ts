@@ -40,7 +40,8 @@ function createCard() {
   return { gl: gl as unknown as WebGL2RenderingContext, drawn };
 }
 
-const PICTURE = {} as ImageBitmap;
+/** the card lets go of it once it has it */
+const PICTURE = { close: () => undefined } as ImageBitmap;
 const PART = { name: "Body", firstIndex: 0, indexCount: 3 };
 
 const oneCorner = {

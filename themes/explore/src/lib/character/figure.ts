@@ -4,11 +4,10 @@ import { type Downloads, ifPresent } from "../scene/downloads.ts";
 import { serviceUrl } from "../service-url.ts";
 import { type Animation, parseAnm } from "./anm.ts";
 import { type Clip, type ClipList, NO_CLIPS, readClips } from "./clips.ts";
-import { loadDefinitions } from "./definitions.ts";
+import { collectDefinitions, loadSkinFile, namesWanted, type Texts } from "./definitions.ts";
 import { isBlank } from "./material.ts";
 import { type Dress, isWhole, lookOf, opacityOf, picturesOf } from "./materials/shader.ts";
 import { fitMotion, type Motion } from "./motion.ts";
-import { objectNamed } from "./objects.ts";
 import {
   type BinJson,
   hasMaterialsElsewhere,
@@ -31,6 +30,8 @@ export type LoadTexture<T extends Texture> = (path: string) => Promise<T | undef
 export interface Figure<T extends Texture = Texture> {
   /** the skin's .bin.json, which also names its effects; empty for a mesh no skin names */
   bin: BinJson;
+  /** the effects that are in that file too */
+  effects?: Texts;
   look: SkinModel;
   /** every model of the skin, this one included */
   looks: SkinModel[];
@@ -83,10 +84,13 @@ export async function loadFigure<T extends Texture>(
   load: LoadTexture<T>,
 ): Promise<Figure<T> | undefined> {
   const folder = `${root}data/characters/${character}/`;
-  const bin = await ifPresent(downloads.json<BinJson>(`${folder}skins/skin${skin}.bin.json`));
+  const file = await ifPresent(loadSkinFile(`${folder}skins/skin${skin}.bin.json`, downloads));
+  const { bin, effects } = file ?? {};
   const shared =
-    bin && hasMaterialsElsewhere(bin) ? await loadDefinitions(root, character, downloads) : [];
-  const known = bin && readSkin(bin, (link) => firstNamed(shared, link));
+    file && hasMaterialsElsewhere(file.bin)
+      ? await collectDefinitions(folder, namesWanted(file), downloads)
+      : undefined;
+  const known = bin && readSkin(bin, (link) => JSON.parse(shared?.get(link) ?? "null"));
   const looks = (known?.models ?? []).map((model) => withWholePaths(model, character, skin));
   const look = pick(looks);
   if (look === undefined) {
@@ -107,6 +111,7 @@ export async function loadFigure<T extends Texture>(
   ]);
   return {
     bin: bin ?? {},
+    effects,
     look,
     looks,
     mesh,
@@ -143,16 +148,6 @@ export function inMesh<T extends Texture>(figure: Figure<T>, mesh: Mesh): Figure
     solidCounts: undefined,
   };
 }
-
-const firstNamed = (texts: string[], name: string) => {
-  for (const text of texts) {
-    const found = objectNamed(text, name);
-    if (found !== undefined) {
-      return found;
-    }
-  }
-  return undefined;
-};
 
 async function loadClips(root: string, path: string, character: string, downloads: Downloads) {
   const graph = path && (await ifPresent(downloads.json<BinJson>(root + path)));

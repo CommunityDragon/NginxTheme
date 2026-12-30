@@ -40,6 +40,20 @@ export function shorten(mesh: Mesh, most: number): Mesh {
   return compact(whole, found);
 }
 
+/** triangles of a mesh, by the numbers of its vertices: its parts are in the mesh's order */
+export type ShortList = Pick<Mesh, "indices" | "parts">;
+
+/** Shorter and shorter lists of triangles over the vertices that the mesh has, so that a card needs only the lists beside
+ *  it. `most` are the triangles of each. The folding stops where no edge can go any more */
+export function* shorterLists(mesh: Mesh, most: number[]): Generator<ShortList> {
+  let last = mesh;
+  for (const count of most) {
+    const { indices, parts } = folded(last, count);
+    last = { ...mesh, indices: Uint32Array.from(indices), parts };
+    yield { indices: last.indices, parts };
+  }
+}
+
 /** the triangles that are left, by the numbers of the vertices of the whole mesh */
 interface Joined {
   indices: number[];

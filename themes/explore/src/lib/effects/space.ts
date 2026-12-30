@@ -32,11 +32,17 @@ export function placeAt(matrix: Matrix, target?: number[]): Place {
 /** where the beams go of an effect nobody gave a second end: straight ahead of the champion */
 export const inFront = ([x, y, z]: number[]) => [x, y, z + BEAM_REACH];
 
+// The following run for every particle of every picture, so they read their lists by number: to take one apart as
+// [x, y, z] leaves an object behind for each of the three.
+
 /** degrees about z, then x, then y, as the game turns everything. Leaves the move alone */
-export function setTurn(out: Matrix, [x, y, z]: number[]): Matrix {
-  const [sinX, cosX] = [Math.sin(x * DEGREE), Math.cos(x * DEGREE)];
-  const [sinY, cosY] = [Math.sin(y * DEGREE), Math.cos(y * DEGREE)];
-  const [sinZ, cosZ] = [Math.sin(z * DEGREE), Math.cos(z * DEGREE)];
+export function setTurn(out: Matrix, angles: number[]): Matrix {
+  const sinX = Math.sin(angles[0] * DEGREE);
+  const cosX = Math.cos(angles[0] * DEGREE);
+  const sinY = Math.sin(angles[1] * DEGREE);
+  const cosY = Math.cos(angles[1] * DEGREE);
+  const sinZ = Math.sin(angles[2] * DEGREE);
+  const cosZ = Math.cos(angles[2] * DEGREE);
   out[0] = cosY * cosZ + sinY * sinX * sinZ;
   out[1] = cosX * sinZ;
   out[2] = -sinY * cosZ + cosY * sinX * sinZ;
@@ -49,10 +55,10 @@ export function setTurn(out: Matrix, [x, y, z]: number[]): Matrix {
   return out;
 }
 
-export function setMove(out: Matrix, [x, y, z]: number[]): Matrix {
-  out[12] = x;
-  out[13] = y;
-  out[14] = z;
+export function setMove(out: Matrix, place: number[]): Matrix {
+  out[12] = place[0];
+  out[13] = place[1];
+  out[14] = place[2];
   return out;
 }
 
@@ -69,10 +75,10 @@ export function setLookAlong(out: Matrix, direction: number[]): Matrix {
 }
 
 /** a direction turned (and scaled) by the matrix, without its move */
-export const turnBy = (matrix: Matrix, [x, y, z]: number[]) => [
-  matrix[0] * x + matrix[4] * y + matrix[8] * z,
-  matrix[1] * x + matrix[5] * y + matrix[9] * z,
-  matrix[2] * x + matrix[6] * y + matrix[10] * z,
+export const turnBy = (matrix: Matrix, vector: number[]) => [
+  matrix[0] * vector[0] + matrix[4] * vector[1] + matrix[8] * vector[2],
+  matrix[1] * vector[0] + matrix[5] * vector[1] + matrix[9] * vector[2],
+  matrix[2] * vector[0] + matrix[6] * vector[1] + matrix[10] * vector[2],
 ];
 
 /** a direction turned about an axis of length 1, in degrees */
@@ -92,10 +98,11 @@ export const cross = (one: number[], other: number[]) => [
   one[0] * other[1] - one[1] * other[0],
 ];
 
-export const lengthOf = ([x, y, z]: number[]) => Math.sqrt(x * x + y * y + z * z);
+export const lengthOf = (vector: number[]) =>
+  Math.sqrt(vector[0] * vector[0] + vector[1] * vector[1] + vector[2] * vector[2]);
 
 /** the same direction at length 1; one without a length stays as it is */
 export function unit(vector: number[]) {
   const size = lengthOf(vector);
-  return size > 0 ? vector.map((value) => value / size) : vector;
+  return size > 0 ? [vector[0] / size, vector[1] / size, vector[2] / size] : vector;
 }

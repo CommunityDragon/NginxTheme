@@ -7,12 +7,12 @@ import type { Group } from "../../src/extensions/map/state/group.ts";
 import type { Placement } from "../../src/extensions/map/state/placements.ts";
 import { createStills } from "../../src/extensions/map/state/stills.ts";
 import type { Finder } from "../../src/extensions/map/state/things.ts";
+import { entriesOf } from "../../src/lib/character/entries.ts";
 import { shorten } from "../../src/lib/character/shorter.ts";
 import type { Mesh } from "../../src/lib/character/skn.ts";
 import { compose } from "../../src/lib/scene/matrix.ts";
 import { viewFrom } from "../../src/lib/scene/view.ts";
 import { machineFor } from "../../src/lib/tiles/machines.ts";
-import { entriesOf } from "../../src/workers/things/entries.ts";
 import type { Still, StillRequest } from "../../src/workers/things/protocol.ts";
 
 /** a round thing of `rings` times twice as many squares, whose lower half is a part of its own */

@@ -5,17 +5,19 @@
 import { createPose, SKINNING, setPose, uploadMesh } from "../character/rig.ts";
 import type { Skeleton } from "../character/skl.ts";
 import type { Mesh, MeshPart } from "../character/skn.ts";
-import { smallerFilter } from "../scene/card.ts";
+import { isSoftware, smallerFilter } from "../scene/card.ts";
 import {
   colorTexture,
   createShader,
   createVertices,
+  dropMesh,
   INPUTS,
   imageTexture,
   type MeshBuffers,
   type Shader,
 } from "../scene/graphics.ts";
 import { type Matrix, MIRROR, multiply } from "../scene/matrix.ts";
+import { createUnseen, showAll } from "../scene/unseen.ts";
 import type { View } from "../scene/view.ts";
 import {
   type Emitter,
@@ -76,6 +78,9 @@ export interface Scene {
   /** the number that is written all over the picture before the effects write theirs (Stencil), 0 unless
    *  it is given */
   written?: number;
+  /** the picture is one of many that have to follow each other: where the processor draws, some of the effects are
+   *  drawn coarser or left out. How many pixels it is high */
+  hurry?: { high: number };
 }
 
 export interface Painter {
@@ -83,6 +88,8 @@ export interface Painter {
   drawGround(scene: Scene): void;
   /** all others, over the model */
   drawAir(scene: Scene): void;
+  /** takes what the effects are made of off the card */
+  clear(): void;
 }
 
 // ---- the shaders ----
@@ -295,6 +302,9 @@ interface Figure {
   draw(run: EffectRun, particle: Particle, size: number[]): void;
 }
 
+/** the pixels that a piece of a ribbon is long at least, where the processor is in a hurry */
+const PIECE = 3;
+
 /** the texture units */
 const UNITS = { base: 0, mult: 1, spare: 2, colors: 3, pose: 4 };
 
@@ -302,6 +312,9 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   const flat = createShader(gl, FLAT_VERTEX, FRAGMENT);
   const plain = createShader(gl, meshVertex(false), FRAGMENT);
   const skinned = createShader(gl, meshVertex(true), FRAGMENT);
+  const unseen = createUnseen<Emitter>(gl);
+  /** what has been drawn before */
+  const known = new Set<Emitter>();
   const white = colorTexture(gl, [255, 255, 255, 255]);
   const pose = createPose(gl);
   const samplers = createSamplers(gl);
@@ -319,8 +332,8 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   };
 
   /** the emitter's textures on the card; undefined while one is on its way */
-  function texturesOf({ base, mult, ramp, erosion, palette }: Emitter, assets: Assets) {
-    const files = [base.file, mult.file, erosion?.map.file ?? ramp.file, palette?.file ?? ""];
+  function texturesOf(emitter: Emitter, assets: Assets) {
+    const files = filesOf(emitter);
     // a new texture goes in the unit that is active: not in the one that holds the pose
     gl.activeTexture(gl.TEXTURE0 + UNITS.base);
     const textures = files.map((file) => {
@@ -383,14 +396,15 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   // ---- flat particles ----
 
   /** puts the groups' particles in the list and says where each group's are */
-  function fill(groups: Group[], { view }: Scene) {
+  function fill(groups: Group[], { view, hurry }: Scene) {
+    const sight = { ...view, grain: hurry && grainOf(view, hurry.high) };
     list.count = 0;
     const ranges = new Map<Group, Range>();
     for (const group of groups) {
       const first = list.count;
       if (isFlat(group.emitter)) {
         for (const { run, source } of group.sources) {
-          addParticles(list, run, source, view);
+          addParticles(list, run, source, sight);
         }
       }
       ranges.set(group, { first, count: list.count - first });
@@ -521,24 +535,44 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
   // ---- a picture ----
 
   function drawLayer(scene: Scene, isOnGround: boolean) {
-    const groups = groupsOf(scene.runs, isOnGround);
+    const hurry = isSoftware(gl) ? scene.hurry : undefined;
+    const all = groupsOf(scene.runs, isOnGround);
+    const groups = hurry ? inTurn(all, scene.assets) : all;
     if (groups.length === 0) {
       return;
     }
-    const own = { ...scene, view: seenFromGame(scene.view) };
+
+    const own = { ...scene, view: seenFromGame(scene.view), hurry };
+    const show = hurry ? unseen.draw : showAll;
     const ranges = fill(groups, own);
     gl.enable(gl.BLEND);
     gl.enable(gl.POLYGON_OFFSET_FILL);
     for (const group of groups) {
-      setState(group.emitter);
       const range = ranges.get(group);
+      setState(group.emitter);
       if (range && range.count > 0) {
-        drawFlat(group.emitter, own, range);
+        show(group.emitter, () => drawFlat(group.emitter, own, range));
       } else if (!isFlat(group.emitter)) {
-        drawMeshes(group, own);
+        show(group.emitter, () => drawMeshes(group, own));
       }
     }
     putBack();
+  }
+
+  /** The first time takes far longer than the others: a shader is made ready, and pictures go on the card. So only one
+   *  that has never been drawn joins the others */
+  function inTurn(groups: Group[], { image }: Assets) {
+    const isHere = ({ emitter }: Group) =>
+      filesOf(emitter)
+        .map((file) => file === "" || image(file) !== undefined)
+        .every(Boolean);
+    // all of them are asked, so that their files come together
+    const ready = groups.filter(isHere);
+    const next = ready.find(({ emitter }) => !known.has(emitter));
+    if (next) {
+      known.add(next.emitter);
+    }
+    return ready.filter(({ emitter }) => known.has(emitter));
   }
 
   /** leaves the card as the model's renderer expects it */
@@ -566,6 +600,11 @@ export function createPainter(gl: WebGL2RenderingContext): Painter {
       drawLayer(scene, true);
     },
     drawAir: (scene) => drawLayer(scene, false),
+    clear() {
+      card.clear();
+      unseen.clear();
+      known.clear();
+    },
   };
 }
 
@@ -578,6 +617,20 @@ const seenFromGame = ({ viewProjection, right, up, eye }: View): View => ({
   up: mirrored(up),
   eye: mirrored(eye),
 });
+
+/** the pictures it wears, "" where it has none of a kind */
+const filesOf = ({ base, mult, ramp, erosion, palette }: Emitter) => [
+  base.file,
+  mult.file,
+  erosion?.map.file ?? ramp.file,
+  palette?.file ?? "",
+];
+
+/** how long a piece of a ribbon is at least, for each unit that it is away */
+function grainOf({ viewProjection }: View, high: number) {
+  const zoom = Math.hypot(viewProjection[1], viewProjection[5], viewProjection[9]);
+  return (PIECE * 2) / (high * zoom);
+}
 
 const filled = ({ values, count }: VertexList) => values.subarray(0, count * VERTEX_SIZE);
 
@@ -671,25 +724,36 @@ function createSamplers(gl: WebGL2RenderingContext): Record<Layer["edge"], WebGL
   };
 }
 
-/** what is on the graphics card already */
+/** What is on the graphics card already. A picture that is there is no longer in the page: the picture is only what it
+ *  is known by */
 function createCard(gl: WebGL2RenderingContext) {
-  const textures = new WeakMap<ImageBitmap, WebGLTexture>();
-  const plain = new WeakMap<ScbMesh, MeshBuffers>();
-  const skinned = new WeakMap<Mesh, MeshBuffers>();
-  const known = <Key extends object, Value>(
-    kept: WeakMap<Key, Value>,
-    key: Key,
-    make: () => Value,
-  ) => {
+  const textures = new Map<ImageBitmap, WebGLTexture>();
+  const meshes = new Map<ScbMesh | Mesh, MeshBuffers>();
+  const known = <Key extends object, Value>(kept: Map<Key, Value>, key: Key, make: () => Value) => {
     const value = kept.get(key) ?? make();
     kept.set(key, value);
     return value;
   };
   return {
-    texture: (image: ImageBitmap) => known(textures, image, () => imageTexture(gl, image)),
-    plain: (mesh: ScbMesh) => known(plain, mesh, () => uploadPlain(gl, mesh)),
+    texture: (image: ImageBitmap) =>
+      known(textures, image, () => {
+        const texture = imageTexture(gl, image);
+        image.close();
+        return texture;
+      }),
+    plain: (mesh: ScbMesh) => known(meshes, mesh, () => uploadPlain(gl, mesh)),
     skinned: ({ mesh, skeleton }: SkinnedMesh) =>
-      known(skinned, mesh, () => uploadMesh(gl, mesh, skeleton)),
+      known(meshes, mesh, () => uploadMesh(gl, mesh, skeleton)),
+    clear() {
+      for (const texture of textures.values()) {
+        gl.deleteTexture(texture);
+      }
+      for (const buffers of meshes.values()) {
+        dropMesh(gl, buffers);
+      }
+      textures.clear();
+      meshes.clear();
+    },
   };
 }
 

@@ -20,6 +20,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream } from "node:stream/web";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import { build } from "vite";
 import { CN } from "../../../shared/tooling/editions.ts";
 import { STATUS_PAGES } from "../../../shared/tooling/pages.ts";
@@ -124,8 +125,20 @@ async function upstream(url: string, range?: string): Promise<UpstreamPage> {
   return entry;
 }
 
+/** the texts that were sent, packed as nginx does it: some have 18 MB, and are asked for with every reload */
+const packed = new WeakMap<Buffer, Buffer>();
+const packedOf = (body: Buffer) => {
+  const small = packed.get(body) ?? gzipSync(body, { level: 5 });
+  packed.set(body, small);
+  return small;
+};
+
 function send(response: ServerResponse, { status, type, body, stream }: UpstreamPage) {
-  response.writeHead(status, { "content-type": type || "application/octet-stream" });
+  const head = { "content-type": type || "application/octet-stream" };
+  if (type.includes("json") && !stream) {
+    return response.writeHead(status, { ...head, "content-encoding": "gzip" }).end(packedOf(body));
+  }
+  response.writeHead(status, head);
   if (!stream) {
     return response.end(body);
   }

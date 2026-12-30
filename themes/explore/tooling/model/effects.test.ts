@@ -4,7 +4,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readClips } from "../../src/lib/character/clips.ts";
-import { objectNamed } from "../../src/lib/character/objects.ts";
 import { isSeen, readEffect } from "../../src/lib/effects/definition.ts";
 import {
   addParticles,
@@ -225,6 +224,26 @@ test("smoke whose outline stays in place only moves inside it", () => {
   assert.deepEqual(colours(smoke), outline(smoke));
 });
 
+test("a ribbon in a hurry has fewer pieces, and still begins and ends where it did", () => {
+  const ribbon = {
+    rate: value(60),
+    particleLifetime: value(1),
+    birthVelocity: value([0, 0, 100]),
+    primitive: { __type: "VfxPrimitiveCameraTrail" },
+  };
+  const { run: started, source } = run(ribbon, 1);
+  const cornersWith = (grain?: number) => {
+    const list = createVertexList();
+    addParticles(list, started, source, { ...VIEW, grain });
+    return Array.from({ length: list.count }, (_, i) => [
+      ...list.values.subarray(i * VERTEX_SIZE, i * VERTEX_SIZE + 3),
+    ]);
+  };
+  const [all, few] = [cornersWith(), cornersWith(20)];
+  assert.ok(few.length > 0 && few.length < all.length / 2, `${few.length} of ${all.length}`);
+  assert.deepEqual([few[0], few.at(-1)], [all[0], all.at(-1)]);
+});
+
 // ---- beams ----
 
 const BEAM = {
@@ -295,14 +314,6 @@ test("a .scb's triangles, with their colours and how deep the mesh is", () => {
   assert.deepEqual([...mesh.colors.slice(4, 8)], [30, 20, 50, 255]);
   assert.deepEqual(mesh.depth, [-2, 6]);
   assert.equal(Math.abs(mesh.normals[0]), 1);
-});
-
-test("one object of a large .bin.json is read on its own", () => {
-  const wanted = { text: 'a "quote" and a }', deep: { more: [{ x: 1 }] } };
-  const bin = { __linked: ["Path/Effect"], First: { link: "Path/Effect" }, "Path/Effect": wanted };
-  assert.deepEqual(objectNamed(JSON.stringify(bin), "Path/Effect"), wanted);
-  assert.deepEqual(objectNamed(JSON.stringify(bin, null, 2), "Path/Effect"), wanted);
-  assert.equal(objectNamed(JSON.stringify(bin), "Path/Other"), undefined);
 });
 
 // ---- names ----

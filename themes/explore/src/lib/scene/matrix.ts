@@ -11,8 +11,15 @@ export interface Transform {
 
 /** move * turn * scale */
 export function compose({ translation, rotation, scale }: Transform, out = new Float32Array(16)) {
-  const [x, y, z, w] = rotation;
-  const [sizeX, sizeY, sizeZ] = scale;
+  // taking the lists apart leaves an object behind for each number, and this runs for every joint of every picture
+  const x = rotation[0];
+  const y = rotation[1];
+  const z = rotation[2];
+  const w = rotation[3];
+  const sizeX = scale[0];
+  const sizeY = scale[1];
+  const sizeZ = scale[2];
+
   out[0] = (1 - 2 * (y * y + z * z)) * sizeX;
   out[1] = 2 * (x * y + z * w) * sizeX;
   out[2] = 2 * (x * z - y * w) * sizeX;

@@ -6,17 +6,33 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 const known = new WeakMap<WebGL2RenderingContext, boolean>();
 
-/** The WebGL 2 of a canvas. Smooth edges (`antialias`) cost a picture that is kept four times: only a graphics
- *  card makes them, and when the first try finds none, the second one does without. Undefined for a browser that
- *  has no WebGL 2 */
+/** whether a card draws here, once somebody has asked */
+let isThere: boolean | undefined;
+
+/** The WebGL 2 of a canvas. Smooth edges (`antialias`) cost a picture that is kept four times, which is half of the
+ *  time that the processor needs for one: only a graphics card makes them. Undefined for a browser that has no
+ *  WebGL 2 */
 export function openCard(
   canvas: HTMLCanvasElement,
   options: WebGLContextAttributes,
 ): WebGL2RenderingContext | undefined {
-  const smooth = options.antialias
-    ? canvas.getContext("webgl2", { ...options, failIfMajorPerformanceCaveat: true })
-    : undefined;
+  const smooth =
+    options.antialias && hasCard()
+      ? canvas.getContext("webgl2", { ...options, failIfMajorPerformanceCaveat: true })
+      : undefined;
   return smooth ?? canvas.getContext("webgl2", { ...options, antialias: false }) ?? undefined;
+}
+
+/** Whether there is a card that draws. Some browsers say so when there is none, and others only have a name for what
+ *  draws. A canvas keeps the first context it gets, so another one is asked */
+export function hasCard() {
+  if (isThere === undefined) {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    isThere = gl !== null && !isSoftware(gl);
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return isThere;
 }
 
 /** whether the processor draws */

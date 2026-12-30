@@ -169,9 +169,9 @@ export function worldsAt(skeleton: Skeleton, motion: Motion | undefined, time: n
 /** a track between two of its frames; what never changes may have only one */
 function transformAt({ translations, rotations, scales }: Track, at: number): Transform {
   return {
-    translation: between(translations, 3, stepAt(translations.length / 3, at)),
+    translation: between(translations, stepAt(translations.length / 3, at)),
     rotation: betweenTurns(rotations, stepAt(rotations.length / 4, at)),
-    scale: between(scales, 3, stepAt(scales.length / 3, at)),
+    scale: between(scales, stepAt(scales.length / 3, at)),
   };
 }
 
@@ -187,13 +187,13 @@ function stepAt(frameCount: number, at: number): Step {
   return { from, to: Math.min(from + 1, last), amount: Math.min(1, Math.max(0, at - from)) };
 }
 
-function between(values: Float32Array, size: number, { from, to, amount }: Step) {
-  const mixed: number[] = [];
-  for (let k = 0; k < size; k += 1) {
-    const start = values[from * size + k];
-    mixed.push(start + (values[to * size + k] - start) * amount);
-  }
-  return mixed;
+function between(values: Float32Array, { from, to, amount }: Step) {
+  const mix = (k: number) => {
+    const start = values[from * 3 + k];
+    return start + (values[to * 3 + k] - start) * amount;
+  };
+  // a list that grows takes far more memory, and there are three for each joint of each picture
+  return [mix(0), mix(1), mix(2)];
 }
 
 /** quaternions the short way round: a quaternion and its negative are the same turn */
@@ -203,11 +203,9 @@ function betweenTurns(values: Float32Array, { from, to, amount }: Step) {
     likeness += values[from * 4 + k] * values[to * 4 + k];
   }
   const sign = likeness < 0 ? -1 : 1;
-  const mixed: number[] = [];
-  for (let k = 0; k < 4; k += 1) {
-    mixed.push(values[from * 4 + k] * (1 - amount) + values[to * 4 + k] * amount * sign);
-  }
-  return unit(mixed);
+  const mix = (k: number) =>
+    values[from * 4 + k] * (1 - amount) + values[to * 4 + k] * amount * sign;
+  return unit([mix(0), mix(1), mix(2), mix(3)]);
 }
 
 /** what moves a vertex from the mesh as stored to where its joint is now, one matrix a joint */

@@ -63,7 +63,7 @@ importing each other. How to write a function and space it:
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                          |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)                      |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `light-model` (3D models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                             |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                      |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                   |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                                    |
 | `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                                |
@@ -125,7 +125,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/store/`           | the tests of what the page accepts from an added extension                                                                                                              |
 | `tooling/local-tiles.ts`   | tiles of maps and light models from a folder, for the dev server ([Map tiles](#map-tiles))                                                                              |
 | `tooling/toaster/`         | measures a map page on the weakest machine: `npm run toaster` ([Map tiles](#map-tiles))                                                                                 |
-| `tooling/toaster/model.ts` | the same for a page with a model ([Light models](#light-models))                                                                                                        |
+| `tooling/toaster/model.ts` | the same for a page with a model ([Light models](#light-models), [On a weak machine](#on-a-weak-machine))                                                               |
 | `tooling/drill/`           | opens every page with things in it that no game has yet: `npm run drill` ([The fire drill](#the-fire-drill))                                                            |
 | `tooling/tiles.sh`         | makes the home tiles' images                                                                                                                                            |
 
@@ -605,6 +605,7 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 | ------------------------ | ---------------------------------------------------------------------- |
 | `address`                | the shareable address: skin, form and animation in the hash            |
 | `model`                  | `loadModel`: the body of one skin, with everything the page says of it |
+| `pictures`, `lists`      | small pictures first, shorter lists of triangles, see below            |
 | `effects.ts`, `effects/` | which of the game's effects are on the model, see below                |
 | `glb`, `save`            | write the `.glb` and hand it to the browser                            |
 | `viewer`                 | the state the components read, and the one place that changes it       |
@@ -636,7 +637,9 @@ characters too:
 | `glb-part`                              | writes one part of a mesh, and what it looks like, into a `.glb`                    |
 | `material`, `materials/`                | how the parts that are more than a texture look, see below                          |
 | `drivers`, `states`                     | what a skin shows only while something is so: effects, parts and colours, see below |
-| `fields`, `objects`, `definitions`      | find things in a `.bin.json`, where Riot writes a field's name in any case          |
+| `fields`                                | finds things in a `.bin.json`, where Riot writes a field's name in any case         |
+| `definitions`, `entries`                | read those files as they arrive and keep what a skin names, its effects as text     |
+| `folding`, `shorter`                    | a mesh with fewer triangles, or only shorter lists of them over the same vertices   |
 
 - **No 3D library.** Drawing one skinned model takes a shader and about 300 lines. The whole
   extension is a few dozen KB gzipped, loaded only by its view; three.js alone is several times that.
@@ -669,15 +672,15 @@ characters too:
   effects are on the model now and where, tied to the viewer's clock. What plays them is in
   `src/lib/effects/`, because the map viewer has effects too:
 
-  | Files                         | What they do                                                                        |
-  | ----------------------------- | ----------------------------------------------------------------------------------- |
-  | `definition`, `values`        | an effect as the game's files describe it, and the curves its numbers are           |
-  | `library`, `objects`, `names` | find a champion's effects, name them, and fetch what they are made of               |
-  | `scb`                         | reads the plain meshes that particles can be                                        |
-  | `simulation`                  | the particles: born, moved, turned, gone. The same seed gives the same picture      |
-  | `geometry`, `uv`, `painter`   | what a particle looks like, and drawing them all in the game's order                |
-  | `reach`                       | how much room an effect takes                                                       |
-  | `space`                       | turns and places. **This folder stays left-handed**; the painter mirrors at the end |
+  | Files                       | What they do                                                                        |
+  | --------------------------- | ----------------------------------------------------------------------------------- |
+  | `definition`, `values`      | an effect as the game's files describe it, and the curves its numbers are           |
+  | `library`, `names`          | find a champion's effects, name them, and fetch what they are made of               |
+  | `scb`                       | reads the plain meshes that particles can be                                        |
+  | `simulation`                | the particles: born, moved, turned, gone. The same seed gives the same picture      |
+  | `geometry`, `uv`, `painter` | what a particle looks like, and drawing them all in the game's order                |
+  | `reach`                     | how much room an effect takes                                                       |
+  | `space`                     | turns and places. **This folder stays left-handed**; the painter mirrors at the end |
 
   An effect can put a number on the pixels it covers, and another can ask for that number (`stencilMode`
   and `StencilReferenceId` or `stencilRef`): a mask, kept in WebGL's stencil buffer.
@@ -699,9 +702,35 @@ characters too:
   from raw.communitydragon.org at 5 requests a second. Run it when a patch changes a format;
   `--glb <folder>` also saves a `.glb` of each.
 
+#### On a weak machine
+
+A phone without a graphics card shows the same model. All of this is made in the page from the game's own files, so a
+champion that comes tomorrow needs nothing. Only a model that moves on such a machine is drawn with less: at rest, and
+with a card always, everything is there.
+
+- **Pictures** (`pictures`) come as the server's small copies of 512 pixels first. A phone with a card then gets those of
+  1024 and a computer the files themselves. The page closes each one once it is on the card, and asks for it again
+  when the card has lost it.
+- **Definitions.** The effects of all skins of a champion are in files with up to 18 MB of text. The worker
+  `workers/definitions` goes through them as they arrive and hands on only what the skin names. `lib/ask-worker` asks
+  a worker one question and ends it after the answer, so that its memory is free again.
+- **Shorter lists.** Without a card the worker `workers/lists` folds edges until 12,000, 7500, 4500 or 3000 triangles are
+  left (`folding`). They use the vertices that are there, so the card gets only the lists. The governor
+  (`lib/viewer/pace`) picks one while something moves; at rest all triangles are drawn.
+- **Never wait for the card.** Whatever asks it a question first waits for all it was given before, for seconds
+  sometimes. `renderer` puts a mark behind each picture, and `player` draws the next one when the card has come to it.
+- **What shows nothing** is left out while something moves: many layers are clear all over. `unseen` asks the card
+  whether a call changed any pixel, and tries what did not again every few pictures.
+- **Effects in a hurry.** While the model moves, a ribbon has no pieces shorter than three pixels, and only one emitter
+  that was never drawn joins each picture, because the first time takes longest. An effect somebody picked is
+  always whole.
+- **Short turns.** Long work on the page stops every 8 ms for whatever else waits (`lib/turns`).
+
+`node tooling/toaster/model.ts '/lol/latest/game/data/characters/ahri/?view=model'` measures it.
+
 What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
 and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`), a few at a time (`in-line`),
-WebGL (`graphics`, `srgb`, `card`: whether a graphics card draws or the processor, and `corner`: fewer pixels on the same canvas), the camera's projection (`view`) and what is in its sight (`sight`), putting a
+WebGL (`graphics`, `srgb`, `card`: whether a graphics card draws or the processor, `corner`: fewer pixels on the same canvas, and `unseen`: leaving out what shows nothing), the camera's projection (`view`) and what is in its sight (`sight`), putting a
 `.glb` together (`glb-file`), and reading one (`glb-reader`) with what its materials say (`surface`).
 
 ### The 3D models of the other games (`models`)
