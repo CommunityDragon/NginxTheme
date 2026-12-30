@@ -8,7 +8,7 @@ import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { pictureOf } from "../../../lib/version-pictures";
-import { isOverview, PARAMETERS, type ThingKind } from "../state/address";
+import { isOverview, isSheet, PARAMETERS, type ThingKind } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
 import { langOf } from "../state/library";
@@ -50,7 +50,7 @@ const IN_3D: ThingKind[] = ["skins", "buddies", "agents", "maps"];
 /** as high before the lists are there */
 export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, children }) => {
   const { kind, key } = state.picks.value;
-  if (isOverview(kind)) {
+  if (isOverview(kind) || isSheet(kind)) {
     return null;
   }
 

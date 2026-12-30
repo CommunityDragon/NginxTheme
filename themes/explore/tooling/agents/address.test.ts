@@ -71,3 +71,24 @@ test("every list is under a name on top", () => {
   assert.equal(tabOf("passes"), "collection");
   assert.equal(tabOf("seasons"), "world");
 });
+
+test("the pages about numbers are under the names on top, and keep what is picked", () => {
+  assert.equal(tabOf("numbers"), "skins");
+  assert.equal(tabOf("rules"), "world");
+  assert.equal(tabOf("patches"), "world");
+  const search = "?view=agents&show=numbers&sort=-fireRate&as=side&compare=ak,carbine";
+  const place = placeAt(search);
+  assert.deepEqual(place.filters, {
+    sort: ["-fireRate"],
+    as: ["side"],
+    compare: ["ak", "carbine"],
+  });
+  assert.equal(addressOf(place), search);
+  assert.deepEqual(placeAt("?view=agents&show=skins&sort=price").filters, {});
+});
+
+test("what a version changed has an address of its own", () => {
+  const place = placeAt("?view=agents&patch=13.06.00.5590001");
+  assert.deepEqual([place.kind, place.key], ["patches", "13.06.00.5590001"]);
+  assert.equal(addressOf(place), "?view=agents&patch=13.06.00.5590001");
+});

@@ -57,8 +57,9 @@ function Blank({ kind }: { kind: Kind }) {
       );
     case "weapons":
       return (
-        <div class="art-page is-alone" aria-busy>
+        <div class="art-page" aria-busy>
           <div class="art-page__picture is-whole is-weapon" />
+          <div class="numbers-card" />
         </div>
       );
     default:

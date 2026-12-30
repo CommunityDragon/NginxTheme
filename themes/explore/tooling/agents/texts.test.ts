@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { RewardKind } from "../../src/extensions/agents/state/files.ts";
 import { PASS_TYPES } from "../../src/extensions/agents/state/passes.ts";
+import { WALLS, WEAPON_NUMBERS } from "../../src/extensions/agents/state/weapon-table.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en", disabledExtensions: {} } } });
 const { KIND_WORDS } = await import("../../src/lib/valorant.ts");
@@ -29,6 +30,19 @@ test("one of each kind has a word", () => {
   const words = [...REWARDS, ...NAMED].map((kind) => KIND_WORDS[kind]);
   assert.deepEqual(
     [...words, ...PASS_TYPES].filter((word) => !texts[`a_${word}`]),
+    [],
+  );
+});
+
+test("what stands in the table of weapons has a name, and so do the words among the numbers", () => {
+  const PLACES = ["head", "body", "legs"];
+  const names = WEAPON_NUMBERS.map(({ id }) => (PLACES.includes(id) ? id : `n_${id}`));
+  const words = [
+    ...WALLS.map((wall) => `wallPenetration_${wall}`),
+    ...["aim", "burst", "airBurst", "hit"].map((type) => `type_${type}`),
+  ];
+  assert.deepEqual(
+    [...names, ...words].filter((key) => !texts[key]),
     [],
   );
 });

@@ -9,6 +9,7 @@ import { langOf } from "../state/library";
 import { AbilityCard } from "./AbilityCard";
 import { OwnThings } from "./OwnThings";
 import { PageHeader } from "./PageHeader";
+import { ThingHistory } from "./ThingHistory";
 
 /** AgentPage's props */
 export interface AgentPageProps {
@@ -50,6 +51,7 @@ export const AgentPage: FunctionComponent<AgentPageProps> = ({ t, state, agent }
           ))}
         </div>
       </section>
+      <ThingHistory t={t} state={state} />
       <OwnThings t={t} state={state} owner={id} kinds={OWN} />
     </>
   );
