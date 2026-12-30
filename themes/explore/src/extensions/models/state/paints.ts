@@ -35,13 +35,16 @@ export interface Painted {
 export async function paintsOf({ file, mesh, primitives }: Painted, colours: string[]) {
   const spots = spotsOn(mesh);
   const read = createReader(file);
+  const parts = [...new Set(spots.map((spot) => spot.part))];
   const seen: Paint[][] = [];
+  // one colour after the other: all of their pictures at once are too much for a phone
   for (const colour of colours) {
     const surfaces = surfacesOf(file, primitives, colour);
     const pixels = new Map<MeshPart, Uint8ClampedArray | undefined>();
-    for (const part of new Set(spots.map((spot) => spot.part))) {
+    const work = parts.map(async (part) => {
       pixels.set(part, await read(surfaces.get(part)?.pictures.colour));
-    }
+    });
+    await Promise.all(work);
     seen.push(spots.map(({ part, pixel }) => paintAt(pixels.get(part), pixel)));
   }
 

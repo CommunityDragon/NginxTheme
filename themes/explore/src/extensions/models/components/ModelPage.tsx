@@ -26,6 +26,7 @@ export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
   const { game, player } = state;
   const { hasNoPlayer } = state.listShown.value;
   const unit = state.shown.value?.thing;
+  const { key = "" } = state.form.value?.model ?? {};
   return (
     <>
       <Header t={t} state={state} />
@@ -47,7 +48,7 @@ export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
           <PartList
             title={t("parts")}
             player={player}
-            namesOf={game.hasSurfaces ? partNames : undefined}
+            namesOf={game.hasSurfaces ? (names) => partNames(names, key) : undefined}
           />
         </div>
       </div>

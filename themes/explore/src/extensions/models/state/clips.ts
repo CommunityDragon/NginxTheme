@@ -93,14 +93,28 @@ const PAINT_START = /^(?:tp|fp|1p|3p|eq|mi)_/i;
 /** the looks that everything has at first: "TP_Wushu_S0_Head_MI" */
 const FIRST_LOOK = /_s0(?=_|$)/i;
 
-/** what the parts of a model are called, which have the names of their paints */
-export const partNames = (names: string[]) =>
-  labelsOf(
-    names.map((name) =>
-      name.replace(PAINT_ENDING, "").replace(PAINT_START, "").replace(FIRST_LOOK, ""),
-    ),
-    [],
-  );
+/** what the parts of a model are called, which have the names of their paints: "Carbine_Oni_Glow_MI" */
+export function partNames(names: string[], key: string) {
+  const own = names.map((name) => {
+    const plain = name.replace(PAINT_ENDING, "").replace(PAINT_START, "").replace(FIRST_LOOK, "");
+    return withoutKey(wordsOf(plain.replace("LEDs", "Leds")), key);
+  });
+  return labelsOf(own, []);
+}
+
+/** leaves out the words in front that the key of the model says: "Glow" of the "carbine_oni" */
+function withoutKey(name: string, key: string) {
+  let rest = key.toLowerCase().replaceAll("_", "");
+  const words = name.split(" ");
+  const own = words.findIndex((word) => {
+    const isSaid = rest.startsWith(word.toLowerCase());
+    rest = isSaid ? rest.slice(word.length) : rest;
+    return !isSaid;
+  });
+  const plain = own < 0 ? "" : words.slice(own).join(" ");
+  // the main part has the name of the model and at most a number, and nothing else to be called
+  return /[a-z]/i.test(plain) ? plain : name;
+}
 
 const capitalized = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 
