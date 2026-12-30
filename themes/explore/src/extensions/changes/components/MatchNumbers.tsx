@@ -29,6 +29,7 @@ function Line({ t, changes }: MatchNumbersProps) {
   if (!all || !version) {
     return null;
   }
+
   const changed = all.versions.find((one) => one.version === version);
   const href = changedNumbersUrl(version);
   if (changed && href) {
@@ -41,6 +42,7 @@ function Line({ t, changes }: MatchNumbersProps) {
       </a>
     );
   }
+
   // the oldest one has nothing before it, and older ones than that have no numbers
   const isCompared = version > all.first && !all.notKnown.includes(version);
   return !changed && isCompared ? <p>{t("noNumbers")}</p> : null;

@@ -25,6 +25,7 @@ export const WeaponNumbers: FunctionComponent<WeaponNumbersProps> = ({ t, state 
   const order = orderIn(sort);
   // how many the table has put there
   const count = compare.length > 0 ? ` (${compare.length})` : "";
+
   return (
     <>
       <div class="weapon-bar">

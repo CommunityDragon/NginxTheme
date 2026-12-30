@@ -36,7 +36,7 @@ export const ThingHistory: FunctionComponent<ThingHistoryProps> = ({ t, state })
           <Icon name="right" class="sm" />
         </PageLink>
       </h3>
-      {isNewest ? <Moments t={t} state={state} /> : <InNewest t={t} />}
+      {isNewest ? <Moments key={state.picks.value.key} t={t} state={state} /> : <InNewest t={t} />}
     </section>
   );
 };
@@ -72,7 +72,12 @@ function Moments({ t, state }: ThingHistoryProps) {
       <ol class="numbers-card moments">
         {versions.slice(0, isAll || isShort ? undefined : SHOWN).map((moment) => (
           <li key={moment.version}>
-            <PatchName t={t} state={state} moment={moment} />
+            <PatchName
+              t={t}
+              state={state}
+              moment={moment}
+              hasPage={moment.version !== history.first}
+            />
             <MomentChanges t={t} state={state} moment={moment} history={history} />
           </li>
         ))}
@@ -86,19 +91,26 @@ function Moments({ t, state }: ThingHistoryProps) {
   );
 }
 
+/** PatchName's props */
+interface PatchNameProps extends ThingHistoryProps {
+  moment: ChangedIn;
+  /** the oldest one has nothing before it, and so no page with its changes */
+  hasPage: boolean;
+}
+
 /** the version, or the two between which it was: nobody could read those in the middle */
-function PatchName({ t, state, moment }: ThingHistoryProps & { moment: ChangedIn }) {
+function PatchName({ t, state, moment, hasPage }: PatchNameProps) {
   const { version, between } = moment;
   const label = patchLabel(version);
   return (
     <div class="moment-patch">
       <h4 class="num">
-        {state.patches.value?.versions.every((one) => one.version !== version) ? (
-          label
-        ) : (
+        {hasPage ? (
           <PageLink state={state} to={{ kind: "patches", key: version }} class="owner-link">
             {label}
           </PageLink>
+        ) : (
+          label
         )}
       </h4>
       {between && <small>{betweenText(t, between)}</small>}

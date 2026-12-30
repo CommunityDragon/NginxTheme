@@ -76,6 +76,7 @@ function PatchRow({ t, state, patch }: PatchListProps & { patch: PatchNumbers })
     names.push(t("rules"));
   }
   const more = faces.length - MOST_FACES;
+
   return (
     <PageLink state={state} to={{ kind: "patches", key: version }} class="patch-row">
       <b class="num">{patchLabel(version)}</b>

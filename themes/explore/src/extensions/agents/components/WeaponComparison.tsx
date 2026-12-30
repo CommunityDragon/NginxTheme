@@ -139,13 +139,14 @@ const nothingIn = (weapon?: Weapon) => (weapon ? NONE : "");
 /** hits to the body from close up against the strongest shield: what decides most fights */
 function KillRow({ t, state, columns }: Omit<NumberRowProps, "number"> & { state: AgentsState }) {
   const rules = state.rules.value;
-  if (!rules) {
+  const [shield] = [...(rules?.shields ?? [])].sort((a, b) => b.amount - a.amount);
+  if (!rules || !shield) {
     return null;
   }
-  const [shield] = [...rules.shields].sort((a, b) => b.amount - a.amount);
+
   const kills = columns.map((weapon) => {
     const button = weapon?.stats?.primary;
-    if (!button) {
+    if (!button?.damage.length) {
       return undefined;
     }
     const places = hitPlaces(button, button.damage[0]);
@@ -155,6 +156,7 @@ function KillRow({ t, state, columns }: Omit<NumberRowProps, "number"> & { state
   });
   const times = kills.flatMap((kill) => kill?.seconds ?? []);
   const best = new Set(times).size > 1 ? Math.min(...times) : undefined;
+
   return (
     <Row
       name={t("bodyKill", { n: rules.health + shield.amount })}

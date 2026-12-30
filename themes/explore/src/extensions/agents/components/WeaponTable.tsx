@@ -129,11 +129,12 @@ interface WeaponRowProps {
 
 function WeaponRow({ t, state, weapon, lookOf }: WeaponRowProps) {
   const { id, name, picture } = weapon;
-  const source = pictureOf(state.version, picture, 320);
+  const source = pictureOf(state.version, picture, 80);
   const { compare } = state.filters.value;
   const compared = comparedIn(state.lists.weapons.value, compare ?? []).map((one) => one.id);
   const isCompared = compared.includes(id);
   const others = compared.filter((one) => one !== id);
+
   return (
     <tr data-key={id}>
       <th scope="row" class="weapon-table__name">

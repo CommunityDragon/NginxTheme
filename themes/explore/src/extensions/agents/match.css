@@ -363,6 +363,9 @@
   background: var(--hover-strong);
   color: var(--fg);
 }
+.weapon-sides .filter-select:hover {
+  box-shadow: inset 0 0 0 1px var(--faint);
+}
 
 /* ---- what versions changed ---- */
 .change-groups {
@@ -558,7 +561,13 @@ a.patch-row:hover {
 }
 
 /* for as long as the mouse or the finger is down */
-:is(.patch-row:any-link, .weapon-table a, .weapon-table button, .weapon-sides a):active {
+:is(
+  .patch-row:any-link,
+  .weapon-table a,
+  .weapon-table button,
+  .weapon-sides a,
+  .weapon-sides .filter-select
+):active {
   opacity: 0.65;
 }
 

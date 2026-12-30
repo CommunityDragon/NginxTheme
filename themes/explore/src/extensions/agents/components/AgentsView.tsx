@@ -99,6 +99,7 @@ function Things({ t, state }: AgentsViewProps) {
   if (isNowhere || state.isMissing.value) {
     return <Notice t={t} state={state} />;
   }
+
   switch (kind) {
     case "seasons":
       return <SeasonTimeline t={t} state={state} />;
