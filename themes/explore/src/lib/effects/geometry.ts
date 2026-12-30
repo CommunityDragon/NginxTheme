@@ -288,7 +288,10 @@ function addTrail(
         sum[k] += world[12 + k];
       }
     }
-    return sum.map((value) => value / (reach * 2 + 1));
+    for (let k = 0; k < 3; k += 1) {
+      sum[k] /= reach * 2 + 1;
+    }
+    return sum;
   };
   /** the way the ribbon goes at a point: between the piece before it and the piece after */
   const wayAt = (i: number) => {
@@ -343,8 +346,8 @@ function addTrail(
 }
 
 /** how far a place is from the camera, along the way it looks */
-const distanceOf = ({ viewProjection: matrix }: View, [x, y, z]: number[]) =>
-  matrix[3] * x + matrix[7] * y + matrix[11] * z + matrix[15];
+const distanceOf = ({ viewProjection: matrix }: View, place: number[]) =>
+  matrix[3] * place[0] + matrix[7] * place[1] + matrix[11] * place[2] + matrix[15];
 
 /** how much of the texture goes across the ribbon */
 function spanOf(tile: number, half: number) {
@@ -409,7 +412,8 @@ function addVertex(list: VertexList, corner: Corner, { uvs, color, spot, swatch 
 }
 
 function setUv(values: Float32Array, at: number, matrix: UvMatrix, corner: Corner) {
-  const [across, down] = [corner[3], corner[4]];
+  const across = corner[3];
+  const down = corner[4];
   values[at] = matrix[0] * across + matrix[2] * down + matrix[4];
   values[at + 1] = matrix[1] * across + matrix[3] * down + matrix[5];
 }

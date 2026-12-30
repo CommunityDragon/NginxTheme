@@ -61,9 +61,10 @@ function uvMatrix(
   const { age, life } = particle;
   const fraction = fractionOf(particle);
   const reach = Number.isFinite(life) ? life : 0;
-  const [turn] = sampleRandom(motion.turn, fraction, () => particle.random, turned);
+  const turn = sampleRandom(motion.turn, fraction, () => particle.random, turned)[0];
   const angle = (turn + start.spin * age + sample(motion.spun, fraction, spun)[0] * reach) * DEGREE;
-  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  const sin = Math.sin(angle);
+  const cos = Math.cos(angle);
   const [wide, high] = sample(motion.scale, fraction, sized);
 
   sample(motion.scrolled, fraction, scrolled);

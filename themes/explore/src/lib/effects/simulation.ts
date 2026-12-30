@@ -533,7 +533,7 @@ function moveParticle(
     particle.speed = lengthOf(pushed);
   }
 
-  const [weight] = sample(emitter.bind, fraction, bound);
+  const weight = sample(emitter.bind, fraction, bound)[0];
   for (let k = 0; k < 3; k += 1) {
     carried[k] += moved[k] * weight;
   }
@@ -640,7 +640,9 @@ function placeParticle(run: EffectRun, emitter: Emitter, particle: Particle, fra
     local.set(multiply(run.effect.transform, local, turned));
   }
 
-  const [x, y, z] = [world[12], world[13], world[14]];
+  const x = world[12];
+  const y = world[13];
+  const z = world[14];
   multiply(particle.frame, local, world);
   const reach = Number.isFinite(life) ? life * life : 0;
   sample(emitter.fallen, fraction, fell);

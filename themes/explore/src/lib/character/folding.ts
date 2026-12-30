@@ -128,6 +128,7 @@ function joinSame({ indices, uvs, normals }: Mesh, spots: Uint32Array) {
   const looks = numbersOf(pairs, 2);
   /** the first vertex that stands for each look, and the one after each: 1 more than it, and 0 for none */
   const [firsts, nexts] = [new Uint32Array(worn.length), new Uint32Array(worn.length)];
+
   return indices.map((vertex) => {
     let last = 0;
     for (let other = firsts[looks[vertex]]; other !== 0; other = nexts[other - 1]) {
