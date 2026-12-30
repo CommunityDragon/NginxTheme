@@ -16,10 +16,13 @@ export interface ArtTilesProps {
   title: string;
   tiles: LinkedArt[];
   shape?: TileShape;
+  /** a title that ends with a number stands without that of the tiles */
+  isUncounted?: boolean;
 }
 
 /** nothing when there are none */
-export const ArtTiles: FunctionComponent<ArtTilesProps> = ({ title, tiles, shape = TILE }) => {
+export const ArtTiles: FunctionComponent<ArtTilesProps> = (props) => {
+  const { title, tiles, shape = TILE, isUncounted } = props;
   if (tiles.length === 0) {
     return null;
   }
@@ -27,7 +30,7 @@ export const ArtTiles: FunctionComponent<ArtTilesProps> = ({ title, tiles, shape
     <section class="numbers-group">
       <h3>
         {title}
-        <span class="num">{tiles.length}</span>
+        {!isUncounted && <span class="num">{tiles.length}</span>}
       </h3>
       <div class="art-tiles" style={{ "--tile": `${shape.width}px` }}>
         {tiles.map(({ key, link, thing }) =>

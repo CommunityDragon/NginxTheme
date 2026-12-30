@@ -10,6 +10,8 @@ export interface ListNoticeProps {
   /** the files could not be loaded, and what the button says that tries it again */
   failed: string;
   again: string;
+  /** the version does not have the list that shows either */
+  isMissing?: boolean;
   /** the version does not have the thing, and the list that it would be in */
   missing: string;
   list: { kind: string; name: string };
@@ -19,8 +21,8 @@ export interface ListNoticeProps {
 
 /** why there is nothing, and what helps */
 export const ListNotice: FunctionComponent<ListNoticeProps> = (props) => {
-  const { state, failed, again, missing, list, children } = props;
-  switch (state.status.value) {
+  const { state, isMissing, failed, again, missing, list, children } = props;
+  switch (isMissing ? "none" : state.status.value) {
     case "failed":
       return (
         <CardsNotice>
