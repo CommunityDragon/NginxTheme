@@ -63,7 +63,7 @@ importing each other. How to write a function and space it:
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                            |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)        |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `light-model` (3D models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                          |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `light-model` (3D models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                               |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                     |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                      |
 | `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                  |
@@ -109,24 +109,24 @@ extension with no code ([guide](src/extensions/README.md#games)).
 
 ### `tooling/`
 
-| Path                     | What it holds                                                                                                                                                           |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tooling/plugin/`        | the Vite plugin: `index.ts` composes `pages`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                                   |
-| `tooling/extensions/`    | the extension tables (`manifests.ts`, checked by `manifest-check.ts`) and the game tables (`games.ts`, `game-css.ts`, `game-boot.ts`, `game-modules.ts`, `literals.ts`) |
-| `tooling/i18n/`          | the passes of `i18n-check.ts`: `compare-locales.ts`, `scan-shell.ts`, `scan-source.ts`, `source-text.ts`                                                                |
-| `tooling/imports.ts`     | the layer rules ([Imports](#3-imports))                                                                                                                                 |
-| `tooling/check-names.ts` | fails on a cryptic name (the rule is in [section 2](#2-where-new-code-goes))                                                                                            |
-| `tooling/dev.ts`         | the dev server                                                                                                                                                          |
-| `tooling/size.ts`        | the size report                                                                                                                                                         |
-| `tooling/i18n-check.ts`  | the translation check                                                                                                                                                   |
-| `tooling/model/`         | the 3D viewer's tests, and the check against Riot's own files ([The 3D viewer](#the-3d-viewer-model))                                                                   |
-| `tooling/models/`        | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
-| `tooling/map/`           | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
-| `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
-| `tooling/local-tiles.ts` | tiles of maps and light models from a folder, for the dev server ([Map tiles](#map-tiles))                                                                                           |
-| `tooling/toaster/`       | measures a map page on the weakest machine: `npm run toaster` ([Map tiles](#map-tiles))                                                                                 |
+| Path                       | What it holds                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tooling/plugin/`          | the Vite plugin: `index.ts` composes `pages`, `boot`, `i18n`, `assets`, `virtual`, `css` and `common`                                                                   |
+| `tooling/extensions/`      | the extension tables (`manifests.ts`, checked by `manifest-check.ts`) and the game tables (`games.ts`, `game-css.ts`, `game-boot.ts`, `game-modules.ts`, `literals.ts`) |
+| `tooling/i18n/`            | the passes of `i18n-check.ts`: `compare-locales.ts`, `scan-shell.ts`, `scan-source.ts`, `source-text.ts`                                                                |
+| `tooling/imports.ts`       | the layer rules ([Imports](#3-imports))                                                                                                                                 |
+| `tooling/check-names.ts`   | fails on a cryptic name (the rule is in [section 2](#2-where-new-code-goes))                                                                                            |
+| `tooling/dev.ts`           | the dev server                                                                                                                                                          |
+| `tooling/size.ts`          | the size report                                                                                                                                                         |
+| `tooling/i18n-check.ts`    | the translation check                                                                                                                                                   |
+| `tooling/model/`           | the 3D viewer's tests, and the check against Riot's own files ([The 3D viewer](#the-3d-viewer-model))                                                                   |
+| `tooling/models/`          | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
+| `tooling/map/`             | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
+| `tooling/store/`           | the tests of what the page accepts from an added extension                                                                                                              |
+| `tooling/local-tiles.ts`   | tiles of maps and light models from a folder, for the dev server ([Map tiles](#map-tiles))                                                                              |
+| `tooling/toaster/`         | measures a map page on the weakest machine: `npm run toaster` ([Map tiles](#map-tiles))                                                                                 |
 | `tooling/toaster/model.ts` | the same for a page with a model ([Light models](#light-models))                                                                                                        |
-| `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
+| `tooling/tiles.sh`         | makes the home tiles' images                                                                                                                                            |
 
 ### The pages
 
@@ -689,25 +689,25 @@ makes a `.glb` of each, with a list of all in `cdragon/models/models.json`; the 
 them in the viewer above. The lists, the filter and the addresses are the ones of the other pages with lists
 (`src/lib/list-state.ts`). Under `src/extensions/models/state/`:
 
-| Files                        | What they do                                                                           |
-| ---------------------------- | -------------------------------------------------------------------------------------- |
-| `games`                      | what a game says about its models (`Game`), and which games there are                  |
-| `tft`, `valorant`, `two-xko` | a game each: its lists, headings, names, links, animations, and the side to start from |
-| `runeterra`                  | the same for its guardians and boards                                                  |
-| `units`, `names`             | TFT: which models are one unit, and what it is called                                  |
-| `address`                    | the lists and the shareable address                                                    |
-| `files`                      | what `models.json` holds, and what the page makes of it                                |
-| `library`, `lists`           | loads a version's models with the files that have their names; the lists of the page   |
-| `models`                     | the state the components read                                                          |
-| `figure`, `motion`, `clips`  | a `.glb` as the player wants it: mesh and joints, an animation, the clips' names       |
-| `light`                      | a model from its light files, as the player wants it ([Light models](#light-models))   |
-| `arena`                      | where an arena is seen from, and which of its parts are off at the start               |
-| `outfit`                     | the colour that is on, with its pictures                                               |
-| `painter`, `surface-shaders` | draws surfaces: metal, relief and glow, or painted colours                             |
+| Files                            | What they do                                                                           |
+| -------------------------------- | -------------------------------------------------------------------------------------- |
+| `games`                          | what a game says about its models (`Game`), and which games there are                  |
+| `tft`, `valorant`, `two-xko`     | a game each: its lists, headings, names, links, animations, and the side to start from |
+| `runeterra`                      | the same for its guardians and boards                                                  |
+| `units`, `names`                 | TFT: which models are one unit, and what it is called                                  |
+| `address`                        | the lists and the shareable address                                                    |
+| `files`                          | what `models.json` holds, and what the page makes of it                                |
+| `library`, `lists`               | loads a version's models with the files that have their names; the lists of the page   |
+| `models`                         | the state the components read                                                          |
+| `figure`, `motion`, `clips`      | a `.glb` as the player wants it: mesh and joints, an animation, the clips' names       |
+| `light`                          | a model from its light files, as the player wants it ([Light models](#light-models))   |
+| `arena`                          | where an arena is seen from, and which of its parts are off at the start               |
+| `outfit`                         | the colour that is on, with its pictures                                               |
+| `painter`, `surface-shaders`     | draws surfaces: metal, relief and glow, or painted colours                             |
 | `light-painter`, `light-shaders` | the same two looks and League's, for a light model                                     |
 | `painters`                       | which of the painters draws a model                                                    |
-| `contours`                   | the line around a painted model: the way each vertex goes when the model grows         |
-| `paints`                     | the swatch of a colour that the game has no picture of, from the model's own pictures  |
+| `contours`                       | the line around a painted model: the way each vertex goes when the model grows         |
+| `paints`                         | the swatch of a colour that the game has no picture of, from the model's own pictures  |
 
 - **Another game** is a file like `valorant` and a line in `games`, its versions in `lib/models-url.ts` and
   the manifest, and texts for its lists and headings. The components ask the game and never which it is.
@@ -921,12 +921,12 @@ some that the page cannot read, is opened from its `.glb` as before.
 **The files** are made ahead, on the server, and lie in `cdragon/light-models/<key>/`. `model.bin` keeps its name; the
 others have a hash in theirs and never change. All numbers are little-endian, everything packed is raw deflate.
 
-| File                | What is in it                                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `model.bin`         | the table (`LightModel` in `lib/light-model/protocol.ts`), the joints at rest, and the shortest list          |
-| `shape.bin`         | the longer lists, each with the vertices that no shorter one has                                              |
-| `clips.bin`         | the animations, each packed by itself                                                                         |
-| `etc.bin, bc.bin`   | the pictures as blocks for phones (to 512 pixels) and computers (to 256), as those of the [maps](#map-tiles) |
+| File              | What is in it                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `model.bin`       | the table (`LightModel` in `lib/light-model/protocol.ts`), the joints at rest, and the shortest list         |
+| `shape.bin`       | the longer lists, each with the vertices that no shorter one has                                             |
+| `clips.bin`       | the animations, each packed by itself                                                                        |
+| `etc.bin, bc.bin` | the pictures as blocks for phones (to 512 pixels) and computers (to 256), as those of the [maps](#map-tiles) |
 
 - **`model.bin`** starts with four numbers of 32 bits: `LITE`, how long the table is, how long it is packed, and how
   long the first list is packed. The table has the length of its JSON, the JSON, and 26 numbers for each joint.
@@ -944,13 +944,13 @@ others have a hash in theirs and never change. All numbers are little-endian, ev
 
 **On the page**, `src/lib/light-model/`:
 
-| Files                | What they do                                                                                       |
-| -------------------- | -------------------------------------------------------------------------------------------------- |
-| `protocol`           | what stands in the files, and the messages to the worker and back                                  |
-| `reader`             | opens a model, and hands on what the worker sends                                                  |
-| `detail`             | which list each part is drawn from: the one that is off by most gets a longer one, until none shows |
-| `triangles`          | the vertices and the lists on the card                                                             |
-| `pictures`           | the pictures on the card, in the stacks and places of the map tiles                                |
+| Files       | What they do                                                                                        |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| `protocol`  | what stands in the files, and the messages to the worker and back                                   |
+| `reader`    | opens a model, and hands on what the worker sends                                                   |
+| `detail`    | which list each part is drawn from: the one that is off by most gets a longer one, until none shows |
+| `triangles` | the vertices and the lists on the card                                                              |
+| `pictures`  | the pictures on the card, in the stacks and places of the map tiles                                 |
 
 The worker `src/workers/light-model/` unpacks (`model-file`) and fetches with the queue of `workers/tiles`.
 
