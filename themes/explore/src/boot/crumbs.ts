@@ -4,7 +4,6 @@ import { addedRoomKey } from "../lib/added-room";
 import { serviceUrl } from "../lib/service-url";
 import { $, escapeHtml, getStored } from "./dom";
 import { base, pathname } from "./edition";
-import { watchRows } from "./listing";
 import {
   bin,
   CHANNEL_PATTERN,
@@ -15,6 +14,7 @@ import {
   versionKey,
   view,
 } from "./route";
+import { watchRows } from "./rows";
 import { t } from "./text";
 
 const SEPARATOR = '<span class="crumbs__separator">/</span>';

@@ -295,9 +295,13 @@ A view is an extension that renders on top of, or instead of, a folder's listing
 `?view=<name>`, `?bin=<file>` or a game's folder paths (`Game.views`). Boot decides it before the
 first paint and sets `html.has-view-<view>`, so the view's CSS can hide `#list` without a flash.
 The extension says `contributes: {view: true}` and is named like the view, or lists the names of
-its views (`store` has two); it starts where the route shows it. It draws in `view.root`, the whole area, or in boxes of `view.center` and
-`view.side` under the path bar; these places are only for the extension whose view the route
-shows.
+its views (`store` has two); it starts where the route shows it. It draws in `view.root`, the whole
+area, or in boxes of `view.center` and `view.side` under the path bar; these places are only for the
+extension whose view the route shows.
+
+A view in `view.center` takes the place of the folder's list for good, so boot drops the list's rows
+(a folder may have thousands) and `CD.rowCount` is 0. A view that reads them (`lib/rows.ts`) says so:
+`contributes: {view: true, readsRows: true}`.
 
 ## Strings
 

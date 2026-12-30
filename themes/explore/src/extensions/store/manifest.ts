@@ -12,6 +12,7 @@ export default {
   start: [{ when: { view: ["extensions", "ext"] } }, { when: { saved: "cd.added" }, at: "idle" }],
   contributes: {
     view: ["extensions", "ext"],
+    readsRows: true,
     places: {
       "view.center": true,
       "view.side": true,

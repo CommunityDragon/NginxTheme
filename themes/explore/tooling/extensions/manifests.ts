@@ -105,6 +105,7 @@ export function bootDefine(manifests: Manifests) {
   const required: string[] = [];
   const classOwners: Record<string, string> = {};
   const viewOwners: Record<string, string> = {};
+  const wholePageViews: string[] = [];
   for (const [id, manifest] of manifests) {
     if (manifest.default === false) {
       offByDefault.push(id);
@@ -115,12 +116,23 @@ export function bootDefine(manifests: Manifests) {
     for (const className of manifest.contributes?.reserve || []) {
       classOwners[className] = id;
     }
-    for (const view of viewsOf(id, manifest.contributes?.view)) {
+    const views = viewsOf(id, manifest.contributes?.view);
+    for (const view of views) {
       viewOwners[view] = id;
+    }
+    if (manifest.contributes?.places?.["view.center"] && !manifest.contributes.readsRows) {
+      wholePageViews.push(...views);
     }
   }
   const folderActions = folderActionsOf(manifests);
-  return toSource({ offByDefault, required, classOwners, viewOwners, folderActions });
+  return toSource({
+    offByDefault,
+    required,
+    classOwners,
+    viewOwners,
+    wholePageViews,
+    folderActions,
+  });
 }
 
 /** virtual:cd-extensions: every built-in extension but the games, compiled, with its English
