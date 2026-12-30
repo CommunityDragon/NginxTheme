@@ -15,6 +15,7 @@ export const INPUTS = {
   spot: 8,
   swatch: 9,
   tint: 10,
+  outward: 11,
 };
 
 /** a shader program and its uniforms by name */

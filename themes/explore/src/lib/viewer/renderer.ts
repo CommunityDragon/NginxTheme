@@ -1,7 +1,7 @@
 // Draws a model with WebGL 2: the figure itself (lib/character/body.ts), the soft spot under its feet, and
 // the effects round it, when there are any, in the places the game draws them.
 
-import { createBodyPainter } from "../character/body.ts";
+import type { Stance } from "../character/body.ts";
 import type { Situation } from "../character/drivers.ts";
 import type { Figure } from "../character/figure.ts";
 import { createPose, setPose } from "../character/rig.ts";
@@ -67,10 +67,19 @@ export interface Picture extends Pick<Frame, "parts" | "matrices" | "view"> {
   model: MeshBuffers | undefined;
 }
 
-export interface Renderer {
+/** draws the model itself: League's champions are drawn by lib/character/body.ts */
+export interface Painter<Model> {
+  /** puts a model on the card */
+  add(model: Model): MeshBuffers;
+  draw(body: MeshBuffers, stance: Stance): void;
+  /** takes everything off the card */
+  clear(): void;
+}
+
+export interface Renderer<Model> {
   gl: WebGL2RenderingContext;
   /** the model to draw from now on */
-  setModel(model: Figure): void;
+  setModel(model: Model): void;
   draw(frame: Frame): void;
   /** the canvas's width by its height, after fitting its pixels to its size on the page */
   resize(): number;
@@ -78,7 +87,10 @@ export interface Renderer {
 }
 
 /** draws on the canvas; undefined when the browser has no WebGL 2 */
-export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined {
+export function createRenderer<Model extends Figure>(
+  canvas: HTMLCanvasElement,
+  createPainter: (gl: WebGL2RenderingContext) => Painter<Model>,
+): Renderer<Model> | undefined {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, stencil: true });
   if (!gl) {
     return undefined;
@@ -86,7 +98,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer | undefined 
   const groundShader = createShader(gl, GROUND_VERTEX, GROUND_FRAGMENT);
   const square = groundSquare(gl);
   const pose = createPose(gl);
-  const body = createBodyPainter(gl);
+  const body = createPainter(gl);
   let model: MeshBuffers | undefined;
 
   const drawSquare = ({ view }: Frame, place: number[], tint: number[]) => {

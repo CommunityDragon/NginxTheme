@@ -3,6 +3,7 @@
 // buttons. It draws only when something changed: every frame while an animation plays, else once after a
 // change.
 import { batch, computed, signal } from "@preact/signals";
+import { createBodyPainter } from "../character/body.ts";
 import type { Clip } from "../character/clips.ts";
 import { AT_REST } from "../character/drivers.ts";
 import type { Figure } from "../character/figure.ts";
@@ -16,7 +17,7 @@ import { type Downloads, startDownloads } from "../scene/downloads.ts";
 import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
 import { type Angles, type Camera, createCamera } from "./camera.ts";
-import { createRenderer, type EffectLayers, type Renderer } from "./renderer.ts";
+import { createRenderer, type EffectLayers, type Painter, type Renderer } from "./renderer.ts";
 
 /** the moments of an animation the camera makes room for, from 0 to 1 */
 const MOMENTS = [0, 0.25, 0.5, 0.75];
@@ -30,6 +31,10 @@ export interface StagedFigure extends Figure {
   /** how a place is looked at, such as an arena, which has a ground of its own: what is in sight at first,
    *  as the camera faces it. A figure is looked at as a whole */
   outlook?: Angles & { bounds: Bounds };
+  /** the side that it is looked at from at first, when that is not nearly its front */
+  start?: Angles;
+  /** a thing that does not stand on the ground, such as a gun */
+  isHanging?: boolean;
 }
 
 /** the model at one moment, for what plays along with it */
@@ -72,13 +77,15 @@ export interface ModelPlayerOptions<Model extends StagedFigure> {
   /** its file could not be loaded */
   onFailed(clip: Clip): void;
   company?: Company<Model>;
+  /** what draws the model, for a game that does not look like League */
+  createPainter?: (gl: WebGL2RenderingContext) => Painter<Model>;
 }
 
 /** what the components need of it */
 export type ModelPlayer = Omit<ReturnType<typeof createModelPlayer>, "open">;
 
 export function createModelPlayer<Model extends StagedFigure>(options: ModelPlayerOptions<Model>) {
-  const { ended, company } = options;
+  const { ended, company, createPainter = createBodyPainter } = options;
   const status = signal<Status>("loading");
   /** how far the files of the model on its way are, 0 to 1 */
   const progress = signal(0);
@@ -221,7 +228,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
 
   // ---- drawing ----
 
-  let renderer: Renderer | undefined;
+  let renderer: Renderer<Model> | undefined;
   let camera: Camera | undefined;
   let nextFrame = 0;
   let lastTick = 0;
@@ -236,7 +243,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   function attach(canvas: HTMLCanvasElement, gone: AbortSignal) {
     camera = createCamera(canvas, redraw, gone);
     const start = () => {
-      renderer = createRenderer(canvas);
+      renderer = createRenderer(canvas, createPainter);
       canDraw.value = renderer !== undefined;
       if (renderer) {
         company?.attach(renderer.gl);
@@ -312,16 +319,16 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       return;
     }
     const { parts, now } = momentAt(time.value);
-    const isPlace = model.value?.outlook !== undefined;
+    const { outlook, isHanging } = model.value ?? {};
     renderer.draw({
       parts,
       isModelShown: isModelShown.value,
-      isGrounded: motion.value !== undefined,
+      isGrounded: motion.value !== undefined && !isHanging,
       matrices: matricesAt(time.value),
       view: camera.look(renderer.resize()),
       effects: company?.layers(),
       now,
-      ground: isPlace ? undefined : { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
+      ground: outlook || isHanging ? undefined : { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
     });
   }
 
@@ -344,12 +351,14 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       camera?.frame(shown.outlook.bounds, shown.outlook);
     } else if (shown) {
       const poses = MOMENTS.map((moment) => matricesAt(moment * duration.value));
-      const floor = motion.value ? FLOOR_HEIGHT : undefined;
-      const bounds = boundsOf(shown, momentAt(time.value).parts, poses, floor);
+      const floor = motion.value && !shown.isHanging ? FLOOR_HEIGHT : undefined;
+      // the blade of a knife is what it is looked at for
+      const outliers = shown.isHanging ? 0 : undefined;
+      const bounds = boundsOf(shown, momentAt(time.value).parts, poses, floor, outliers);
       const { low, high } = bounds;
       const wide = Math.max(high[0] - low[0], high[2] - low[2]);
       ground = [(low[0] + high[0]) / 2, (low[2] + high[2]) / 2, wide * 0.7];
-      camera?.frame(bounds);
+      camera?.frame(bounds, shown.start);
     }
   }
 

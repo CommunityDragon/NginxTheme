@@ -15,17 +15,18 @@ export const FLOOR_HEIGHT = -4;
 const EMPTY: Bounds = { low: [-100, 0, -100], high: [100, 200, 100] };
 /** this many vertices say well enough where a model is */
 const ENOUGH_VERTICES = 2000;
-/** the share of the vertices left out on each side: the tip of a tail or a blade should not decide
+/** the share of a figure's vertices left out on each side: the tip of a tail or a blade should not decide
  *  where the middle is */
 const OUTLIERS = 0.02;
 
 /** the box around the parts in all of the poses, each a matrix a joint (motion.ts skinMatrices); what is
- *  below the floor does not count */
+ *  below the floor does not count. `outliers` is the share of the vertices that may stick out on each side */
 export function boundsOf(
   { mesh, skeleton }: { mesh: Mesh; skeleton: Skeleton | undefined },
   parts: MeshPart[],
   poses: Float32Array[],
   floor = Number.NEGATIVE_INFINITY,
+  outliers = OUTLIERS,
 ): Bounds {
   const vertices = parts.flatMap(({ firstIndex, indexCount }) => [
     ...new Set(mesh.indices.subarray(firstIndex, firstIndex + indexCount)),
@@ -54,7 +55,7 @@ export function boundsOf(
   const last = places.length - 1;
   const sorted = [0, 1, 2].map((k) => Float32Array.from(places, (place) => place[k]).sort());
   return {
-    low: sorted.map((values) => values[Math.round(last * OUTLIERS)]),
-    high: sorted.map((values) => values[Math.round(last * (1 - OUTLIERS))]),
+    low: sorted.map((values) => values[Math.round(last * outliers)]),
+    high: sorted.map((values) => values[Math.round(last * (1 - outliers))]),
   };
 }

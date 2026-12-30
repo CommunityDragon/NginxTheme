@@ -10,6 +10,8 @@ export interface PlayRow {
   /** the game's own name for it */
   name: string;
   label: string;
+  /** what stands at the end of the row: the button of a fighter's move */
+  hint?: string;
   isCurrent: boolean;
   isWaiting: boolean;
   onPick: () => void;
@@ -63,6 +65,7 @@ export const clipRows = ({ model, clip, waiting, play }: ModelPlayer): PlayRow[]
   (model.value?.clips.clips ?? []).map((item) => ({
     name: item.name,
     label: item.label,
+    hint: item.hint,
     isCurrent: clip.value === item,
     isWaiting: waiting.value === item,
     onPick: () => play(item),
@@ -79,7 +82,7 @@ function matches({ name, label }: PlayRow, filter: string) {
 
 /** one animation or effect */
 function Row({ row }: { row: PlayRow }) {
-  const { name, label, isCurrent, isWaiting, onPick } = row;
+  const { name, label, hint, isCurrent, isWaiting, onPick } = row;
   return (
     <button
       type="button"
@@ -88,7 +91,8 @@ function Row({ row }: { row: PlayRow }) {
       title={name}
       onClick={onPick}
     >
-      {label}
+      {hint ? <span>{label}</span> : label}
+      {hint && <kbd>{hint}</kbd>}
     </button>
   );
 }

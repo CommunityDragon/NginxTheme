@@ -135,7 +135,7 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
 
 /** how far away a box fits, in height and in width, as the view opens; `half` is half its size */
 function fitDistance([x, y, z]: number[], turn: number, aspect: number) {
-  const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+  const [sin, cos] = [Math.abs(Math.sin(turn)), Math.abs(Math.cos(turn))];
   const wide = x * cos + z * sin;
   const deep = x * sin + z * cos;
   // what is nearer than the middle looks larger: the distance counts from the front of the box

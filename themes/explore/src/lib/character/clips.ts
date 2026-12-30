@@ -53,6 +53,8 @@ export interface Clip {
   name: string;
   /** the name as words ("Attack 1 to idle") */
   label: string;
+  /** what stands beside it: the button of a fighter's move */
+  hint?: string;
   /** its .anm, under game/ */
   file: string;
   /** the frames of the file it plays */
