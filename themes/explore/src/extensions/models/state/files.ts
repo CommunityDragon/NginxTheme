@@ -57,8 +57,6 @@ export interface Colour {
   lang?: string;
   /** the address of a small picture that shows it; without one the model's own colours do */
   swatch?: string;
-  /** the picture is of the thing in that colour, and not a swatch */
-  isWhole?: boolean;
 }
 
 /** one of the models of a unit: with one star, or in another form */
@@ -100,6 +98,8 @@ export interface Unit {
   forms: Form[];
   /** its key on the game's other pages, by which those ask for its model: "elise" */
   page: string | undefined;
+  /** the names of the fighter's moves by their ids, which are those of the animations (2XKO) */
+  moves?: Map<string, string>;
 }
 
 /** everything there is, by file */

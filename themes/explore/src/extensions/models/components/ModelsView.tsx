@@ -2,11 +2,11 @@
 import type { FunctionComponent } from "preact";
 import { CardsNotice } from "../../../components/CardsNotice";
 import { KindBar } from "../../../components/KindBar";
-import { ListFilters } from "../../../components/ListFilters";
 import { ListNotice } from "../../../components/ListNotice";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
 import type { ModelsState } from "../state/models";
+import { FilterBar } from "./FilterBar";
 import { ModelPage } from "./ModelPage";
 import { Overview } from "./Overview";
 
@@ -69,7 +69,7 @@ function Page({ t, state }: ModelsViewProps) {
     <ModelPage t={t} state={state} />
   ) : (
     <>
-      <ListFilters state={state} find={t("find")} clear={t("clear")} />
+      <FilterBar t={t} state={state} />
       <Overview t={t} state={state} />
     </>
   );

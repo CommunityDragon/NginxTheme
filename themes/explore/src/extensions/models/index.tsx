@@ -13,6 +13,7 @@ import "../../styles/number-views.css";
 import "../../styles/filter-select.css";
 import "../../styles/list-views.css";
 import "../../styles/model-views.css";
+import "./models.css";
 import { ModelsSide } from "./components/ModelsSide";
 import { ModelsView } from "./components/ModelsView";
 import type manifest from "./manifest";

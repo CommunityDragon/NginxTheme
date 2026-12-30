@@ -63,14 +63,11 @@ async function imagesOf(file: GlbFile, wanted: Set<number>) {
 /** everything of the model but its textures: `pictures` has the number of each part's */
 export function readFigure(bytes: ArrayBuffer) {
   const file = readGlb(bytes);
-  const { nodes, meshes, skins = [], materials = [], textures = [] } = file.json;
+  const { nodes, meshes, skins = [] } = file.json;
   const [skin] = skins;
   const parents = parentsOf(nodes);
   const mesh = createMesh();
-  const pictures = new Map<MeshPart, number>();
-  const solid = new Set<MeshPart>();
-  const cuts = new Map<MeshPart, number>();
-  const oneSided = new Set<MeshPart>();
+  const paints = new Map<MeshPart, Paint>();
   const all = new Map<MeshPart, GltfPrimitive>();
   /** the nodes with a mesh that has no joints of its own: a magazine hangs on one of the gun's */
   const hangers = skin ? nodes.flatMap((node, i) => (isHanger(node) ? [i] : [])) : [];
@@ -85,20 +82,7 @@ export function readFigure(bytes: ArrayBuffer) {
       part.copies = copies;
       all.set(part, primitive);
 
-      const material = materials[primitive.material ?? -1] ?? {};
-      const { alphaMode = "OPAQUE", alphaCutoff = 0.5, doubleSided } = material;
-      const texture = material.pbrMetallicRoughness?.baseColorTexture?.index;
-      if (texture !== undefined) {
-        pictures.set(part, textures[texture].source);
-      }
-      if (alphaMode === "OPAQUE") {
-        solid.add(part);
-      } else if (alphaMode === "MASK") {
-        cuts.set(part, alphaCutoff);
-      }
-      if (!doubleSided) {
-        oneSided.add(part);
-      }
+      paints.set(part, paintOf(file, primitive));
     }
   }
 
@@ -110,15 +94,47 @@ export function readFigure(bytes: ArrayBuffer) {
     looks: [],
     mesh: mesh.whole(),
     skeleton,
-    pictures,
     /** what each part is in the file */
     primitives: all,
-    solid,
-    cuts,
-    oneSided,
+    ...sorted(paints),
     dresses: new Map(),
     states: [],
     outlook: skeleton ? undefined : FROM_THE_PLAYER,
+  };
+}
+
+type Paint = ReturnType<typeof paintOf>;
+
+/** what League's painter needs to know about a part */
+function paintOf(
+  { json: { materials = [], textures = [] } }: GlbFile,
+  { material }: GltfPrimitive,
+) {
+  const { pbrMetallicRoughness, alphaMode, alphaCutoff, doubleSided } =
+    materials[material ?? -1] ?? {};
+  const texture = pbrMetallicRoughness?.baseColorTexture?.index;
+  return {
+    picture: texture === undefined ? undefined : textures[texture].source,
+    cut: alphaMode === "MASK" ? (alphaCutoff ?? 0.5) : undefined,
+    isSolid: (alphaMode ?? "OPAQUE") === "OPAQUE",
+    isOneSided: !doubleSided,
+  };
+}
+
+/** the same as that painter takes it: the parts of each kind */
+function sorted(paints: Map<MeshPart, Paint>) {
+  const parts = [...paints];
+  const partsWith = (key: "isSolid" | "isOneSided") =>
+    new Set(parts.filter(([, paint]) => paint[key]).map(([part]) => part));
+  const valuesOf = (key: "picture" | "cut") =>
+    new Map(
+      parts.flatMap(([part, { [key]: value }]) => (value === undefined ? [] : [[part, value]])),
+    );
+  return {
+    pictures: valuesOf("picture"),
+    cuts: valuesOf("cut"),
+    solid: partsWith("isSolid"),
+    oneSided: partsWith("isOneSided"),
   };
 }
 

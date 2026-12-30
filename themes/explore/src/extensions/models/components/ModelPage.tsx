@@ -9,8 +9,11 @@ import { PlayerBar } from "../../../components/PlayerBar";
 import { clipRows, PlayRows } from "../../../components/PlayRows";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
+import { partNames } from "../state/clips";
+import type { Form } from "../state/files";
 import { folderOf } from "../state/library";
 import type { ModelsState } from "../state/models";
+import { ColourRow } from "./ColourRow";
 
 /** ModelPage's props */
 export interface ModelPageProps {
@@ -20,7 +23,8 @@ export interface ModelPageProps {
 
 /** the whole page */
 export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
-  const { player } = state;
+  const { game, player } = state;
+  const { hasNoPlayer } = state.listShown.value;
   const unit = state.shown.value?.thing;
   return (
     <>
@@ -34,12 +38,17 @@ export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
             forms={formsOf(t, state)}
             onRetry={state.retry}
           />
-          <PlayerBar t={t} player={player} />
+          <ColourRow t={t} state={state} />
+          {!hasNoPlayer && <PlayerBar t={t} player={player} />}
         </div>
         {/* what it has shows once it is known: an arena has no animations */}
         <div class={unit ? "model-view__side" : "model-view__side is-waiting"}>
           <Animations t={t} state={state} />
-          <PartList title={t("parts")} player={player} />
+          <PartList
+            title={t("parts")}
+            player={player}
+            namesOf={game.hasSurfaces ? partNames : undefined}
+          />
         </div>
       </div>
     </>
@@ -102,11 +111,14 @@ function About({ t, state: { game, version, shown, form } }: ModelPageProps) {
   ));
 }
 
-/** the stars of a little legend, or what a champion turns into */
+const nameOf = (t: Translate, { name, level }: Form) =>
+  level ? t("level", { n: level }) : name || t("defaultForm");
+
+/** the stars of a little legend, what a champion turns into, the levels of a gun, what a fighter throws */
 function formsOf(t: Translate, { shown, form, pickForm }: ModelsState): StageForms {
   const { forms = [] } = shown.value?.thing ?? {};
   return {
-    options: forms.map(({ model, name }) => ({ id: model.key, name: name || t("defaultForm") })),
+    options: forms.map((one) => ({ id: one.model.key, name: nameOf(t, one), lang: one.lang })),
     picked: form.value?.model.key,
     onPick: pickForm,
   };

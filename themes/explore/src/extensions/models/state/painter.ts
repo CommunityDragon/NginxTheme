@@ -33,6 +33,7 @@ const BLANKS: Record<PictureUse, number[]> = {
   shade: [255, 255, 255, 255],
   glow: [255, 255, 255, 255],
 };
+
 const USES = Object.keys(BLANKS) as PictureUse[];
 
 /** these are colours, and the others are numbers */

@@ -1,5 +1,6 @@
 // The animations of a model as the player lists them (lib/character/clips), made of what the list of models says
-// about them. For the units of Teamfight Tactics those that every unit has come first, and their names are words. The makers' own have the unit in front: "AS_PetChibiAhriBaseIdleIn" is "Idle in".
+// about them. For the units of Teamfight Tactics those that every unit has come first, and their names are words.
+// The makers' own have the unit in front: "AS_PetChibiAhriBaseIdleIn" is "Idle in".
 import { type Clip, type ClipList, wordsOf } from "../../../lib/character/clips.ts";
 import type { ListedModel } from "./files.ts";
 import { partsOf } from "./names.ts";
@@ -82,6 +83,16 @@ export function labelsOf(names: string[], prefixes: string[]) {
     return count > 1 ? `${label} (${count})` : label;
   });
 }
+
+/** what the makers write after the name of a paint: "Carbine_Oni_MI", "Ahri_Base_Tail_M_2" */
+const PAINT_ENDING = /_(?:m|mi|mat|inst)(?:_?\d+)?$/i;
+
+/** what the parts of a model are called, which have the names of their paints */
+export const partNames = (names: string[]) =>
+  labelsOf(
+    names.map((name) => name.replace(PAINT_ENDING, "")),
+    [],
+  );
 
 const capitalized = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
 

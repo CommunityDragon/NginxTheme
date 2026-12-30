@@ -1,0 +1,149 @@
+/* The 3D models of a game (?view=models): what the viewer of League's champions does not have. The stage, the
+   player and the lists beside it are in styles/model-views.css, the tiles in styles/list-views.css */
+
+/* ---- the colours of a model, under the stage ---- */
+.model-colours {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding-top: 8px;
+}
+.model-colours__row {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.model-colour {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 13px;
+}
+.model-colour:hover {
+  background: var(--hover-strong);
+}
+.model-colour:active {
+  background: var(--hover);
+}
+.model-colour[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+.model-colour:focus-visible {
+  outline-offset: -2px;
+}
+.model-colour img,
+.model-colour__paints {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--hover-strong);
+}
+.model-colour img {
+  object-fit: cover;
+}
+.model-colour__paints {
+  display: flex;
+  overflow: hidden;
+}
+.model-colour__paints span {
+  flex: 1;
+}
+.model-colours__name {
+  flex: 1 0 auto;
+  max-width: 45%;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the lists beside the stage are as high as what is there: the colours, the player, or both */
+.model-view__main:has(.model-colours) + .model-view__side {
+  height: calc(var(--stage) + 52px);
+}
+.model-view__main:has(.model-colours):has(.model-player) + .model-view__side {
+  height: calc(var(--stage) + 98px);
+}
+.model-view__main:not(:has(.model-colours, .model-player)) + .model-view__side {
+  height: var(--stage);
+}
+
+/* ---- the animations: the button of a fighter's move ---- */
+.model-lists__row:has(kbd) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.model-lists__row kbd {
+  flex: none;
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--hover-strong);
+  color: var(--muted);
+  font: 600 11.5px / 15px inherit;
+  font-family: inherit;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---- weapons, which lie in their pictures ---- */
+.art-tile.is-wide .art-tile__picture {
+  aspect-ratio: 2 / 1;
+}
+.art-tile__picture.is-weapon > img {
+  padding: 8% 7%;
+}
+.models-side .side-picture.is-weapon {
+  width: 52px;
+}
+.models-side .side-picture.is-weapon img {
+  width: 100%;
+  padding: 3px;
+}
+.models-side .side-picture.is-whole img,
+.list-view .view-header__portrait img.is-whole {
+  object-fit: contain;
+}
+.view-header__portrait img.is-weapon {
+  padding: 4px;
+}
+/* on a dark page the grey weapons are seen best on nearly black, as they are on the tiles */
+.dark .models-side .side-picture.is-weapon {
+  background: #141414;
+}
+
+/* a phone: one column */
+@media (max-width: 860px) {
+  .model-view__main:not(:has(.model-player)) + .model-view__side .model-parts__list {
+    height: auto;
+    max-height: 264px;
+  }
+  .model-view__main:is(:has(.model-colours), :not(:has(.model-player))) + .model-view__side,
+  .model-view__main:has(.model-colours):has(.model-player) + .model-view__side {
+    height: auto;
+  }
+}
+@media (max-width: 640px) {
+  .model-colours {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    height: 76px;
+  }
+  .model-colours__name {
+    flex: none;
+    max-width: none;
+    padding: 0 4px;
+  }
+}

@@ -24,7 +24,7 @@ const FLAT: TileLook = { width: 158, ratio: 2 / 3, look: "art-tile" };
 
 const HEADINGS = ["champions", "monsters", "legends", "chibis", "unbound", "arenas"];
 
-export const TFT: Game = {
+export const tftGame: Game = {
   lists: [
     { id: "champions", tile: SQUARE, count: 95, hasTwins: true },
     { id: "monsters", tile: FLAT, count: 9 },

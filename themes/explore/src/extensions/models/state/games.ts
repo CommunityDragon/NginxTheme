@@ -4,8 +4,11 @@
 import type { ReadonlySignal } from "@preact/signals";
 import type { ClipList } from "../../../lib/character/clips.ts";
 import type { Translate } from "../../../lib/dict.ts";
+import type { Angles } from "../../../lib/viewer/camera.ts";
 import type { Form, ListedModel, Unit } from "./files.ts";
-import { TFT } from "./tft.ts";
+import { tftGame } from "./tft.ts";
+import { twoXkoGame } from "./two-xko.ts";
+import { valorantGame } from "./valorant.ts";
 
 /** how the tiles of a list look (components/ArtTile) */
 export interface TileLook {
@@ -32,8 +35,14 @@ export interface ModelList {
   hasTwins?: boolean;
   /** none of its models moves: their parts take the room of the animations */
   isStill?: boolean;
+  /** and nothing is under the stage that would play something */
+  hasNoPlayer?: boolean;
+  /** its models come in colours, for whose row there is room from the start */
+  hasColours?: boolean;
   /** the key of the text of a filter by its headings, for a list with many: all guns, all fighters */
   filter?: string;
+  /** that filter shows the pictures of the headings, and not a list of their names */
+  hasFaces?: boolean;
 }
 
 /** units under one title */
@@ -76,9 +85,17 @@ export interface Game {
   linksOf: (version: string, unit: Unit, form: Form) => UnitLink[];
   /** the animations of a model as the player lists them */
   clipsOf: (model: ListedModel, unit: Unit, t: Translate) => ClipList;
+  /** its models have surfaces and come in colours (painter.ts); others are drawn as League's champions are */
+  hasSurfaces?: boolean;
+  /** the side that a model is looked at from at first, and whether it hangs in the air */
+  poseOf?: (model: ListedModel) => { start: Angles; isHanging?: boolean };
 }
 
-const GAMES: Record<string, Game> = { tft: TFT };
+const GAMES: Record<string, Game> = {
+  tft: tftGame,
+  val: valorantGame,
+  "2xko": twoXkoGame,
+};
 
 /** the game of a version: "tft/latest" */
-export const gameOf = (version: string): Game => GAMES[version.split("/")[0]] ?? TFT;
+export const gameOf = (version: string): Game => GAMES[version.split("/")[0]] ?? tftGame;

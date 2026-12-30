@@ -8,7 +8,7 @@ import { surfacesOf } from "./surface.ts";
 /** so many spots of a part say well enough what it looks like */
 const SPOTS = 240;
 /** the parts that are looked at, the largest first: eyes and buckles are too small for a swatch */
-const PARTS = 4;
+const PARTS = 6;
 /** the pictures are looked at this small */
 const SIDE = 64;
 const MOST_PAINTS = 3;
@@ -116,15 +116,15 @@ function createReader(file: GlbFile) {
 const distance = (one: Paint, other: Paint) =>
   Math.hypot(...one.map((value, k) => value - other[k]));
 
-/** how much a spot changes from colour to colour; a little for those that never do */
+/** how much a spot changes from colour to colour; next to nothing for those that never do */
 function changeOf(paints: Paint[]) {
   const middle = [0, 1, 2].map(
     (k) => paints.reduce((sum, paint) => sum + paint[k], 0) / paints.length,
   ) as Paint;
-  return 2 + paints.reduce((sum, paint) => sum + distance(paint, middle), 0) / paints.length;
+  return 0.5 + paints.reduce((sum, paint) => sum + distance(paint, middle), 0) / paints.length;
 }
 
-/** the paints that cover most, the one that covers the most first */
+/** the paints that a swatch should have, the most telling first */
 export function mostOf(paints: Paint[], weights: number[]): Paint[] {
   const heaps: { sum: Paint; weight: number }[] = [];
   const middleOf = ({ sum, weight }: { sum: Paint; weight: number }) =>
@@ -141,8 +141,15 @@ export function mostOf(paints: Paint[], weights: number[]): Paint[] {
     }
   }
 
-  const [first, ...others] = heaps.sort((a, b) => b.weight - a.weight);
-  // a paint that is hardly there is no part of the swatch
-  const kept = first ? [first, ...others.filter(({ weight }) => weight > first.weight / 8)] : [];
-  return kept.slice(0, MOST_PAINTS).map(middleOf);
+  // red says more than another grey, and a small part of a costume can be what it is known by
+  const placeOf = (heap: { sum: Paint; weight: number }) => {
+    const paint = middleOf(heap);
+    return Math.sqrt(heap.weight) * (60 + Math.max(...paint) - Math.min(...paint));
+  };
+  const all = heaps.reduce((sum, { weight }) => sum + weight, 0);
+  return heaps
+    .filter(({ weight }) => weight > all / 60)
+    .sort((a, b) => placeOf(b) - placeOf(a))
+    .slice(0, MOST_PAINTS)
+    .map(middleOf);
 }

@@ -41,12 +41,12 @@ export type FilterList = Pick<ModelList, "id" | "filter">;
 export function createModelAddress(lists: readonly FilterList[]) {
   const ids = lists.map(({ id }) => id);
   const kinds: Kind[] = [...ids, "models"];
-  const OF: readonly FilterName[] = ["of"];
+  const BY_HEADING: readonly FilterName[] = ["of"];
   const filters: Record<Kind, readonly FilterName[]> = Object.fromEntries(
-    lists.map(({ id, filter }) => [id, filter ? OF : []]),
+    lists.map(({ id, filter }) => [id, filter ? BY_HEADING : []]),
   );
   // a model keeps those of the list it was found in, for the way back
-  filters.models = lists.some(({ filter }) => filter) ? OF : [];
+  filters.models = lists.some(({ filter }) => filter) ? BY_HEADING : [];
 
   const address = createListAddress<Kind, FilterName>({
     view: "models",
