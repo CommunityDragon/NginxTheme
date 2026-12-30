@@ -14,6 +14,7 @@ export interface RoundTableProps {
 
 /** the signs for the patches of League, whose client had none of these pictures */
 const SIGNS_FOLDER = "/tft/latest/tft/plugins/gamefeatures/set_shared/content/rounds/icons";
+
 const SIGNS: Record<string, string> = {
   players: "combat/combatcurrent",
   monsters: "minions/minionscurrent",
