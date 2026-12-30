@@ -79,6 +79,10 @@
   .sounds-filters .filter-select {
     flex: none;
   }
+  /* below the text field in every game, also where they share its row on a wide screen */
+  .sounds-toolbar .sounds-filters {
+    order: 1;
+  }
 }
 @media (pointer: coarse) {
   .sounds-header .view-header__tools .chip,
