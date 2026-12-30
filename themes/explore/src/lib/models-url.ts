@@ -17,3 +17,20 @@ export function hasModels(version: string) {
 /** the page of one of them: of a model by its key, or of a thing by the one it has on the game's other pages */
 export const modelPageUrl = (version: string, key: string) =>
   `/${version}/?view=models&model=${encodeURIComponent(key)}`;
+
+/** the answers so far, by the address of the file */
+const asked = new Map<string, Promise<boolean>>();
+
+/** whether a thing of VALORANT or 2XKO has a model. The key of that is the thing's own, and so is the name of
+ *  its file; the list of all of them is too large to load for one link */
+export function hasModel(version: string, key: string) {
+  const url = `/${version}/cdragon/models/${encodeURIComponent(key)}.glb`;
+  const answer =
+    asked.get(url) ??
+    fetch(url, { method: "HEAD" }).then(
+      ({ ok }) => ok,
+      () => false,
+    );
+  asked.set(url, answer);
+  return answer;
+}

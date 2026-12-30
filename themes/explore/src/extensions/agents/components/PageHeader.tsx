@@ -2,6 +2,7 @@
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { t as siteText } from "../../../api";
 import { ListHeader } from "../../../components/ListHeader";
+import { ModelLink } from "../../../components/ModelLink";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
@@ -27,6 +28,9 @@ const LONG: ThingKind[] = ["skins", "themes", "cards", "sprays", "buddies", "tit
 /** those whose picture says nothing as small as it is here: the page has it right below */
 const PLAIN: ThingKind[] = ["skins", "weapons", "themes", "titles", "borders", "maps", "modes"];
 
+/** those that the 3D view has models of */
+const IN_3D: ThingKind[] = ["skins", "buddies", "agents"];
+
 /** as high before the lists are there */
 export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, children }) => {
   const { kind, key } = state.picks.value;
@@ -48,12 +52,20 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, child
       isLong={LONG.includes(kind)}
       file={{ href: fileOf(state.version, kind, state.locale.value), title: t("file") }}
       tools={
-        kind === "agents" &&
-        hasSoundLists(state.version) && (
-          <a class="chip" href={soundListUrl(state.version, key)}>
-            {siteText("tools.sounds")}
-          </a>
-        )
+        <>
+          {IN_3D.includes(kind) && (
+            <ModelLink
+              version={state.version}
+              id={state.shown.value?.thing.id}
+              text={siteText("details.model")}
+            />
+          )}
+          {kind === "agents" && hasSoundLists(state.version) && (
+            <a class="chip" href={soundListUrl(state.version, key)}>
+              {siteText("tools.sounds")}
+            </a>
+          )}
+        </>
       }
     >
       {children}

@@ -41,6 +41,8 @@ export interface Fighter extends Named {
   /** who they are */
   story: string;
   portraits: Record<PortraitName, string | null>;
+  /** the skin that they come in */
+  skin: string | null;
   moves: Move[];
   videos: MoveVideo[];
   /** what they can pick up in the survival mode; older versions do not have it */

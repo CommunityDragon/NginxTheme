@@ -3,6 +3,7 @@
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { t as siteText } from "../../../api";
 import { ListHeader } from "../../../components/ListHeader";
+import { ModelLink } from "../../../components/ModelLink";
 import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
@@ -29,6 +30,14 @@ const MOST_NAMES = 400;
 const faceOf = (state: FightersState, listed: Listed) =>
   iconPathOf(listed) ?? fighterOf(state, ownerOf(listed.thing))?.portraits.small ?? null;
 
+/** what a fighter or a skin looks like: a fighter comes in one of the skins */
+function costumeOf(shown: Listed | undefined) {
+  if (shown?.kind === "fighters") {
+    return shown.thing.skin ?? undefined;
+  }
+  return shown?.thing.id;
+}
+
 /** as high before the lists are there */
 export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, subtitle }) => {
   const { kind, key } = state.picks.value;
@@ -50,12 +59,20 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, subti
       isLong={state.lists[kind].value.length > MOST_NAMES}
       file={{ href: fileOf(state.version, kind, state.locale.value), title: t("file") }}
       tools={
-        kind === "fighters" &&
-        hasSoundLists(state.version) && (
-          <a class="chip" href={soundListUrl(state.version, key)}>
-            {siteText("tools.sounds")}
-          </a>
-        )
+        <>
+          {(kind === "fighters" || kind === "skins") && (
+            <ModelLink
+              version={state.version}
+              id={costumeOf(shown)}
+              text={siteText("details.model")}
+            />
+          )}
+          {kind === "fighters" && hasSoundLists(state.version) && (
+            <a class="chip" href={soundListUrl(state.version, key)}>
+              {siteText("tools.sounds")}
+            </a>
+          )}
+        </>
       }
     >
       {subtitle ?? (shown && <Facts t={t} state={state} shown={shown} />)}

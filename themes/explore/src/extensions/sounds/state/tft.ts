@@ -3,8 +3,8 @@
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data.ts";
 import { getLocalized, langAttributeOf } from "../../../lib/localized.ts";
-import { smallPicture } from "../../../lib/small-picture.ts";
 import { hasModels, modelPageUrl } from "../../../lib/models-url.ts";
+import { smallPicture } from "../../../lib/small-picture.ts";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
 import type { Line, ListedSounds, SoundKind } from "./files.ts";
