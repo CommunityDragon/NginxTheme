@@ -16,7 +16,7 @@ const SHIFT = "0.055";
 const SCALE = "1.055";
 
 export const TILE_VERTEX = `
-layout(location = ${ATTRIBUTES.place}) in vec4 place;
+layout(location = ${ATTRIBUTES.place}) in uvec4 place;
 layout(location = ${ATTRIBUTES.uv}) in vec2 uv;
 layout(location = ${ATTRIBUTES.light}) in vec4 light;
 uniform mat4 view;
@@ -31,7 +31,7 @@ void main() {
   vec4 spread = texelFetch(frames, row + ivec2(1, 0), 0);
   int picture = int(place.w);
   uvec4 wear = texelFetch(pictures, ivec2(picture % ${PICTURES_WIDE}, picture / ${PICTURES_WIDE}), 0);
-  gl_Position = view * vec4((frame.xyz + place.xyz) * frame.w, 1.0);
+  gl_Position = view * vec4((frame.xyz + vec3(place.xyz)) * frame.w, 1.0);
   at = vec3(spread.xy + uv * spread.z, float(wear.x));
   lit = vec4((light.rgb + ${SHIFT}) / ${SCALE}, float(wear.y) / 255.0);
 }`;

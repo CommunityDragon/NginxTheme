@@ -1,5 +1,5 @@
 // Puts the levels of a map's pictures together, as the graphics card takes them.
-import { levelBytes, plainColors } from "./blocks.ts";
+import { levelBytes, plainBytes, plainColors } from "./blocks.ts";
 import {
   type BlockKind,
   type PictureTable,
@@ -34,9 +34,45 @@ const tailBytes = (hasAlpha: boolean) =>
 export const tailsBytes = ({ hasAlpha }: PictureTable) =>
   hasAlpha.reduce((sum, alpha) => sum + tailBytes(alpha === 1), 0);
 
-/** the level of a picture as the card takes it */
-export const levelFor = (blocks: BlockKind, bytes: Uint8Array, side: number, hasAlpha: boolean) =>
-  blocks === "plain" ? plainColors(bytes, side, hasAlpha) : bytes.slice();
+/** a square level of a picture */
+export interface Level {
+  side: number;
+  hasAlpha: boolean;
+}
+
+/** what a level takes as the card gets it */
+const cardBytes = (blocks: BlockKind, { side, hasAlpha }: Level) =>
+  blocks === "plain" ? plainBytes(side) : levelBytes(side, hasAlpha);
+
+/** room for the levels from `side` down, one after the other, `layers` times each */
+export function roomForLevels(blocks: BlockKind, { side, hasAlpha }: Level, layers = 1) {
+  const sizes = sidesFrom(side).map((one) => layers * cardBytes(blocks, { side: one, hasAlpha }));
+  return sizes.reduce((sum, size) => sum + size, 0);
+}
+
+/** splits such a room */
+export function levelsIn(
+  room: ArrayBuffer,
+  blocks: BlockKind,
+  { side, hasAlpha }: Level,
+  layers = 1,
+) {
+  let place = 0;
+  return sidesFrom(side).map((one) => {
+    const level = new Uint8Array(room, place, layers * cardBytes(blocks, { side: one, hasAlpha }));
+    place += level.length;
+    return level;
+  });
+}
+
+/** puts a level as it is in the file where the card takes it from */
+export function writeLevel(blocks: BlockKind, bytes: Uint8Array, level: Level, out: Uint8Array) {
+  if (blocks === "plain") {
+    plainColors(bytes, level, out);
+  } else {
+    out.set(bytes);
+  }
+}
 
 /** the tails as they lie in the file, picture after picture, those without alpha first */
 export interface TailFile {
@@ -86,41 +122,32 @@ export function tailsOf(
     ],
   }));
 
-  return kinds.flatMap((kind) =>
-    partsOf(kind.pictures, most).map((part) => ({
-      hasAlpha: kind.hasAlpha,
-      pictures: part,
-      levels: TAIL_SIDES.map((side, level) =>
-        joined(
-          part.map((picture) => {
-            const bytes =
-              picture === white
-                ? whiteLevel(blocks, side)
-                : tailLevels(file, picture, kind.hasAlpha)[level];
-            return levelFor(blocks, bytes, side, kind.hasAlpha);
-          }),
-        ),
-      ),
-    })),
+  return kinds.flatMap(({ hasAlpha, pictures: ofKind }) =>
+    partsOf(ofKind, most).map((part) => {
+      const level = { side: TAIL_SIDE, hasAlpha };
+      const room = new ArrayBuffer(roomForLevels(blocks, level, part.length));
+      const levels = levelsIn(room, blocks, level, part.length);
+      part.forEach((picture, layer) => {
+        const own = picture === white ? whiteLevels(blocks) : tailLevels(file, picture, hasAlpha);
+        levels.forEach((all, i) => {
+          const size = all.length / part.length;
+          const out = all.subarray(layer * size, (layer + 1) * size);
+          writeLevel(blocks, own[i], { side: TAIL_SIDES[i], hasAlpha }, out);
+        });
+      });
+      return { hasAlpha, pictures: part, levels };
+    }),
   );
 }
 
-function whiteLevel(blocks: BlockKind, side: number) {
+function whiteLevels(blocks: BlockKind) {
   const block = blocks === "etc" ? WHITE.etc : WHITE.bc;
-  return Uint8Array.from({ length: levelBytes(side, false) }, (_, i) => block[i % block.length]);
+  return TAIL_SIDES.map((side) =>
+    Uint8Array.from({ length: levelBytes(side, false) }, (_, i) => block[i % block.length]),
+  );
 }
 
 const partsOf = (items: number[], most: number) =>
   Array.from({ length: Math.ceil(items.length / most) }, (_, i) =>
     items.slice(i * most, (i + 1) * most),
   );
-
-function joined(lists: Uint8Array[]) {
-  const out = new Uint8Array(lists.reduce((sum, { length: size }) => sum + size, 0));
-  let place = 0;
-  for (const list of lists) {
-    out.set(list, place);
-    place += list.length;
-  }
-  return out;
-}

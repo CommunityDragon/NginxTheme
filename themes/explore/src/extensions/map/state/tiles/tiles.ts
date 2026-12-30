@@ -154,7 +154,10 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
           onTree(tree) {
             map = createMap(renderer, machine, tree, reader);
           },
-          onTails: (tails) => map?.addTails(tails),
+          onTails(tails) {
+            map?.addTails(tails);
+            standOrRedraw();
+          },
           onPiece(piece) {
             map?.arrive(piece);
             standOrRedraw();
@@ -181,7 +184,6 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
           redrawIn(ARRIVALS);
         } else if (map?.isComplete()) {
           isStanding = true;
-          reader.walk();
           events.onStands();
         }
       }
@@ -197,6 +199,9 @@ export function createTiles(renderer: TileRenderer, machine: Machine, events: Ev
       const height = renderer.resize(Math.min(density, devicePixelRatio || 1));
       const isMissing = map?.prepare(scene, { triangles, height, isMoving }) ?? false;
       renderer.draw(map?.plan, scene.matrix, scene.sky);
+      if (scene.feet || step === STEPS) {
+        map?.askWalk();
+      }
 
       if (!isMoving && step < STEPS) {
         redrawIn(STEP_LASTS, sharpen);
@@ -225,14 +230,17 @@ interface Wanted {
 
 /** what is known of the map that is open, and what of it is on the card */
 function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader: Reader) {
-  const { tops, boxes, children, vertices, first, pictures } = tree;
+  const { tops, boxes, children, vertices, triangles, first, pictures } = tree;
   const most = Math.max(machine.atRest, machine.limits.most.triangles);
-  const stacks = stacksFor(pictures, { bytes: machine.pictureBytes, layers: renderer.layers });
+  const { layers, isUnpacked } = renderer;
+  const stacks = stacksFor(pictures, { bytes: machine.pictureBytes, layers, isUnpacked });
   const room = { pages: machine.pages, triangles: Math.ceil(most * SPARE), stacks };
   renderer.open(room, pictures);
 
   const parents = parentsOf(children);
-  const stay = vertices.subarray(0, first).reduce((sum, count) => sum + pagesFor(count), 0);
+  const stay = vertices
+    .subarray(0, first)
+    .reduce((sum, count, piece) => sum + pagesFor(count, triangles[piece]), 0);
   const chooser = createChooser(tree);
   const shelf = createShelf(children.length, { pages: machine.pages, first });
   const sight = createSight(boxes);
@@ -248,10 +256,13 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
 
   let places: ReturnType<typeof createPlaces> | undefined;
   let plan: ReturnType<typeof createPlan> | undefined;
+  /** how many of the pieces are not there yet without which the map does not stand */
+  let missing = first;
   const arrived: (Piece | Picture)[] = [];
   /** what the last choice was made for */
   let last = { triangles: 0, height: 0, hasDistant: false, time: 0 };
   let wishedAt = 0;
+  let hasAskedWalk = false;
 
   /** puts what has arrived on the card. This happens only right before a new choice: until then the picture on
    *  the screen needs everything where it was */
@@ -260,17 +271,27 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
     while (arrived.length > 0 && performance.now() < until) {
       const one = arrived.shift();
       if (one && "piece" in one) {
-        const kept = shelf.isThere(one.piece) ? undefined : shelf.add(one);
-        if (kept) {
-          renderer.setPiece(one, kept.pages);
-        }
+        settlePiece(one);
       } else if (one) {
-        const place = places?.settle(one.picture, one.side);
-        if (place) {
-          renderer.setPicture(place.texture, place.layer, one.levels);
-        }
+        settlePicture(one);
       }
     }
+  }
+
+  function settlePiece(piece: Piece) {
+    const kept = shelf.isThere(piece.piece) ? undefined : shelf.add(piece);
+    if (kept) {
+      renderer.setPiece(piece, kept.pages);
+    }
+    reader.giveBack(piece.vertices.buffer);
+  }
+
+  function settlePicture({ picture, side, levels }: Picture) {
+    const place = places?.settle(picture, side);
+    if (place) {
+      renderer.setPicture(place.texture, place.layer, levels);
+    }
+    reader.giveBack(levels[0].buffer);
   }
 
   /** picks the pieces, and puts those that are drawn in order: the nearest first */
@@ -337,11 +358,26 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
     addTails(tails: Tail[]) {
       renderer.addTails(tails);
       places = createPlaces(pictures, stacks, tails);
-      plan = createPlan(room.triangles, stacks.length + tails.length);
+      plan = createPlan(shelf, room.triangles, stacks.length + tails.length);
     },
-    arrive: (one: Piece | Picture) => arrived.push(one),
+    arrive(one: Piece | Picture) {
+      if ("piece" in one && one.piece < first) {
+        // these stay for good, so they take nobody's place
+        settlePiece(one);
+        missing -= 1;
+      } else {
+        arrived.push(one);
+      }
+    },
     /** all that the map needs to stand is there */
-    isComplete: () => places !== undefined && arrived.length >= first,
+    isComplete: () => places !== undefined && missing === 0,
+    /** The floors are a large file. It waits until the map is sharp, or somebody walks */
+    askWalk() {
+      if (!hasAskedWalk) {
+        hasAskedWalk = true;
+        reader.walk();
+      }
+    },
     setViews: (views: Views) => hidden.setViews(views),
     /** chooses what is drawn, when the last choice does not do any more. Says whether something that has arrived
      *  still waits */
@@ -361,7 +397,7 @@ function createMap(renderer: TileRenderer, machine: Machine, tree: Tree, reader:
       sight.aim({ shot, height, slack: Math.max(SLACK.least, shot.distance * SLACK.share) });
       choose(hasDistant, { triangles, pages: machine.pages - stay, pixels: PIXELS });
       measurePictures();
-      plan.make(near, shelf.get, places.textures);
+      plan.make(near, places.textures);
       renderer.setPlan(plan, places.layers);
       wish(isMoving);
       return arrived.length > 0;

@@ -1,6 +1,8 @@
 // What is fetched next: the most important thing, and with it what lies close to it in the file. One request
 // for some neighbours takes about as long as one for each of them.
 
+import type { Buffers } from "./buffers.ts";
+
 /** a file that could not be fetched; the status is 0 when there was no answer */
 export class LoadError extends Error {
   readonly status: number;
@@ -69,17 +71,15 @@ export function nextLoad(waiting: Part[]): Load | undefined {
 }
 
 interface Receiver {
-  /** gets each part as soon as it is there: the bytes are only good until the promise it returns settles */
-  onPart(part: Part, bytes: Uint8Array<ArrayBuffer>): Promise<void>;
+  buffers: Buffers;
+  /** gets each part as soon as it is there: the bytes are only good until it returns */
+  onPart(part: Part, bytes: Uint8Array): void;
   onBytes?(count: number): void;
 }
 
-/** fetches it; settles when all of its parts were taken */
-export async function fetchLoad(
-  folder: string,
-  { file, from, to, parts }: Load,
-  { onPart, onBytes }: Receiver,
-) {
+/** fetches it, and settles when all of its parts were handed over */
+export async function fetchLoad(folder: string, load: Load, receiver: Receiver) {
+  const { file, from, to, parts } = load;
   const url = folder + file;
   const response = await fetch(url, { headers: { range: `bytes=${from}-${to - 1}` } }).catch(() => {
     throw new LoadError(url, 0);
@@ -88,28 +88,75 @@ export async function fetchLoad(
     throw new LoadError(url, response.status);
   }
 
-  const bytes = new Uint8Array(to - from);
-  // a server that knows no ranges sends the file from its start
-  let place = response.status === PARTIAL ? from : 0;
+  const { buffers, onPart, onBytes } = receiver;
   let next = 0;
-  const taken: Promise<void>[] = [];
-  const reader = response.body.getReader();
-  for (let step = await reader.read(); !step.done && place < to; step = await reader.read()) {
-    const { value } = step;
-    const wanted = value.subarray(Math.max(0, from - place), Math.max(0, to - place));
-    bytes.set(wanted, Math.max(0, place - from));
-    onBytes?.(wanted.length);
-    place += value.length;
-    while (next < parts.length && parts[next].to <= place) {
+  // a server that knows no ranges sends the file from its start
+  const skipped = response.status === PARTIAL ? 0 : from;
+  const size = to - from;
+  const room = buffers.take(Math.max(size, LARGEST));
+  const used = await readBody(response.body, { room, skipped, size }, (filled, count) => {
+    onBytes?.(count);
+    while (next < parts.length && parts[next].to - from <= filled.length) {
       const part = parts[next];
-      taken.push(onPart(part, bytes.subarray(part.from - from, part.to - from)));
+      onPart(part, filled.subarray(part.from - from, part.to - from));
       next += 1;
     }
-  }
-  await reader.cancel().catch(() => undefined);
-  await Promise.all(taken);
+  });
+  buffers.giveBack(used);
   if (next < parts.length) {
     throw new LoadError(url, 0);
   }
-  return bytes;
+}
+
+/** where the bytes of an answer go: `size` of them after the first `skipped` */
+interface Target {
+  room: ArrayBuffer;
+  skipped: number;
+  size: number;
+}
+
+/** Reads an answer into memory that is there already. `onFilled` gets all there is so far, and how much of that is
+ *  new. Gives the memory back, which may have moved to another buffer */
+async function readBody(
+  body: ReadableStream<Uint8Array<ArrayBuffer>>,
+  { room, skipped, size }: Target,
+  onFilled: (filled: Uint8Array, count: number) => void,
+) {
+  const own = skipped === 0 ? readerIntoRoom(body) : undefined;
+  let filled = 0;
+  if (own) {
+    let buffer = room;
+    while (filled < size) {
+      const { value, done } = await own.read(new Uint8Array(buffer, filled, size - filled));
+      buffer = value?.buffer ?? buffer;
+      if (done || !value) {
+        break;
+      }
+      filled += value.length;
+      onFilled(new Uint8Array(buffer, 0, filled), value.length);
+    }
+    return buffer;
+  }
+
+  const reader = body.getReader();
+  const bytes = new Uint8Array(room, 0, size);
+  let place = -skipped;
+  for (let step = await reader.read(); !step.done && filled < size; step = await reader.read()) {
+    const wanted = step.value.subarray(Math.max(0, -place), Math.max(0, size - place));
+    bytes.set(wanted, filled);
+    filled += wanted.length;
+    place += step.value.length;
+    onFilled(bytes.subarray(0, filled), wanted.length);
+  }
+  await reader.cancel().catch(() => undefined);
+  return room;
+}
+
+/** undefined in a browser that can only make new memory for what arrives */
+function readerIntoRoom(body: ReadableStream<Uint8Array<ArrayBuffer>>) {
+  try {
+    return body.getReader({ mode: "byob" });
+  } catch {
+    return undefined;
+  }
 }

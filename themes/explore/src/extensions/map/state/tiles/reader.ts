@@ -24,6 +24,8 @@ export interface Reading {
 }
 
 export interface Reader {
+  /** gives back what a piece or a picture came in, once that is on the card */
+  giveBack(buffer: ArrayBuffer): void;
   /** what is missing, the most important first (`readWish`) */
   wish(wishes: Uint32Array): void;
   /** asks for the floors */
@@ -39,7 +41,8 @@ export function readTiles(
   const worker = new Worker(new URL("../../../../workers/tiles/worker.ts", import.meta.url), {
     type: "module",
   });
-  const ask = (request: TilesRequest) => worker.postMessage(request);
+  const ask = (request: TilesRequest, transfer: Transferable[] = []) =>
+    worker.postMessage(request, transfer);
   let received = 0;
   stopped.addEventListener("abort", () => worker.terminate(), { once: true });
   worker.addEventListener("error", () => reading.onFailed(false));
@@ -69,6 +72,7 @@ export function readTiles(
 
   ask({ type: "open", folder, blocks, layers });
   return {
+    giveBack: (buffer) => ask({ type: "spent", buffer }, [buffer]),
     wish: (wishes) => ask({ type: "wish", wishes, received }),
     walk: () => ask({ type: "walk" }),
   };

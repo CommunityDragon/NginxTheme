@@ -2,16 +2,16 @@
 // in the same texture become one list, and are drawn in one call. In a list the nearest come first, so that what
 // is behind them costs nothing.
 import { LOOKS, RUN_NUMBERS } from "../../../../workers/tiles/protocol.ts";
-import { type Listed, PAGE_VERTICES } from "./choice.ts";
-import type { Kept } from "./shelf.ts";
+import { type Listed, PAGE_CORNERS, PAGE_VERTICES } from "./choice.ts";
+import type { Kept, Shelf } from "./shelf.ts";
 
 /** what one sees through is drawn from the farthest to the nearest */
 const CLEAR = LOOKS.indexOf("clear");
 
 export type Plan = ReturnType<typeof createPlan>;
 
-/** room for so many triangles, and for lists of so many textures */
-export function createPlan(triangles: number, textures: number) {
+/** room for so many triangles from a shelf, and for lists of so many textures */
+export function createPlan(shelf: Shelf, triangles: number, textures: number) {
   const indices = new Uint32Array(triangles * 3);
   const starts = new Uint32Array(LOOKS.length * textures);
   const counts = new Uint32Array(LOOKS.length * textures);
@@ -29,8 +29,28 @@ export function createPlan(triangles: number, textures: number) {
     }
   }
 
+  /** counts what each list gets, and says how many of the pieces that is. Stand-ins may be larger than what they
+   *  stand in for; should they ever be too many, the farthest are left out */
+  function countLists(drawn: Listed, textureOf: Uint8Array) {
+    let left = triangles * 3;
+    for (let i = 0; i < drawn.count; i += 1) {
+      const runs = shelf.get(drawn.items[i])?.runs ?? [];
+      for (let run = 0; run < runs.length; run += RUN_NUMBERS) {
+        left -= runs[run + 3];
+      }
+      if (left < 0) {
+        return i;
+      }
+      for (let run = 0; run < runs.length; run += RUN_NUMBERS) {
+        counts[listOf(runs[run + 1], textureOf[runs[run]])] += runs[run + 3];
+      }
+    }
+    return drawn.count;
+  }
+
   /** copies the triangles of a piece to the ends of their lists */
-  function copy({ indices: own, runs, pages }: Kept, textureOf: Uint8Array, isClear: boolean) {
+  function copy({ runs, pages }: Kept, textureOf: Uint8Array, isClear: boolean) {
+    const { corners } = shelf;
     for (let run = 0; run < runs.length; run += RUN_NUMBERS) {
       const look = runs[run + 1];
       if ((look === CLEAR) !== isClear) {
@@ -42,8 +62,10 @@ export function createPlan(triangles: number, textures: number) {
       const count = runs[run + 3];
       // hot: all corners of all triangles
       for (let i = 0; i < count; i += 1) {
-        const index = own[from + i];
-        indices[to + i] = pages[index >> 8] * PAGE_VERTICES + (index & 255);
+        const place = from + i;
+        const page = pages[Math.floor(place / PAGE_CORNERS)];
+        const vertex = corners[page * PAGE_CORNERS + (place % PAGE_CORNERS)];
+        indices[to + i] = pages[vertex >> 8] * PAGE_VERTICES + (vertex & 255);
       }
       counts[list] += count;
     }
@@ -51,19 +73,15 @@ export function createPlan(triangles: number, textures: number) {
 
   return {
     /** `drawn` are pieces from the nearest to the farthest */
-    make(drawn: Listed, get: (piece: number) => Kept | undefined, textureOf: Uint8Array) {
+    make(drawn: Listed, textureOf: Uint8Array) {
+      const { get } = shelf;
       counts.fill(0);
-      for (let i = 0; i < drawn.count; i += 1) {
-        const runs = get(drawn.items[i])?.runs ?? [];
-        for (let run = 0; run < runs.length; run += RUN_NUMBERS) {
-          counts[listOf(runs[run + 1], textureOf[runs[run]])] += runs[run + 3];
-        }
-      }
+      const count = countLists(drawn, textureOf);
       placeLists();
 
-      for (let i = 0; i < drawn.count; i += 1) {
+      for (let i = 0; i < count; i += 1) {
         const nearest = get(drawn.items[i]);
-        const farthest = get(drawn.items[drawn.count - 1 - i]);
+        const farthest = get(drawn.items[count - 1 - i]);
         if (nearest) {
           copy(nearest, textureOf, false);
         }

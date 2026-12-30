@@ -4,10 +4,13 @@
 import type { Tree } from "../../../../workers/tiles/protocol.ts";
 import { createHeap } from "./heap.ts";
 
-/** a vertex list on the card is made of pages with so many vertices */
+/** the memory is made of pages: each has room for so many vertices on the card, and for the corners of as many
+ *  triangles on the page */
 export const PAGE_VERTICES = 256;
+export const PAGE_CORNERS = PAGE_VERTICES * 3;
 
-export const pagesFor = (vertices: number) => Math.ceil(vertices / PAGE_VERTICES);
+export const pagesFor = (vertices: number, triangles: number) =>
+  Math.ceil(Math.max(vertices, triangles) / PAGE_VERTICES);
 
 /** what one picture may have */
 export interface Budget {
@@ -41,7 +44,7 @@ export type Chooser = ReturnType<typeof createChooser>;
 export function createChooser(tree: Tree) {
   const { errors, children, triangles } = tree;
   const count = errors.length;
-  const pages = Uint8Array.from(tree.vertices, pagesFor);
+  const pages = Uint8Array.from(tree.vertices, (one, i) => pagesFor(one, triangles[i]));
   const listed = (): Listed => ({ items: new Uint32Array(count), count: 0 });
   /** what the picture should have, what is above that, and what it gets for now */
   const wanted = listed();

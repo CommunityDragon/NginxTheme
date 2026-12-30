@@ -150,13 +150,15 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
 
   /** what a vertex is made of */
   function setInputs() {
-    const add = (place: number, size: number, type: number, isShare: boolean, offset: number) => {
-      gl.enableVertexAttribArray(place);
-      gl.vertexAttribPointer(place, size, type, isShare, VERTEX_BYTES, offset);
-    };
-    add(ATTRIBUTES.place, 4, gl.UNSIGNED_SHORT, false, VERTEX_OFFSETS.place);
-    add(ATTRIBUTES.uv, 2, gl.UNSIGNED_SHORT, true, VERTEX_OFFSETS.uv);
-    add(ATTRIBUTES.light, 4, gl.UNSIGNED_BYTE, true, VERTEX_OFFSETS.light);
+    for (const input of Object.values(ATTRIBUTES)) {
+      gl.enableVertexAttribArray(input);
+    }
+    // whole numbers: some cards would keep a second list for them as fractions
+    const { place, uv: onPicture, light } = ATTRIBUTES;
+    const offsets = VERTEX_OFFSETS;
+    gl.vertexAttribIPointer(place, 4, gl.UNSIGNED_SHORT, VERTEX_BYTES, offsets.place);
+    gl.vertexAttribPointer(onPicture, 2, gl.UNSIGNED_SHORT, true, VERTEX_BYTES, offsets.uv);
+    gl.vertexAttribPointer(light, 4, gl.UNSIGNED_BYTE, true, VERTEX_BYTES, offsets.light);
   }
 
   /** a table for the shaders to look numbers up in */
@@ -297,6 +299,8 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
   return {
     blocks: blocks.kind,
     isSoftware,
+    /** a picture takes four bytes for each pixel, however small it is in the file: a processor unpacks it to draw */
+    isUnpacked: isSoftware || blocks.kind === "plain",
     /** the most pictures in a stack */
     layers: gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) as number,
     open,

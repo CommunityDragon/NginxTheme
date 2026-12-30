@@ -11,9 +11,15 @@ export const blockBytes = (hasAlpha: boolean) => (hasAlpha ? 16 : 8);
 export const levelBytes = (side: number, hasAlpha: boolean) =>
   (side / BLOCK_SIDE) ** 2 * blockBytes(hasAlpha);
 
-/** a square level as red, green, blue and alpha */
-export function plainColors(blocks: Uint8Array, side: number, hasAlpha: boolean) {
-  const out = new Uint8Array(side * side * PIXEL_BYTES);
+/** and as red, green, blue and alpha */
+export const plainBytes = (side: number) => side * side * PIXEL_BYTES;
+
+/** turns a square level of blocks into plain colours */
+export function plainColors(
+  blocks: Uint8Array,
+  { side, hasAlpha }: { side: number; hasAlpha: boolean },
+  out: Uint8Array,
+) {
   const across = side / BLOCK_SIDE;
   const size = blockBytes(hasAlpha);
   const palette = new Uint8Array(4 * PIXEL_BYTES);
@@ -38,7 +44,6 @@ export function plainColors(blocks: Uint8Array, side: number, hasAlpha: boolean)
       out[to + 3] = hasAlpha ? alphas[alphaIndex(blocks, at + 2, pixel)] : 255;
     }
   }
-  return out;
 }
 
 /** the four colours of a block: two that are stored with 16 bits, and two between them */

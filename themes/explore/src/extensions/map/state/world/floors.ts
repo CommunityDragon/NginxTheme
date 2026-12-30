@@ -1,5 +1,5 @@
 // Where one can stand on a map, and how far one can see from there, as its file says (workers/tiles/walk-file.ts).
-import type { Levels } from "../../../../workers/tiles/protocol.ts";
+import { HEIGHT_STEP, type Levels } from "../../../../workers/tiles/protocol.ts";
 
 /** how high a step one can take, in metres */
 const STAIR = 0.55;
@@ -22,15 +22,16 @@ export interface Floors {
 }
 
 export function floorsOf(levels: Levels): Floors {
-  const { low, cell, squares, first, heights, nexts, cube, piles, filled } = levels;
+  const { low, cell, squares, starts, heights, lowest, cube, piles, filled } = levels;
 
   /** all floors above each other at a place */
   function* floorsAt(x: number, z: number) {
     const across = Math.floor((x - low[0]) / cell);
     const deep = Math.floor((z - low[2]) / cell);
     if (across >= 0 && deep >= 0 && across < squares[0] && deep < squares[1]) {
-      for (let floor = first[deep * squares[0] + across]; floor > 0; floor = nexts[floor]) {
-        yield heights[floor];
+      const square = deep * squares[0] + across;
+      for (let floor = starts[square]; floor < starts[square + 1]; floor += 1) {
+        yield lowest + heights[floor] * HEIGHT_STEP;
       }
     }
   }
@@ -59,7 +60,7 @@ export function floorsOf(levels: Levels): Floors {
       const [closest] = [...floorsAt(x, z)].sort((a, b) => Math.abs(a - y) - Math.abs(b - y));
       return closest;
     },
-    usual: commonest(heights.subarray(1)),
+    usual: commonest(levels),
     view([x, y, z], turn, most) {
       // a camera looks away from where its back points (lib/scene/view)
       const [aside, ahead] = [-Math.sin(turn), -Math.cos(turn)];
@@ -73,12 +74,13 @@ export function floorsOf(levels: Levels): Floors {
   };
 }
 
-function commonest(heights: Float32Array) {
-  const counts = new Map<number, number>();
+/** hot: half a million floors */
+function commonest({ heights, lowest }: Levels) {
+  const steps = SAME / HEIGHT_STEP;
+  const counts = new Uint32Array(Math.ceil(0xffff / steps) + 1);
   for (const height of heights) {
-    const step = Math.round(height / SAME);
-    counts.set(step, (counts.get(step) ?? 0) + 1);
+    counts[Math.round(height / steps)] += 1;
   }
-  const [step] = [...counts].sort((one, other) => other[1] - one[1])[0] ?? [];
-  return step === undefined ? undefined : step * SAME;
+  const most = counts.reduce((best, count, step) => (count > counts[best] ? step : best), 0);
+  return heights.length > 0 ? lowest + most * SAME : undefined;
 }

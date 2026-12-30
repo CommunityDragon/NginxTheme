@@ -12,6 +12,8 @@ export type TilesRequest =
   /** what is missing now, the most important first (wishes below); it takes the place of the last list.
    *  `received` is how many pieces and pictures have arrived so far: the ones after them are on their way */
   | { type: "wish"; wishes: Uint32Array; received: number }
+  /** the page has done with what a piece or a picture came in */
+  | { type: "spent"; buffer: ArrayBuffer }
   /** where one can stand, and what is seen from there */
   | { type: "walk" };
 
@@ -56,6 +58,7 @@ export const LOOKS = ["solid", "cut", "clear"] as const;
 
 export interface Piece {
   piece: number;
+  /** both lie in one buffer, which goes back to the worker */
   vertices: Uint8Array<ArrayBuffer>;
   indices: Uint16Array<ArrayBuffer>;
   /** where its vertices are: x, y, z and the size of a step; then the lowest u and v and how far they go */
@@ -105,14 +108,14 @@ export interface Tail {
   hasAlpha: boolean;
   /** the picture of each layer */
   pictures: number[];
-  /** the levels from TAIL_SIDE down, each with all layers one after the other */
+  /** the levels from TAIL_SIDE down, each with all layers one after the other, in one buffer */
   levels: Uint8Array<ArrayBuffer>[];
 }
 
 export interface Picture {
   picture: number;
   side: number;
-  /** from this side down to SMALLEST_SIDE */
+  /** from this side down to SMALLEST_SIDE, in one buffer, which goes back to the worker */
   levels: Uint8Array<ArrayBuffer>[];
 }
 
@@ -121,16 +124,20 @@ export const plainPicture = ({ sides }: PictureTable) => sides.length;
 
 // ---- walking ----
 
+/** the heights of the floors are exact to this many metres */
+export const HEIGHT_STEP = 0.01;
+
 /** the floors of a map, over squares, and what is in the way of the eye, in cubes */
 export interface Levels {
   low: number[];
   /** the side of a square, and how many there are along x and z */
   cell: number;
   squares: number[];
-  /** the first floor of each square, counted from 1, and for each floor the next one of its square */
-  first: Uint32Array;
-  heights: Float32Array;
-  nexts: Uint32Array;
+  /** where the floors of each square start in the list of all heights; they end where the next square's start */
+  starts: Uint32Array;
+  /** in steps of HEIGHT_STEP metres over `lowest` */
+  heights: Uint16Array;
+  lowest: number;
   /** the side of a cube, and how many there are along x and z; 64 lie on each other */
   cube: number;
   piles: number[];
@@ -145,7 +152,7 @@ export interface Views {
   cell: number;
   grid: number[];
   /** the set of each cell; in set 0 everything shows */
-  cells: Uint32Array;
+  cells: Uint16Array;
   /** a bit for each group, set after set */
   sets: Uint32Array;
 }

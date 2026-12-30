@@ -1,7 +1,7 @@
 // Unpacks a piece of a map: undoes what makes it small in the file, and measures how much of the map each of
 // its pictures covers, which says how sharp that has to be.
 import { FormatError } from "../../lib/scene/bytes.ts";
-import { type Piece, VERTEX_BYTES, VERTEX_OFFSETS } from "./protocol.ts";
+import { type Piece, type Tree, VERTEX_BYTES, VERTEX_OFFSETS } from "./protocol.ts";
 
 const ORIGIN_BYTES = 12;
 /** the picture of what has only light on it, in the file */
@@ -22,9 +22,19 @@ export interface PieceShape {
 
 const indexCount = ({ looks }: PieceShape) => (looks[0] + looks[1] + looks[2]) * 3;
 
-/** how many bytes it has once it is inflated */
+/** how many bytes it has on the page: its vertices, then its indices */
+const unpackedBytes = (vertices: number, triangles: number) =>
+  vertices * VERTEX_BYTES + triangles * 3 * 2;
+
+/** and in the file, once that is inflated */
 export const pieceBytes = (shape: PieceShape) =>
-  ORIGIN_BYTES + shape.vertexCount * VERTEX_BYTES + indexCount(shape) * 2;
+  ORIGIN_BYTES + unpackedBytes(shape.vertexCount, indexCount(shape) / 3);
+
+/** the room that any piece of a map fits in, either way */
+export function roomForPieces({ vertices, triangles }: Pick<Tree, "vertices" | "triangles">) {
+  const most = (counts: Uint16Array) => counts.reduce((sum, count) => Math.max(sum, count), 0);
+  return ORIGIN_BYTES + unpackedBytes(most(vertices), most(triangles));
+}
 
 /** light is stored as strong as it is, and the screen wants it encoded (sRGB) like the pictures */
 const ENCODED_LIGHT = Uint8Array.from({ length: 256 }, (_, i) => {
@@ -33,18 +43,23 @@ const ENCODED_LIGHT = Uint8Array.from({ length: 256 }, (_, i) => {
   return Math.round(encoded * 255);
 });
 
-export function unpackPiece(bytes: Uint8Array, shape: PieceShape): Omit<Piece, "piece"> {
+/** `bytes` is what was inflated, and `room` where the piece goes */
+export function unpackPiece(
+  bytes: Uint8Array,
+  shape: PieceShape,
+  room: ArrayBuffer,
+): Omit<Piece, "piece"> {
   if (bytes.length !== pieceBytes(shape)) {
     throw new FormatError(`a piece of ${bytes.length} bytes`);
   }
   const { vertexCount, step, uvLow, uvSize } = shape;
   const view = new DataView(bytes.buffer, bytes.byteOffset, ORIGIN_BYTES);
   const origin = [0, 4, 8].map((at) => view.getInt32(at, true));
-  const vertices = readVertices(bytes.subarray(ORIGIN_BYTES), shape);
-  const indices = readIndices(
-    bytes.subarray(ORIGIN_BYTES + vertexCount * VERTEX_BYTES),
-    indexCount(shape),
-  );
+  const size = vertexCount * VERTEX_BYTES;
+  const vertices = new Uint8Array(room, 0, size);
+  const indices = new Uint16Array(room, size, indexCount(shape));
+  readVertices(bytes.subarray(ORIGIN_BYTES), vertices, shape);
+  readIndices(bytes.subarray(ORIGIN_BYTES + size), indices);
   return {
     vertices,
     indices,
@@ -54,8 +69,11 @@ export function unpackPiece(bytes: Uint8Array, shape: PieceShape): Omit<Piece, "
 }
 
 /** byte after byte of a vertex lies in a list of its own, each as the difference to the vertex before */
-function readVertices(bytes: Uint8Array, { vertexCount, plain }: PieceShape) {
-  const vertices = new Uint8Array(vertexCount * VERTEX_BYTES);
+function readVertices(
+  bytes: Uint8Array,
+  vertices: Uint8Array<ArrayBuffer>,
+  { vertexCount, plain }: PieceShape,
+) {
   // hot: tens of thousands of numbers for each piece, and many pieces a second
   for (let place = 0; place < VERTEX_BYTES; place += 1) {
     const from = place * vertexCount;
@@ -75,12 +93,11 @@ function readVertices(bytes: Uint8Array, { vertexCount, plain }: PieceShape) {
       vertices[light + k] = ENCODED_LIGHT[vertices[light + k]];
     }
   }
-  return vertices;
 }
 
 /** each index is how far it is behind the next new vertex; the low bytes come first, then the high ones */
-function readIndices(bytes: Uint8Array, count: number) {
-  const indices = new Uint16Array(count);
+function readIndices(bytes: Uint8Array, indices: Uint16Array) {
+  const { length: count } = indices;
   let next = 0;
   // hot
   for (let i = 0; i < count; i += 1) {
@@ -88,7 +105,6 @@ function readIndices(bytes: Uint8Array, count: number) {
     indices[i] = next - behind;
     next += behind === 0 ? 1 : 0;
   }
-  return indices;
 }
 
 /** the triangles lie by look, and in a look by picture */

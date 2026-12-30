@@ -5,7 +5,7 @@ import type { Limits } from "./governor.ts";
 export interface Machine {
   /** pages of 256 vertices for the pieces, 4 KB each */
   pages: number;
-  /** bytes for the pictures that are larger than 32 pixels */
+  /** bytes for the pictures that are larger than 32 pixels, as the card keeps them */
   pictureBytes: number;
   limits: Limits;
   /** the effort of the first pictures, 0 to 1 */
@@ -21,7 +21,7 @@ const MOST_DENSITY = 2;
 /** where a map was too much for a machine: what every machine can draw that can show the page */
 export const FLOOR: Machine = {
   pages: 1024,
-  pictureBytes: 2 * MEGABYTE,
+  pictureBytes: 4 * MEGABYTE,
   limits: {
     least: { triangles: 20_000, density: 0.5 },
     most: { triangles: 40_000, density: 1 },
@@ -32,8 +32,8 @@ export const FLOOR: Machine = {
 
 /** one that draws without a graphics card */
 const PROCESSOR: Machine = {
-  pages: 2048,
-  pictureBytes: 3 * MEGABYTE,
+  pages: 1536,
+  pictureBytes: 12 * MEGABYTE,
   limits: {
     least: { triangles: 20_000, density: 0.5 },
     most: { triangles: 120_000, density: 1 },
