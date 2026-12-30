@@ -27,6 +27,7 @@ export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
   const { hasNoPlayer } = state.listShown.value;
   const unit = state.shown.value?.thing;
   const { key = "" } = state.form.value?.model ?? {};
+
   return (
     <>
       <Header t={t} state={state} />

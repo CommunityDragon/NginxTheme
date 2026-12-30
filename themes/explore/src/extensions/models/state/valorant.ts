@@ -244,6 +244,7 @@ function clipsOf({ animations = [] }: ListedModel, _unit: Unit, t: Translate) {
     const name = label.toLowerCase();
     return NAMED.includes(name) ? t(`clip_${name}`) : label;
   };
+
   // the plainest of them: "idle" and not "idle_fidget"
   const [start] = names
     .filter((name) => name.includes("idle"))
