@@ -11,6 +11,7 @@ import { isMoving } from "../character/materials/shader.ts";
 import { type Moment, momentOf } from "../character/moment.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "../character/motion.ts";
 import type { ShortList } from "../character/shorter.ts";
+import type { Skeleton } from "../character/skl.ts";
 import type { MeshPart } from "../character/skn.ts";
 import type { SkinState } from "../character/states.ts";
 import { HttpError } from "../http-error";
@@ -304,6 +305,8 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   /** a picture that waits for a while */
   let later = 0;
   let wasMoving = false;
+  /** there is nothing on the canvas yet. Empty pictures would only keep the first real one waiting */
+  let isEmpty = true;
   /** when something changed last */
   let lastChange = 0;
   /** when the last picture was begun */
@@ -313,6 +316,10 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   let hasJumped = false;
   /** seconds of play since the page opened: flames go on when the animation starts again */
   let clock = 0;
+  /** the joints as somebody last asked for them */
+  let posed:
+    | { skeleton: Skeleton; moved: Motion | undefined; seconds: number; worlds: Matrix[] }
+    | undefined;
   /** where the spot under the model is: x, z and how wide */
   let ground = [0, 0, 1];
 
@@ -323,6 +330,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       renderer = createRenderer(canvas, (gl) => createPainter(gl, isLeast()));
       canDraw.value = renderer !== undefined;
       pace = undefined;
+      isEmpty = true;
       if (renderer) {
         company?.attach(renderer.gl);
       }
@@ -373,6 +381,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     // before all that goes on the card, or the canvas would wait for that
     on.resize(pace.first().density);
     on.setModel(shown);
+    isEmpty = false;
     pictures?.release();
     pictures?.sharpen((old, image) => {
       if (isStill()) {
@@ -466,7 +475,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   }
 
   function draw({ triangles, density }: Effort, isMoving: boolean) {
-    if (!renderer || !camera) {
+    if (!renderer || !camera || isEmpty) {
       return;
     }
     const { parts, now } = momentAt(time.value);
@@ -487,14 +496,25 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
 
   /** what plays along goes by this */
   function playMomentAt(seconds: number): PlayMoment {
-    const skeleton = model.value?.skeleton;
-    const worlds = skeleton ? worldsAt(skeleton, motion.value, seconds) : [];
-    return { clip: clip.value, time: seconds, worlds, states: momentAt(seconds).states };
+    const states = momentAt(seconds).states;
+    return { clip: clip.value, time: seconds, worlds: jointsAt(seconds), states };
   }
 
   function matricesAt(seconds: number) {
     const skeleton = model.value?.skeleton;
-    return skeleton ? skinMatrices(skeleton, worldsAt(skeleton, motion.value, seconds)) : IDENTITY;
+    return skeleton ? skinMatrices(skeleton, jointsAt(seconds)) : IDENTITY;
+  }
+
+  /** where the joints are. The picture and what plays along ask for the same moment, one after the other */
+  function jointsAt(seconds: number) {
+    const [skeleton, moved] = [model.value?.skeleton, motion.value];
+    if (!skeleton) {
+      return [];
+    }
+    if (posed?.skeleton !== skeleton || posed.moved !== moved || posed.seconds !== seconds) {
+      posed = { skeleton, moved, seconds, worlds: worldsAt(skeleton, moved, seconds) };
+    }
+    return posed.worlds;
   }
 
   /** looks at the whole of the model as the animation moves it, and puts the spot under it */
