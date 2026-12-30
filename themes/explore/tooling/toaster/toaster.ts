@@ -10,7 +10,7 @@
 //
 // Needs Linux and Chrome (CHROME=/path/to/chrome). It takes about a minute. What else runs on those processors
 // slows it down, so it also says how much of a processor's time a picture took.
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Chrome, startChrome, type Work } from "./chrome.ts";
 import { type Notes, watchPage } from "./probe.ts";
@@ -100,6 +100,7 @@ async function openPage(chrome: Chrome) {
     async shot(name: string) {
       if (SHOTS) {
         const { data } = await ask("Page.captureScreenshot", { format: "png" });
+        mkdirSync(SHOTS, { recursive: true });
         writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(String(data), "base64"));
       }
     },
