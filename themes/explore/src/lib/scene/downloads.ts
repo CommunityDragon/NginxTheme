@@ -8,9 +8,13 @@ export interface Downloads {
   /** `size` is how many bytes the file has, for a server that sends it packed and does not say */
   bytes(url: string, size?: number): Promise<ArrayBuffer>;
   json<T>(url: string): Promise<T>;
-  /** counts something that is fetched elsewhere: it gets told how much of that has arrived, 0 to 1 */
-  follow(): (share: number) => void;
   signal: AbortSignal;
+}
+
+/** downloads whose progress may have a share of what is fetched elsewhere, such as in a worker */
+export interface CountedDownloads extends Downloads {
+  /** the result gets told how much of that has arrived, 0 to 1 */
+  follow(): (share: number) => void;
 }
 
 /** `onProgress` gets 0 to 1. A file counts from the moment it is asked for, so asking for more can
@@ -18,7 +22,7 @@ export interface Downloads {
 export function startDownloads(
   signal: AbortSignal,
   onProgress: (share: number) => void,
-): Downloads {
+): CountedDownloads {
   const shares: number[] = [];
   let furthest = 0;
   const tell = () => {

@@ -13,7 +13,7 @@ import { durationOf, type Motion, skinMatrices, worldsAt } from "../character/mo
 import type { MeshPart } from "../character/skn.ts";
 import type { SkinState } from "../character/states.ts";
 import { HttpError } from "../localized";
-import { type Downloads, startDownloads } from "../scene/downloads.ts";
+import { type CountedDownloads, type Downloads, startDownloads } from "../scene/downloads.ts";
 import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
 import { type Angles, type Camera, createCamera, type Outset } from "./camera.ts";
@@ -161,7 +161,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   /** shows another model once `loadModel` has it: undefined when there is none. It starts with the clip of
    *  that name, or with what the last one played, or at rest */
   async function open(
-    loadModel: (downloads: Downloads) => Promise<Model | undefined>,
+    loadModel: (downloads: CountedDownloads) => Promise<Model | undefined>,
     clipName = clip.value?.name,
   ) {
     load.abort();

@@ -10,7 +10,7 @@ import {
   type SavedFile,
 } from "../../../lib/light-model/protocol.ts";
 import { type LightCard, type LightReader, readLight } from "../../../lib/light-model/reader.ts";
-import type { Downloads } from "../../../lib/scene/downloads.ts";
+import type { CountedDownloads } from "../../../lib/scene/downloads.ts";
 import { FROM_THE_PLAYER } from "./arena.ts";
 import type { Model } from "./figure.ts";
 
@@ -38,7 +38,7 @@ export interface LightRequest {
 /** undefined for a model that has none */
 export async function openLight(
   { folder, saved, clips, clip, colour, card, hasSurfaces }: LightRequest,
-  downloads: Downloads,
+  downloads: CountedDownloads,
 ): Promise<LightFigure | undefined> {
   let tell: ((share: number) => void) | undefined;
   const source = {
