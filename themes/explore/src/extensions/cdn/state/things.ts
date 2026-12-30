@@ -35,16 +35,18 @@ export interface NamedEntry {
   english?: string;
   about?: string;
   icon?: string;
+  /** of a legend or a boom of Teamfight Tactics, whose levels have one name */
+  stars?: number;
 }
 
 export const fromNames = (names: NamedEntry[], kind: string): Thing[] =>
   names
     .filter((entry) => entry.kind === kind)
-    .map(({ key, slot, name, english, about, icon }) => ({
+    .map(({ key, slot, name, english, about, icon, stars = 0 }) => ({
       id: slot ? `${key}/${slot}` : key,
       name,
       english: english ?? name,
-      about: about ?? "",
+      about: about ?? "★".repeat(stars),
       icon: icon ?? "",
     }));
 

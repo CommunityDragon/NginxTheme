@@ -22,6 +22,9 @@ test("names have their English ones beside them, and an ability the champion it 
     thing("wushu", "ジェット", { english: "Jett", icon: "a.png" }),
   ]);
   assert.deepEqual(fromNames(names, "ability"), [thing("wushu/Q", "Updraft", { about: "Jett" })]);
+
+  const level = { kind: "legend", key: "fox_red_tier2", name: "Fox", stars: 2 };
+  assert.deepEqual(fromNames([level], "legend"), [thing("fox_red_tier2", "Fox", { about: "★★" })]);
 });
 
 test("a list of the client has each id once, with a path that the site has", () => {

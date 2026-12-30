@@ -1,7 +1,28 @@
-// Teamfight Tactics: the champions, traits, items and augments of a set.
+// Teamfight Tactics: the champions, traits, items and augments of a set, and what players collect.
 import { hasModels, modelPageUrl } from "../../../../lib/models-url.ts";
+import { collectionPageUrl, hasCollection } from "../../../../lib/tft-collection.ts";
 import { hasSet, setLocale, setPageUrl } from "../../../../lib/tft-set.ts";
-import type { GameFacts } from "./facts.ts";
+import type { GameFacts, KindFacts } from "./facts.ts";
+
+/** a legend, an arena and the like: a large picture and a small one */
+const collected = (kind: string): KindFacts => ({
+  from: [{ collectibles: kind }],
+  files: { "": "picture", icon: "icon" },
+  look: "is-square",
+  page: kind,
+});
+
+const COLLECTED: Record<string, KindFacts> = {
+  legend: {
+    ...collected("legend"),
+    files: { "": "picture", icon: "icon", circle: "circleIcon" },
+  },
+  arena: collected("arena"),
+  boom: collected("boom"),
+  portal: collected("portal"),
+  emote: { ...collected("emote"), isSmall: true },
+  icon: { ...collected("icon"), isSmall: true },
+};
 
 export const TACTICS: GameFacts = {
   prefix: "tft/",
@@ -40,6 +61,7 @@ export const TACTICS: GameFacts = {
       page: "augment",
       isSmall: true,
     },
+    ...COLLECTED,
   },
   doors: {
     ability: {
@@ -50,5 +72,10 @@ export const TACTICS: GameFacts = {
   locale: setLocale,
   hasModels,
   modelUrl: (version, _kind, key) => modelPageUrl(version, key),
-  pageUrl: (version, kind, key) => (hasSet(version) ? setPageUrl(version, kind, key) : undefined),
+  pageUrl(version, kind, key) {
+    if (kind in COLLECTED) {
+      return hasCollection(version) ? collectionPageUrl(version, kind, key) : undefined;
+    }
+    return hasSet(version) ? setPageUrl(version, kind, key) : undefined;
+  },
 };
