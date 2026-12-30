@@ -6,7 +6,7 @@
 //   state/world/renderer  draws it, and choice picks what of it: what is in sight and large enough
 //   state/world/overview  the camera that shows the whole map: League's flight, or the model viewer's
 //   state/world/walk      walking: keys, mouse and fingers; floors is what one stands on, landing where one
-//                         comes down, glide the way between the two cameras
+//                         comes down, callouts where the ground is at one, glide the way between the cameras
 //   state/world/labels    the names of the places on the picture
 //   state/world/viewer    ties them together for the components
 import type { PageExt } from "../../api";

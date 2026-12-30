@@ -15,6 +15,7 @@ const { readAddress, writeAddress } = await import(
 const { worldGameOf } = await import("../../src/extensions/map/state/world/games.ts");
 const { groupsOf } = await import("../../src/extensions/map/state/world/maps.ts");
 const { landAt, openTurn } = await import("../../src/extensions/map/state/world/landing.ts");
+const { footNear, footOf } = await import("../../src/extensions/map/state/world/callouts.ts");
 const { createGlide } = await import("../../src/extensions/map/state/world/glide.ts");
 const { pointOf, rankOf } = await import("../../src/extensions/map/state/world/labels.ts");
 const { createWalk, EYES, shotOf } = await import("../../src/extensions/map/state/world/walk.ts");
@@ -252,6 +253,26 @@ test("one comes down where the most is to be seen, and not in a corner", () => {
   // who says where to look looks there, and without floors one stands on the callout
   near(landAt([0, 2, 0], floors, 1).turn, 1);
   assert.deepEqual(landAt([4, 2, 5], undefined).place, [4, 2 + EYES, 5]);
+});
+
+test("a callout on the roof over its place leads to the ground, and nobody starts on a pillar", () => {
+  const place = (name: string, x: number, y: number) => ({ name, position: [x, y, 0] });
+  const places = [
+    place("Mid Pillar", 1, 12),
+    place("A Link", 30, 26),
+    ...[-20, -12, 10, 20, 40, 50].map((x) => place(`At ${x}`, x, 5)),
+  ];
+  const [pillar, link, ground] = places;
+  assert.deepEqual(footOf(pillar, places), [1, 12, 0]);
+  assert.deepEqual(footOf(link, places), [30, 5, 0]);
+  assert.deepEqual(footOf(ground, places), [-20, 5, 0]);
+  assert.deepEqual(footNear(places, 29, 3), [30, 5, 0]);
+  assert.equal(footNear([], 0, 0), undefined);
+
+  // the pillar is the closest to the middle of the map
+  assert.equal(worldGameOf("val/latest").entranceOf(world("foxtrot", { places })).x, 10);
+  // two callouts do not say which of them is the odd one
+  assert.deepEqual(footOf(link, [link, ground]), [30, 26, 0]);
 });
 
 test("the camera glides from above to the ground", () => {

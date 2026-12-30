@@ -63,7 +63,7 @@ importing each other. How to write a function and space it:
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                            |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)        |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`, `world` (3D maps). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                                        |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`, `world` (3D maps). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                     |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                     |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                      |
 | `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                  |
@@ -802,19 +802,20 @@ finished `.glb` files (`cdragon/models/`, with a list of all in `maps.json`). On
 through them at the height of a player's eyes. The frame, the list, the bar and the clock are those of League's
 maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map/state/world/`:
 
-| Files                        | What they do                                                                             |
-| ---------------------------- | ---------------------------------------------------------------------------------------- |
-| `games`                      | what a game says about its maps (`WorldGame`), and which games there are                 |
-| `valorant`, `two-xko`        | a game each: headings, names, how a map is looked at, where one may go                   |
-| `maps`                       | the maps of a version under their headings                                               |
-| `address`                    | the shareable address: the map in the query, the camera in the hash                      |
-| `reader`                     | hands the file to the worker (`src/workers/world/`) and takes what comes back            |
-| `choice`, `renderer`         | what is drawn of a map at a moment, and drawing it                                       |
-| `overview`                   | the camera that shows the whole: `flight`, or the model viewer's in front of a stage     |
-| `walk`, `floors`, `landing`  | walking; what one stands on; where one comes down and which way one looks                |
-| `glide`                      | the way from one camera to the other                                                     |
-| `labels`                     | puts the callouts where they are on the picture                                          |
-| `viewer`                     | the state the components read                                                            |
+| Files                       | What they do                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| `games`                     | what a game says about its maps (`WorldGame`), and which games there are             |
+| `valorant`, `two-xko`       | a game each: headings, names, how a map is looked at, where one may go               |
+| `maps`                      | the maps of a version under their headings                                           |
+| `address`                   | the shareable address: the map in the query, the camera in the hash                  |
+| `reader`                    | hands the file to the worker (`src/workers/world/`) and takes what comes back        |
+| `choice`, `renderer`        | what is drawn of a map at a moment, and drawing it                                   |
+| `overview`                  | the camera that shows the whole: `flight`, or the model viewer's in front of a stage |
+| `walk`, `floors`, `landing` | walking; what one stands on; where one comes down and which way one looks            |
+| `glide`                     | the way from one camera to the other                                                 |
+| `callouts`                  | where the ground is at a callout, which may be on the roof over its place            |
+| `labels`                    | puts the callouts where they are on the picture                                      |
+| `viewer`                    | the state the components read                                                        |
 
 - **The worker** (`src/workers/world/`) reads the file, so that the page never stands still. `scene` lists every
   thing with all its places, `pack` puts them together for the card, `stacks` sorts the pictures into arrays of

@@ -9,6 +9,7 @@ import { newPage, pageDepth } from "../../../../lib/view-pages.ts";
 import { showSubject } from "../../../../lib/view-subject.ts";
 import { createClock } from "../clock.ts";
 import { type Picked, readAddress, type Stay, writeAddress } from "./address.ts";
+import { footOf } from "./callouts.ts";
 import { type Floors, floorsOf } from "./floors.ts";
 import type { Callout, ListedWorld, WorldGame } from "./games.ts";
 import { createGlide } from "./glide.ts";
@@ -215,12 +216,14 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
         open(picked);
         return;
       }
+
       startGlide();
       if (picked.eyes) {
         walk?.stand(picked.eyes);
       } else {
         overview?.open(shown.world, picked.spot);
       }
+
       // the keys were the map's: they still are
       const { activeElement: focused } = document;
       const hasKeys = parts?.pad === focused || parts?.canvas === focused;
@@ -245,7 +248,9 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     if (!shown || !overview || !renderer || status.value !== "ready") {
       return;
     }
-    const eyes = callout ? landAt(callout.position, floors) : comeDown(shown.world, overview);
+    const eyes = callout
+      ? landAt(footOf(callout, callouts.value), floors)
+      : comeDown(shown.world, overview);
     startGlide();
     if (!isWalking.value) {
       clearTimeout(saving);

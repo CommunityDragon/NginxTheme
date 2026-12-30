@@ -3,6 +3,7 @@ import { createFileLibrary } from "../../../../lib/file-library.ts";
 import type { Box } from "../../../../lib/scene/sight.ts";
 import { agentsLocale, agentsPageUrl, hasAgents } from "../../../../lib/valorant.ts";
 import type { Ground, Lens } from "../flight.ts";
+import { footNear, onGround } from "./callouts.ts";
 import type { ListedWorld, WorldGame, WorldNames } from "./games.ts";
 import { flyOver } from "./overview.ts";
 
@@ -37,10 +38,9 @@ export const valorantWorlds: WorldGame = {
   hasCallouts: true,
   openOverview: flyOver(groundOf),
   areaOf,
-  groundAt: (world, x, z) => nearestTo(world, x, z)?.[1],
-  entranceOf(world) {
-    const [middleX, , middleZ] = world.camera.target;
-    const [x, , z] = nearestTo(world, middleX, middleZ) ?? world.camera.target;
+  groundAt: ({ places = [] }, x, z) => footNear(places, x, z)?.[1],
+  entranceOf({ camera: { target }, places = [] }) {
+    const [x, , z] = footNear(onGround(places), target[0], target[2]) ?? target;
     return { x, z };
   },
   far: FAR,
@@ -79,15 +79,6 @@ function groundOf({ camera: { position, target }, ...world }: ListedWorld): Grou
       tilt: Math.asin(back[1] / distance),
     },
   };
-}
-
-/** the callout that is the closest to a place, undefined for a map without */
-function nearestTo({ places = [] }: ListedWorld, x: number, z: number) {
-  const away = ([placeX, , placeZ]: number[]) => Math.hypot(placeX - x, placeZ - z);
-  const [nearest] = places
-    .map(({ position }) => position)
-    .sort((one, other) => away(one) - away(other));
-  return nearest;
 }
 
 /** round the callouts; a map without them is as large as what its camera sees at the start */
