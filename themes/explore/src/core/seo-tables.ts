@@ -74,6 +74,11 @@ export const GAME_VIEW_DESCRIPTIONS: Record<string, [string, string]> = {
     "views.models_lor",
     "Runeterra's guardians with all their animations, and the boards, in 3D.",
   ],
+  "val/map": [
+    "views.map_val",
+    "Fly over VALORANT's maps, or walk through them from callout to callout.",
+  ],
+  "2xko/map": ["views.map_2xko", "Look around 2XKO's stages in 3D, or walk into them."],
 };
 
 /** seo.v.<view> -> the view's English description */
@@ -122,6 +127,7 @@ export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
   "seo.s.numbers": "{name} in {g}: the real numbers behind every text, for any level and items.",
   "seo.s.tftset": "{name} in {g}: what it does in the current set, with its real numbers.",
   "seo.s.models": "{name} in {g}: in 3D to turn around, with the model to download.",
+  "seo.s.map": "{name} in {g}: fly over it in 3D or walk through it, with the model to download.",
   "seo.s.cards": "{name} in {g}: what it does, its picture, and everything that belongs to it.",
   "seo.s.fighters": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
   "seo.s.skins":
