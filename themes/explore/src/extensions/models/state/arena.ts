@@ -1,6 +1,6 @@
 // What the viewer adds to the .glb of an arena, which says where things are but not how a match looks: where
 // the player sees it from, and what is not there when a match starts.
-import type { GlbFile, GltfPrimitive } from "./glb.ts";
+import type { GlbFile, GltfPrimitive } from "../../../lib/scene/glb-reader.ts";
 
 /** an arena as a player sees it in a match: from their side of the board, all of which is in sight. Some
  *  have mountains or a sky far behind it, so what is in sight does not depend on the arena */

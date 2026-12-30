@@ -2,8 +2,8 @@
 // taken from the model's own pictures, at the spots of the model that change from colour to colour: the skin
 // of a fighter is the same in all of them and says nothing.
 import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
-import type { GlbFile, GltfPrimitive } from "./glb.ts";
-import { surfacesOf } from "./surface.ts";
+import type { GlbFile, GltfPrimitive } from "../../../lib/scene/glb-reader.ts";
+import { surfacesOf } from "../../../lib/scene/surface.ts";
 
 /** so many spots of a part say well enough what it looks like */
 const SPOTS = 240;

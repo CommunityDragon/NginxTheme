@@ -3,7 +3,8 @@
 import { keepTextures, loadFigure, loadMotion } from "../../../lib/character/figure.ts";
 import { type Motion, worldsAt } from "../../../lib/character/motion.ts";
 import type { SkinModel } from "../../../lib/character/skin.ts";
-import { type Downloads, inTurns } from "../../../lib/scene/downloads.ts";
+import { inTurns } from "../../../lib/in-turns.ts";
+import type { Downloads } from "../../../lib/scene/downloads.ts";
 import type { Group } from "./group.ts";
 import { loadPicture } from "./pictures.ts";
 import type { Placement } from "./placements.ts";

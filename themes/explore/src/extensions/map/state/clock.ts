@@ -17,9 +17,11 @@ interface Work {
   isLively(): boolean;
   /** makes the pictures easier to draw; false when that is no longer possible */
   ease(): boolean;
+  /** a picture this many ms after the last one is too late */
+  tooLate?: number;
 }
 
-export function createClock({ draw, isLively, ease }: Work) {
+export function createClock({ draw, isLively, ease, tooLate = TOO_LATE }: Work) {
   let next = 0;
   let last = 0;
   let isWanted = false;
@@ -46,7 +48,7 @@ export function createClock({ draw, isLively, ease }: Work) {
     const isMoving = !isSlow && isLively();
     if (isMoving) {
       seconds += passed;
-      late = since > TOO_LATE ? late + 1 : 0;
+      late = since > tooLate ? late + 1 : 0;
       if (late >= LATE_IN_A_ROW) {
         late = 0;
         isSlow = !ease();

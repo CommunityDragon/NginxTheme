@@ -1,7 +1,15 @@
-// The way from the page of a thing to its 3D model (extensions/models), for things of which not all have one.
+// The way from the page of a thing to its 3D model (extensions/models), or from that of a map to the map itself
+// (extensions/map), for things of which not all have one.
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { hasModels, listedModel, modelPageUrl, ownModel } from "../lib/models-url";
+import {
+  hasMaps,
+  hasModels,
+  listedModel,
+  mapPageUrl,
+  modelPageUrl,
+  ownModel,
+} from "../lib/models-url";
 
 /** ModelLink's props */
 export interface ModelLinkProps {
@@ -11,13 +19,22 @@ export interface ModelLinkProps {
   id: string | undefined;
   /** its model has a key of its own, which the list of all models says */
   isListed?: boolean;
+  /** it is a map or a stage, which one can walk through */
+  isMap?: boolean;
   text: string;
 }
 
 /** has its place until it is known that there is no model, so nothing beside it moves for all that have one */
-export const ModelLink: FunctionComponent<ModelLinkProps> = ({ version, id, isListed, text }) => {
+export const ModelLink: FunctionComponent<ModelLinkProps> = ({
+  version,
+  id,
+  isListed,
+  isMap,
+  text,
+}) => {
   const [answer, setAnswer] = useState<{ id: string; key: string | undefined }>();
-  const canHave = hasModels(version);
+  const canHave = isMap ? hasMaps(version) : hasModels(version);
+  const pageUrl = isMap ? mapPageUrl : modelPageUrl;
 
   useEffect(() => {
     if (!canHave || !id) {
@@ -43,7 +60,7 @@ export const ModelLink: FunctionComponent<ModelLinkProps> = ({ version, id, isLi
   return (
     <a
       class="chip"
-      href={key && modelPageUrl(version, key)}
+      href={key && pageUrl(version, key)}
       style={{ visibility: isKnown ? undefined : "hidden" }}
     >
       {text}

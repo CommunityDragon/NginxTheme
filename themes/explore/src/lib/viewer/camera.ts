@@ -1,7 +1,7 @@
 // The camera: it circles a point of the model. Drag turns it, the wheel or two fingers zoom, two
 // fingers (or the right button) move the point, arrows and + - do the same from the keyboard.
 
-import { axes, type View, viewFrom } from "../scene/view.ts";
+import { axes, type Shot, type View, viewFrom } from "../scene/view.ts";
 import type { Bounds } from "./bounds.ts";
 
 /** how a model is seen */
@@ -42,21 +42,52 @@ export interface Outset extends Angles {
 /** a little of each */
 const START: Outset = { turn: 0.4, tilt: 0.12 };
 
+/** where the camera is: the point it circles, and how far away from it */
+export interface Spot extends Angles {
+  target: number[];
+  distance: number;
+}
+
+/** something to look at that says itself how, such as a stage that was made to be seen from the front */
+export interface Setting {
+  /** where the camera is when it opens */
+  start: Spot;
+  /** the height of what it sees, in radians, on a picture that is so wide for its height */
+  angle: (aspect: number) => number;
+  /** how far it turns to each side of its start, in radians */
+  turns: number;
+  /** from how far below to how far above */
+  tilts: [number, number];
+  /** the nearest and the farthest that it goes */
+  distances: [number, number];
+  /** how far the point it circles may go from where it is at the start, along x, y and z */
+  room: number[];
+  /** the nearest and the farthest that it sees */
+  near?: number;
+  far?: number;
+}
+
 export interface Camera {
   /** looks at the whole of the model, from the front unless `start` says otherwise */
   frame(bounds: Bounds, start?: Outset): void;
+  /** looks at something from its start, or from another spot */
+  open(setting: Setting, spot?: Spot): void;
+  /** back to the start */
+  reset(): void;
+  zoom(factor: number): void;
+  /** where it is; undefined while it is at the start */
+  spot(): Spot | undefined;
+  shot(aspect: number): Shot;
   look(aspect: number): View;
 }
 
+/** goes anywhere */
+const FREE = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY];
+
 /** the camera of a canvas; `onMove` runs after every change */
 export function createCamera(canvas: HTMLElement, onMove: () => void, signal: AbortSignal): Camera {
-  let start = START;
-  let lens = ROUND;
-  let { turn, tilt } = start;
-  let distance = 5;
-  let framed = 5;
-  let target = [0, 0, 0];
-  let home = target;
+  let setting = settingOf({ target: [0, 0, 0], distance: 5, ...START }, ROUND);
+  let now = setting.start;
 
   /** the fingers (or the mouse) on the canvas */
   const pointers = new Map<number, { x: number; y: number }>();
@@ -65,30 +96,33 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
     handler: (e: HTMLElementEventMap[Name]) => void,
   ) => canvas.addEventListener(name, handler, { signal, passive: false });
 
-  const zoom = (factor: number) => {
-    distance = Math.min(framed * 3, Math.max(framed / 12, distance * factor));
+  /** goes there, as far as it may */
+  const go = (spot: Partial<Spot>) => {
+    const { start, turns, tilts, distances, room } = setting;
+    const { target, turn, tilt, distance } = { ...now, ...spot };
+    now = {
+      target: target.map((value, k) =>
+        within(value, start.target[k] - room[k], start.target[k] + room[k]),
+      ),
+      turn: within(turn, start.turn - turns, start.turn + turns),
+      tilt: within(tilt, ...tilts),
+      distance: within(distance, ...distances),
+    };
     onMove();
   };
-  const rotate = (x: number, y: number) => {
-    const { most } = lens;
-    turn = within(turn - x, start.turn - most, start.turn + most);
-    tilt = within(tilt + y, -MAX_TILT, MAX_TILT);
-    tilt = within(tilt, start.tilt - most, start.tilt + most);
-    onMove();
-  };
+
+  const zoom = (factor: number) => go({ distance: now.distance * factor });
+  const rotate = (x: number, y: number) => go({ turn: now.turn - x, tilt: now.tilt + y });
   /** moves the point it circles by so many pixels of the canvas */
   const slide = (x: number, y: number) => {
-    const scale = (2 * distance * Math.tan(lens.angle / 2)) / canvas.clientHeight;
+    const { clientWidth, clientHeight } = canvas;
+    const { target, turn, tilt, distance } = now;
+    const angle = setting.angle(clientWidth / Math.max(1, clientHeight));
+    const scale = (2 * distance * Math.tan(angle / 2)) / clientHeight;
     const [right, up] = axes(turn, tilt);
-    target = target.map((value, k) => value + (up[k] * y - right[k] * x) * scale);
-    onMove();
+    go({ target: target.map((value, k) => value + (up[k] * y - right[k] * x) * scale) });
   };
-  const reset = () => {
-    ({ turn, tilt } = start);
-    distance = framed;
-    target = home;
-    onMove();
-  };
+  const reset = () => go(setting.start);
 
   listen("pointerdown", (e) => {
     canvas.setPointerCapture(e.pointerId);
@@ -139,21 +173,50 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
     }
   });
 
+  const shot = (aspect: number): Shot => {
+    const { angle, near, far } = setting;
+    return { ...now, angle: angle(aspect), aspect, near, far };
+  };
+
+  const open = (on: Setting, spot = on.start) => {
+    setting = on;
+    go(spot);
+  };
+
   return {
-    frame({ low, high }, angles = START) {
-      start = angles;
-      lens = angles.isFlat ? FLAT : ROUND;
-      home = low.map((value, k) => (value + high[k]) / 2);
+    frame({ low, high }, start = START) {
+      const { turn, tilt, isFlat } = start;
+      const lens = isFlat ? FLAT : ROUND;
+      const target = low.map((value, k) => (value + high[k]) / 2);
       const half = low.map((value, k) => (high[k] - value) / 2);
       const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-      framed = fitDistance(half, start.turn, aspect, lens);
-      reset();
+      const distance = fitDistance(half, turn, aspect, lens);
+      open(settingOf({ target, turn, tilt, distance }, lens));
     },
-    look(aspect) {
-      return viewFrom({ target, turn, tilt, distance, angle: lens.angle, aspect });
-    },
+    open,
+    reset,
+    zoom,
+    spot: () => (isSame(now, setting.start) ? undefined : now),
+    shot,
+    look: (aspect) => viewFrom(shot(aspect)),
   };
 }
+
+/** a model may be looked at from everywhere, and its point may go anywhere */
+const settingOf = (start: Spot, { angle, most }: Lens): Setting => ({
+  start,
+  angle: () => angle,
+  turns: most,
+  tilts: [Math.max(-MAX_TILT, start.tilt - most), Math.min(MAX_TILT, start.tilt + most)],
+  distances: [start.distance / 12, start.distance * 3],
+  room: FREE,
+});
+
+const isSame = (one: Spot, other: Spot) =>
+  one.turn === other.turn &&
+  one.tilt === other.tilt &&
+  one.distance === other.distance &&
+  one.target.every((value, k) => value === other.target[k]);
 
 /** how far away a box fits, in height and in width, as the view opens; `half` is half its size */
 function fitDistance([x, y, z]: number[], turn: number, aspect: number, { angle, margin }: Lens) {

@@ -47,12 +47,21 @@ const modelsOf = (game: string): Tool => ({
   text: `views.models_${game}`,
 });
 
+/** the maps of a game that has them on its versions and not in a folder */
+const mapsOf = (game: string): Tool => ({
+  view: "map",
+  icon: "map",
+  title: `tools.map_${game}`,
+  text: `views.map_${game}`,
+});
+
 const TOOLS: Record<string, Tool[]> = {
   lol: [NUMBERS, SKINS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, CDN],
   tft: [TFT_SET, MODELS, TFT_PLANNER, { ...SOUNDS, text: "views.sounds_tft" }, CHANGES, INSIDE],
   val: [
     AGENTS,
     modelsOf("val"),
+    mapsOf("val"),
     { ...SOUNDS, text: "views.sounds_val" },
     { ...CHANGES, text: "views.changes_val" },
     INSIDE,
@@ -60,6 +69,7 @@ const TOOLS: Record<string, Tool[]> = {
   "2xko": [
     FIGHTERS,
     modelsOf("2xko"),
+    mapsOf("2xko"),
     { ...SOUNDS, text: "views.sounds_2xko" },
     { ...CHANGES, text: "views.changes_2xko" },
     INSIDE,

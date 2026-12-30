@@ -2,7 +2,7 @@
 // it changes, the player wants one for every frame.
 import type { Motion } from "../../../lib/character/motion.ts";
 import type { Joint } from "../../../lib/character/skl.ts";
-import type { GlbFile, GltfAnimation } from "./glb.ts";
+import type { GlbFile, GltfAnimation } from "../../../lib/scene/glb-reader.ts";
 
 const FRAMES_PER_SECOND = 30;
 /** how many numbers a joint's move, turn and scale are */

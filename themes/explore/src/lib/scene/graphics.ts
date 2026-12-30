@@ -116,3 +116,14 @@ export function imageTexture(gl: WebGL2RenderingContext, image: ImageBitmap) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   return texture;
 }
+
+/** fits a canvas to its box, with so many of its pixels in a CSS pixel; how wide it is for its height */
+export function fitCanvas(canvas: HTMLCanvasElement, density: number) {
+  const width = Math.max(1, Math.round(canvas.clientWidth * density));
+  const height = Math.max(1, Math.round(canvas.clientHeight * density));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  return width / height;
+}

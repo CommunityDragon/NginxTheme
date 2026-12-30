@@ -3,7 +3,7 @@
 import type { Clip } from "../../../lib/character/clips.ts";
 import type { Motion } from "../../../lib/character/motion.ts";
 import type { MeshPart } from "../../../lib/character/skn.ts";
-import { inTurns } from "../../../lib/scene/downloads.ts";
+import { inTurns } from "../../../lib/in-turns.ts";
 import { writeGlb } from "./glb.ts";
 import type { Model } from "./model.ts";
 

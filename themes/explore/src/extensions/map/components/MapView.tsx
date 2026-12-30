@@ -1,9 +1,9 @@
-// The viewer's frame: the stage with its bar, and the list of maps beside it. Every box has its final size
-// from the start, so nothing moves while a map loads.
+// The viewer of League's maps: the stage with its bar, and the list of maps beside it.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import type { MapViewer } from "../state/viewer";
+import { MapFrame } from "./MapFrame";
 import { MapList } from "./MapList";
 import { MapStage } from "./MapStage";
 
@@ -17,24 +17,22 @@ export interface MapViewProps {
 
 /** the whole viewer */
 export const MapView: FunctionComponent<MapViewProps> = ({ t, viewer, files }) => (
-  <div class="map-view">
-    <div class="view-frame__header">
-      <h2 class="map-view__title">{t("title")}</h2>
-      <span class="view-frame__subtitle" lang={viewer.list.value?.lang}>
-        {viewer.name.value}
-      </span>
-      <div class="view-frame__tools">
+  <MapFrame
+    title={t("title")}
+    name={viewer.name.value}
+    lang={viewer.list.value?.lang}
+    tools={
+      <>
         <SaveButton t={t} viewer={viewer} />
         <a class="chip" href={files}>
           {t("files")}
         </a>
-      </div>
-    </div>
-    <div class="map-view__body">
-      <MapStage t={t} viewer={viewer} />
-      <MapList t={t} viewer={viewer} />
-    </div>
-  </div>
+      </>
+    }
+  >
+    <MapStage t={t} viewer={viewer} />
+    <MapList t={t} viewer={viewer} />
+  </MapFrame>
 );
 
 /** saves what shows as a .glb, and says how far that is */

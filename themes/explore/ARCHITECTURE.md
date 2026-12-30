@@ -63,7 +63,7 @@ importing each other. How to write a function and space it:
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                            |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)        |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`. `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                                        |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `tftplan`, `world` (3D maps). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                                                                     |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                     |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                      |
 | `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                  |
@@ -670,7 +670,8 @@ characters too:
 
 What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`bytes`), sums with places
 and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`), a few at a time (`in-line`),
-WebGL (`graphics`), the camera's projection (`view`) and putting a `.glb` together (`glb-file`).
+WebGL (`graphics`, `srgb`), the camera's projection (`view`) and what is in its sight (`sight`), putting a
+`.glb` together (`glb-file`), and reading one (`glb-reader`) with what its materials say (`surface`).
 
 ### The 3D models of the other games (`models`)
 
@@ -690,10 +691,9 @@ them in the viewer above. The lists, the filter and the addresses are the ones o
 | `files`                      | what `models.json` holds, and what the page makes of it                                |
 | `library`, `lists`           | loads a version's models with the files that have their names; the lists of the page   |
 | `models`                     | the state the components read                                                          |
-| `glb`                        | reads a `.glb`: only what these files have                                             |
 | `figure`, `motion`, `clips`  | a `.glb` as the player wants it: mesh and joints, an animation, the clips' names       |
 | `arena`                      | where an arena is seen from, and which of its parts are off at the start               |
-| `surface`, `outfit`          | what the parts are made of in each colour of the file, and the colour that is on       |
+| `outfit`                     | the colour that is on, with its pictures                                               |
 | `painter`, `surface-shaders` | draws surfaces: metal, relief and glow, or painted colours                             |
 | `contours`                   | the line around a painted model: the way each vertex goes when the model grows         |
 | `paints`                     | the swatch of a colour that the game has no picture of, from the model's own pictures  |
@@ -740,7 +740,7 @@ map, and the hash what was picked since: another map, its version, where the cam
 | `ground`, `flight`               | where the game is played, and the camera over it: drag, wheel, two fingers, keys             |
 | `placements`                     | who stands on the map and where: turrets, monsters, animals, props                           |
 | `figures`, `group`               | `loadFigures`: loads them, each skin once; what such a group does at a moment                |
-| `crowd`, `sight`                 | draw them, and only the ones in view                                                         |
+| `crowd`                          | draws them, and only the ones in view (`lib/scene/sight`)                                    |
 | `placed-effects`, `effects`      | the fires, waterfalls and lights of the map: where they are, and playing the ones in view    |
 | `clock`                          | when the next picture is due: all of them while the camera moves, 30 a second otherwise      |
 | `renderer`                       | draws it all with WebGL 2                                                                    |
@@ -794,6 +794,50 @@ map, and the hash what was picked since: another map, its version, where the cam
 - **Not drawn:** water that flows, meshes that bend what is behind them.
 - `.mapgeo` files are online for the newest live patch and PBE only. Versions 13 to 18 of the format are read.
 - **Tests.** `tooling/map/*.test.ts`, on a map of a few square tiles that they make themselves.
+
+#### VALORANT's maps and 2XKO's stages
+
+`?view=map` on a version of VALORANT or 2XKO, with `&map=ascent` for one of them, shows maps that are
+finished `.glb` files (`cdragon/models/`, with a list of all in `maps.json`). One flies over them, or walks
+through them at the height of a player's eyes. The frame, the list, the bar and the clock are those of League's
+maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map/state/world/`:
+
+| Files                       | What they do                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| `games`                     | what a game says about its maps (`WorldGame`), and which games there are             |
+| `valorant`, `two-xko`       | a game each: headings, names, how a map is looked at, where one may go               |
+| `maps`                      | the maps of a version under their headings                                           |
+| `address`                   | the shareable address: the map in the query, the camera in the hash                  |
+| `reader`                    | hands the file to the worker (`src/workers/world/`) and takes what comes back        |
+| `choice`, `renderer`        | what is drawn of a map at a moment, and drawing it                                   |
+| `overview`                  | the camera that shows the whole: `flight`, or the model viewer's in front of a stage |
+| `walk`, `floors`, `landing` | walking; what one stands on; where one comes down and which way one looks            |
+| `glide`                     | the way from one camera to the other                                                 |
+| `callouts`                  | where the ground is at a callout, which may be on the roof over its place            |
+| `labels`                    | puts the callouts where they are on the picture                                      |
+| `viewer`                    | the state the components read                                                        |
+
+- **The worker** (`src/workers/world/`) reads the file, so that the page never stands still. `scene` lists every
+  thing with all its places, `pack` puts them together for the card, `stacks` sorts the pictures into arrays of
+  one size, and `floors` measures what one can stand on, which comes last: a map can be seen before that.
+- **Few calls.** Ascent has 1,350 things at 8,300 places. What stands in one place, or is so small that copies
+  cost nothing, is put where it stands and drawn with its neighbours, a square of 32 metres at a time, the
+  largest first. The rest is drawn at all its places in one call. All pictures of one size are one texture
+  array, so different things can share a call.
+- **What is left out.** What is out of sight, and what would be smaller than a pixel or two; what has many
+  triangles a little sooner. The scenery round a map (`Vista` in the name of a node at the top) would lie over
+  it from high above, and shows from 30 metres down. Where pictures take too long, `QUALITIES` in `viewer` goes on
+  to less of everything; a phone starts at the second of them, with pictures of 1024 at most.
+- **Light** is in the vertices, times the picture. There are no lamps, shadows or reflections.
+- **Walking.** Nothing is in the way. The feet follow the highest floor that is no more than a step above
+  them, and keep their height where there is none. One comes down at a callout, or beside it when that is a
+  corner, and looks to where the most is to be seen.
+- **History.** Coming down is a new page, so Back goes up again; from one callout to the next is not.
+- **Another game** is a file like `valorant` and a line in `games`, `WITH_WORLDS` in `index.tsx`, its versions in
+  `lib/models-url.ts`, and texts.
+- **A new map** needs its key in the manifest's `fileActions`: its file lies among those of the models, and only
+  the name tells them apart. Without it the file's button leads to the page of the models.
+- **Tests.** `tooling/map/world-file.test.ts` and `worlds.test.ts`, on a file that they make themselves.
 
 ### Voice lines (`sounds`)
 

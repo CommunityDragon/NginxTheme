@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFigure } from "../../src/extensions/models/state/figure.ts";
-import { readGlb } from "../../src/extensions/models/state/glb.ts";
 import { motionOf } from "../../src/extensions/models/state/motion.ts";
 import { skinMatrices, worldsAt } from "../../src/lib/character/motion.ts";
 import { FormatError } from "../../src/lib/scene/bytes.ts";
+import { readGlb } from "../../src/lib/scene/glb-reader.ts";
 import { floats, indices, joints, shares, smallGlb } from "./small-glb.ts";
 
 const TRIANGLE = floats("VEC3", 0, 0, 0, 1, 0, 0, 0, 2, 0);

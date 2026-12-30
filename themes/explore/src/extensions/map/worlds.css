@@ -1,0 +1,161 @@
+/* what the viewer of VALORANT's maps and 2XKO's stages has besides that of League's maps (map.css): the names
+   of the places, walking, and two lists beside the stage */
+.map-stage__view {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  /* the site's bar is over the page's upper edge */
+  scroll-margin-block: 72px 16px;
+}
+/* the game's picture of the map until the map itself is there */
+.map-stage__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.75);
+  pointer-events: none;
+}
+.map-stage__versions .tabs button {
+  height: 30px;
+  padding: 0 12px;
+}
+.map-stage .map-stage__loading {
+  z-index: 1;
+}
+
+/* ---- the names of the places ---- */
+.map-names {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.map-names__name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  color: var(--fg);
+  background: rgb(18 19 23 / 72%);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  visibility: hidden;
+  touch-action: none;
+  pointer-events: auto;
+}
+.map-names__name:hover {
+  background: rgb(18 19 23 / 92%);
+}
+.map-names__name:active {
+  opacity: 0.65;
+}
+
+/* ---- walking ---- */
+.map-walk {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.map-walk:focus-visible {
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+.map-walk__stick {
+  display: none;
+}
+@media (pointer: coarse) {
+  /* in the corner until a finger is down, and then under it */
+  .map-walk__stick {
+    position: absolute;
+    bottom: -8px;
+    left: 76px;
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    margin: -48px;
+    border: 2px solid rgb(255 255 255 / 45%);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translateY(-76px);
+  }
+  .map-walk__stick.is-held {
+    transform: none;
+  }
+  .map-walk__stick > span {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 55%);
+  }
+}
+
+/* ---- beside the stage ---- */
+.map-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  height: calc(var(--stage) + 46px);
+}
+.map-side__tabs {
+  flex: none;
+  margin: 0;
+}
+.map-side__tabs button {
+  flex: 1;
+  height: 30px;
+}
+.map-side .map-list {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.map-list__picture.is-wide {
+  width: 64px;
+}
+.map-list__name small {
+  display: block;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.map-list__row.is-text {
+  height: 36px;
+  padding-inline: 10px;
+  contain-intrinsic-size: auto 36px;
+}
+.map-list__row:active {
+  opacity: 0.65;
+}
+/* a link that has no place to go to yet */
+.map-view .view-frame__tools [aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+@media (max-width: 860px) {
+  .map-side {
+    height: 360px;
+  }
+}
+@media (pointer: coarse) {
+  .map-stage__versions .tabs button,
+  .map-side__tabs button {
+    height: 44px;
+  }
+  .map-list__row.is-text {
+    height: 44px;
+    contain-intrinsic-size: auto 44px;
+  }
+}
+@media (pointer: coarse) and (max-width: 640px) {
+  .map-side {
+    height: 312px;
+  }
+}

@@ -1,6 +1,6 @@
 // What a part of a .glb is made of, in each of the colours that the file has: its pictures by what they say, and
-// the numbers beside them. How that looks is up to the painter (painter.ts).
-import type { GlbFile, GltfMaterial, GltfPrimitive } from "./glb.ts";
+// the numbers beside them. How that looks is up to what draws it.
+import type { GlbFile, GltfMaterial, GltfPrimitive } from "./glb-reader.ts";
 
 /** what a picture says: the colour, how rough and how much of metal, the relief, what light does not reach,
  *  and what glows */
@@ -28,7 +28,8 @@ export interface Surface {
 const WHITE = [1, 1, 1, 1];
 const BLACK = [0, 0, 0];
 
-function surfaceOf(file: GlbFile, material: GltfMaterial): Surface {
+/** what a material of the file says */
+export function surfaceOf(file: GlbFile, material: GltfMaterial): Surface {
   const { textures = [] } = file.json;
   const {
     pbrMetallicRoughness: body = {},
