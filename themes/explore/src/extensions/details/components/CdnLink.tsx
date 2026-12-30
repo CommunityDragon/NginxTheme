@@ -1,4 +1,4 @@
-// The panel's "Also on the CDN" block: the file's short link.
+// The panel's "Short link" block: the file's short link.
 import type { FunctionComponent } from "preact";
 import { t } from "../../../api";
 import { CopyButton } from "./CopyButton";

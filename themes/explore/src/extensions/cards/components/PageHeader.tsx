@@ -1,10 +1,11 @@
 // What a page is about: the picture, the name, which opens the list of all, and its file.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
 import { pictureOf } from "../../../lib/version-pictures";
-import type { Kind } from "../state/address";
+import { type Kind, PARAMETERS, type ThingKind } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { Thing } from "../state/files";
 import { langOf } from "../state/names";
@@ -28,7 +29,7 @@ const iconOf = (thing: Thing) => ("icon" in thing ? thing.icon : thing.picture);
 /** as high before the lists are there; the names are those of the side column */
 export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
   const { t, state, subtitle, children } = props;
-  const { kind } = state.picks.value;
+  const { kind, key } = state.picks.value;
   const thing = state.thing.value;
   const icon = thing ? iconOf(thing) : null;
   const found = state.found.value.map((one) => one.thing);
@@ -49,10 +50,11 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
           ? undefined
           : listed.map(({ id, name }) => ({ key: id, name: name || id }))
       }
-      onPick={(key) => state.pick({ kind, key })}
+      onPick={(picked) => state.pick({ kind, key: picked })}
       subtitle={subtitle}
     >
       {children}
+      <ShortLinksChip version={state.version} kind={PARAMETERS[kind as ThingKind]} id={key} />
       <a class="chip" href={fileOf(state.version, kind, state.locale.value)} title={t("file")}>
         JSON
       </a>

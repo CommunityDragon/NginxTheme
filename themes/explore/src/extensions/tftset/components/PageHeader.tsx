@@ -1,8 +1,9 @@
 // What a page is about: the picture, the name, which opens the list of all, and its file.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
-import { listOf } from "../state/address";
+import { type ListKind, listOf, PARAMETERS } from "../state/address";
 import { fileOf } from "../state/files";
 import { rowsOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
@@ -38,6 +39,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
       subtitle={subtitle}
     >
       {children}
+      <ShortLinksChip version={state.version} kind={PARAMETERS[kind as ListKind]} id={key} />
       <a class="chip" href={fileOf(state.version, listOf(kind))} title={t("file")}>
         JSON
       </a>

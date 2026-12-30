@@ -1,7 +1,9 @@
 // Whose numbers these are.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
+import { isCopy, PARAMETERS } from "../state/address";
 import { rowsOf } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
 
@@ -14,6 +16,9 @@ export interface PageHeaderProps {
   /** links on the right */
   children?: ComponentChildren;
 }
+
+/** what the short links call a rune; the other kinds have the same name there */
+const RUNE = "perk";
 
 /** the picture and the name from the list, which is there first most of the time */
 export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
@@ -36,6 +41,13 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
       subtitle={subtitle}
     >
       {children}
+      {!isCopy(key) && (
+        <ShortLinksChip
+          version={state.patch}
+          kind={kind === "runes" ? RUNE : PARAMETERS[kind]}
+          id={key}
+        />
+      )}
     </ThingHeader>
   );
 };

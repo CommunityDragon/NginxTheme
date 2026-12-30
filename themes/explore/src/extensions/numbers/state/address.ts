@@ -154,3 +154,6 @@ export function addressOf(picks: Partial<Picks>, build = NO_BUILD) {
   }
   return `?${params.toString().replaceAll("%2C", ",")}`;
 }
+
+/** a champion that a game mode has of its own: "jade_ahri" */
+export const isCopy = (key: string): boolean => key.includes("_");

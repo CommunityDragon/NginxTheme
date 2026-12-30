@@ -2,11 +2,7 @@
 // links lead to a file (/links/<game>/<version>/<path>), so no file name is taken apart here.
 import type { Route } from "../../../api";
 import { askService } from "../../../lib/service.ts";
-
-const HOSTS = {
-  global: "https://cdn.communitydragon.org",
-  cn: "https://cdn.communitydragon.cn",
-};
+import { cdnHost } from "../../../lib/short-links-url.ts";
 
 /** the kinds of files (lib/rows.ts) that can have a short link */
 const KINDS = new Set(["image", "audio", "video"]);
@@ -46,7 +42,7 @@ export function cdnLinks({ route: { patch, prefix }, edition, signal }: CdnLinks
       const path = `${patch}/${prefix}${name}`.split("/").map(encodeURIComponent).join("/");
       try {
         const answer = await askService<{ links: string[] }>(
-          `${HOSTS[edition]}/links/${path}`,
+          `${cdnHost(edition)}/links/${path}`,
           signal,
         );
         known.set(name, answer.links[0] ?? "");
