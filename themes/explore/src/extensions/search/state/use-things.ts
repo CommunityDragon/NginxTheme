@@ -3,23 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { augmentLook } from "../../../components/AugmentTints";
 import { langAttributeOf } from "../../../lib/localized";
-import { abilityId, championNumbersUrl } from "../../../lib/numbers-url";
-import { cardsPageUrl } from "../../../lib/runeterra";
-import { skinsPageUrl } from "../../../lib/skins";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
-import { setPageUrl } from "../../../lib/tft-set";
-import { fightersPageUrl } from "../../../lib/two-xko";
-import { agentsPageUrl } from "../../../lib/valorant";
-import {
-  hasList,
-  isRuneterra,
-  isSet,
-  isTwoXko,
-  isValorant,
-  lists,
-  loadNames,
-  localeOf,
-} from "./name-lists";
+import { ownText, spelledOut } from "../../../lib/words";
+import { hasList, lists, loadNames, localeOf } from "./name-lists";
+import { isRuneterra, isSet, isValorant, urlOf } from "./pages";
 import type { Translate } from "./strings";
 import { type Match, type Thing, thingsFor } from "./things";
 import type { Row } from "./types";
@@ -124,34 +111,6 @@ function lookOf(patch: string, { kind, tier, icon, isCollected }: Thing) {
   return SIGNS.includes(kind) ? "is-sign" : undefined;
 }
 
-/** its own page; an ability is on its champion's, a move on its fighter's */
-function urlOf(patch: string, { kind, key, slot, isCollected }: Thing) {
-  if (isCollected) {
-    return skinsPageUrl(patch, kind, key);
-  }
-
-  if (isTwoXko(patch)) {
-    return fightersPageUrl(patch, kind, key);
-  }
-  if (isValorant(patch)) {
-    return agentsPageUrl(patch, kind, key);
-  }
-  if (isRuneterra(patch)) {
-    return cardsPageUrl(patch, kind, key);
-  }
-
-  if (isSet(patch)) {
-    return setPageUrl(patch, kind === "ability" ? "champion" : kind, key);
-  }
-  if (kind === "champion") {
-    return championNumbersUrl(patch, key);
-  }
-  if (kind === "ability") {
-    return `${championNumbersUrl(patch, key)}#${abilityId(slot ?? "")}`;
-  }
-  return `/${patch}/?view=numbers&${kind}=${key}`;
-}
-
 /** the line under its name */
 function aboutOf(patch: string, { kind, slot, about = "" }: Thing, translate: Translate) {
   if (kind === "champion" || kind === "fighter" || kind === "agent") {
@@ -160,13 +119,13 @@ function aboutOf(patch: string, { kind, slot, about = "" }: Thing, translate: Tr
   if (kind === "ability") {
     return `${about} · ${slotName(slot, translate)}`;
   }
-  const label = translate(`palette.${wordOf(patch, kind)}`);
+  const label = ownText(translate, `palette.${wordOf(patch, kind)}`) ?? spelledOut(kind);
   // a weapon's class is in capitals
   return about && kind !== "weapon" ? `${label} · ${about}` : label;
 }
 
 /** those of League are "summoner icons", and a colour is one of a skin */
-function wordOf(patch: string, kind: Thing["kind"]) {
+function wordOf(patch: string, kind: string) {
   if (kind === "colour") {
     return "skin";
   }
