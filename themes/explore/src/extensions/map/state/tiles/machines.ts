@@ -39,7 +39,7 @@ export const FLOOR: Machine = {
 
 /** one that draws without a graphics card */
 const PROCESSOR: Machine = {
-  pages: 3072,
+  pages: 2560,
   pictureBytes: 10 * MEGABYTE,
   shares: SMALL_SCREEN,
   limits: {
@@ -48,7 +48,7 @@ const PROCESSOR: Machine = {
   },
   start: 0.25,
   // a picture at rest takes as long as its pixels do, and hardly longer for more triangles
-  atRest: 250_000,
+  atRest: 200_000,
 };
 
 const PHONE: Machine = {
