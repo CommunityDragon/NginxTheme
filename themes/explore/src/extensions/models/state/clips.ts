@@ -84,8 +84,9 @@ export function labelsOf(names: string[], prefixes: string[]) {
   });
 }
 
-/** what the makers write after the name of a paint: "Carbine_Oni_MI", "Ahri_Base_Tail_M_2" */
-const PAINT_ENDING = /_(?:m|mi|mat|inst)(?:_?\d+)?$/i;
+/** what the makers write after the name of a paint: "Carbine_Oni_MI", "Ahri_Base_Tail_M_2"; Runeterra's parts
+ *  have the names of their meshes: "Eyes_MD", "Head_Mesh" */
+const PAINT_ENDING = /_(?:m|mi|mat|inst|md|mesh)(?:_?\d+)?$/i;
 
 /** and in front: whose eyes it is for, the player's own or everyone's */
 const PAINT_START = /^(?:tp|fp|1p|3p|eq|mi)_/i;

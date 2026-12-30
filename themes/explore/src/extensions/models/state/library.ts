@@ -1,6 +1,7 @@
 // Everything of a version's models: models.json, put together with the names and the pictures that the game's
 // other files have (state/games.ts).
 import { batch, computed, type ReadonlySignal, signal } from "@preact/signals";
+import type { Translate } from "../../../lib/dict.ts";
 import { type FileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { onceEach } from "../../../lib/once-each.ts";
 import { askService, ServiceError } from "../../../lib/service.ts";
@@ -19,11 +20,15 @@ const NOT_FOUND = 404;
 export const folderOf = (version: string) => `/${version}/cdragon/models/`;
 
 /** the units as a signal, empty until they are there */
-export function createLibrary(game: Game, version: string, ended: AbortSignal): Library {
+export function createLibrary(
+  game: Game,
+  version: string,
+  { signal: ended, t }: { signal: AbortSignal; t: Translate },
+): Library {
   const contents = signal<Contents>({ units: [], headings: [] });
   const loaded = signal<ReadonlySet<keyof Lists>>(new Set());
   const units = computed(() => contents.value.units);
-  const names = game.openNames(version, ended);
+  const names = game.openNames(version, ended, t);
 
   const want = onceEach({
     async models() {

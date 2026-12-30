@@ -22,7 +22,7 @@ export type ModelsState = ReturnType<typeof createModels>;
 export function createModels(ext: PageExt) {
   const version = ext.route.patch || "tft/latest";
   const game = gameOf(version);
-  const library = createLibrary(game, version, ext.signal);
+  const library = createLibrary(game, version, ext);
   const units = library.lists.models;
   const { filters, ...address } = createModelAddress(game.lists);
 
@@ -75,7 +75,9 @@ export function createModels(ext: PageExt) {
     },
     onPlay: writeClip,
     onFailed: ({ label }) => ext.toast(ext.t("clipFailed", { name: label })),
-    createPainter: game.hasSurfaces ? createSurfacePainter : undefined,
+    createPainter: game.hasSurfaces
+      ? (gl) => createSurfacePainter(gl, { hasContours: !game.hasNoContours })
+      : undefined,
   });
 
   async function open() {

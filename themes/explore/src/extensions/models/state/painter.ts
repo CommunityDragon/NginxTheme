@@ -51,7 +51,11 @@ interface Figure {
   body: MeshBuffers;
 }
 
-export function createSurfacePainter(gl: WebGL2RenderingContext): Painter<Model> {
+/** `hasContours` is for a game that draws a line around what is painted */
+export function createSurfacePainter(
+  gl: WebGL2RenderingContext,
+  { hasContours }: { hasContours: boolean },
+): Painter<Model> {
   const lit = createShader(gl, SURFACE_VERTEX, LIT_FRAGMENT);
   const painted = createShader(gl, SURFACE_VERTEX, PAINTED_FRAGMENT);
   const contour = createShader(gl, CONTOUR_VERTEX, CONTOUR_FRAGMENT);
@@ -160,7 +164,7 @@ export function createSurfacePainter(gl: WebGL2RenderingContext): Painter<Model>
     add({ mesh, skeleton, outfit }) {
       const body = uploadMesh(gl, mesh, skeleton);
       const surfaces = [...(outfit?.now().surfaces.values() ?? [])];
-      if (surfaces.some(({ isPainted }) => isPainted)) {
+      if (hasContours && surfaces.some(({ isPainted }) => isPainted)) {
         addOutward(gl, body, outwardOf(mesh));
       }
       figure = { outfit, body };
@@ -186,7 +190,9 @@ export function createSurfacePainter(gl: WebGL2RenderingContext): Painter<Model>
       for (const [part, surface] of solid) {
         drawSurface(part, surface, worn, stance);
       }
-      const inked = solid.filter(([, { isPainted, look }]) => isPainted && look === "solid");
+      const inked = solid.filter(
+        ([, { isPainted, look }]) => hasContours && isPainted && look === "solid",
+      );
       if (inked.length > 0) {
         drawContours(inked, worn, stance);
       }

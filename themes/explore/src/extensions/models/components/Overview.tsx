@@ -28,13 +28,13 @@ function layoutOf(tile: TileLook): ShelfLayout<Listed> {
   };
 }
 
-const tileOf = ({ name, lang, cost, picture, about }: Unit, tile: TileLook) => ({
+const tileOf = ({ name, lang, cost, picture, about, aboutLang = lang }: Unit, tile: TileLook) => ({
   name,
   lang,
   source: smallPicture(picture, 320) || undefined,
   look: tile.picture,
   badge: cost,
-  about: about && !name.includes(about) ? <span lang={lang}>{about}</span> : undefined,
+  about: about && !name.includes(about) ? <span lang={aboutLang}>{about}</span> : undefined,
 });
 
 /** the tiles under their headings */

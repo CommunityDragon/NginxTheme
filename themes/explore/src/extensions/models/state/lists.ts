@@ -15,8 +15,8 @@ export interface Group {
 }
 
 /** what the typed text looks in besides the name */
-const textOf = ({ name, about, forms }: Unit) =>
-  [name, about, ...forms.flatMap((form) => [form.name, ...form.keys])].join("\n");
+const textOf = ({ name, about, words = "", forms }: Unit) =>
+  [name, about, words, ...forms.flatMap((form) => [form.name, ...form.keys])].join("\n");
 
 /** the units of a list, ready to be looked through */
 export function entriesOf(units: Unit[], list: string): Entry<Listed>[] {

@@ -73,6 +73,7 @@ test("the versions with models have links to them", () => {
     ...["tft/latest", "tft/pbe", "tft/19.2", "tft/19.10", "tft/20.1"],
     ...["val/latest", "val/13.11.00.6022148", "val/13.12.00.1", "val/14.00.00.1"],
     ...["2xko/latest", "2xko/1.3.3", "2xko/1.3.10", "2xko/1.4.0", "2xko/2.0.1"],
+    ...["lor/latest", "lor/7.11.16", "lor/7.11.40", "lor/7.12.3", "lor/8.01.12", "lor/10.00.5"],
   ];
   for (const version of WITH) {
     assert.equal(hasModels(version), true, version);
@@ -80,6 +81,7 @@ test("the versions with models have links to them", () => {
   const WITHOUT = [
     ...["tft/19.1", "tft/18.7", "tft", "lol/latest"],
     ...["val/13.10.00.1", "val/12.11.00.1", "2xko/1.3.2", "2xko/1.2.9"],
+    ...["lor/7.11.15", "lor/7.10.15", "lor/6.12.18", "lor/1.11.18", "lor/7.1.30"],
   ];
   for (const version of WITHOUT) {
     assert.equal(hasModels(version), false, version);

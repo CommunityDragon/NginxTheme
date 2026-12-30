@@ -6,6 +6,7 @@ const VERSIONS: Record<string, RegExp> = {
   tft: /^(?:latest|pbe|19\.(?:[2-9]|\d\d+)|[2-9]\d\.\d+)$/,
   val: /^(?:latest|(?:13\.(?:1[1-9]|[2-9]\d)|(?:1[4-9]|[2-9]\d)\.\d\d)\.\d\d\.\d+)$/,
   "2xko": /^(?:latest|1\.3\.(?:[3-9]|\d\d+)|1\.(?:[4-9]|\d\d+)\.\d+|(?:[2-9]|\d\d+)\.\d+\.\d+)$/,
+  lor: /^(?:latest|7\.11\.(?:1[6-9]|[2-9]\d|\d{3,})|7\.(?:1[2-9]|[2-9]\d)\.\d+|(?:[89]|\d\d+)\.\d+\.\d+)$/,
 };
 
 /** whether the version ("tft/latest") has them and the visitor did not turn the page off */
@@ -19,18 +20,47 @@ export const modelPageUrl = (version: string, key: string) =>
   `/${version}/?view=models&model=${encodeURIComponent(key)}`;
 
 /** the answers so far, by the address of the file */
-const asked = new Map<string, Promise<boolean>>();
+const asked = new Map<string, Promise<string | undefined>>();
 
-/** whether a thing of VALORANT or 2XKO has a model. The key of that is the thing's own, and so is the name of
- *  its file; the list of all of them is too large to load for one link */
-export function hasModel(version: string, key: string) {
-  const url = `/${version}/cdragon/models/${encodeURIComponent(key)}.glb`;
+/** the key of the model of a thing of VALORANT or 2XKO, undefined for one without. It is the thing's own, and
+ *  so is the name of its file; the list of all of them is too large to load for one link */
+export function ownModel(version: string, id: string) {
+  const url = `/${version}/cdragon/models/${encodeURIComponent(id)}.glb`;
   const answer =
     asked.get(url) ??
     fetch(url, { method: "HEAD" }).then(
-      ({ ok }) => ok,
-      () => false,
+      ({ ok }) => (ok ? id : undefined),
+      () => undefined,
     );
   asked.set(url, answer);
   return answer;
+}
+
+/** a model of the list, as far as a link needs it */
+interface LinkedModel {
+  key: string;
+  id?: string;
+  file?: string;
+}
+
+/** the lists that were loaded, by their addresses */
+const lists = new Map<string, Promise<LinkedModel[]>>();
+
+/** the same for a thing of Runeterra: the files have the makers' names, and the short list of all of them says
+ *  which one is whose */
+export async function listedModel(version: string, id: string) {
+  const url = `/${version}/cdragon/models/models.json`;
+  const list =
+    lists.get(url) ??
+    fetch(url)
+      .then(async (response) =>
+        response.ok ? ((await response.json()) as { models: LinkedModel[] }).models : [],
+      )
+      .catch(() => {
+        // the next page asks again
+        lists.delete(url);
+        return [];
+      });
+  lists.set(url, list);
+  return (await list).find((model) => model.id === id && model.file)?.key;
 }

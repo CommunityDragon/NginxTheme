@@ -1,11 +1,12 @@
 // What differs from game to game: its lists, whose names and pictures its models have, and how they stand on
-// the stage. Each game has a file of its own (tft.ts, valorant.ts, two-xko.ts); everything else on the page is
-// the same for all of them.
+// the stage. Each game has a file of its own (tft.ts, valorant.ts, two-xko.ts, runeterra.ts); everything else on
+// the page is the same for all of them.
 import type { ReadonlySignal } from "@preact/signals";
 import type { ClipList } from "../../../lib/character/clips.ts";
 import type { Translate } from "../../../lib/dict.ts";
-import type { Angles } from "../../../lib/viewer/camera.ts";
+import type { Outset } from "../../../lib/viewer/camera.ts";
 import type { Form, ListedModel, Unit } from "./files.ts";
+import { runeterraGame } from "./runeterra.ts";
 import { tftGame } from "./tft.ts";
 import { twoXkoGame } from "./two-xko.ts";
 import { valorantGame } from "./valorant.ts";
@@ -81,20 +82,25 @@ export interface UnitLink {
 export interface Game {
   /** the lists in the order they lie beside each other; the first one is what the plain page shows */
   lists: readonly ModelList[];
-  openNames: (version: string, ended: AbortSignal) => Names;
+  /** `t` has the page's words, for what the game's files leave out */
+  openNames: (version: string, ended: AbortSignal, t: Translate) => Names;
   linksOf: (version: string, unit: Unit, form: Form) => UnitLink[];
   /** the animations of a model as the player lists them */
   clipsOf: (model: ListedModel, unit: Unit, t: Translate) => ClipList;
   /** its models have surfaces and come in colours (painter.ts); others are drawn as League's champions are */
   hasSurfaces?: boolean;
-  /** the side that a model is looked at from at first, and whether it hangs in the air */
-  poseOf?: (model: ListedModel) => { start: Angles; isHanging?: boolean };
+  /** what is painted has no dark line around it, as 2XKO's fighters have */
+  hasNoContours?: boolean;
+  /** the side that a model is looked at from at first, and whether it hangs in the air; undefined for one
+   *  that is looked at as all are */
+  poseOf?: (model: ListedModel) => { start: Outset; isHanging?: boolean } | undefined;
 }
 
 const GAMES: Record<string, Game> = {
   tft: tftGame,
   val: valorantGame,
   "2xko": twoXkoGame,
+  lor: runeterraGame,
 };
 
 /** the game of a version: "tft/latest" */

@@ -90,6 +90,10 @@ export interface Unit {
   place?: number;
   /** a line about it: which of two champions with one name it is, or the series of an arena */
   about: string;
+  /** of that line, when it is another one than the name's */
+  aboutLang?: string;
+  /** what else the typed text finds it by: the collection of a guardian */
+  words?: string;
   /** what a champion costs */
   cost: number | undefined;
   /** the address of its picture, "" for one that has none */
