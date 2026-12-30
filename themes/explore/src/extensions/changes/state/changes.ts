@@ -2,7 +2,9 @@
 // history has.
 import { batch, computed, effect, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
+import { loadAllChanged } from "../../../lib/match-numbers";
 import { onceEach } from "../../../lib/once-each";
+import { createOneFile } from "../../../lib/one-file";
 import { ServiceError } from "../../../lib/service";
 import { newPage, scrollBack, slideTo, toTop, toWhereItWas } from "../../../lib/view-pages";
 import { showSubject } from "../../../lib/view-subject";
@@ -94,6 +96,8 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
       () => champions.peek().list,
       () => [],
     );
+  /** what VALORANT's versions changed of its numbers, which another page shows */
+  const matchNumbers = createOneFile(() => loadAllChanged(ended), ended);
   const texts = createTextList({ version, picks, word: filter, champions: championsReady }, ended);
 
   /** the address of other picks on this page */
@@ -151,6 +155,9 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
   async function start() {
     status.value = "waiting";
     championsReady();
+    if (game === "val") {
+      matchNumbers.want();
+    }
     try {
       const [allPatches, allBuilds] = await Promise.all([
         patchList(game, ended),
@@ -256,6 +263,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     hasChampions: gameHasChampions(game),
     champion,
     patch,
+    matchNumbers: matchNumbers.content,
     history,
     subject,
     status,

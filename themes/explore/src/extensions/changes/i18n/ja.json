@@ -38,6 +38,8 @@
   "neverChanged": "手元のどのパッチでも、これは変更されていません。",
   "onLatest": "最新パッチを開く",
   "noMatch": "この文字を名前に含む変更はありません。",
+  "balance": "バランス調整",
+  "matchRules": "試合のルール",
   "noNumbers": "数値に変更はありません。",
   "rawValues": "ゲームファイル内の値",
   "files": "ファイル",

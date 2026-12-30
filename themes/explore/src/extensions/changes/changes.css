@@ -55,6 +55,49 @@
   height: 36px;
 }
 
+/* the way to the numbers of a version of VALORANT; its room is there before anybody knows whether it has some */
+.match-numbers {
+  height: 48px;
+  margin-bottom: 10px;
+}
+.match-numbers > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  margin: 0;
+  padding: 0 14px 0 16px;
+  border-radius: 14px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+  font-size: 14px;
+}
+.match-numbers p {
+  color: var(--muted);
+}
+.match-numbers a:hover {
+  background: var(--hover-strong);
+}
+.match-numbers a:active {
+  opacity: 0.65;
+}
+.match-numbers b {
+  flex: none;
+  font-weight: 620;
+}
+.match-numbers__names {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.match-numbers :is(.num, .i) {
+  flex: none;
+  color: var(--faint);
+}
+
 .changes-jumps {
   display: flex;
   gap: 6px;
