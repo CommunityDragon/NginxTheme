@@ -8,7 +8,7 @@
   "short": "영문은 3자, 한글은 1자 이상 입력하세요.",
   "none": "이 텍스트가 들어 있는 파일이 없습니다.",
   "noneHere": "이 범위에는 이 텍스트가 들어 있는 파일이 없습니다.",
-  "missing": "League와 전략적 팀 전투의 최신 패치와 PBE만 검색할 수 있습니다.",
+  "missing": "모든 게임의 최신 패치를 검색할 수 있습니다. 리그 오브 레전드와 전략적 팀 전투는 PBE에서도 검색할 수 있습니다.",
   "crowded": "지금 검색이 너무 많습니다. 잠시 후 다시 시도하세요.",
   "failed": "검색이 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
   "again": "다시 시도",
@@ -36,5 +36,12 @@
   "in_items": "아이템",
   "in_augments": "증강",
   "in_tacticians": "전략가",
-  "in_arenas": "투기장"
+  "in_arenas": "투기장",
+  "in_agents": "요원",
+  "in_skins": "스킨",
+  "in_fighters": "챔피언",
+  "in_cards": "카드",
+  "in_adventures": "모험",
+  "in_settings": "설정 파일",
+  "in_objects": "게임 오브젝트"
 }

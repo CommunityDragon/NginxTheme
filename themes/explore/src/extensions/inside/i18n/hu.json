@@ -8,7 +8,7 @@
   "short": "Írj be legalább 3 betűt.",
   "none": "Egyetlen fájlban sincs ez a szöveg.",
   "noneHere": "Ebben a részben egyetlen fájlban sincs ez a szöveg.",
-  "missing": "Csak a League és a Teamfight Tactics legújabb patche és PBE-je kereshető.",
+  "missing": "Minden játék legújabb patchében kereshetsz. A League és a Teamfight Tactics esetében a PBE-n is kereshetsz.",
   "crowded": "Most túl sok keresés fut. Próbáld újra egy pillanat múlva.",
   "failed": "A kereső nem válaszolt. Próbáld újra egy pillanat múlva.",
   "again": "Újra",
@@ -39,5 +39,12 @@
   "in_items": "Tárgyak",
   "in_augments": "Erősítések",
   "in_tacticians": "Taktikusok",
-  "in_arenas": "Arénák"
+  "in_arenas": "Arénák",
+  "in_agents": "Ügynökök",
+  "in_skins": "Kinézetek",
+  "in_fighters": "Hősök",
+  "in_cards": "Kártyák",
+  "in_adventures": "Kalandok",
+  "in_settings": "Beállításfájlok",
+  "in_objects": "Játékobjektumok"
 }

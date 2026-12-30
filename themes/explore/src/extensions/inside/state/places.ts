@@ -1,6 +1,9 @@
 // Parts of a game worth searching on their own, and examples to start with.
 import { SEARCHABLE } from "../../../lib/inside-url.ts";
 import { riotLocale } from "../../../lib/localized.ts";
+import { cardsLocale } from "../../../lib/runeterra.ts";
+import { fightersLocale } from "../../../lib/two-xko.ts";
+import { agentsLocale } from "../../../lib/valorant.ts";
 
 /** the channels with a search index for this game */
 export const channelsOf = (game: string) =>
@@ -11,9 +14,9 @@ const isInTft = (locale: string) => !["", "el_gr", "id_id", "ro_ro"].includes(lo
 
 /** a game's parts, by their string (in_<name>): words the path must have, "" for everything */
 export function placesOf(game: string): Record<string, string> {
-  const locale = riotLocale();
   switch (game) {
-    case "lol":
+    case "lol": {
+      const locale = riotLocale();
       return {
         all: "",
         characters: "game/data/characters",
@@ -22,7 +25,10 @@ export function placesOf(game: string): Record<string, string> {
         maps: "game/data/maps",
         interface: "game/clientstates",
       };
-    case "tft":
+    }
+
+    case "tft": {
+      const locale = riotLocale();
       return {
         all: "",
         text: `cdragon/tft/${isInTft(locale) ? locale : "en_us"}`,
@@ -33,6 +39,40 @@ export function placesOf(game: string): Record<string, string> {
         tacticians: "gamefeatures/tactician_",
         arenas: "gamefeatures/arena_",
       };
+    }
+
+    case "val": {
+      const locale = agentsLocale();
+      return {
+        all: "",
+        agents: `cdragon/agents/${locale}`,
+        skins: `cdragon/skins/${locale}`,
+        text: `content/localization/game/${locale.replace("_", "-")}`,
+        settings: ".ini",
+      };
+    }
+
+    case "2xko": {
+      const locale = fightersLocale();
+      return {
+        all: "",
+        fighters: `cdragon/fighters/${locale}`,
+        skins: `cdragon/skins/${locale}`,
+        text: `lion/content/localization/game/${locale.replace("_", "-")}`,
+        settings: ".ini",
+      };
+    }
+
+    case "lor": {
+      const locale = cardsLocale();
+      return {
+        all: "",
+        cards: `cdragon/cards/${locale}`,
+        adventures: `cdragon/adventures/${locale}`,
+        text: `gameplaydata/localizedtext_${locale}`,
+        objects: "assets/",
+      };
+    }
     default:
       return { all: "" };
   }

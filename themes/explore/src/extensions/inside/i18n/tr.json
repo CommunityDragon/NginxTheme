@@ -8,7 +8,7 @@
   "short": "En az 3 harf yaz.",
   "none": "Bu metin hiçbir dosyada yok.",
   "noneHere": "Bu metin bu bölümdeki hiçbir dosyada yok.",
-  "missing": "Yalnızca League ve Teamfight Tactics’in en yeni yaması ve PBE’si aranabilir.",
+  "missing": "Her oyunun en son yamasında arama yapabilirsin. League ve Teamfight Tactics için PBE’de de arama yapabilirsin.",
   "crowded": "Şu anda çok fazla arama var. Birazdan yeniden dene.",
   "failed": "Arama yanıt vermedi. Birazdan yeniden dene.",
   "again": "Yeniden dene",
@@ -39,5 +39,12 @@
   "in_items": "Eşyalar",
   "in_augments": "Eklentiler",
   "in_tacticians": "Taktisyenler",
-  "in_arenas": "Arenalar"
+  "in_arenas": "Arenalar",
+  "in_agents": "Ajanlar",
+  "in_skins": "Kostümler",
+  "in_fighters": "Şampiyonlar",
+  "in_cards": "Kartlar",
+  "in_adventures": "Maceralar",
+  "in_settings": "Ayar dosyaları",
+  "in_objects": "Oyun nesneleri"
 }

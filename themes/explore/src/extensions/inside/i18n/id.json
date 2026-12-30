@@ -8,7 +8,7 @@
   "short": "Ketik minimal 3 huruf.",
   "none": "Tidak ada file yang memuat teks ini.",
   "noneHere": "Tidak ada file di bagian ini yang memuat teks ini.",
-  "missing": "Hanya patch terbaru dan PBE dari League dan Teamfight Tactics yang bisa ditelusuri.",
+  "missing": "Kamu bisa menelusuri patch terbaru setiap game, serta PBE untuk League dan Teamfight Tactics.",
   "crowded": "Terlalu banyak pencarian saat ini. Coba lagi sebentar lagi.",
   "failed": "Pencarian tidak menjawab. Coba lagi sebentar lagi.",
   "again": "Coba lagi",
@@ -36,5 +36,12 @@
   "in_items": "Item",
   "in_augments": "Augment",
   "in_tacticians": "Tactician",
-  "in_arenas": "Arena"
+  "in_arenas": "Arena",
+  "in_agents": "Agen",
+  "in_skins": "Skin",
+  "in_fighters": "Champion",
+  "in_cards": "Kartu",
+  "in_adventures": "Petualangan",
+  "in_settings": "File pengaturan",
+  "in_objects": "Objek dalam game"
 }

@@ -8,7 +8,7 @@
   "short": "Nhập ít nhất 3 chữ cái.",
   "none": "Không có tệp nào chứa nội dung này.",
   "noneHere": "Không có tệp nào trong phần này chứa nội dung này.",
-  "missing": "Chỉ tìm được trong phiên bản mới nhất và PBE của League và Đấu Trường Chân Lý.",
+  "missing": "Bạn có thể tìm trong phiên bản mới nhất của mỗi trò chơi và cả trên PBE của League và Đấu Trường Chân Lý.",
   "crowded": "Hiện có quá nhiều lượt tìm. Hãy thử lại sau giây lát.",
   "failed": "Chức năng tìm không phản hồi. Hãy thử lại sau giây lát.",
   "again": "Thử lại",
@@ -36,5 +36,12 @@
   "in_items": "Trang bị",
   "in_augments": "Nâng cấp",
   "in_tacticians": "Linh thú",
-  "in_arenas": "Sân đấu"
+  "in_arenas": "Sân đấu",
+  "in_agents": "Đặc vụ",
+  "in_skins": "Trang phục",
+  "in_fighters": "Tướng",
+  "in_cards": "Lá bài",
+  "in_adventures": "Phiêu lưu",
+  "in_settings": "Tệp cài đặt",
+  "in_objects": "Đối tượng trong trò chơi"
 }

@@ -8,7 +8,7 @@
   "short": "Wpisz co najmniej 3 litery.",
   "none": "Żaden plik nie zawiera tego tekstu.",
   "noneHere": "Żaden plik w tej części nie zawiera tego tekstu.",
-  "missing": "Przeszukiwać można tylko najnowszy patch i PBE gier League oraz Teamfight Tactics.",
+  "missing": "Możesz przeszukiwać najnowszy patch każdej gry, a w przypadku League i Teamfight Tactics także PBE.",
   "crowded": "W tej chwili jest zbyt wiele wyszukiwań. Spróbuj za moment.",
   "failed": "Wyszukiwarka nie odpowiedziała. Spróbuj za moment.",
   "again": "Spróbuj ponownie",
@@ -45,5 +45,12 @@
   "in_items": "Przedmioty",
   "in_augments": "Ulepszenia",
   "in_tacticians": "Taktycy",
-  "in_arenas": "Areny"
+  "in_arenas": "Areny",
+  "in_agents": "Agenci",
+  "in_skins": "Skórki",
+  "in_fighters": "Bohaterowie",
+  "in_cards": "Karty",
+  "in_adventures": "Przygody",
+  "in_settings": "Pliki ustawień",
+  "in_objects": "Obiekty w grze"
 }

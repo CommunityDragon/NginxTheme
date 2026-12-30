@@ -8,7 +8,7 @@
   "short": "請至少輸入 3 個字母或 1 個中文字。",
   "none": "沒有檔案包含這段文字。",
   "noneHere": "這個範圍內沒有檔案包含這段文字。",
-  "missing": "目前只能搜尋英雄聯盟和聯盟戰棋的最新版本和 PBE。",
+  "missing": "可以搜尋所有遊戲的最新版本，也可以搜尋英雄聯盟和聯盟戰棋的 PBE 版本。",
   "crowded": "現在搜尋的人太多了，請稍後再試。",
   "failed": "搜尋沒有回應，請稍後再試。",
   "again": "重試",
@@ -36,5 +36,12 @@
   "in_items": "道具",
   "in_augments": "增幅裝置",
   "in_tacticians": "小小英雄",
-  "in_arenas": "競技場"
+  "in_arenas": "競技場",
+  "in_agents": "特務",
+  "in_skins": "造型",
+  "in_fighters": "英雄",
+  "in_cards": "卡牌",
+  "in_adventures": "冒險",
+  "in_settings": "設定檔",
+  "in_objects": "遊戲物件"
 }

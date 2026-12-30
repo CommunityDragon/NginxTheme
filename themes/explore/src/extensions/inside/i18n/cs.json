@@ -8,7 +8,7 @@
   "short": "Napiš aspoň 3 písmena.",
   "none": "Tento text není v žádném souboru.",
   "noneHere": "Tento text není v žádném souboru této části.",
-  "missing": "Prohledávat jde jen nejnovější patch a PBE her League a Teamfight Tactics.",
+  "missing": "V každé hře můžeš prohledávat nejnovější patch. U League a Teamfight Tactics můžeš prohledávat i PBE.",
   "crowded": "Právě se hledá příliš mnoho. Zkus to za chvíli znovu.",
   "failed": "Hledání neodpovědělo. Zkus to za chvíli znovu.",
   "again": "Zkusit znovu",
@@ -45,5 +45,12 @@
   "in_items": "Předměty",
   "in_augments": "Vylepšení",
   "in_tacticians": "Taktici",
-  "in_arenas": "Arény"
+  "in_arenas": "Arény",
+  "in_agents": "Agenti",
+  "in_skins": "Skiny",
+  "in_fighters": "Šampioni",
+  "in_cards": "Karty",
+  "in_adventures": "Dobrodružství",
+  "in_settings": "Soubory nastavení",
+  "in_objects": "Herní objekty"
 }
