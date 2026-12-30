@@ -47,6 +47,8 @@
   "neverChanged": "V žádném patchi, který máme, se to nezměnilo.",
   "onLatest": "Otevřít nejnovější patch",
   "noMatch": "Nic změněného to nemá v názvu.",
+  "balance": "Změny vyvážení",
+  "matchRules": "Pravidla zápasu",
   "noNumbers": "Žádná čísla se nezměnila.",
   "rawValues": "Hodnoty v souborech hry",
   "files": "Soubory",

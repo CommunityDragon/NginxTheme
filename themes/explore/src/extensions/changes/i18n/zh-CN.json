@@ -38,6 +38,8 @@
   "neverChanged": "现有的版本都没有改动过这一项。",
   "onLatest": "打开最新版本",
   "noMatch": "没有名称符合的改动。",
+  "balance": "平衡性改动",
+  "matchRules": "对局规则",
   "noNumbers": "数值没有改动。",
   "rawValues": "游戏文件中的数值",
   "files": "文件",

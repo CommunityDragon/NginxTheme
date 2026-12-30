@@ -41,6 +41,8 @@
   "neverChanged": "Elimizdeki hiçbir yama bunu değiştirmedi.",
   "onLatest": "En yeni yamayı aç",
   "noMatch": "Değişenlerin hiçbirinin adında bu geçmiyor.",
+  "balance": "Denge değişiklikleri",
+  "matchRules": "Maç kuralları",
   "noNumbers": "Hiçbir sayı değişmedi.",
   "rawValues": "Oyun dosyalarındaki değerler",
   "files": "Dosyalar",

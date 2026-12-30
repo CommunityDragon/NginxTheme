@@ -942,6 +942,23 @@ and so on. A line of a list has its recordings by language.
 - Other pages link here with `soundListUrl()` when `hasSoundLists()` (`src/lib/sounds-url.ts`). A little
   legend or an arena is found by its number too.
 
+### The numbers of a VALORANT match (`agents`)
+
+`?view=agents` has three pages about numbers beside its lists: `&show=numbers` (all weapons in a table, or a few
+side by side), `&show=rules`, and `&show=patches` with `&patch=13.06` for what one version changed. The pages of
+a weapon and of an agent have their own numbers and history. Its tests are in `tooling/agents/`.
+
+- The numbers of a version are in its own `cdragon/weapons`, `agents` and `rules.json`. The history is only in
+  `val/latest/cdragon/history/`: `lib/match-numbers.ts` reads it, for the page of changes (`changes`) too. On
+  another version the pages say so. What a file does not have is left out: no zero stands for it.
+- `state/kills.ts` works out the shots to kill. A hit first uses up the shield, which takes a percent of it.
+- **A new number** of the files shows by itself, with the name that the files give it. To give it a word in every
+  language, add `n_<its key>` to `i18n/`. To say whether more of it is good for the player, add its key to
+  `MORE` or `LESS` in `state/worth.ts`; leave it out when that is not certain.
+- **A new rule** needs its unit in `state/facts.ts` when most of its group have another one.
+- **A new column** of the table is an entry of `WEAPON_NUMBERS` in `state/weapon-table.ts`. The comparison has
+  it too.
+
 ### Added extensions (`store`)
 
 `?view=extensions` is the page where a visitor finds small extensions other people wrote and adds them

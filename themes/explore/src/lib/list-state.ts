@@ -5,7 +5,7 @@ import { type AnyLists, type FileLibrary, lookupKey } from "./file-library";
 import { createFileLoading } from "./file-loading";
 import { type Entry, filtersAmong } from "./filtered";
 import { createListPages, type ListAddress, type ListPicks } from "./list-pages";
-import { showSubject } from "./view-subject";
+import { showSubject, type ViewSubject } from "./view-subject";
 
 /** a thing of any view with lists */
 export interface ListedThing {
@@ -62,6 +62,8 @@ export interface ListStateOptions<Lists extends Named<Lists>, Kind extends strin
   filesOf: (kind: Kind) => (keyof Lists & string)[];
   /** those that the page of one of its things shows besides */
   filesOfPage: (kind: Kind) => (keyof Lists & string)[];
+  /** what a page is about that is not one of the things, undefined for the others */
+  subjectOf?: (picks: ListPicks<Kind>) => ViewSubject | undefined;
   /** the things of a list, ready to be looked through */
   entriesOf: (kind: Kind) => Entry<ListedIn<Lists>>[];
   /** what is left of them, under their headings */
@@ -83,6 +85,7 @@ export function createListState<
   const { library, parameters } = options;
   const pages = createListPages<Kind, Filters>(options.address, ended);
   const { picks, filters, text } = pages;
+  /** a view can have pages about something that is in none of the lists: it says itself what is there */
   const isFile = (kind: string): kind is Kind & FileKind => kind in parameters;
 
   /** what the page is about, undefined on a list */
@@ -105,7 +108,7 @@ export function createListState<
     const { kind, key } = picks.value;
     const isReady = loading.isReady.value;
     const isKnown = isReady || (isFile(kind) && library.loaded.value.has(kind));
-    if (key && isKnown && !shown.value) {
+    if (key && isFile(kind) && isKnown && !shown.value) {
       return "none";
     }
     if (isReady) {
@@ -131,8 +134,9 @@ export function createListState<
 
   // the tab's title says what this is about
   effect(() => {
-    if (picks.value.key === "") {
-      showSubject(undefined);
+    const own = options.subjectOf?.(picks.value);
+    if (own || picks.value.key === "") {
+      showSubject(own);
     } else if (shown.value) {
       const { kind, thing } = shown.value;
       showSubject({ name: thing.name || thing.id, params: { [parameters[kind]]: thing.id } });

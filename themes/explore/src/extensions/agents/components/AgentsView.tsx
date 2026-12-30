@@ -6,7 +6,7 @@ import { PictureMenu } from "../../../components/PictureMenu";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
 import { agentsLocale } from "../../../lib/valorant";
-import { TABS, type Tab, tabOf } from "../state/address";
+import { type Kind, TABS, type Tab, tabOf } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
 import { zipsOf } from "../state/picture-zips";
@@ -19,11 +19,15 @@ import { IdAnswer } from "./IdAnswer";
 import { Notice } from "./Notice";
 import { Overview } from "./Overview";
 import { PassPage } from "./PassPage";
+import { PatchList } from "./PatchList";
+import { PatchPage } from "./PatchPage";
+import { RulesPage } from "./RulesPage";
 import { SeasonPage } from "./SeasonPage";
 import { SeasonTimeline } from "./SeasonTimeline";
 import { SkinPage } from "./SkinPage";
 import { ThemePage } from "./ThemePage";
 import { ThingId } from "./ThingId";
+import { WeaponNumbers } from "./WeaponNumbers";
 import { WeaponPage } from "./WeaponPage";
 
 /** AgentsView's props */
@@ -72,10 +76,13 @@ if (import.meta.env.MODE === "development") {
   AgentsView.displayName = "AgentsView";
 }
 
+/** those where the text finds nothing, or that have it in another place */
+const WITHOUT_BAR: Kind[] = ["rules", "numbers"];
+
 function List({ t, state }: AgentsViewProps) {
   return (
     <>
-      <FilterBar t={t} state={state} />
+      {!WITHOUT_BAR.includes(state.picks.value.kind) && <FilterBar t={t} state={state} />}
       <Things t={t} state={state} />
     </>
   );
@@ -88,17 +95,30 @@ function Things({ t, state }: AgentsViewProps) {
   if (byId) {
     return <IdAnswer t={t} state={state} result={byId} />;
   }
-  if (state.status.value === "failed" || state.isMissing.value) {
+  const isNowhere = state.status.value === "failed" || state.status.value === "none";
+  if (isNowhere || state.isMissing.value) {
     return <Notice t={t} state={state} />;
   }
-  return kind === "seasons" ? (
-    <SeasonTimeline t={t} state={state} />
-  ) : (
-    <Overview t={t} state={state} />
-  );
+
+  switch (kind) {
+    case "seasons":
+      return <SeasonTimeline t={t} state={state} />;
+    case "numbers":
+      return <WeaponNumbers t={t} state={state} />;
+    case "rules":
+      return <RulesPage t={t} state={state} />;
+    case "patches":
+      return <PatchList t={t} state={state} />;
+    default:
+      return <Overview t={t} state={state} />;
+  }
 }
 
 function Page({ t, state }: AgentsViewProps) {
+  const isFailed = state.status.value === "failed" || state.status.value === "none";
+  if (state.picks.value.kind === "patches" && !isFailed) {
+    return <PatchPage t={t} state={state} />;
+  }
   const listed = state.shown.value;
   if (state.status.value !== "done" || !listed) {
     return <Notice t={t} state={state} />;
