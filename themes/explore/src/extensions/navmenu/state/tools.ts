@@ -33,6 +33,7 @@ const MAP: Tool = { view: "map", icon: "map", folder: "game/data/maps/mapgeometr
 const SHORT_LINKS: Tool = { view: "cdn", icon: "link" };
 
 const TFT_SET: Tool = { view: "tftset", icon: "sword" };
+const COLLECTION: Tool = { view: "collection", icon: "shirt" };
 const MODELS: Tool = { view: "models", icon: "cube" };
 const TFT_PLANNER: Tool = { view: "tftplan", icon: "layers", text: "views.tftplan" };
 
@@ -59,6 +60,7 @@ const TOOLS: Record<string, Tool[]> = {
   lol: [NUMBERS, SKINS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, SHORT_LINKS],
   tft: [
     TFT_SET,
+    COLLECTION,
     MODELS,
     TFT_PLANNER,
     { ...SOUNDS, text: "views.sounds_tft" },

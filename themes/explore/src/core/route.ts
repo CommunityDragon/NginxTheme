@@ -21,6 +21,7 @@
 //   /lol/latest/game/data/maps/mapgeometry/map11/?view=map       map        src/extensions/map
 //   /val/latest/?view=map&map=ascent#at=…, #eyes=…, /2xko/…       map        src/extensions/map
 //   /tft/latest/?view=tftset&champion=elise&stars=2, &show=shop  tftset     src/extensions/tftset
+//   /tft/latest/?view=collection&show=arenas, &arena=…           collection src/extensions/collection
 //   /tft/latest/?view=models&model=elise19#clip=attack1          models     src/extensions/models
 //   /val/latest/?view=models&model=ak_dragon&colour=ak_dragon_blue models    src/extensions/models
 //   /lor/latest/?view=models&show=boards, &model=guardian_chip    models     src/extensions/models
