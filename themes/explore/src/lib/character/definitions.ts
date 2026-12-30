@@ -29,36 +29,41 @@ export async function loadSkinFile(url: string, downloads: Downloads) {
   return { bin, effects };
 }
 
-/** what the character's skins share, as far as the skin or what it names there asks for it by name */
-export async function loadDefinitions(
+/** what a skin names, some of which is in the files that the character's skins share */
+export function namesWanted({ bin, effects }: { bin: BinJson; effects?: Texts }) {
+  const wanted = namesIn(JSON.stringify(bin), TEXT);
+  addNames(wanted, effects?.values() ?? []);
+  return [...wanted];
+}
+
+/** what the character's skins share, as far as `names` or what they stand for ask for it by name */
+export async function collectDefinitions(
   folder: string,
-  { bin, effects }: { bin: BinJson; effects?: Texts },
+  names: string[],
   downloads: Downloads,
 ): Promise<Texts> {
   const character = folder.split("/").at(-2) ?? "";
   const files = ["_multi", ""].map((kind) => `${folder}${character}${kind}.bin.json`);
-  const wanted = namesIn(JSON.stringify(bin), TEXT);
-  addNames(wanted, effects?.values() ?? []);
-
+  const wanted = new Set(names);
   const found = new Map<string, string>();
   await Promise.all(files.map((file) => ifPresent(collect(file))));
   return found;
 
   /** goes through a file once more when something in it turned out to need what came before it */
   async function collect(file: string) {
-    const names = new Set<string>();
+    const passed = new Set<string>();
     for await (const [name, text] of textsOf(piecesOf(downloads, file), isWanted)) {
       found.set(name, text);
       addNames(wanted, [text]);
     }
-    if ([...wanted].some((name) => names.has(name))) {
+    if ([...wanted].some((name) => passed.has(name))) {
       await collect(file);
     }
 
     function isWanted(name: string) {
       const isNew = !found.has(name);
       if (isNew && !wanted.has(name)) {
-        names.add(name);
+        passed.add(name);
       }
       return isNew && wanted.has(name);
     }

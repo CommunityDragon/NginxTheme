@@ -1,7 +1,11 @@
 // What a skin needs of the files with the effects of all skins.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadDefinitions, loadSkinFile } from "../../src/lib/character/definitions.ts";
+import {
+  collectDefinitions,
+  loadSkinFile,
+  namesWanted,
+} from "../../src/lib/character/definitions.ts";
 import { classOf, textsOf } from "../../src/lib/character/entries.ts";
 import { HttpError } from "../../src/lib/http-error.ts";
 import type { Downloads } from "../../src/lib/scene/downloads.ts";
@@ -47,14 +51,14 @@ test("only what a skin names comes from the shared file, and what that is made o
     [`${FOLDER}ahri.bin.json`]: { Glow: { __type: "StaticMaterialDef" }, Spell: {} },
   });
   const skin = { bin: { Skin: { q: "Outer", material: "Glow", w: "Nowhere" } } };
-  const found = await loadDefinitions(FOLDER, skin, downloads);
+  const found = await collectDefinitions(FOLDER, namesWanted(skin), downloads);
   assert.deepEqual([...found.keys()].sort(), ["Glow", "Inner", "Outer"]);
   assert.equal(asked.filter((url) => url === shared).length, 2);
 });
 
 test("a patch without the shared files has no definitions", async () => {
   const { downloads } = filesOf({});
-  assert.equal((await loadDefinitions(FOLDER, { bin: {} }, downloads)).size, 0);
+  assert.equal((await collectDefinitions(FOLDER, ["Outer"], downloads)).size, 0);
 });
 
 test("the text of an entry is as it is in the file, whatever is in it", async () => {

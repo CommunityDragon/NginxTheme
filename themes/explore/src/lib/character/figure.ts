@@ -4,7 +4,7 @@ import { type Downloads, ifPresent } from "../scene/downloads.ts";
 import { serviceUrl } from "../service-url.ts";
 import { type Animation, parseAnm } from "./anm.ts";
 import { type Clip, type ClipList, NO_CLIPS, readClips } from "./clips.ts";
-import { loadDefinitions, loadSkinFile, type Texts } from "./definitions.ts";
+import { collectDefinitions, loadSkinFile, namesWanted, type Texts } from "./definitions.ts";
 import { isBlank } from "./material.ts";
 import { type Dress, isWhole, lookOf, opacityOf, picturesOf } from "./materials/shader.ts";
 import { fitMotion, type Motion } from "./motion.ts";
@@ -88,7 +88,7 @@ export async function loadFigure<T extends Texture>(
   const { bin, effects } = file ?? {};
   const shared =
     file && hasMaterialsElsewhere(file.bin)
-      ? await loadDefinitions(folder, file, downloads)
+      ? await collectDefinitions(folder, namesWanted(file), downloads)
       : undefined;
   const known = bin && readSkin(bin, (link) => JSON.parse(shared?.get(link) ?? "null"));
   const looks = (known?.models ?? []).map((model) => withWholePaths(model, character, skin));

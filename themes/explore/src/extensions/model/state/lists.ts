@@ -1,5 +1,6 @@
 // Asks the worker (workers/lists) for shorter lists of a model's triangles. Only a machine without a graphics card wants
 // them, and only once the model stands.
+import { askWorker } from "../../../lib/ask-worker.ts";
 import type { ShortList } from "../../../lib/character/shorter.ts";
 import type { Mesh, MeshPart } from "../../../lib/character/skn.ts";
 import type { ListsReply, ListsRequest } from "../../../workers/lists/protocol.ts";
@@ -25,7 +26,7 @@ export function createLists(mesh: Mesh, stopped: AbortSignal) {
 const pictureStands = () =>
   new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
 
-function makeLists(mesh: Mesh, shown: MeshPart[], stopped: AbortSignal) {
+async function makeLists(mesh: Mesh, shown: MeshPart[], stopped: AbortSignal) {
   const most = countsFor(mesh, shown);
   if (most.length === 0 || stopped.aborted) {
     return [];
@@ -33,14 +34,8 @@ function makeLists(mesh: Mesh, shown: MeshPart[], stopped: AbortSignal) {
   const worker = new Worker(new URL("../../../workers/lists/worker.ts", import.meta.url), {
     type: "module",
   });
-  const answer = new Promise<ShortList[]>((resolve, reject) => {
-    worker.addEventListener("message", ({ data }: MessageEvent<ListsReply>) => resolve(data));
-    worker.addEventListener("error", ({ message }) => reject(new Error(message)));
-    stopped.addEventListener("abort", () => resolve([]), { once: true });
-  });
-  worker.postMessage({ mesh, most } satisfies ListsRequest);
-  // its memory goes with it
-  return answer.finally(() => worker.terminate());
+  const question: ListsRequest = { mesh, most };
+  return (await askWorker<ListsReply>(worker, question, stopped)) ?? [];
 }
 
 /** how many triangles the lists get, of which some are in parts that do not show */
