@@ -1,16 +1,18 @@
-// What narrows a list down: the regions as signs, what a card costs, and a choice for everything else. Its
-// rows are as high before the lists are there.
+// What narrows a list down: the regions as signs, what a card costs, a choice for everything else, and what
+// is only on or off. Its rows are as high before the lists are there.
 import type { FunctionComponent } from "preact";
 import { FilterSelect } from "../../../components/FilterSelect";
 import { FilterToggle } from "../../../components/FilterToggle";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
-import { FILTERS, type FilterName } from "../state/address";
+import { FILTERS, type FilterName, tabOf } from "../state/address";
 import type { CardsState } from "../state/cards";
+import { collectionOf, YES } from "../state/collectibles";
 import { thingOf } from "../state/library";
 import { choicesOf, HIGH_COST } from "../state/lists";
 import { wordFor } from "../state/names";
+import { rarityText } from "./collectibles";
 import { starsOf } from "./things";
 
 /** FilterBar's props */
@@ -19,13 +21,17 @@ export interface FilterBarProps {
   state: CardsState;
 }
 
+/** filters that only ask whether something is so */
+const YES_NO: FilterName[] = ["store", "legacy"];
+
 const COSTS = Array.from({ length: HIGH_COST + 1 }, (_, cost) => String(cost));
 
 /** the filters of the list that shows */
 export const FilterBar: FunctionComponent<FilterBarProps> = ({ t, state }) => {
   const { kind } = state.picks.value;
   const names: readonly FilterName[] = FILTERS[kind];
-  const picked = Object.keys(state.filters.value);
+  const picked = Object.keys(state.narrowed.value);
+  const find = t(`find_${tabOf(kind)}`);
   const isFiltered = picked.length > 0 || state.text.value !== "";
   // a picked one has the name of what is picked, which comes with the list
   const isNameless = picked.length > 0 && !state.isListed.value;
@@ -36,8 +42,8 @@ export const FilterBar: FunctionComponent<FilterBarProps> = ({ t, state }) => {
         <input
           type="search"
           value={state.text.value}
-          placeholder={t(`find_${kind}`)}
-          aria-label={t(`find_${kind}`)}
+          placeholder={find}
+          aria-label={find}
           onInput={(e) => state.type(e.currentTarget.value)}
         />
       </label>
@@ -61,9 +67,10 @@ export const FilterBar: FunctionComponent<FilterBarProps> = ({ t, state }) => {
       <div class={isNameless ? "list-filters__row is-away" : "list-filters__row"}>
         {names
           .filter((name) => name !== "region" && name !== "cost")
-          .map((name) => (
-            <Choice key={name} t={t} state={state} name={name} />
-          ))}
+          .map((name) => {
+            const Filter = YES_NO.includes(name) ? YesNo : Choice;
+            return <Filter key={name} t={t} state={state} name={name} />;
+          })}
         <button
           type="button"
           class={isFiltered ? "chip" : "chip is-away"}
@@ -105,24 +112,52 @@ function Regions({ t, state }: FilterBarProps) {
   );
 }
 
+type FilterProps = FilterBarProps & { name: FilterName };
+
+/** nothing for what no thing of the version has */
+function YesNo({ t, state, name }: FilterProps) {
+  const isOn = state.filters.value[name] !== undefined;
+  if (
+    state.isListed.value &&
+    !isOn &&
+    choicesOf(state, state.picks.value.kind, name).length === 0
+  ) {
+    return null;
+  }
+  return (
+    <button
+      type="button"
+      class="chip"
+      aria-pressed={isOn}
+      onClick={() => state.pickFilter(name, isOn ? [] : [YES])}
+    >
+      {t(name)}
+    </button>
+  );
+}
+
 /** a filter of which one is picked */
-function Choice({ t, state, name }: FilterBarProps & { name: FilterName }) {
+function Choice({ t, state, name }: FilterProps) {
   const { kind } = state.picks.value;
   const ids = state.isListed.value ? choicesOf(state, kind, name) : [];
   const [picked = ""] = state.filters.value[name] ?? [];
-  const named = ids.map((id) => ({ id, name: nameOf(id) }));
+  // the picked collection can be one of which this list has nothing
+  const named = [...ids, ...(name === "collection" && picked ? [picked] : [])].map((id) => ({
+    id,
+    name: nameOf(id),
+  }));
   // two keywords can have the same name, which the filter takes as one
   const choices = named.filter(
     (choice, index) => named.findIndex((one) => one.name === choice.name) === index,
   );
-  if (name === "keyword") {
+  if (name === "keyword" || name === "collection") {
     choices.sort((a, b) => a.name.localeCompare(b.name, window.CD.lang));
   }
   return (
     <FilterSelect
-      label={t(name)}
+      label={t(name === "collection" ? "itsCollection" : name)}
       choices={choices}
-      picked={picked}
+      picked={choices.find((choice) => choice.name === nameOf(picked))?.id ?? picked}
       onPick={(id) => state.pickFilter(name, id ? [id] : [])}
     />
   );
@@ -133,6 +168,8 @@ function Choice({ t, state, name }: FilterBarProps & { name: FilterName }) {
         return thingOf(state, "sets", id)?.name ?? id;
       case "keyword":
         return thingOf(state, "keywords", id)?.name || id;
+      case "collection":
+        return collectionOf(state, id) ?? id;
       case "source":
         return t(`source_${id}`);
       case "stars":
@@ -144,7 +181,7 @@ function Choice({ t, state, name }: FilterBarProps & { name: FilterName }) {
       case "difficulty":
         return wordFor(state, "difficulties", id);
       default:
-        return wordFor(state, "rarities", id);
+        return rarityText(t, state, id);
     }
   }
 }

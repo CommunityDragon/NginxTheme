@@ -1,0 +1,40 @@
+/* Runeterra's guardians, boards, card backs, emotes and icons (?view=cards&show=collection) */
+
+/* ---- the forms of their pictures ---- */
+.art-tile.is-wide .art-tile__picture,
+.match-pictures .art-page__picture {
+  aspect-ratio: 2 / 1;
+}
+/* a card back stands in the middle of a square, as high as that and with nothing beside it */
+.art-tile.is-upright .art-tile__picture,
+.cards .art-page.is-upright .art-page__picture {
+  aspect-ratio: 7 / 10;
+}
+/* its corners are cut off */
+.cards .is-upright a.art-page__picture {
+  background: none;
+}
+.art-tile__picture.is-disc,
+.art-page__picture.is-disc,
+.side-picture.is-disc {
+  border-radius: 50%;
+}
+
+/* ---- the page of one ---- */
+.match-pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 12px;
+}
+.match-pictures img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (pointer: coarse) {
+  .cards .numbers-chips .chip {
+    height: 44px;
+  }
+}

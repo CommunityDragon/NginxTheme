@@ -1,4 +1,5 @@
-// All things of a kind that the filters leave, under their headings.
+// All cards, champions, relics … that the filters leave, under their headings; what players collect besides
+// is in CollectibleShelves.tsx.
 import type { FunctionComponent } from "preact";
 import { ArtTile, TILE, TILE_GAP, tileHeight } from "../../../components/ArtTile";
 import { NoMatch } from "../../../components/NoMatch";
@@ -20,7 +21,7 @@ export interface OverviewProps {
 /** stand in until the list is there, under the heading that comes first */
 const BLANKS = Array.from({ length: 30 }, () => undefined);
 
-const FIRST_HEADING: Record<Kind, string> = {
+const FIRST_HEADING: Partial<Record<Kind, string>> = {
   cards: "collectible",
   champions: "champions",
   relics: "relics",
@@ -36,7 +37,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
   if (!state.isListed.value) {
     return (
       <section class="numbers-group" aria-busy="true">
-        <h3>{t(FIRST_HEADING[kind])}</h3>
+        <h3>{t(FIRST_HEADING[kind] ?? kind)}</h3>
         <Rows state={state} kind={kind} things={BLANKS} />
       </section>
     );

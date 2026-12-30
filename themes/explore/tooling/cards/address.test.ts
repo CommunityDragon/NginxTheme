@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { address } from "./fixture.ts";
 
-const { addressOf, placeInAddress } = await import("../../src/extensions/cards/state/address.ts");
+const { addressOf, areAlike, placeInAddress } = await import(
+  "../../src/extensions/cards/state/address.ts"
+);
 const { hasFile } = await import("../../src/extensions/cards/state/files.ts");
 const { cardsLocale, cardsPageUrl, hasCards } = await import("../../src/lib/runeterra.ts");
 
@@ -52,6 +54,41 @@ test("a champion's page keeps the picked star, a list does not", () => {
 test("an id with a slash comes back as it was", () => {
   const place = { kind: "powers", key: "A/B Tier 2", filters: {}, text: "", star: 0 } as const;
   assert.deepEqual(placeAt(addressOf(place)), place);
+});
+
+test("guardians, boards, card backs, emotes and icons have lists and pages", () => {
+  const lists = ["collection", "guardians", "boards", "cardbacks", "emotes", "icons"];
+  for (const kind of lists) {
+    assert.equal(placeAt(`?view=cards&show=${kind}`).kind, kind);
+  }
+
+  const pages = ["guardian", "board", "cardback", "emote", "icon"].map((one) => {
+    const { kind, key } = placeAt(`?view=cards&${one}=c96f2196`);
+    return [kind, key, addressOf({ kind, key })];
+  });
+  assert.deepEqual(pages, [
+    ["guardians", "c96f2196", "?view=cards&guardian=c96f2196"],
+    ["boards", "c96f2196", "?view=cards&board=c96f2196"],
+    ["cardbacks", "c96f2196", "?view=cards&cardback=c96f2196"],
+    ["emotes", "c96f2196", "?view=cards&emote=c96f2196"],
+    ["icons", "c96f2196", "?view=cards&icon=c96f2196"],
+  ]);
+});
+
+test("the filters of the collection stay from one of its lists to the next", () => {
+  const search = "?view=cards&show=guardians&rarity=epic&collection=c96f2196&store=1&legacy=1";
+  const place = placeAt(search);
+  assert.equal(addressOf(place), search);
+  assert.equal(
+    addressOf({ ...place, kind: "icons" }),
+    "?view=cards&show=icons&legacy=1",
+    "icons have no rarity, and no list of collections",
+  );
+
+  assert.ok(areAlike("collection", "guardians"));
+  assert.ok(areAlike("boards", "icons"));
+  assert.ok(!areAlike("cards", "guardians"));
+  assert.ok(!areAlike("relics", "powers"));
 });
 
 test("a list that does not exist is the cards", () => {

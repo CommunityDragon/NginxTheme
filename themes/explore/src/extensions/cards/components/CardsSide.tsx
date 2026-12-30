@@ -5,10 +5,12 @@ import { RowsInSight } from "../../../components/RowsInSight";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
+import { isCollectible, tabOf } from "../state/address";
 import type { CardsState } from "../state/cards";
-import type { Thing } from "../state/files";
+import type { Listed } from "../state/files";
 import { langOf } from "../state/names";
 import { hasRoundPicture, isRoundIcon } from "../state/pictures";
+import { LOOKS } from "./collectibles";
 import { starsOf } from "./things";
 
 /** CardsSide's props */
@@ -33,16 +35,16 @@ export const CardsSide: FunctionComponent<CardsSideProps> = ({ t, state }) => {
       picked={key}
       filter={state.text.value}
       onFilter={state.type}
-      find={t(`find_${kind}`)}
+      find={t(`find_${tabOf(kind)}`)}
       isListed={state.isListed.value}
     >
       <RowsInSight
         things={found}
-        keyOf={({ id }) => id}
+        keyOf={({ thing: { id } }) => id}
         rowHeight={() => ROW}
-        picked={thing ? found.indexOf(thing) : -1}
+        picked={found.findIndex((one) => one.thing === thing)}
       >
-        {(one) => <SideRow state={state} thing={one} isPicked={one === thing} />}
+        {(one) => <SideRow state={state} listed={one} isPicked={one.thing === thing} />}
       </RowsInSight>
     </SideColumn>
   );
@@ -55,23 +57,23 @@ if (import.meta.env.MODE === "development") {
 /** SideRow's props */
 interface SideRowProps {
   state: CardsState;
-  thing: Thing;
+  listed: Listed;
   isPicked: boolean;
 }
 
-function SideRow({ state, thing, isPicked }: SideRowProps) {
+function SideRow({ state, listed, isPicked }: SideRowProps) {
+  const { kind, thing } = listed;
   const icon = "icon" in thing ? thing.icon : thing.picture;
-  const isRound = "cost" in thing ? hasRoundPicture(thing) : "icon" in thing && isRoundIcon(icon);
   const source = pictureOf(state.version, icon, 80);
   return (
     <PageLink
       state={state}
-      to={{ kind: state.listed.value, key: thing.id }}
+      to={{ kind, key: thing.id }}
       class={isPicked ? "side-list__item on" : "side-list__item"}
       isCurrent={isPicked}
       lang={langOf(state, thing.name)}
     >
-      <span class={isRound ? "side-picture is-round" : "side-picture"}>
+      <span class={`side-picture ${lookOf(listed)}`}>
         {source && <img src={source} alt="" width={26} height={26} loading="lazy" />}
       </span>
       <span class="side-list__text">{thing.name}</span>
@@ -81,4 +83,14 @@ function SideRow({ state, thing, isPicked }: SideRowProps) {
       )}
     </PageLink>
   );
+}
+
+/** the form of the picture in its row */
+function lookOf({ kind, thing }: Listed) {
+  if (isCollectible(kind)) {
+    return LOOKS[kind] ?? "";
+  }
+  const isRound =
+    "cost" in thing ? hasRoundPicture(thing) : "icon" in thing && isRoundIcon(thing.icon);
+  return isRound ? "is-round" : "";
 }

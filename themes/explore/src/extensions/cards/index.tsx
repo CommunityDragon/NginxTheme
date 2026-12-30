@@ -1,6 +1,7 @@
-// Legends of Runeterra's cards, and the champions, relics, powers, items and adventures of The Path of
-// Champions (?view=cards, see state/address.ts). A program on the server reads them from the game's files
-// and writes them down (state/files.ts).
+// Legends of Runeterra's cards, the champions, relics, powers, items and adventures of The Path of
+// Champions, and the guardians, boards, card backs, emotes and icons that players collect (?view=cards, see
+// state/address.ts). A program on the server reads them from the game's files and writes them down
+// (state/files.ts).
 //
 // The setup makes the state (state/cards.ts, signals) and renders its two parts: the list of the picked
 // kind in #side (view.side), and all of them or one of them in #center (view.center).
@@ -14,6 +15,7 @@ import "../../styles/picture-menu.css";
 import "../../styles/filter-select.css";
 import "../../styles/list-views.css";
 import "./cards.css";
+import "./collectibles.css";
 import { CardsSide } from "./components/CardsSide";
 import { CardsView } from "./components/CardsView";
 import type manifest from "./manifest";
