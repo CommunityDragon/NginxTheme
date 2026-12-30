@@ -9,6 +9,7 @@ import type {
   Unit,
 } from "../../src/extensions/models/state/files.ts";
 import type { GameNames } from "../../src/extensions/models/state/units.ts";
+import type { OwnedThing } from "../../src/lib/tft-collection.ts";
 
 const { wordsIn } = await import("../../src/extensions/models/state/names.ts");
 const { unitsOf } = await import("../../src/extensions/models/state/units.ts");
@@ -16,18 +17,16 @@ const { entriesOf, groupsOf } = await import("../../src/extensions/models/state/
 
 const { clipsOf } = await import("../../src/extensions/models/state/clips.ts");
 
-const legend = (itemId: number, name: string, picture: string) => ({
+/** of one of the game's lists; League's client has no key, no rarity and no stars for it */
+const owned = (key: string, itemId: number, name: string, more = {}): OwnedThing => ({
+  key,
   itemId,
   name,
-  speciesName: "Pengu",
-  loadoutsIcon: `/lol-game-data/assets/ASSETS/Characters/PetPenguKnight/${picture}`,
-});
-
-const arena = (itemId: number, name: string, picture: string) => ({
-  itemId,
-  name,
-  groupName: "Fates",
-  loadoutsIcon: `/lol-game-data/assets/ASSETS/Loadouts/TFTMapSkins/${picture}`,
+  family: "",
+  rarity: "",
+  stars: 0,
+  picture: `/pictures/${name}.png`,
+  ...more,
 });
 
 const champion = (id: string, name: string, cost: number) => ({
@@ -38,23 +37,32 @@ const champion = (id: string, name: string, cost: number) => ({
   icon: `${name}.png`,
 });
 
-const byNumber = <T extends { itemId: number }>(things: T[]) =>
-  new Map(things.map((thing) => [thing.itemId, thing]));
-
 const NAMES: GameNames = {
   champions: [
     champion("DA_Elise19", "Elise", 1),
     { ...champion("DA_AkaliKDA19", "Акали", 5), key: "akalikda" },
     { ...champion("DA_AkaliTrueDamage19", "Акали", 5), key: "akalitruedamage" },
   ],
-  legends: byNumber([legend(1001, "Classic Pengu ", "Tooltip_PenguKnight_Base_Classic_Tier1.png")]),
-  arenas: byNumber([
-    arena(21, "Akana Arena", "Square_Battlefield_LG_Akana.png"),
-    arena(22, "Elise's Den", "Square_Battlefield_LG_Elise.png"),
-  ]),
-  langs: { champions: undefined, legends: "en", arenas: "en" },
+  lang: undefined,
+  legends: {
+    things: [
+      owned("", 1001, "Classic Pengu", { family: "Pengu" }),
+      owned("dragon_tier1", 7001, "Choncc", { stars: 3, rarity: "mythic" }),
+      owned("fox_a_tier1", 7002, "Fox", { stars: 1 }),
+      owned("fox_b_tier1", 7003, "Fox", { stars: 2 }),
+    ],
+    lang: "en",
+  },
+  arenas: {
+    things: [owned("akana", 21, "Akana Arena", { family: "Fates" }), owned("", 22, "Elise's Den")],
+    lang: "en",
+  },
   pictureOf: (path) => `/files/${path}`,
-  clientPictureOf: (path) => `/client/${path.split("/").at(-1)}`,
+  monsters: new Map([
+    ["tft/plugins/gamefeatures/set_19/content/minions/minion_raptormini19/", "/files/raptor.png"],
+    ["tft/plugins/gamefeatures/set20/content/portals/", "/files/portal.png"],
+  ]),
+  rarityOf: (rarity) => rarity,
 };
 
 const model = (
@@ -148,6 +156,31 @@ test("the stars of a little legend are one unit", () => {
   );
 });
 
+test("a legend has the stars that its list says, whatever its key ends in", () => {
+  const legend = (key: string, itemId: number) =>
+    model("tactician", key, `/Tactician_${key.split("_")[0]}_Base/Base/DA_${key}`, { itemId });
+  const units = unitsOf(
+    [legend("fox_b_tier1", 7003), legend("fox_a_tier1", 7002), legend("dragon_tier1", 7001)],
+    NAMES,
+  );
+  const formsCalled = (name: string) =>
+    unitCalled(units, name).forms.map((form) => [form.name, form.model.key]);
+  assert.deepEqual(formsCalled("Fox"), [
+    ["★", "fox_a_tier1"],
+    ["★★", "fox_b_tier1"],
+  ]);
+  assert.deepEqual(formsCalled("Choncc"), [["", "dragon_tier1"]]);
+  assert.equal(unitCalled(units, "Choncc").rarity, "mythic");
+});
+
+test("a legend of a species nobody told of stands with the legends, under its own name", () => {
+  const [unit] = unitsOf(
+    [model("tactician", "stylethreelux_a", "/Tactician_StyleThreeLux_Base/DA_A", { itemId: 99 })],
+    { ...NAMES, legends: { things: [owned("stylethreelux_a", 99, "Lux", { family: "Lux" })] } },
+  );
+  assert.deepEqual([unit.group, unit.name, unit.about], ["legends", "Lux", "Lux"]);
+});
+
 test("an arena has its name and its picture, and is not the champion it is named after", () => {
   const units = unitsOf(
     [
@@ -157,12 +190,12 @@ test("an arena has its name and its picture, and is not the champion it is named
     NAMES,
   );
   const den = unitCalled(units, "Elise's Den");
-  assert.equal(den.picture, "/client/Square_Battlefield_LG_Elise.png");
+  assert.equal(den.picture, "/pictures/Elise's Den.png");
   assert.equal(den.page, undefined);
   assert.equal(unitCalled(units, "Elise").page, "elise");
 });
 
-test("a legend and an arena that the client's lists do not have say their own name", () => {
+test("a legend and an arena that no list has say their own name", () => {
   const units = unitsOf(
     [
       model("arena", "akana", "/Arena_Akana/DA_Arena_Akana", { itemId: 21 }),
@@ -180,27 +213,32 @@ test("a legend and an arena that the client's lists do not have say their own na
   assert.equal(unitCalled(units, "River Sprite Bee").about, "");
 });
 
-test("a monster has the name in its files", () => {
+test("a monster has the name and the picture in its files, or the picture of its namesake", () => {
+  const monster = (key: string, file: string, name?: string) =>
+    model("minion", key, `/Set_19/Minions/${file}/DA_${file}`, { name });
   const units = unitsOf(
     [
-      model(
-        "minion",
-        "minion_elderdragon19",
-        "/Set_19/Minions/Minion_ElderDragon19/DA_Minion_ElderDragon19",
-      ),
-      model("minion", "minion_melee", "/Set_Shared/Minions/Minion_Melee/DA_Minion_Melee"),
+      monster("minion_elderdragon19", "Minion_ElderDragon19"),
+      monster("minion_raptor19", "Minion_Raptor19", "Razorbeak"),
+      monster("minion_raptormini19", "Minion_RaptorMini19", "Razorbeak"),
     ],
     NAMES,
   );
-  unitCalled(units, "Elder Dragon");
-  unitCalled(units, "Melee Minion");
+  assert.deepEqual(
+    units.map(({ name, about, picture }) => [name, about, picture]),
+    [
+      ["Elder Dragon", "", ""],
+      ["Razorbeak", "", "/files/raptor.png"],
+      ["Razorbeak", "Mini", "/files/raptor.png"],
+    ],
+  );
 });
 
-test("a kind that came later is with the monsters, under its own heading and without a picture", () => {
+test("a kind that came later is with the monsters, under its own heading", () => {
   const [unit] = unitsOf([model("portal", "portal_sun", "/Set20/Portals/DA_PortalSun20")], NAMES);
   assert.deepEqual(
     [unit.list, unit.group, unit.name, unit.picture],
-    ["monsters", "portal", "Portal Sun", ""],
+    ["monsters", "portal", "Portal Sun", "/files/portal.png"],
   );
 });
 

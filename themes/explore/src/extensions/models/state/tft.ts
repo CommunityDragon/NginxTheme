@@ -1,22 +1,18 @@
-// Teamfight Tactics: its champions, monsters, little legends and arenas. The names of the champions are in the
-// finished files of the version, those of what players own in League's client.
+// Teamfight Tactics: its champions, monsters, little legends and arenas. Their names are in the finished files
+// of the version, those of its champions and those of what players own.
+import type { Translate } from "../../../lib/dict.ts";
 import { createFileLibrary } from "../../../lib/file-library.ts";
-import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data.ts";
-import { getLocalized, langAttributeOf } from "../../../lib/localized.ts";
+import { askService } from "../../../lib/service.ts";
+import { serviceUrl } from "../../../lib/service-url.ts";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url.ts";
+import { collectionPageUrl, hasCollection, loadOwned } from "../../../lib/tft-collection.ts";
 import { hasSet, setLocale, setPageUrl } from "../../../lib/tft-set.ts";
 import { fileUrl } from "../../../lib/version-pictures.ts";
+import { wordFor } from "../../../lib/words.ts";
 import { clipsOf } from "./clips.ts";
-import type { Form, Unit } from "./files.ts";
+import type { Form, ListedModel, Unit } from "./files.ts";
 import type { Game, Names, TileLook, UnitLink } from "./games.ts";
-import {
-  type Arena,
-  type Champion,
-  type GameNames,
-  type Legend,
-  type Pictured,
-  unitsOf,
-} from "./units.ts";
+import { type Champion, type GameNames, monsterFolder, unitsOf } from "./units.ts";
 
 /** the game's pictures of champions and arenas are square */
 const SQUARE: TileLook = { width: 132, ratio: 1, look: "art-tile is-square" };
@@ -27,7 +23,7 @@ const HEADINGS = ["champions", "monsters", "legends", "chibis", "unbound", "aren
 export const tftGame: Game = {
   lists: [
     { id: "champions", tile: SQUARE, count: 95, hasTwins: true },
-    { id: "monsters", tile: FLAT, count: 9 },
+    { id: "monsters", tile: FLAT, count: 9, hasTwins: true },
     { id: "legends", tile: FLAT, count: 800, isLong: true },
     { id: "arenas", tile: SQUARE, count: 140, isStill: true },
   ],
@@ -36,7 +32,7 @@ export const tftGame: Game = {
   clipsOf,
 };
 
-function openNames(version: string, ended: AbortSignal): Names {
+function openNames(version: string, ended: AbortSignal, t: Translate): Names {
   const set = createFileLibrary<{ champions: Champion[] }>(
     version,
     ["champions"],
@@ -44,21 +40,21 @@ function openNames(version: string, ended: AbortSignal): Names {
     ended,
   );
 
-  async function loadNames(): Promise<GameNames> {
-    // League's client has the names of the newest version and of the next one
-    const client = version === "tft/pbe" ? "lol/pbe" : "lol/latest";
-    const [legends, arenas] = await Promise.all([
-      loadPictured<Legend>(client, "companions"),
-      loadPictured<Arena>(client, "tftmapskins"),
+  async function loadNames(asked: Promise<ListedModel[]>): Promise<GameNames> {
+    const [legends, arenas, monsters] = await Promise.all([
+      loadOwned(version, "legends", ended),
+      loadOwned(version, "arenas", ended),
+      asked.then((models) => findMonsters(version, models, ended)),
       set.want("champions").catch(() => undefined),
     ]);
     return {
       champions: set.lists.champions.value,
-      legends: legends.things,
-      arenas: arenas.things,
-      langs: { champions: set.lang.value, legends: legends.lang, arenas: arenas.lang },
+      lang: set.lang.value,
+      legends,
+      arenas,
+      monsters,
       pictureOf: (path) => fileUrl(version, path),
-      clientPictureOf: (path) => lolGameDataUrl(client, path),
+      rarityOf: (rarity) => (PLAIN.includes(rarity) ? "" : wordFor(t, "rarity", rarity)),
     };
   }
 
@@ -67,30 +63,51 @@ function openNames(version: string, ended: AbortSignal): Names {
     versionName,
     locale,
     lang,
-    async load() {
-      const names = await loadNames();
+    async load(asked) {
+      const names = await loadNames(asked);
       const headings = HEADINGS.map((id) => ({ id }));
       return (models) => ({ units: unitsOf(models, names), headings });
     },
   };
 }
 
-/** a list of League's client, by its numbers */
-async function loadPictured<T extends Pictured>(client: string, file: string) {
-  try {
-    const [things, locale] = await getLocalized<T[]>(`${gameDataRoot(client)}v1/${file}.json`);
-    const byNumber = new Map(things.map((thing) => [thing.itemId, thing]));
-    return { things: byNumber, lang: langAttributeOf(locale) };
-  } catch {
-    return { things: new Map<number, T>(), lang: undefined };
-  }
+/** the rarities that say nothing */
+const PLAIN = ["", "standard"];
+
+/** the names of the pictures that show a monster: large, else as a square. Those of its abilities lie beside them */
+const PICTURES = [/^t_(?!.*(?:_spell|square)\.png$).*\.png$/, /^t_.*square\.png$/];
+
+/** the pictures of the monsters by their folders: no list names them */
+async function findMonsters(version: string, models: ListedModel[], ended: AbortSignal) {
+  const folders = [...new Set(models.map(monsterFolder))].filter(Boolean);
+  const found = new Map<string, string>();
+  await Promise.all(
+    folders.map(async (folder) => {
+      const url = serviceUrl("json", fileUrl(version, folder));
+      const files = await askService<{ name: string }[]>(url, ended).catch(() => []);
+      const names = files.map(({ name }) => name).sort();
+      const [picture] = PICTURES.flatMap((look) => names.find((name) => look.test(name)) ?? []);
+      if (picture) {
+        found.set(folder, fileUrl(version, folder + picture));
+      }
+    }),
+  );
+  return found;
 }
 
-/** the way to the numbers of a champion and to its sounds */
-function linksOf(version: string, { page: champion }: Unit, { model }: Form): UnitLink[] {
+/** the way to the numbers of a champion, to what else is known about a legend or an arena, and to its sounds */
+function linksOf(version: string, unit: Unit, { model }: Form): UnitLink[] {
+  const { page: champion, list } = unit;
   const links: UnitLink[] = [];
   if (champion && hasSet(version)) {
     links.push({ href: setPageUrl(version, "champion", champion), text: "stats" });
+  }
+  if (
+    (list === "legends" || list === "arenas") &&
+    unit.rarity !== undefined &&
+    hasCollection(version)
+  ) {
+    links.push({ href: collectionPageUrl(version, list, model.key), text: "collection" });
   }
   // what players own has a number, by which its sounds are found
   const sounds = champion ?? model.itemId;

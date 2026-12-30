@@ -94,6 +94,8 @@ export interface Unit {
   aboutLang?: string;
   /** what else the typed text finds it by: the collection of a guardian */
   words?: string;
+  /** of what players own, in the page's words; "" for one that is nothing special */
+  rarity?: string;
   /** what a champion costs */
   cost: number | undefined;
   /** the address of its picture, "" for one that has none */

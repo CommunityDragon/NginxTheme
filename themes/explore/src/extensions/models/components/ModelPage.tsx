@@ -95,9 +95,10 @@ function About({ t, state: { game, version, shown, form } }: ModelPageProps) {
   if (!unit || !form.value) {
     return null;
   }
-  const { about, lang, aboutLang = lang } = unit;
+  const { about, lang, aboutLang = lang, rarity } = unit;
   const links = [
     about && <span lang={aboutLang}>{about}</span>,
+    rarity && <span>{rarity}</span>,
     ...game.linksOf(version, unit, form.value).map(({ href, text }) => (
       <a class="owner-link" href={href}>
         {t(text)}

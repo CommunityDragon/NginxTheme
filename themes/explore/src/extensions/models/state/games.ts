@@ -68,8 +68,9 @@ export interface Names {
   /** the language they are in, and its lang attribute when it is not the page's */
   locale: ReadonlySignal<string>;
   lang: ReadonlySignal<string | undefined>;
-  /** gets them; without a file the models it names have their keys as names */
-  load: () => Promise<(models: ListedModel[]) => Contents>;
+  /** gets them; without a file the models it names have their keys as names. The models are asked for at the
+   *  same time, for a game whose names need to know them */
+  load: (asked: Promise<ListedModel[]>) => Promise<(models: ListedModel[]) => Contents>;
 }
 
 /** another page about the same thing */
