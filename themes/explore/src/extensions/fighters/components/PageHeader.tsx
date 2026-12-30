@@ -23,6 +23,9 @@ export interface PageHeaderProps {
   subtitle?: ComponentChildren;
 }
 
+/** those that the 3D views have */
+const IN_3D: Listed["kind"][] = ["fighters", "skins", "stages"];
+
 /** the browser's own list gets slow with many names */
 const MOST_NAMES = 400;
 
@@ -30,8 +33,8 @@ const MOST_NAMES = 400;
 const faceOf = (state: FightersState, listed: Listed) =>
   iconPathOf(listed) ?? fighterOf(state, ownerOf(listed.thing))?.portraits.small ?? null;
 
-/** what a fighter or a skin looks like: a fighter comes in one of the skins */
-function costumeOf(shown: Listed | undefined) {
+/** what a fighter, a skin or a stage looks like: a fighter comes in one of the skins */
+function lookOf(shown: Listed | undefined) {
   if (shown?.kind === "fighters") {
     return shown.thing.skin ?? undefined;
   }
@@ -60,10 +63,11 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, subti
       file={{ href: fileOf(state.version, kind, state.locale.value), title: t("file") }}
       tools={
         <>
-          {(kind === "fighters" || kind === "skins") && (
+          {IN_3D.includes(kind) && (
             <ModelLink
               version={state.version}
-              id={costumeOf(shown)}
+              id={lookOf(shown)}
+              isMap={kind === "stages"}
               text={siteText("details.model")}
             />
           )}

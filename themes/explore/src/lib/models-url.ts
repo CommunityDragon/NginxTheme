@@ -1,5 +1,6 @@
-// Where the 3D models of a game are (src/extensions/models), for the pages that link to them. League's have a
-// page of their own (src/extensions/model).
+// Where the 3D models of a game are (src/extensions/models), and its maps, which are in the same folder and
+// have another page (src/extensions/map), for the pages that link to them. League's have pages of their own
+// (src/extensions/model, and map too).
 
 /** the versions that have them; the extension's manifest has the same lists */
 const VERSIONS: Record<string, RegExp> = {
@@ -9,20 +10,36 @@ const VERSIONS: Record<string, RegExp> = {
   lor: /^(?:latest|7\.11\.(?:1[6-9]|[2-9]\d|\d{3,})|7\.(?:1[2-9]|[2-9]\d)\.\d+|(?:[89]|\d\d+)\.\d+\.\d+)$/,
 };
 
-/** whether the version ("tft/latest") has them and the visitor did not turn the page off */
-export function hasModels(version: string) {
+/** the games that have their maps too, since the same version */
+const WITH_MAPS = ["val", "2xko"];
+
+function hasFiles(version: string) {
   const [game, channel = ""] = version.split("/");
-  return VERSIONS[game]?.test(channel) === true && !window.CD.disabledExtensions.models;
+  return VERSIONS[game]?.test(channel) === true;
 }
+
+/** whether the version ("tft/latest") has them and the visitor did not turn the page off */
+export const hasModels = (version: string) =>
+  hasFiles(version) && !window.CD.disabledExtensions.models;
+
+/** the same for maps that one can fly over and walk through */
+export const hasMaps = (version: string) =>
+  WITH_MAPS.includes(version.split("/")[0]) &&
+  hasFiles(version) &&
+  !window.CD.disabledExtensions.map;
 
 /** the page of one of them: of a model by its key, or of a thing by the one it has on the game's other pages */
 export const modelPageUrl = (version: string, key: string) =>
   `/${version}/?view=models&model=${encodeURIComponent(key)}`;
 
+/** the page of a map */
+export const mapPageUrl = (version: string, key: string) =>
+  `/${version}/?view=map&map=${encodeURIComponent(key)}`;
+
 /** the answers so far, by the address of the file */
 const asked = new Map<string, Promise<string | undefined>>();
 
-/** the key of the model of a thing of VALORANT or 2XKO, undefined for one without. It is the thing's own, and
+/** the key of the model of a thing of VALORANT or 2XKO, or of a map, undefined for one without. It is the thing's own, and
  *  so is the name of its file; the list of all of them is too large to load for one link */
 export function ownModel(version: string, id: string) {
   const url = `/${version}/cdragon/models/${encodeURIComponent(id)}.glb`;

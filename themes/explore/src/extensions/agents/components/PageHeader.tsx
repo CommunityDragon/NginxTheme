@@ -29,7 +29,7 @@ const LONG: ThingKind[] = ["skins", "themes", "cards", "sprays", "buddies", "tit
 const PLAIN: ThingKind[] = ["skins", "weapons", "themes", "titles", "borders", "maps", "modes"];
 
 /** those that the 3D view has models of */
-const IN_3D: ThingKind[] = ["skins", "buddies", "agents"];
+const IN_3D: ThingKind[] = ["skins", "buddies", "agents", "maps"];
 
 /** as high before the lists are there */
 export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, children }) => {
@@ -57,6 +57,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, child
             <ModelLink
               version={state.version}
               id={state.shown.value?.thing.id}
+              isMap={kind === "maps"}
               text={siteText("details.model")}
             />
           )}
