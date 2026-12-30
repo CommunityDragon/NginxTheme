@@ -112,7 +112,8 @@
     "title": "Gelar",
     "trait": "Trait",
     "ward": "Ward",
-    "weapon": "Senjata"
+    "weapon": "Senjata",
+    "unit": "Unit"
   },
   "links": {
     "whole": "Gambar",
@@ -166,6 +167,7 @@
     "tile": "Petak",
     "up": "Rank naik",
     "wide": "Lebar",
-    "words": "Kata-kata dalam game"
+    "words": "Kata-kata dalam game",
+    "minimap-icon": "Minimap"
   }
 }

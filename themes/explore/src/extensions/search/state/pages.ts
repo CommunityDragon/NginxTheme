@@ -37,7 +37,7 @@ const COLLECTED: Record<string, Pages> = {
 /** an ability is on the page of its champion, a move on that of its fighter */
 const PAGES: Record<string, Pages> = {
   lol: {
-    kinds: ["champion", "ability", "item", "rune", "augment"],
+    kinds: ["champion", "ability", "item", "rune", "augment", "unit"],
     url: numbersPageUrl,
   },
   tft: {

@@ -112,7 +112,8 @@
     "title": "Titluri",
     "trait": "Caracteristici",
     "ward": "Gărzi",
-    "weapon": "Arme"
+    "weapon": "Arme",
+    "unit": "Unități"
   },
   "links": {
     "whole": "Imagine",
@@ -166,6 +167,7 @@
     "tile": "Miniatură",
     "up": "Rang câștigat",
     "wide": "Lată",
-    "words": "Cuvintele jocului"
+    "words": "Cuvintele jocului",
+    "minimap-icon": "Minihartă"
   }
 }

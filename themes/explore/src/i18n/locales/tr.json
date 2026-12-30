@@ -653,7 +653,8 @@
     "kScope": "klasör veya yama",
     "kClose": "kapat",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Birim"
   },
   "nf": {
     "title": "Bu adreste bir şey yok",

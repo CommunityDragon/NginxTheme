@@ -112,7 +112,8 @@
     "title": "Titles",
     "trait": "Traits",
     "ward": "Wards",
-    "weapon": "Weapons"
+    "weapon": "Weapons",
+    "unit": "Units"
   },
   "links": {
     "whole": "Picture",
@@ -166,6 +167,7 @@
     "tile": "Tile",
     "up": "Rank up",
     "wide": "Wide",
-    "words": "Words of the game"
+    "words": "Words of the game",
+    "minimap-icon": "Minimap"
   }
 }

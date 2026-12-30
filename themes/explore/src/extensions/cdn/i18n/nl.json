@@ -112,7 +112,8 @@
     "title": "Titels",
     "trait": "Traits",
     "ward": "Wards",
-    "weapon": "Wapens"
+    "weapon": "Wapens",
+    "unit": "Eenheden"
   },
   "links": {
     "whole": "Afbeelding",
@@ -166,6 +167,7 @@
     "tile": "Tegel",
     "up": "Rang omhoog",
     "wide": "Breed",
-    "words": "Woorden uit de game"
+    "words": "Woorden uit de game",
+    "minimap-icon": "Minimap"
   }
 }

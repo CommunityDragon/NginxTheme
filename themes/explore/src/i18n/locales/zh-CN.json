@@ -638,7 +638,8 @@
     "kScope": "文件夹或版本",
     "kClose": "关闭",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "单位"
   },
   "nf": {
     "title": "此地址下没有内容",

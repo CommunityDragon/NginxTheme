@@ -112,7 +112,8 @@
     "title": "称号",
     "trait": "羁绊",
     "ward": "守卫",
-    "weapon": "武器"
+    "weapon": "武器",
+    "unit": "单位"
   },
   "links": {
     "whole": "图片",
@@ -166,6 +167,7 @@
     "tile": "小图",
     "up": "段位上升",
     "wide": "宽幅",
-    "words": "游戏用语"
+    "words": "游戏用语",
+    "minimap-icon": "小地图"
   }
 }

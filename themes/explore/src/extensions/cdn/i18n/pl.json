@@ -112,7 +112,8 @@
     "title": "Tytuły",
     "trait": "Cechy",
     "ward": "Totemy",
-    "weapon": "Bronie"
+    "weapon": "Bronie",
+    "unit": "Jednostki"
   },
   "links": {
     "whole": "Obraz",
@@ -166,6 +167,7 @@
     "tile": "Kafelek",
     "up": "Awans rangi",
     "wide": "Szeroki",
-    "words": "Słowa z gry"
+    "words": "Słowa z gry",
+    "minimap-icon": "Minimapa"
   }
 }

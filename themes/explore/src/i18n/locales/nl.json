@@ -653,7 +653,8 @@
     "kScope": "map of patch",
     "kClose": "sluiten",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Eenheid"
   },
   "nf": {
     "title": "Niets op dit adres",

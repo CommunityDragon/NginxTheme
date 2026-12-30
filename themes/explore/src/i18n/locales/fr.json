@@ -668,7 +668,8 @@
     "kScope": "dossier ou patch",
     "kClose": "fermer",
     "kTab": "Tab",
-    "kEsc": "Échap"
+    "kEsc": "Échap",
+    "unit": "Unité"
   },
   "nf": {
     "title": "Rien à cette adresse",

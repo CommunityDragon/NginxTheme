@@ -1,5 +1,6 @@
 // League of Legends: champions with their skins, items, runes, what players collect, and the signs of a match.
 // Its older patches have no lists of names; those are read from the client's own files then.
+import { hasUnits } from "../../../../lib/league-units.ts";
 import { hasNumbers } from "../../../../lib/numbers-url.ts";
 import { hasSkins, skinsLocale, skinsPageUrl } from "../../../../lib/skins.ts";
 import { byVersion } from "../../../../lib/versions.ts";
@@ -101,6 +102,13 @@ export const LEAGUE: GameFacts = {
       others: ["chroma"],
       look: "is-square",
       page: "champion",
+    },
+    unit: {
+      from: [{ file: "units" }],
+      files: { square: "square", circle: "circle", "minimap-icon": "minimapIcon", model: "model" },
+      page: "unit",
+      look: "is-square",
+      isSmall: true,
     },
     item: {
       from: [{ names: "item" }, { client: "items", icon: "iconPath" }],
@@ -251,10 +259,13 @@ export const LEAGUE: GameFacts = {
     return !/^\d/.test(patch) || byVersion(patch, MODELS_SINCE) >= 0;
   },
   modelUrl: (version, kind, key, variant) =>
-    kind === "champion"
+    kind === "champion" || kind === "unit"
       ? `/${version}/game/data/characters/${key.toLowerCase()}/?view=model${variant && `#skin=${variant}`}`
       : undefined,
   pageUrl: (version, kind, key) => {
+    if (kind === "unit" && hasUnits(version)) {
+      return `/${version}/?view=numbers&unit=${key}`;
+    }
     if (COLLECTED.includes(kind)) {
       return hasSkins(version) ? skinsPageUrl(version, kind, key) : undefined;
     }

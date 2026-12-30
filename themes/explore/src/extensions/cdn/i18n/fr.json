@@ -112,7 +112,8 @@
     "title": "Titres",
     "trait": "Types",
     "ward": "Balises",
-    "weapon": "Armes"
+    "weapon": "Armes",
+    "unit": "Unités"
   },
   "links": {
     "whole": "Image",
@@ -166,6 +167,7 @@
     "tile": "Vignette",
     "up": "Rang gagné",
     "wide": "Large",
-    "words": "Mots du jeu"
+    "words": "Mots du jeu",
+    "minimap-icon": "Mini-carte"
   }
 }

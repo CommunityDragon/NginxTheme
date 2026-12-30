@@ -112,7 +112,8 @@
     "title": "Címek",
     "trait": "Adottságok",
     "ward": "Őrszemek",
-    "weapon": "Fegyverek"
+    "weapon": "Fegyverek",
+    "unit": "Egységek"
   },
   "links": {
     "whole": "Kép",
@@ -166,6 +167,7 @@
     "tile": "Csempe",
     "up": "Rangemelkedés",
     "wide": "Széles",
-    "words": "A játék szavai"
+    "words": "A játék szavai",
+    "minimap-icon": "Minitérkép"
   }
 }

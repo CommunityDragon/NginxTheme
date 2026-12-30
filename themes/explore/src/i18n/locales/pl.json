@@ -683,7 +683,8 @@
     "kScope": "folder lub patch",
     "kClose": "zamknij",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Jednostka"
   },
   "nf": {
     "title": "Pod tym adresem nic nie ma",

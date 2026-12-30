@@ -1,5 +1,6 @@
 // The server's lists of names, that champions, abilities, items, cards and the like are found with: which
 // patches have one, in which language, and those read so far.
+import { hasUnits, loadUnits, unitIcon } from "../../../lib/league-units.ts";
 import { riotLocale } from "../../../lib/localized.ts";
 import { hasNumbers } from "../../../lib/numbers-url.ts";
 import { cardsLocale, hasCards } from "../../../lib/runeterra.ts";
@@ -43,7 +44,8 @@ const hasNames = (patch: string) =>
 const hasCollectibles = (patch: string) => hasSkins(patch) || hasCollection(patch);
 
 /** whether the server has a list of names for the patch */
-export const hasList = (patch: string) => hasNames(patch) || hasCollectibles(patch);
+export const hasList = (patch: string) =>
+  hasNames(patch) || hasUnits(patch) || hasCollectibles(patch);
 
 const askNames = async (url: string, signal: AbortSignal) =>
   (await askService<{ names: Thing[] }>(url, signal)).names;
@@ -61,6 +63,22 @@ export async function loadNames(patch: string, signal: AbortSignal) {
   const parts = await Promise.all([
     hasNames(patch)
       ? askNames(`/${patch}/cdragon/names/${localeOf(patch)}.json`, signal).catch(() => [])
+      : [],
+    hasUnits(patch)
+      ? loadUnits(patch, signal)
+          .then(({ units }) =>
+            units.map(
+              (unit): Thing => ({
+                kind: "unit",
+                key: unit.id,
+                name: unit.name,
+                english: unit.englishName,
+                icon: unitIcon(unit),
+                about: unit.key,
+              }),
+            ),
+          )
+          .catch(() => [])
       : [],
     hasCollectibles(patch) ? loadCollectibles(patch, signal).catch(() => []) : [],
   ]);

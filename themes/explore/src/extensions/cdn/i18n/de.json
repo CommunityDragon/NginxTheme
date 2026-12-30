@@ -112,7 +112,8 @@
     "title": "Titel",
     "trait": "Attribute",
     "ward": "Augen",
-    "weapon": "Waffen"
+    "weapon": "Waffen",
+    "unit": "Einheiten"
   },
   "links": {
     "whole": "Bild",
@@ -166,6 +167,7 @@
     "tile": "Kachel",
     "up": "Rang rauf",
     "wide": "Breit",
-    "words": "Wörter des Spiels"
+    "words": "Wörter des Spiels",
+    "minimap-icon": "Minikarte"
   }
 }

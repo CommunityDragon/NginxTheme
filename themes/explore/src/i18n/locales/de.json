@@ -653,7 +653,8 @@
     "kScope": "Ordner oder Patch",
     "kClose": "schließen",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Einheit"
   },
   "nf": {
     "title": "Unter dieser Adresse gibt es nichts",

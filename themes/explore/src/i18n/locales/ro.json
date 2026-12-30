@@ -668,7 +668,8 @@
     "kScope": "folder sau patch",
     "kClose": "închide",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Unitate"
   },
   "nf": {
     "title": "Nimic la această adresă",

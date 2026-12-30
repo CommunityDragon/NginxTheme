@@ -112,7 +112,8 @@
     "title": "Unvanlar",
     "trait": "Özellikler",
     "ward": "Totemler",
-    "weapon": "Silahlar"
+    "weapon": "Silahlar",
+    "unit": "Birimler"
   },
   "links": {
     "whole": "Resim",
@@ -166,6 +167,7 @@
     "tile": "Küçük resim",
     "up": "Kademe yükselişi",
     "wide": "Geniş",
-    "words": "Oyundaki sözcükler"
+    "words": "Oyundaki sözcükler",
+    "minimap-icon": "Mini harita"
   }
 }

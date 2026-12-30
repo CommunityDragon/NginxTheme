@@ -638,7 +638,8 @@
     "kScope": "thư mục hoặc phiên bản",
     "kClose": "đóng",
     "kTab": "Tab",
-    "kEsc": "Esc"
+    "kEsc": "Esc",
+    "unit": "Đơn vị"
   },
   "nf": {
     "title": "Không có gì ở địa chỉ này",
