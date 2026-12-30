@@ -2,9 +2,9 @@
 // object for each place it stands at. The pose is in the mesh itself: a map with a hundred skeletons is of
 // no use to anybody.
 import { materialOf, writePart } from "../../../lib/character/glb-part.ts";
-import { rigOf } from "../../../lib/character/joints.ts";
 import { opacityOf } from "../../../lib/character/materials/shader.ts";
 import { poseMesh, stanceOf } from "../../../lib/character/posed.ts";
+import { rigOf } from "../../../lib/character/rig.ts";
 import type { MeshPart } from "../../../lib/character/skn.ts";
 import { type Draft, type Json, METRES } from "../../../lib/scene/glb-file.ts";
 import { decompose } from "../../../lib/scene/matrix.ts";

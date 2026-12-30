@@ -2,9 +2,9 @@
 import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import type { Clip } from "./clips.ts";
 import type { Figure } from "./figure.ts";
-import type { Rig } from "./joints.ts";
 import { type Moment, momentOf } from "./moment.ts";
 import { durationOf, type Motion, skinMatrices, worldsAt } from "./motion.ts";
+import type { Rig } from "./rig.ts";
 import type { Mesh } from "./skn.ts";
 
 /** a figure that does one thing over and over */

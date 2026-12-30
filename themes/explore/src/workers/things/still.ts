@@ -8,8 +8,8 @@ import {
   loadMotion,
   visibleLook,
 } from "../../lib/character/figure.ts";
-import { rigOf } from "../../lib/character/joints.ts";
 import { poseMesh, stanceOf } from "../../lib/character/posed.ts";
+import { rigOf } from "../../lib/character/rig.ts";
 import { shorten } from "../../lib/character/shorter.ts";
 import type { Mesh } from "../../lib/character/skn.ts";
 import type { Downloads } from "../../lib/scene/downloads.ts";
