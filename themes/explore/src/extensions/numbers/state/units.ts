@@ -80,15 +80,5 @@ export function startUnitDrawer(picks: Picks) {
   }
 }
 
-export function atLevel(stats: Record<string, number>, stat: string, level: number) {
-  const base = stats[stat];
-  const growth = stats[`${stat}PerLevel`] ?? 0;
-  const gain = (level - 1) * growth;
-  if (stat === "attackSpeed") {
-    return base + ((stats.attackSpeedRatio ?? base) * gain) / 100;
-  }
-  return base + gain;
-}
-
 export const campLink = (patch: string, camp: NonNullable<Unit["camps"]>[number]) =>
   `/${patch}/game/data/maps/mapgeometry/map${camp.map}/?view=map#at=${camp.position.join(",")}&map=map${camp.map}/${encodeURIComponent(camp.version)}`;

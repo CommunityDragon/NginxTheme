@@ -4,6 +4,7 @@ import { unitIcon } from "../../../lib/league-units";
 import { wordFor } from "../../../lib/words";
 import { textLang } from "../state/files";
 import { pictureOf } from "../state/lists";
+import { modeName } from "../state/modes";
 import type { NumbersState } from "../state/numbers";
 import { matchesUnit } from "../state/units";
 import { Choice } from "./Choice";
@@ -115,7 +116,7 @@ export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
                 </span>
               )}
               <span>{unit.name}</span>
-              <small>{unit.mode || detail}</small>
+              <small>{unit.mode ? modeName(unit.mode, t, state.words.value) : detail}</small>
             </PageLink>
           );
         })}

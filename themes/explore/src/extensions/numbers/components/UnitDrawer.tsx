@@ -4,11 +4,11 @@ import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import type { Translate } from "../../../lib/dict";
 import { type Unit, unitIcon } from "../../../lib/league-units";
 import { spelledOut, wordFor } from "../../../lib/words";
-import { MAX_LEVEL } from "../state/address";
 import { fileOf } from "../state/files";
+import { modeName } from "../state/modes";
 import { statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
-import { atLevel, campLink } from "../state/units";
+import { campLink } from "../state/units";
 import { Choice } from "./Choice";
 import { UnitChanges } from "./UnitChanges";
 import { UnitModel } from "./UnitModel";
@@ -52,7 +52,13 @@ export const UnitDrawer: FunctionComponent<UnitDrawerProps> = ({ t, state, unit 
             <h2>{unit?.name ?? t("units")}</h2>
             {unit && (
               <small>
-                {[wordFor(t, "unit", unit.kind), unit.mode, unit.key].filter(Boolean).join(" · ")}
+                {[
+                  wordFor(t, "unit", unit.kind),
+                  unit.mode && modeName(unit.mode, t, state.words.value),
+                  unit.key,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </small>
             )}
           </div>
@@ -121,7 +127,6 @@ const display = (amount: number) =>
   amount.toLocaleString(window.CD.lang, { maximumFractionDigits: 3 });
 
 function UnitStats({ unit, t }: Pick<Required<UnitDrawerProps>, "unit" | "t">) {
-  const [level, setLevel] = useState(1);
   const [variant, setVariant] = useState("");
   const stats = unit.variants?.[variant] ?? unit.stats;
 
@@ -129,7 +134,6 @@ function UnitStats({ unit, t }: Pick<Required<UnitDrawerProps>, "unit" | "t">) {
     (key) => !key.endsWith("PerLevel") || !(key.slice(0, -8) in stats),
   );
 
-  const grows = names.some((name) => stats[`${name}PerLevel`]);
   return (
     <section>
       <div class="unit-drawer__actions">
@@ -145,18 +149,6 @@ function UnitStats({ unit, t }: Pick<Required<UnitDrawerProps>, "unit" | "t">) {
           </Choice>
         )}
       </div>
-      {grows && (
-        <label class="unit-drawer__level">
-          {t("level", { level })}
-          <input
-            type="range"
-            min={1}
-            max={MAX_LEVEL}
-            value={level}
-            onInput={(event) => setLevel(Number(event.currentTarget.value))}
-          />
-        </label>
-      )}
       {names.length === 0 && <p>{t("notHere")}</p>}
       <dl class="unit-stats">
         {names.map((name) => {
@@ -169,7 +161,7 @@ function UnitStats({ unit, t }: Pick<Required<UnitDrawerProps>, "unit" | "t">) {
             <div key={name}>
               <dt>{stat === name ? label : t("perLevel", { stat: label })}</dt>
               <dd>
-                {display(atLevel(stats, name, level) * scale)}
+                {display(stats[name] * scale)}
                 {name === "attackSpeedPerLevel" && "%"}
                 {Boolean(growth) && (
                   <small>

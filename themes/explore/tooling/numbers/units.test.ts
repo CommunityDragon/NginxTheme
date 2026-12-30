@@ -2,9 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 Object.assign(globalThis, { window: { CD: { disabledExtensions: {} } } });
-const { atLevel, campLink, matchesUnit } = await import(
-  "../../src/extensions/numbers/state/units.ts"
-);
+const { campLink, matchesUnit } = await import("../../src/extensions/numbers/state/units.ts");
 const { urlOf } = await import("../../src/extensions/search/state/pages.ts");
 const { hasUnits, unitIcon } = await import("../../src/lib/league-units.ts");
 
@@ -36,19 +34,4 @@ test("units have their own first patch, search terms and map positions", () => {
     campLink("lol/latest", { map: 77, id: "camp/den", position: [17, 32], version: "snow" }),
     /map77\/\?view=map#at=17,32&map=map77\/snow/,
   );
-});
-
-test("only stated growth affects stats", () => {
-  const stats = {
-    health: 711,
-    healthPerLevel: 13,
-    armor: 22,
-    attackSpeed: 0.6,
-    attackSpeedRatio: 0.5,
-    attackSpeedPerLevel: 2,
-  };
-  assert.equal(atLevel(stats, "health", 1), 711);
-  assert.equal(atLevel(stats, "health", 4), 750);
-  assert.equal(atLevel(stats, "armor", 4), 22);
-  assert.equal(atLevel(stats, "attackSpeed", 3), 0.62);
 });
