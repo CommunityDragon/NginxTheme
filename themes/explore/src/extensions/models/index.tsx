@@ -1,6 +1,6 @@
-// The champions, monsters, little legends and arenas of Teamfight Tactics in 3D (?view=models, see
-// state/address.ts). A program on the server makes a .glb of each, which this shows and lets people save as
-// it is; League's characters, which the browser puts together itself, are in extensions/model.
+// The 3D models of Teamfight Tactics, VALORANT and 2XKO (?view=models, see state/address.ts). A program on the
+// server makes a .glb of each, which this shows and lets people save as it is; League's characters, which the
+// browser puts together itself, are in extensions/model. What differs from game to game is in state/games.ts.
 //
 // The setup makes the state (state/models.ts, signals) and renders its two parts: the list that shows in
 // #side (view.side), and all of it or one of its models in #center (view.center).

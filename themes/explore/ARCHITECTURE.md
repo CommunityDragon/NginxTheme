@@ -120,7 +120,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/size.ts`        | the size report                                                                                                                                                         |
 | `tooling/i18n-check.ts`  | the translation check                                                                                                                                                   |
 | `tooling/model/`         | the 3D viewer's tests, and the check against Riot's own files ([The 3D viewer](#the-3d-viewer-model))                                                                   |
-| `tooling/models/`        | the tests of TFT's models: reading a `.glb`, names, addresses ([The models of TFT](#the-models-of-tft-models))                                                          |
+| `tooling/models/`        | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))                                                          |
 | `tooling/map/`           | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
 | `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
@@ -672,31 +672,50 @@ What this viewer and the next one share is in `src/lib/scene/`: reading bytes (`
 and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching with progress (`downloads`), a few at a time (`in-line`),
 WebGL (`graphics`), the camera's projection (`view`) and putting a `.glb` together (`glb-file`).
 
-### The models of TFT (`models`)
+### The 3D models of the other games (`models`)
 
-`?view=models` on a version of Teamfight Tactics lists its champions, monsters, little legends and
-arenas, and `&model=elise19` shows one. A program on the server makes a `.glb` of each, with a list of
-all in `cdragon/models/models.json`; the page reads both and plays them in the viewer above. The lists,
-the filter and the addresses are the ones of the other pages with lists (`src/lib/list-state.ts`). Under
-`src/extensions/models/state/`:
+`?view=models` on a version of Teamfight Tactics, VALORANT or 2XKO lists its 3D models, `&show=` picks
+another of the game's lists, and `&model=elise19` shows one. A program on the server makes a `.glb` of
+each, with a list of all in `cdragon/models/models.json`; the page reads both and plays them in the viewer
+above. The lists, the filter and the addresses are the ones of the other pages with lists
+(`src/lib/list-state.ts`). Under `src/extensions/models/state/`:
 
-| Files                       | What they do                                                                     |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| `address`                   | the lists and the shareable address                                              |
-| `files`                     | what `models.json` holds, and what the page makes of it                          |
-| `library`                   | loads a version's models with the files that have their names                    |
-| `units`, `names`, `lists`   | which models are one unit, what it is called, and its place in the lists         |
-| `models`                    | the state the components read                                                    |
-| `glb`                       | reads a `.glb`: only what these files have                                       |
-| `figure`, `motion`, `clips` | a `.glb` as the player wants it: mesh and joints, an animation, the clips' names |
-| `arena`                     | where an arena is seen from, and which of its parts are off at the start         |
+| Files                         | What they do                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `games`                       | what a game says about its models (`Game`), and which games there are                  |
+| `tft`, `valorant`, `two-xko`  | a game each: its lists, headings, names, links, animations, and the side to start from |
+| `units`, `names`              | TFT: which models are one unit, and what it is called                                  |
+| `address`                     | the lists and the shareable address                                                    |
+| `files`                       | what `models.json` holds, and what the page makes of it                                |
+| `library`, `lists`            | loads a version's models with the files that have their names; the lists of the page   |
+| `models`                      | the state the components read                                                          |
+| `glb`                         | reads a `.glb`: only what these files have                                             |
+| `figure`, `motion`, `clips`   | a `.glb` as the player wants it: mesh and joints, an animation, the clips' names       |
+| `arena`                       | where an arena is seen from, and which of its parts are off at the start               |
+| `surface`, `outfit`           | what the parts are made of in each colour of the file, and the colour that is on       |
+| `painter`, `surface-shaders`  | draws surfaces: metal, relief and glow, or painted colours                             |
+| `contours`                    | the line around a painted model: the way each vertex goes when the model grows         |
+| `paints`                      | the swatch of a colour that the game has no picture of, from the model's own pictures  |
 
-- **One unit, many models.** Elise is also a spider, and Sona has an outfit for each of her traits. These
-  are the tabs on the stage: `units` puts them together by the folder that the game has them in.
-- **Names.** The set's file (`cdragon/tft/`) names the champions, and League's client files name the little
-  legends and arenas, by the name of a picture. Where that differs from the model's, `names` has a line for
-  it: add one there when a new legend shows its key as words. Without these files the page still works.
-- **What is missing.** What could not be made has no `file` in the list; the page says so on the stage.
+- **Another game** is a file like `valorant` and a line in `games`, its versions in `lib/models-url.ts` and
+  the manifest, and texts for its lists and headings. The components ask the game and never which it is.
+- **One unit, many models.** Elise is also a spider, a gun looks different at each level, and a fighter
+  throws things. These are the tabs on the stage.
+- **Two painters.** TFT's models are drawn as League's champions are (`lib/character/body`). A game with
+  `hasSurfaces` has materials: `painter` lights them with a studio that turns with the camera, so that they
+  look like the game's own pictures. What the file marks as unlit (2XKO) keeps its painted colours and gets
+  a contour, which is the back of the same model, a little larger and in a dark shade of its colours.
+- **Colours.** All colours of a model are in its one `.glb` (`KHR_materials_variants`), so another one is
+  there at once. `outfit` unpacks the pictures of a colour when the pointer comes near it, and keeps those of
+  the last three. The address has it as `&colour=`.
+- **Names.** For TFT, the set's file (`cdragon/tft/`) names the champions, and League's client files name
+  the little legends and arenas, by the name of a picture. Where that differs from the model's, `names` has a
+  line for it: add one there when a new legend shows its key as words. VALORANT's and 2XKO's come from the
+  files of the same version by the id that the model has. Without these files the page still works.
+- **Links to a model.** `components/ModelLink.tsx` asks whether the file is there before it shows, as the
+  list of all models is too large for one link.
+- **What is missing.** What could not be made has no `file` in the list: for TFT the page says so on the
+  stage, and the others leave it out.
 
 ### The map viewer (`map`)
 
