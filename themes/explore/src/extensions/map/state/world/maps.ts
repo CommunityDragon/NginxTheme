@@ -1,0 +1,81 @@
+// The maps of a version that are .glb files: the list of them, put together with the names and the pictures
+// that the game's other files have, under the headings that players know.
+import type { Translate } from "../../../../lib/dict.ts";
+import { lookupKey } from "../../../../lib/file-library.ts";
+import { askService, ServiceError } from "../../../../lib/service.ts";
+import { fileUrl } from "../../../../lib/version-pictures.ts";
+import type { MapEntry, MapList } from "../names.ts";
+import type { ListedWorld, WorldGame, WorldNames } from "./games.ts";
+
+/** a map of the list, and what is known of it */
+export interface WorldEntry extends MapEntry {
+  world: ListedWorld;
+}
+
+export type WorldList = MapList<WorldEntry>;
+
+const NOT_FOUND = 404;
+const NO_NAMES: WorldNames = { names: new Map(), lang: undefined };
+
+/** where a version has its maps */
+export const folderOf = (version: string) => `/${version}/cdragon/models/`;
+
+/** no groups for a version without maps */
+export async function loadWorlds(
+  game: WorldGame,
+  version: string,
+  { signal: ended, t }: { signal: AbortSignal; t: Translate },
+): Promise<WorldList> {
+  const [worlds, names] = await Promise.all([
+    listWorlds(version, ended),
+    // without them the maps have the English names of the list
+    game.loadNames(version, ended).catch(() => NO_NAMES),
+  ]);
+  return { groups: groupsOf(game, version, worlds, names, t), lang: names.lang };
+}
+
+async function listWorlds(version: string, ended: AbortSignal): Promise<ListedWorld[]> {
+  try {
+    const url = `${folderOf(version)}maps.json`;
+    return (await askService<{ models: ListedWorld[] }>(url, ended)).models;
+  } catch (error) {
+    if (error instanceof ServiceError && error.status === NOT_FOUND) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+export function groupsOf(
+  game: WorldGame,
+  version: string,
+  worlds: ListedWorld[],
+  { names }: WorldNames,
+  t: Translate,
+): WorldList["groups"] {
+  const entries = worlds
+    .filter(({ file }) => file)
+    .map((world): WorldEntry => {
+      const { name = world.name, picture } = names.get(lookupKey(world.id)) ?? {};
+      return {
+        id: world.key,
+        name,
+        picture: picture ? fileUrl(version, picture) : "",
+        size: world.bytes,
+        world,
+      };
+    })
+    .sort((one, other) => one.name.localeCompare(other.name, window.CD.lang, { numeric: true }));
+  const isTwin = ({ id, name }: WorldEntry) =>
+    entries.some((other) => other.name === name && other.id !== id);
+
+  return game.headings
+    .map((heading) => ({
+      map: heading,
+      name: t(heading),
+      maps: entries
+        .filter(({ id }) => game.headingOf(id) === heading)
+        .map((entry) => (isTwin(entry) ? { ...entry, note: entry.id } : entry)),
+    }))
+    .filter(({ maps }) => maps.length > 0);
+}

@@ -1,0 +1,76 @@
+// Beside the stage: the maps of the game, and the places on the map that shows, one list at a time.
+import type { FunctionComponent } from "preact";
+import { useState } from "preact/hooks";
+import type { Translate } from "../../../lib/dict";
+import type { WorldViewer } from "../state/world/viewer";
+import { MapList } from "./MapList";
+import { SideList } from "./SideList";
+
+/** WorldSide's props */
+export interface WorldSideProps {
+  t: Translate;
+  viewer: WorldViewer;
+}
+
+/** a game without words for its places has one list and no tabs */
+export const WorldSide: FunctionComponent<WorldSideProps> = ({ t, viewer }) => {
+  const [picked, setPicked] = useState("maps");
+  if (!viewer.game.hasCallouts) {
+    return <MapList t={t} viewer={viewer} isWide={true} />;
+  }
+
+  const count = viewer.callouts.value.length;
+  const shown = count > 0 ? picked : "maps";
+  return (
+    <div class="map-side">
+      <div class="tabs map-side__tabs" role="group" aria-label={t("lists")}>
+        {["maps", "callouts"].map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            class={tab === shown ? "on" : ""}
+            aria-pressed={tab === shown}
+            disabled={tab === "callouts" && count === 0}
+            onClick={() => setPicked(tab)}
+          >
+            {t(tab)}
+          </button>
+        ))}
+      </div>
+      {shown === "maps" ? (
+        <MapList key="maps" t={t} viewer={viewer} isWide={true} />
+      ) : (
+        <CalloutList key={viewer.id.value} t={t} viewer={viewer} />
+      )}
+    </div>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  WorldSide.displayName = "WorldSide";
+}
+
+/** the words that players have for the places, which the files have in English only */
+function CalloutList({ t, viewer }: WorldSideProps) {
+  return (
+    <SideList t={t} label={t("filterCallouts")} isLoaded={true}>
+      {(fits) =>
+        viewer.callouts.value
+          .filter(({ name }) => fits(name))
+          .map((callout) => (
+            <button
+              key={callout.name}
+              type="button"
+              class="map-list__row is-text"
+              disabled={viewer.status.value !== "ready"}
+              onClick={() => viewer.walkTo(callout)}
+            >
+              <span class="map-list__name" lang="en">
+                {callout.name}
+              </span>
+            </button>
+          ))
+      }
+    </SideList>
+  );
+}

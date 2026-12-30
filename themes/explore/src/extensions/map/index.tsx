@@ -14,6 +14,9 @@
 //   state/glb         writes what shows as a .glb, state/save fetches what goes into it
 //   state/names       the maps of the patch and what they are called
 //   state/viewer      ties them together for the components
+//
+// VALORANT's maps and 2XKO's stages (?view=map on a version of theirs) are finished .glb files, which one can
+// also walk through: worlds.tsx shows them, with the same frame, camera and clock, and state/world for the rest.
 import { defineExtension } from "../../api";
 import { MapView } from "./components/MapView";
 import type manifest from "./manifest";
@@ -22,7 +25,15 @@ import "../../styles/game-views.css";
 import "../../styles/toggle-switch.css";
 import "./map.css";
 
-export default defineExtension<typeof manifest>((ext) => {
+/** the games whose maps are finished files */
+const WITH_WORLDS = /^(?:val|2xko)\//;
+
+export default defineExtension<typeof manifest>(async (ext) => {
+  if (WITH_WORLDS.test(ext.route.patch)) {
+    const { showWorlds } = await import("./worlds");
+    showWorlds(ext);
+    return;
+  }
   const viewer = createMapViewer(ext);
   ext.page.render("view.root", <MapView t={ext.t} viewer={viewer} files={ext.CD.pathname} />, {
     class: "view-root--map",
