@@ -276,8 +276,8 @@
   "tools": {
     "bin": "BIN Viewer",
     "binDesc": "Baca file properti .bin dan langsung lompat ke aset yang dipakainya.",
-    "cdn": "CDN",
-    "cdnDesc": "URL pendek untuk gambar champion, icon, dan data.",
+    "cdn": "Tautan pendek",
+    "cdnDesc": "Cari apa saja dengan namanya dan salin tautan ke gambar, suara, atau datanya.",
     "docs": "Dokumentasi",
     "docsDesc": "Cara kerja folder, patch, dan nama hash.",
     "inside": "Cari di dalam file",
@@ -347,7 +347,7 @@
   },
   "views": {
     "bin": "Baca file properti .bin League tanpa perlu menginstal apa pun.",
-    "cdn": "URL pendek dan stabil untuk gambar champion, icon, dan data.",
+    "cdn": "Cari apa saja dengan namanya dan salin tautan pendek ke gambar, suara, model 3D, atau datanya.",
     "docs": "Cara RAW disusun dan cara membuat tautan ke file-nya.",
     "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch sekaligus.",
     "sounds": "Voice line dan efek setiap champion, announcer, dan musik, untuk diputar dan diunduh.",
@@ -399,7 +399,7 @@
     "patch": "Patch ini ({v})",
     "latestHint": "Mengikuti patch terbaru, jadi file-nya bisa berubah.",
     "patchHint": "Tetap mengarah ke versi ini meski patch berikutnya sudah rilis.",
-    "cdn": "Juga ada di CDN",
+    "cdn": "Tautan pendek",
     "details": "Detail",
     "download": "Unduh",
     "folderZip": "Unduh folder",
@@ -645,7 +645,7 @@
     "home": "File League of Legends, TFT, VALORANT, 2XKO, dan LoR",
     "nf": "Tidak ditemukan",
     "err": "Kesalahan server",
-    "cdn": "Tautan CDN",
+    "cdn": "Tautan pendek (CDN)",
     "models": "Model 3D",
     "champion": "Champion",
     "runes": "Rune",
@@ -673,7 +673,7 @@
     "dBin": "{file} di {game}. Baca file properti .bin League di browser dan langsung buka aset yang dipakainya.",
     "v": {
       "bin": "Baca file properti .bin League di browser dan langsung buka aset yang dipakainya.",
-      "cdn": "URL pendek dan tetap untuk art champion, ikon, dan data game.",
+      "cdn": "Tautan pendek ke gambar, suara, model 3D, dan data League of Legends, TFT, VALORANT, 2XKO, dan Legends of Runeterra. Cari apa saja dengan namanya dan salin tautannya.",
       "docs": "Cara file mentah game disusun: folder, patch, nama hash, dan cara menautkannya.",
       "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch sekaligus.",
       "sounds": "Dengarkan dan unduh voice line serta efek suara setiap champion League of Legends.",
@@ -709,6 +709,7 @@
       "fighters": "{name} di {g}: efeknya, tampilannya, dan semua yang terkait.",
       "agents": "{name} di {g}: efeknya, tampilannya, dan semua yang terkait.",
       "skins": "{name} di {g}: tampilannya, patch kemunculannya, dan semua yang terkait.",
+      "cdn": "{name} di {g}: semua tautan pendeknya, dengan gambar, siap disalin.",
       "compare": "{name} di {g}: apa yang berbeda di antara dua patch, nilai demi nilai.",
       "model": "{name} di {g}: semua skin dalam 3D untuk diputar, lengkap dengan animasi dan model untuk diunduh."
     }

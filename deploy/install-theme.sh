@@ -125,6 +125,8 @@ fi
 
 if [ -z "$unchanged" ]; then
   backup=$BACKUPS/$PREFIX-$stamp-$short.tar.gz
+  # tar asks for thousands of small files one by one, which takes minutes while the disks are busy
+  find "$LIVE" -type f -print0 | xargs -0 -P 32 -n 50 cat > /dev/null
   tar -C "$(dirname "$LIVE")" -czf "$backup" "$(basename "$LIVE")"
   live_n=$(find "$LIVE" -type f | wc -l)
   back_n=$(tar -tzf "$backup" | grep -vc '/$')

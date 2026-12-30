@@ -7,7 +7,7 @@ import { pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Adventure, Card, Champion, Encounter, Item, Power, Relic } from "../state/files";
 import { thingOf } from "../state/library";
-import { langOf, regionNames, wordFor } from "../state/names";
+import { langOf, rarityText, regionNames, wordFor } from "../state/names";
 import { hasRoundPicture, isRoundIcon } from "../state/pictures";
 
 /** the signs of the regions; their names are read out */
@@ -87,7 +87,7 @@ export function foeTile(state: CardsState, t: Translate, foe: Encounter): ArtThi
 }
 
 /** a relic, a power or an item with its text */
-export function giftRow(state: CardsState, gift: Relic | Power | Item): TextThing {
+export function giftRow(state: CardsState, t: Translate, gift: Relic | Power | Item): TextThing {
   const { id, name, icon, rarity, description } = gift;
   return {
     name: name || id,
@@ -95,7 +95,7 @@ export function giftRow(state: CardsState, gift: Relic | Power | Item): TextThin
     textLang: langOf(state, description),
     source: pictureOf(state.version, icon, 80),
     look: isRoundIcon(icon) ? "is-round" : undefined,
-    about: rarity ? wordFor(state, "rarities", rarity) : undefined,
+    about: rarity ? rarityText(t, state, rarity) : undefined,
     text: description,
   };
 }

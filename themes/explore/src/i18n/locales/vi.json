@@ -276,8 +276,8 @@
   "tools": {
     "bin": "Trình xem BIN",
     "binDesc": "Đọc tệp thuộc tính .bin và chuyển đến tài nguyên mà chúng dùng.",
-    "cdn": "CDN",
-    "cdnDesc": "URL ngắn cho hình ảnh tướng, biểu tượng và dữ liệu.",
+    "cdn": "Liên kết ngắn",
+    "cdnDesc": "Tìm bất cứ thứ gì theo tên và sao chép liên kết tới hình ảnh, âm thanh hoặc dữ liệu.",
     "docs": "Tài liệu",
     "docsDesc": "Cách hoạt động của thư mục, phiên bản và tên dạng hash.",
     "inside": "Tìm bên trong tệp",
@@ -347,7 +347,7 @@
   },
   "views": {
     "bin": "Đọc tệp thuộc tính .bin của Liên Minh Huyền Thoại mà không cần cài đặt gì.",
-    "cdn": "URL ngắn, cố định cho hình ảnh tướng, biểu tượng và dữ liệu.",
+    "cdn": "Tìm bất cứ thứ gì theo tên và sao chép liên kết ngắn tới hình ảnh, âm thanh, mô hình 3D hoặc dữ liệu.",
     "docs": "Cách RAW được tổ chức và cách liên kết đến tệp trong đó.",
     "inside": "Tìm nội dung trong mọi tệp JSON, văn bản và tập lệnh của một phiên bản cùng lúc.",
     "sounds": "Lời thoại và hiệu ứng của mọi vị tướng, bình luận viên và nhạc, để nghe và tải về.",
@@ -399,7 +399,7 @@
     "patch": "Phiên bản này ({v})",
     "latestHint": "Theo phiên bản mới nhất nên tệp có thể thay đổi.",
     "patchHint": "Vẫn trỏ đến đúng phiên bản này sau khi có phiên bản mới.",
-    "cdn": "Cũng có trên CDN",
+    "cdn": "Liên kết ngắn",
     "details": "Chi tiết",
     "download": "Tải xuống",
     "folderZip": "Tải thư mục",
@@ -645,7 +645,7 @@
     "home": "Tệp Liên Minh Huyền Thoại, ĐTCL, VALORANT, 2XKO và LoR",
     "nf": "Không tìm thấy",
     "err": "Lỗi máy chủ",
-    "cdn": "Liên kết CDN",
+    "cdn": "Liên kết ngắn (CDN)",
     "models": "Mô hình 3D",
     "champion": "Tướng",
     "runes": "Ngọc Bổ Trợ",
@@ -673,7 +673,7 @@
     "dBin": "{file} trong {game}. Đọc tệp thuộc tính .bin của Liên Minh Huyền Thoại ngay trên trình duyệt và chuyển đến các tài nguyên chúng dùng.",
     "v": {
       "bin": "Đọc tệp thuộc tính .bin của Liên Minh Huyền Thoại ngay trên trình duyệt và chuyển đến các tài nguyên chúng dùng.",
-      "cdn": "URL ngắn, ổn định cho hình ảnh tướng, biểu tượng và dữ liệu trò chơi.",
+      "cdn": "Liên kết ngắn tới hình ảnh, âm thanh, mô hình 3D và dữ liệu của League of Legends, TFT, VALORANT, 2XKO và Legends of Runeterra. Tìm bất cứ thứ gì theo tên và sao chép liên kết.",
       "docs": "Cách tổ chức tệp gốc của trò chơi: thư mục, phiên bản, tên đã băm và cách liên kết đến chúng.",
       "inside": "Tìm nội dung trong mọi tệp JSON, văn bản và tập lệnh của một phiên bản cùng lúc.",
       "sounds": "Nghe và tải lời thoại cùng hiệu ứng âm thanh của mọi vị tướng Liên Minh Huyền Thoại.",
@@ -709,6 +709,7 @@
       "fighters": "{name} trong {g}: công dụng, ngoại hình và mọi thứ liên quan.",
       "agents": "{name} trong {g}: công dụng, ngoại hình và mọi thứ liên quan.",
       "skins": "{name} trong {g}: hình dáng, phiên bản ra mắt và mọi thứ liên quan.",
+      "cdn": "{name} trong {g}: tất cả liên kết ngắn kèm hình ảnh, sẵn sàng để sao chép.",
       "compare": "{name} trong {g}: điểm khác nhau giữa hai bản cập nhật, từng giá trị một.",
       "model": "{name} trong {g}: mọi trang phục ở dạng 3D để xoay, kèm hoạt ảnh và mô hình để tải về."
     }

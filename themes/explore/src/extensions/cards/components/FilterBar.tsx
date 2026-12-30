@@ -11,8 +11,7 @@ import type { CardsState } from "../state/cards";
 import { collectionOf, YES } from "../state/collectibles";
 import { thingOf } from "../state/library";
 import { choicesOf, HIGH_COST } from "../state/lists";
-import { wordFor } from "../state/names";
-import { rarityText } from "./collectibles";
+import { rarityText, wordFor } from "../state/names";
 import { starsOf } from "./things";
 
 /** FilterBar's props */

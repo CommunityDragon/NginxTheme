@@ -30,7 +30,7 @@ const SKINS: Tool = { view: "skins", icon: "shirt" };
 const SOUNDS: Tool = { view: "sounds", icon: "voice" };
 const MODEL: Tool = { view: "model", icon: "cube", folder: "game/data/characters/ahri/" };
 const MAP: Tool = { view: "map", icon: "map", folder: "game/data/maps/mapgeometry/map11/" };
-const CDN: Tool = { view: "cdn", icon: "globe" };
+const SHORT_LINKS: Tool = { view: "cdn", icon: "link" };
 
 const TFT_SET: Tool = { view: "tftset", icon: "sword" };
 const MODELS: Tool = { view: "models", icon: "cube" };
@@ -56,8 +56,16 @@ const mapsOf = (game: string): Tool => ({
 });
 
 const TOOLS: Record<string, Tool[]> = {
-  lol: [NUMBERS, SKINS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, CDN],
-  tft: [TFT_SET, MODELS, TFT_PLANNER, { ...SOUNDS, text: "views.sounds_tft" }, CHANGES, INSIDE],
+  lol: [NUMBERS, SKINS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, SHORT_LINKS],
+  tft: [
+    TFT_SET,
+    MODELS,
+    TFT_PLANNER,
+    { ...SOUNDS, text: "views.sounds_tft" },
+    CHANGES,
+    INSIDE,
+    SHORT_LINKS,
+  ],
   val: [
     AGENTS,
     modelsOf("val"),
@@ -65,6 +73,7 @@ const TOOLS: Record<string, Tool[]> = {
     { ...SOUNDS, text: "views.sounds_val" },
     { ...CHANGES, text: "views.changes_val" },
     INSIDE,
+    SHORT_LINKS,
   ],
   "2xko": [
     FIGHTERS,
@@ -73,8 +82,9 @@ const TOOLS: Record<string, Tool[]> = {
     { ...SOUNDS, text: "views.sounds_2xko" },
     { ...CHANGES, text: "views.changes_2xko" },
     INSIDE,
+    SHORT_LINKS,
   ],
-  lor: [CARDS, modelsOf("lor"), { ...CHANGES, text: "views.changes_lor" }, INSIDE],
+  lor: [CARDS, modelsOf("lor"), { ...CHANGES, text: "views.changes_lor" }, INSIDE, SHORT_LINKS],
 };
 
 /** the home page's: some of every game */
@@ -91,6 +101,7 @@ const MIXED: GameTool[] = [
   ["2xko", FIGHTERS],
   ["lor", CARDS],
   ["lol", INSIDE],
+  ["lol", SHORT_LINKS],
 ];
 
 /** the tools for the page's game, or the mix on the home page and in a game without its own */

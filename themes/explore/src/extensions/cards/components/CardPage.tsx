@@ -10,7 +10,7 @@ import { fullPicture, pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Card } from "../state/files";
 import { pickedFrom, thingOf } from "../state/library";
-import { langOf, wordFor } from "../state/names";
+import { langOf, rarityText, wordFor } from "../state/names";
 import { hasRoundPicture } from "../state/pictures";
 import { relatedCards } from "../state/relations";
 import { CardText, WordButton } from "./CardText";
@@ -103,7 +103,7 @@ function factsOf(card: Card, state: CardsState, t: Translate): Stat[] {
     ids.map((id) => wordFor(state, kind, id)).join(", ");
   const facts = {
     set: thingOf(state, "sets", set)?.name,
-    rarity: rarity && wordFor(state, "rarities", rarity),
+    rarity: rarity && rarityText(t, state, rarity),
     fact_subtypes: named("subtypes", subtypes),
     fact_formats: named("formats", formats),
     fact_collectible: t(isCollectible ? "yes" : "no"),

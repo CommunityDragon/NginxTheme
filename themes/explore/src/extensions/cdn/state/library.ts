@@ -1,0 +1,127 @@
+// Loads the lists of names that a version has, each file once, and only when something shows its things.
+import { signal } from "@preact/signals";
+import { fileOf } from "../../../lib/file-library.ts";
+import { gameDataRoot } from "../../../lib/game-data.ts";
+import { langAttributeOf } from "../../../lib/localized.ts";
+import { askService, ServiceError } from "../../../lib/service.ts";
+import type { GameFacts, ListSource } from "./games/facts.ts";
+import { oncePerName } from "./once.ts";
+import {
+  fromClient,
+  fromFile,
+  fromNames,
+  fromWords,
+  isWords,
+  type NamedEntry,
+  type Thing,
+} from "./things.ts";
+
+const ENGLISH = "en_us";
+const NOT_FOUND = 404;
+
+/** the version does not have the file, or, like some old ones, has it with nothing in it */
+const isMissing = (error: unknown) =>
+  error instanceof SyntaxError || (error instanceof ServiceError && error.status === NOT_FOUND);
+
+/** where a file of League's client is, in a language; its English ones are the default */
+const clientUrl = (version: string, file: string, locale: string) =>
+  `${gameDataRoot(version)}v1/${file}.json`.replace(
+    "/global/default/",
+    locale === ENGLISH ? "/global/default/" : `/global/${locale}/`,
+  );
+
+/** the lists of `version` ("val/latest"), empty until they are loaded */
+export function createLibrary(version: string, facts: GameFacts, ended: AbortSignal) {
+  const wanted = facts.locale(version);
+  const locale = signal(wanted);
+  const lists = signal<ReadonlyMap<string, Thing[]>>(new Map());
+  const files = new Map<string, Promise<unknown>>();
+
+  /** a file, once; one that did not load is asked for again the next time */
+  function load(url: string): Promise<unknown> {
+    const asked = files.get(url) ?? askService<unknown>(url, ended);
+    files.set(url, asked);
+    asked.catch((error) => {
+      if (!isMissing(error)) {
+        files.delete(url);
+      }
+    });
+    return asked;
+  }
+
+  /** a file in the language of the page, and in English when the version does not have that */
+  async function inLanguage(urlOf: (language: string) => string) {
+    try {
+      return await load(urlOf(wanted));
+    } catch (error) {
+      if (!isMissing(error) || wanted === ENGLISH) {
+        throw error;
+      }
+      const english = await load(urlOf(ENGLISH));
+      locale.value = ENGLISH;
+      return english;
+    }
+  }
+
+  /** and the same one in English, for the names that people know from elsewhere */
+  const inBoth = (urlOf: (language: string) => string) =>
+    Promise.all([
+      inLanguage(urlOf),
+      load(urlOf(ENGLISH)).catch((error) => {
+        if (!isMissing(error)) {
+          throw error;
+        }
+      }),
+    ]);
+
+  async function read(source: ListSource): Promise<Thing[]> {
+    if (isWords(source)) {
+      return fromWords(source.words);
+    }
+    if ("client" in source) {
+      const both = await inBoth((language) => clientUrl(version, source.client, language));
+      return fromClient(source, ...both);
+    }
+    if ("file" in source) {
+      const both = await inBoth((language) => fileOf(version, source.file, language));
+      return fromFile(source.file, ...both);
+    }
+    const [folder, kind] =
+      "names" in source ? ["names", source.names] : ["collectibles", source.collectibles];
+    const file = await inLanguage((language) => fileOf(version, folder, language));
+    return fromNames((file as { names: NamedEntry[] }).names, kind);
+  }
+
+  /** the first source that the version has; an empty list when it has none */
+  async function readFirst(sources: readonly ListSource[]): Promise<Thing[]> {
+    for (const source of sources) {
+      try {
+        return await read(source);
+      } catch (error) {
+        if (!isMissing(error)) {
+          throw error;
+        }
+      }
+    }
+    return [];
+  }
+
+  const byName = (things: Thing[]) => {
+    const language = langAttributeOf(locale.value) ?? window.CD.lang;
+    return [...things].sort((a, b) => a.name.localeCompare(b.name, language));
+  };
+
+  async function readList(kind: string) {
+    const { from, isByName } = facts.kinds[kind] ?? {
+      from: [facts.doors[kind].from],
+      isByName: false,
+    };
+    const things = await readFirst(from);
+    lists.value = new Map(lists.peek()).set(kind, isByName ? byName(things) : things);
+  }
+
+  /** loads the list of a kind, or of what leads to a part of another thing */
+  const want = oncePerName(readList);
+
+  return { locale, lists, want, load };
+}

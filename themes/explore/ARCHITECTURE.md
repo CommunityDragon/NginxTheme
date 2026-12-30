@@ -976,8 +976,8 @@ they show.
 
 ### Known gaps
 
-- **Game data still in code.** The details, grid, cdn and docs code still name game folders and
-  paths. The landing's main-game-only parts are gated on the main game (`main`), not on a manifest
+- **Game data still in code.** The details, grid, cdn and docs code still name game folders,
+  paths and fields. The landing's main-game-only parts are gated on the main game (`main`), not on a manifest
   field.
 - **Settings** lists every extension and game with a switch, but not the settings an extension
   declares (`contributes.settings`). The extensions' names and descriptions are not translated yet
@@ -1003,10 +1003,28 @@ See `src/extensions/details/state/folder-zip.ts` and `src/lib/zip-url.ts`.
 
 ### The short link of a file (`details`)
 
-"Also on the CDN" in the details panel is the file's link on cdn.communitydragon.org. The CDN says
+"Short link" in the details panel is the file's link on cdn.communitydragon.org. The CDN says
 which one that is: the panel asks `/links/<game>/<version>/<path>` there (cdn.communitydragon.cn on the
 Chinese site) for the selected picture, sound, video or TFT model, and shows the first link of the
 answer. No file names are matched here, so a new route of the CDN shows up by itself. The block is the
 last one of the panel and keeps its room while there is no link, so nothing moves when the answer comes;
 it stays empty when the file has none or the CDN does not answer. See
 `src/extensions/details/state/cdn-link.ts`.
+
+### All short links of a thing (`cdn`)
+
+`?view=cdn` finds anything of the five games by its name and shows every link that cdn.communitydragon.org
+has for it. Nothing on the page is a list of links written by hand:
+
+- **The links** come from the service's own `/openapi.json` (`state/service-links.ts`): the ones for this
+  game, with what they lead to, their parts and their languages. One that is new there shows here by itself,
+  with the service's English words until `i18n/` has some for it (`components/words.ts`).
+- **The things** come from the lists that the other pages use: `cdragon/names/`, `cdragon/collectibles/` and
+  the files of League's client (`state/library.ts`), in the language of the page and in English.
+- **Which of the links a thing has** (`state/thing-links.ts`) is read from its data, `…/<kind>/<id>/data`: the
+  field that has the file must have a value. A link that no table knows is asked for with a HEAD request, and
+  shows only when the service has it.
+
+What is different per game is data in `state/games/<game>.ts`: the lists with the names, the field behind each
+link, and the page of the thing on this site. A kind that is new in a game needs a line there and its name in
+`i18n/`. `lib/short-links-url.ts` has the addresses for the pages that link here (`ShortLinksChip`).

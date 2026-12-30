@@ -284,8 +284,8 @@
   "tools": {
     "bin": "BIN viewer",
     "binDesc": "Read .bin property files and jump to the assets they use.",
-    "cdn": "CDN",
-    "cdnDesc": "Short URLs for champion art, icons and data.",
+    "cdn": "Short links",
+    "cdnDesc": "Find anything by its name and copy a link to its picture, sound or data.",
     "docs": "Docs",
     "docsDesc": "How folders, patches and hashed names work.",
     "inside": "Search inside files",
@@ -356,7 +356,7 @@
   },
   "views": {
     "bin": "Read League's .bin property files without installing anything.",
-    "cdn": "Short, stable URLs for champion art, icons and data.",
+    "cdn": "Find anything by its name and copy a short link to its pictures, sounds, 3D model or data.",
     "docs": "How RAW is organised, and how to link to it.",
     "inside": "Find text in every JSON, text and script file of a patch at once.",
     "sounds": "Every champion's voice lines and effects, the announcers and the music, to play and download.",
@@ -408,7 +408,7 @@
     "patch": "This patch ({v})",
     "latestHint": "Follows the newest patch, so the file can change.",
     "patchHint": "Keeps pointing at this exact version after the next patch.",
-    "cdn": "Also on the CDN",
+    "cdn": "Short link",
     "details": "Details",
     "download": "Download",
     "folderZip": "Download folder",
@@ -660,7 +660,7 @@
     "home": "League of Legends, TFT, VALORANT, 2XKO and LoR files",
     "nf": "Not found",
     "err": "Server error",
-    "cdn": "CDN links",
+    "cdn": "Short links (CDN)",
     "models": "3D models",
     "champion": "Champions",
     "runes": "Runes",
@@ -690,7 +690,7 @@
     "dBin": "{file} in {game}. Read League's .bin property files in the browser and jump to the assets they use.",
     "v": {
       "bin": "Read League's .bin property files in the browser and jump to the assets they use.",
-      "cdn": "Short, stable URLs for champion art, icons and game data.",
+      "cdn": "Short links to the pictures, sounds, 3D models and data of League of Legends, TFT, VALORANT, 2XKO and Legends of Runeterra. Find anything by its name and copy its link.",
       "docs": "How raw game files are organised: folders, patches, hashed names and how to link to them.",
       "inside": "Find text in every JSON, text and script file of a patch at once.",
       "sounds": "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
@@ -726,6 +726,7 @@
       "fighters": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
       "agents": "{name} in {g}: what it does, how it looks, and everything that belongs to it.",
       "skins": "{name} in {g}: how it looks, the patch it came in, and everything that belongs to it.",
+      "cdn": "{name} in {g}: all of its short links, with pictures, ready to copy.",
       "compare": "{name} in {g}: what is different between two patches, value by value.",
       "model": "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download."
     }

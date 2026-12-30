@@ -5,10 +5,12 @@ import { t as siteText } from "../../../api";
 import { ListHeader } from "../../../components/ListHeader";
 import { ModelLink } from "../../../components/ModelLink";
 import { PageLink } from "../../../components/PageLink";
+import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { pictureOf } from "../../../lib/version-pictures";
+import { PARAMETERS } from "../state/address";
 import type { FightersState } from "../state/fighters";
 import type { Listed } from "../state/files";
 import { fighterOf, langOf } from "../state/library";
@@ -76,6 +78,11 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, subti
               {siteText("tools.sounds")}
             </a>
           )}
+          <ShortLinksChip
+            version={state.version}
+            kind={kind === "avatar" ? kind : PARAMETERS[kind]}
+            id={key}
+          />
         </>
       }
     >

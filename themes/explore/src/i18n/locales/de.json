@@ -284,8 +284,8 @@
   "tools": {
     "bin": "BIN-Viewer",
     "binDesc": "Lies .bin-Eigenschaftsdateien und spring zu den Assets, die sie verwenden.",
-    "cdn": "CDN",
-    "cdnDesc": "Kurze URLs für Champion-Artworks, Symbole und Daten.",
+    "cdn": "Kurze Links",
+    "cdnDesc": "Finde alles über seinen Namen und kopiere einen Link zu Bild, Sound oder Daten.",
     "docs": "Doku",
     "docsDesc": "Wie Ordner, Patches und gehashte Namen funktionieren.",
     "inside": "In Dateien suchen",
@@ -356,7 +356,7 @@
   },
   "views": {
     "bin": "Lies die .bin-Eigenschaftsdateien von League, ohne etwas zu installieren.",
-    "cdn": "Kurze, stabile URLs für Champion-Artworks, Symbole und Daten.",
+    "cdn": "Finde alles über seinen Namen und kopiere einen kurzen Link zu Bildern, Sounds, 3D-Modell oder Daten.",
     "docs": "Wie RAW aufgebaut ist und wie du darauf verlinkst.",
     "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines Patches auf einmal.",
     "sounds": "Sprüche und Effekte aller Champions, Ansager und Musik zum Anhören und Herunterladen.",
@@ -408,7 +408,7 @@
     "patch": "Dieser Patch ({v})",
     "latestHint": "Folgt dem neuesten Patch, die Datei kann sich also ändern.",
     "patchHint": "Zeigt auch nach dem nächsten Patch auf genau diese Version.",
-    "cdn": "Auch im CDN",
+    "cdn": "Kurzer Link",
     "details": "Details",
     "download": "Herunterladen",
     "folderZip": "Ordner herunterladen",
@@ -660,7 +660,7 @@
     "home": "Dateien aus League of Legends, TFT, VALORANT, 2XKO und LoR",
     "nf": "Nicht gefunden",
     "err": "Serverfehler",
-    "cdn": "CDN-Links",
+    "cdn": "Kurze Links (CDN)",
     "models": "3D-Modelle",
     "champion": "Champions",
     "runes": "Runen",
@@ -690,7 +690,7 @@
     "dBin": "{file} in {game}. Lies die .bin-Eigenschaftsdateien von League im Browser und spring zu den Assets, die sie verwenden.",
     "v": {
       "bin": "Lies die .bin-Eigenschaftsdateien von League im Browser und spring zu den Assets, die sie verwenden.",
-      "cdn": "Kurze, stabile URLs für Champion-Artworks, Symbole und Spieldaten.",
+      "cdn": "Kurze Links zu Bildern, Sounds, 3D-Modellen und Daten von League of Legends, TFT, VALORANT, 2XKO und Legends of Runeterra. Finde alles über seinen Namen und kopiere den Link.",
       "docs": "Wie die Rohdateien des Spiels organisiert sind: Ordner, Patches, gehashte Namen und wie man sie verlinkt.",
       "inside": "Finde Text in allen JSON-, Text- und Skriptdateien eines Patches auf einmal.",
       "sounds": "Höre dir die Sprüche und Soundeffekte aller Champions aus League of Legends an und lade sie herunter.",
@@ -726,6 +726,7 @@
       "fighters": "{name} in {g}: Wirkung, Aussehen und alles, was dazugehört.",
       "agents": "{name} in {g}: Wirkung, Aussehen und alles, was dazugehört.",
       "skins": "{name} in {g}: Aussehen, der Patch, mit dem es kam, und alles, was dazugehört.",
+      "cdn": "{name} in {g}: alle kurzen Links mit Bildern, fertig zum Kopieren.",
       "compare": "{name} in {g}: was sich zwischen zwei Patches unterscheidet, Wert für Wert.",
       "model": "{name} in {g}: alle Skins in 3D zum Drehen, mit ihren Animationen und dem Modell zum Herunterladen."
     }

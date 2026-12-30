@@ -63,7 +63,7 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
           thing: { ...cardTile(state, known), count },
         }))}
       />
-      <GiftRows state={state} title={t("ownRelics")} kind="relics" gifts={own} />
+      <GiftRows t={t} state={state} title={t("ownRelics")} kind="relics" gifts={own} />
       {lore && (
         <section class="numbers-group">
           <h3 lang={langOf(state, champion.title)}>{champion.title}</h3>

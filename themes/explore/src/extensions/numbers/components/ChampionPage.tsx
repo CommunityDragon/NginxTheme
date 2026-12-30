@@ -5,6 +5,7 @@ import { championChangesUrl } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
 import { championSkinsUrl, hasSkins } from "../../../lib/skins";
 import { soundsUrl } from "../../../lib/sounds-url";
+import { isCopy } from "../state/address";
 import { type Champion, fileOfPage, inMode, textLang } from "../state/files";
 import type { NumbersState } from "../state/numbers";
 import { useAbilityInAddress } from "../state/scrolling";
@@ -88,9 +89,6 @@ function Who({ t, champion }: Omit<OfChampion, "state">) {
     </>
   );
 }
-
-/** a champion that a game mode has of its own: "jade_ahri" */
-const isCopy = (alias: string) => alias.includes("_");
 
 /** the other pages about the champion, and the file all of this is from: there before the champion
  *  is, so that nothing below them moves */

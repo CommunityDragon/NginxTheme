@@ -2,6 +2,17 @@
 // skin lines, icons, emotes and wards, the traits of Teamfight Tactics, the cards, relics, powers,
 // adventures and collectibles of Legends of Runeterra, 2XKO's fighters, moves, skins and collectibles, and
 // VALORANT's agents, skins and collectibles. Pure: the names come from the server's lists (./use-things.ts reads them).
+import {
+  type Fit,
+  type Folded,
+  fitOf,
+  fold,
+  partOf,
+  START,
+  WHOLE,
+  WORDS,
+  wordsOf,
+} from "../../../lib/name-fit.ts";
 import type { Span } from "./types";
 
 /** one entry of cdragon/names/<language>.json, or of cdragon/collectibles/ for what players of League collect */
@@ -72,15 +83,6 @@ export interface Match {
   name: Span;
 }
 
-/** a text without what people leave out: accents, apostrophes, capitals */
-interface Folded {
-  text: string;
-  /** where each letter was in the text before */
-  from: number[];
-  /** where the words start */
-  starts: Set<number>;
-}
-
 interface Entry {
   thing: Thing;
   name: Folded;
@@ -90,37 +92,6 @@ interface Entry {
 
 /** the list, ready to be searched */
 export type Names = Entry[];
-
-const LETTER = /[\p{L}\p{N}]/u;
-const JOINS = /['’`.]/;
-/** scripts that write no spaces between words */
-const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
-
-/** "Kai'Sa" is "kaisa", one word; "Nunu & Willump" is "nunuwillump" with two */
-function fold(text = ""): Folded {
-  const from: number[] = [];
-  const starts = new Set<number>();
-  let folded = "";
-  let isInside = false;
-
-  for (let at = 0; at < text.length; at++) {
-    if (!LETTER.test(text[at])) {
-      isInside &&= JOINS.test(text[at]);
-      continue;
-    }
-    if (!isInside) {
-      starts.add(folded.length);
-    }
-    isInside = true;
-
-    const plain = text[at].normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-    for (const letter of plain) {
-      folded += letter;
-      from.push(at);
-    }
-  }
-  return { text: folded, from, starts };
-}
 
 /** what is found with the name of whom it belongs to in front: "ahri charm", "ahri foxfire" */
 const isOfSomebody = ({ kind }: Thing) => kind === "ability" || kind === "move";
@@ -160,40 +131,6 @@ export function readyForSearch(things: Thing[]): Thing[] {
     lines.add(name);
     return isKnown ? [] : [thing];
   });
-}
-
-/** a part of a folded text, [start, end) */
-type Part = [number, number];
-
-/** where a word of the query is in a name: at the start of a word, or anywhere without spaces */
-function partOf(name: Folded, word: string): Part | undefined {
-  const isAnywhere = NO_SPACES.test(word);
-  for (let at = name.text.indexOf(word); at >= 0; at = name.text.indexOf(word, at + 1)) {
-    if (isAnywhere || name.starts.has(at)) {
-      return [at, at + word.length];
-    }
-  }
-  return undefined;
-}
-
-/** how well a name fits, the lowest best */
-interface Fit {
-  rank: number;
-  parts: Part[];
-}
-
-const WHOLE = 0;
-const START = 1;
-const WORDS = 2;
-
-/** the name is the text, starts with it, or has all its words */
-function fitOf(name: Folded, words: string[]): Fit | undefined {
-  const asked = words.join("");
-  if (name.text.startsWith(asked)) {
-    return { rank: name.text === asked ? WHOLE : START, parts: [[0, asked.length]] };
-  }
-  const parts = words.map((word) => partOf(name, word));
-  return parts.every((part) => part !== undefined) ? { rank: WORDS, parts } : undefined;
 }
 
 /** "ahri q", "ahri charm": the champion or fighter, and the ability's key or a part of its name */
@@ -238,8 +175,6 @@ const spanOf = ({ thing, name }: Entry, { parts }: Fit): Span => ({
 const IS_PATH = /[\\*_]|\.\w/;
 /** a path has it too, but so does K/DA */
 const SLASH = "/";
-/** one letter fits too much, unless it is a whole syllable */
-const LEAST_LETTERS = 2;
 /** the files stay in sight below them */
 const MOST = 4;
 
@@ -293,13 +228,8 @@ const byKind = (a: Thing, b: Thing) =>
 
 /** the few things that fit a search best */
 export function thingsFor(names: Names, query: string): Match[] {
-  const words = query
-    .split(/\s+/)
-    .map((word) => fold(word).text)
-    .filter((word) => word !== "");
-  const letters = words.join("");
-  const isTooShort = letters.length < LEAST_LETTERS && !NO_SPACES.test(letters);
-  if (isTooShort || IS_PATH.test(query)) {
+  const words = wordsOf(query);
+  if (words.length === 0 || IS_PATH.test(query)) {
     return [];
   }
 

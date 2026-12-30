@@ -3,11 +3,12 @@ import type { ComponentChildren, FunctionComponent } from "preact";
 import { t as siteText } from "../../../api";
 import { ListHeader } from "../../../components/ListHeader";
 import { ModelLink } from "../../../components/ModelLink";
+import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { pictureOf } from "../../../lib/version-pictures";
-import { isOverview, type ThingKind } from "../state/address";
+import { isOverview, PARAMETERS, type ThingKind } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
 import { langOf } from "../state/library";
@@ -66,6 +67,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, child
               {siteText("tools.sounds")}
             </a>
           )}
+          <ShortLinksChip version={state.version} kind={PARAMETERS[kind]} id={key} />
         </>
       }
     >

@@ -61,6 +61,7 @@ export const AdventurePage: FunctionComponent<AdventurePageProps> = (props) => {
         }))}
       />
       <GiftRows
+        t={t}
         state={state}
         title={t("foePowers")}
         kind="powers"

@@ -292,8 +292,8 @@
   "tools": {
     "bin": "BIN Viewer",
     "binDesc": "Citește fișierele de proprietăți .bin și sari la resursele pe care le folosesc.",
-    "cdn": "CDN",
-    "cdnDesc": "URL-uri scurte pentru ilustrațiile campionilor, iconițe și date.",
+    "cdn": "Linkuri scurte",
+    "cdnDesc": "Găsește orice după nume și copiază un link către imagine, sunet sau date.",
     "docs": "Documentație",
     "docsDesc": "Cum funcționează folderele, patch-urile și numele hash-uite.",
     "inside": "Caută în fișiere",
@@ -365,7 +365,7 @@
   },
   "views": {
     "bin": "Citește fișierele de proprietăți .bin din League fără să instalezi nimic.",
-    "cdn": "URL-uri scurte și stabile pentru ilustrațiile campionilor, iconițe și date.",
+    "cdn": "Găsește orice după nume și copiază un link scurt către imagini, sunete, modelul 3D sau date.",
     "docs": "Cum e organizat RAW și cum să faci linkuri către el.",
     "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch deodată.",
     "sounds": "Replicile și efectele fiecărui campion, crainicii și muzica, de ascultat și descărcat.",
@@ -417,7 +417,7 @@
     "patch": "Acest patch ({v})",
     "latestHint": "Urmează cel mai nou patch, deci fișierul se poate schimba.",
     "patchHint": "Rămâne la exact această versiune și după următorul patch.",
-    "cdn": "Disponibil și pe CDN",
+    "cdn": "Link scurt",
     "details": "Detalii",
     "download": "Descarcă",
     "folderZip": "Descarcă dosarul",
@@ -675,7 +675,7 @@
     "home": "Fișiere League of Legends, TFT, VALORANT, 2XKO și LoR",
     "nf": "Pagină negăsită",
     "err": "Eroare de server",
-    "cdn": "Linkuri CDN",
+    "cdn": "Linkuri scurte (CDN)",
     "models": "Modele 3D",
     "champion": "Campioni",
     "runes": "Rune",
@@ -707,7 +707,7 @@
     "dBin": "{file} din {game}. Citește în browser fișierele de proprietăți .bin din League și sari la resursele pe care le folosesc.",
     "v": {
       "bin": "Citește în browser fișierele de proprietăți .bin din League și sari la resursele pe care le folosesc.",
-      "cdn": "URL-uri scurte și stabile pentru artwork-uri de campioni, iconițe și date din joc.",
+      "cdn": "Linkuri scurte către imaginile, sunetele, modelele 3D și datele din League of Legends, TFT, VALORANT, 2XKO și Legends of Runeterra. Găsește orice după nume și copiază linkul.",
       "docs": "Cum sunt organizate fișierele brute ale jocului: foldere, patch-uri, nume hash-uite și cum faci linkuri către ele.",
       "inside": "Găsește un text în toate fișierele JSON, text și script ale unui patch deodată.",
       "sounds": "Ascultă și descarcă replicile și efectele sonore ale fiecărui campion din League of Legends.",
@@ -743,6 +743,7 @@
       "fighters": "{name} în {g}: ce face, cum arată și tot ce ține de ea.",
       "agents": "{name} în {g}: ce face, cum arată și tot ce ține de ea.",
       "skins": "{name} în {g}: cum arată, în ce patch a apărut și tot ce îi aparține.",
+      "cdn": "{name} în {g}: toate linkurile scurte, cu imagini, gata de copiat.",
       "compare": "{name} în {g}: ce diferă între două patch-uri, valoare cu valoare.",
       "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."
     }

@@ -39,6 +39,7 @@ const ALLOWED: Record<string, string> = {
   at: "a whole word: 'fetched at', 'used at'",
   to: "a whole word: 'from' and 'to'",
   of: "a whole word, a method name on the row views",
+  in: "a whole word, and OpenAPI's name for where a parameter stands",
   dry: "a whole word",
   try: "a whole word",
   src: "the HTML attribute's name",
