@@ -4,8 +4,10 @@ import { fileOf } from "../../../lib/file-library.ts";
 import { gameDataRoot } from "../../../lib/game-data.ts";
 import { langAttributeOf } from "../../../lib/localized.ts";
 import { askService, ServiceError } from "../../../lib/service.ts";
+import { cdnHost } from "../../../lib/short-links-url.ts";
 import type { GameFacts, ListSource } from "./games/facts.ts";
 import { oncePerName } from "./once.ts";
+import { type Description, linksOf, thingsInLinks } from "./service-links.ts";
 import {
   fromClient,
   fromFile,
@@ -74,9 +76,14 @@ export function createLibrary(version: string, facts: GameFacts, ended: AbortSig
       }),
     ]);
 
-  async function read(source: ListSource): Promise<Thing[]> {
+  /** the service's own list of the game's links */
+  const loadLinks = async () =>
+    linksOf((await load(`${cdnHost()}/openapi.json`)) as Description, facts.prefix);
+
+  async function read(kind: string, source: ListSource): Promise<Thing[]> {
     if (isWords(source)) {
-      return fromWords(source.words);
+      const said = thingsInLinks(await loadLinks(), kind);
+      return fromWords(said.length > 0 ? said : source.words);
     }
     if ("client" in source) {
       const both = await inBoth((language) => clientUrl(version, source.client, language));
@@ -86,17 +93,17 @@ export function createLibrary(version: string, facts: GameFacts, ended: AbortSig
       const both = await inBoth((language) => fileOf(version, source.file, language));
       return fromFile(source.file, ...both);
     }
-    const [folder, kind] =
+    const [folder, word] =
       "names" in source ? ["names", source.names] : ["collectibles", source.collectibles];
     const file = await inLanguage((language) => fileOf(version, folder, language));
-    return fromNames((file as { names: NamedEntry[] }).names, kind);
+    return fromNames((file as { names: NamedEntry[] }).names, word);
   }
 
   /** the first source that the version has; an empty list when it has none */
-  async function readFirst(sources: readonly ListSource[]): Promise<Thing[]> {
+  async function readFirst(kind: string, sources: readonly ListSource[]): Promise<Thing[]> {
     for (const source of sources) {
       try {
-        return await read(source);
+        return await read(kind, source);
       } catch (error) {
         if (!isMissing(error)) {
           throw error;
@@ -116,12 +123,12 @@ export function createLibrary(version: string, facts: GameFacts, ended: AbortSig
       from: [facts.doors[kind].from],
       isByName: false,
     };
-    const things = await readFirst(from);
+    const things = await readFirst(kind, from);
     lists.value = new Map(lists.peek()).set(kind, isByName ? byName(things) : things);
   }
 
   /** loads the list of a kind, or of what leads to a part of another thing */
   const want = oncePerName(readList);
 
-  return { locale, lists, want, load };
+  return { locale, lists, want, load, loadLinks };
 }

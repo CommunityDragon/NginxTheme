@@ -1,6 +1,6 @@
 // Where Legends of Runeterra's cards and The Path of Champions are (src/extensions/cards), for the pages
 // that link to them, and the language of their texts.
-import { riotLocale } from "./localized.ts";
+import { localeIn } from "./game-language.ts";
 
 /** the versions that have them; the extension's manifest has the same list */
 const VERSIONS = /^lor\/(?:latest|1\.1[1-9]\.\d+|[2-9]\.\d+\.\d+|\d{2,}\.\d+\.\d+)$/;
@@ -13,12 +13,12 @@ export const hasCards = (version: string) =>
 export const cardsPageUrl = (version: string, kind: string, key: string) =>
   `/${version}/?view=cards&${kind}=${encodeURIComponent(key)}`;
 
-/** the languages of the site that Legends of Runeterra has texts in, besides English */
+/** the languages of the site that Legends of Runeterra has had texts in for long, besides English */
 const WITH_TEXTS =
   /^(?:de_de|es_es|es_mx|fr_fr|it_it|ja_jp|ko_kr|pl_pl|pt_br|ru_ru|th_th|tr_tr|vi_vn|zh_cn|zh_tw)$/;
 
 /** Riot's name of the language the texts are in */
-export const cardsLocale = () => (WITH_TEXTS.test(riotLocale()) ? riotLocale() : "en_us");
+export const cardsLocale = () => localeIn("lor", WITH_TEXTS);
 
 /** the tiles of guardians and boards, twice as wide as high (components/ArtTile) */
 export const WIDE_TILE = { width: 158, ratio: 1 / 2, look: "art-tile is-wide" };

@@ -15,6 +15,7 @@ const isShard = (id: string) => /^5\d{3}$/.test(id);
 /** some modes have copies of champions: "jade_ahri" */
 const isOwnChampion = (alias: string) => alias !== "None" && !alias.includes("_");
 
+/** the order of a challenge's levels */
 const RANKS = [
   "iron",
   "bronze",
@@ -28,24 +29,8 @@ const RANKS = [
   "challenger",
 ];
 
-// the game has no list of these, and the service only says them when a link has another word
-const DRAGONS = ["infernal", "ocean", "mountain", "cloud", "hextech", "chemtech", "elder"];
-const CAMPS = ["blue-buff", "red-buff", "gromp", "krug", "wolf", "raptor", "scuttle-crab"];
-
-const OBJECTIVES = [
-  "baron",
-  "rift-herald",
-  "voidgrub",
-  "atakhan",
-  "voracious-atakhan",
-  "dragon",
-  ...DRAGONS.map((element) => `${element}-dragon`),
-  "vilemaw",
-  ...CAMPS,
-  "tower",
-  "inhibitor",
-  "nexus",
-];
+/** the game has no list of these, and the service says them all */
+const SERVICE_WORDS = { words: [] };
 
 const EMOTES = "emote";
 const ICONS = "icon";
@@ -191,28 +176,20 @@ export const LEAGUE: GameFacts = {
       isSmall: true,
     },
     objective: {
-      from: [
-        {
-          words: OBJECTIVES,
-        },
-      ],
+      from: [SERVICE_WORDS],
       parts: { teamId: { words: ["100", "200"] } },
       isSmall: true,
     },
     position: {
-      from: [{ words: ["top", "jungle", "middle", "bottom", "utility", "fill"] }],
+      from: [SERVICE_WORDS],
       isSmall: true,
     },
     class: {
-      from: [{ words: ["assassin", "fighter", "mage", "marksman", "support", "tank"] }],
+      from: [SERVICE_WORDS],
       isSmall: true,
     },
     rank: {
-      from: [
-        {
-          words: ["unranked", ...RANKS],
-        },
-      ],
+      from: [SERVICE_WORDS],
       isSmall: true,
     },
     mastery: {

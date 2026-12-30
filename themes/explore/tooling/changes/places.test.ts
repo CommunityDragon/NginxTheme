@@ -2,9 +2,10 @@
 // of a set a thing leads to (src/extensions/changes/state/places.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { forgetful } from "../no-lookups.ts";
 
 Object.assign(globalThis, {
-  window: { CD: { lang: "vi", disabledExtensions: {} } },
+  window: { CD: { lang: "vi", disabledExtensions: {}, ...forgetful } },
   location: { search: "" },
 });
 const { folderOf, gameIn, isGuestIn, setPageOf } = await import(

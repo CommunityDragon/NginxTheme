@@ -39,7 +39,7 @@ interface Parameter {
   name: string;
   in: "path" | "query";
   example?: string;
-  schema: { enum?: string[]; default?: string };
+  schema: { enum?: string[]; examples?: string[]; default?: string };
 }
 
 /** what is read of openapi.json */
@@ -80,6 +80,14 @@ export function linksOf({ paths }: Description, prefix: string): Link[] {
   );
 }
 
+const isPart = (one: Parameter) => one.in === "path" && !VERSION_PARTS.includes(one.name);
+
+const toPart = ({ name, example = "", schema }: Parameter): LinkPart => ({
+  name,
+  example,
+  values: schema.enum ?? schema.examples ?? [],
+});
+
 type Operation = Description["paths"][string]["get"];
 
 function linkOf(pattern: string, { summary, tags, parameters = [], responses }: Operation): Link {
@@ -96,12 +104,17 @@ function linkOf(pattern: string, { summary, tags, parameters = [], responses }: 
     group: (tags?.[0] ?? "").replace(/^.*?: /, ""),
     type: TYPES.find(([start]) => media.startsWith(start))?.[1] ?? "data",
     ending: ENDINGS[format] ?? format,
-    parts: parameters
-      .filter((one) => one.in === "path" && !VERSION_PARTS.includes(one.name))
-      .map(({ name, example = "", schema }) => ({ name, example, values: schema.enum ?? [] })),
+    parts: parameters.filter(isPart).map(toPart),
     languages: language?.schema.enum ?? [],
   };
 }
+
+/** all that a kind of links takes for its things, when the service says it: "baron", "dragon" */
+export const thingsInLinks = (links: Link[], kind: string) =>
+  links
+    .filter((link) => link.kind === kind)
+    .map(({ parts: [thing] }) => thing.values)
+    .find((values) => values.length > 0) ?? [];
 
 /** the list of all things of a kind for programs: "agents" for "agent" */
 export function listLinkOf(links: Link[], kind: string, path?: string): Link | undefined {

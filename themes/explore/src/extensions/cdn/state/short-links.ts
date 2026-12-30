@@ -24,7 +24,7 @@ import { createLibrary } from "./library";
 import { linkNames, slugOf } from "./link-names";
 import { type LinkStart, urlOf } from "./link-text";
 import { oncePerName } from "./once";
-import { type Description, type Link, linksOf } from "./service-links";
+import type { Link } from "./service-links";
 import { linksOfThing, type ThingLink } from "./thing-links";
 import { findIn, isWords, type Thing } from "./things";
 
@@ -80,8 +80,7 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
   const here: LinkStart = { host, prefix: facts.prefix, version: channel };
 
   async function wantLinks() {
-    const description = (await library.load(`${host}/openapi.json`)) as Description;
-    links.value = linksOf(description, facts.prefix);
+    links.value = await library.loadLinks();
   }
 
   async function wantData(name: string) {
@@ -383,8 +382,9 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
   });
 
   const words = computed(() => {
-    const [source] = facts.kinds[picks.value.kind]?.from ?? [];
-    return source && isWords(source) ? [...source.words] : [];
+    const { kind } = picks.value;
+    const [source] = facts.kinds[kind]?.from ?? [];
+    return source && isWords(source) ? (lists.value.get(kind) ?? []).map(({ id }) => id) : [];
   });
 
   return {

@@ -456,6 +456,7 @@ still read. Add a key; do not reshape one.
 | `cd.notice`        | a timestamp; the notice stays hidden for 14 days after it                                            |
 | `cd.ver`           | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h     |
 | `cd.recent`        | the last folders visited                                                                             |
+| `cd.texts.<game>`  | a language that a game got later (`it_it`), or that and the day it was not there yet                 |
 | `cd.gv`            | folders (one path per line) the user showed as a grid                                                |
 | `cd.vw.<view>`     | `"files"` when a view is folded to its Files tab                                                     |
 | `cd.feed.<game>`   | another game's landing data, cached by `land`                                                        |

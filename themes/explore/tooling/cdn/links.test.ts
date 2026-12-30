@@ -4,7 +4,11 @@ import { test } from "node:test";
 import { linkNames, slugOf } from "../../src/extensions/cdn/state/link-names.ts";
 import { type SnippetFacts, snippetsOf, urlOf } from "../../src/extensions/cdn/state/link-text.ts";
 import { fileNameOf } from "../../src/extensions/cdn/state/save-link.ts";
-import { linksOf, listLinkOf } from "../../src/extensions/cdn/state/service-links.ts";
+import {
+  linksOf,
+  listLinkOf,
+  thingsInLinks,
+} from "../../src/extensions/cdn/state/service-links.ts";
 import { linksOfThing } from "../../src/extensions/cdn/state/thing-links.ts";
 import "../list-library.ts";
 import { AHRI, description, KAISA, thing } from "./fixture.ts";
@@ -45,6 +49,7 @@ test("each game has its own links, without those that only stay for old addresse
       "champion/{champion}/data",
       "champions",
       "item/{itemId}",
+      "objective/{objective}",
     ],
   );
   assert.ok(VALORANT_LINKS.every(({ pattern }) => pattern.startsWith("agent")));
@@ -251,4 +256,10 @@ test("a saved file is called what the link says, with the skin", () => {
     fileNameOf({ ...one, ...rest, key: "chroma/99008", link: { ...link, rest: "" } }, "lux"),
     `lux-chroma-99008.${link.ending}`,
   );
+});
+
+test("what the game has no list of is what the service says that its links take", () => {
+  const links = linksOf(description, "");
+  assert.deepEqual(thingsInLinks(links, "objective"), ["baron", "sand-worm"]);
+  assert.deepEqual(thingsInLinks(links, "item"), []);
 });

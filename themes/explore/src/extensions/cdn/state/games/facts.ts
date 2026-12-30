@@ -12,7 +12,7 @@ export type ListSource =
   | { file: string }
   /** a file of League's client, below v1/, with a list or an object by id at `at` */
   | ClientList
-  /** words that the links take, for what the game has no list of */
+  /** what the game has no list of: the words that the service says its links take, and these when it says none */
   | { words: readonly string[] };
 
 /** which fields of League's client say what */
