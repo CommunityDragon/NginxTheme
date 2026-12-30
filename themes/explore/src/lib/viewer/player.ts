@@ -26,6 +26,11 @@ const MOMENTS = [0, 0.25, 0.5, 0.75];
 /** After a change the pictures go on for so many ms: then the next change finds them going, and only from pictures
  *  that follow each other one sees how long they take */
 const STILL = 100;
+/** A processor may take half a second for a sharp picture, and nothing moves meanwhile. So it waits for so many ms
+ *  more: somebody who turns the model may only have paused */
+const SETTLED = 250;
+/** things that arrive for a model that stands still are drawn so many ms later: then there are more of them */
+const ARRIVALS = 150;
 /** before there is a model */
 const EMPTY: Moment = { parts: [], now: AT_REST, states: [] };
 
@@ -242,8 +247,13 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   let camera: Camera | undefined;
   let pace: Pace | undefined;
   let nextFrame = 0;
+  /** a picture that waits for a while */
+  let later = 0;
+  let wasMoving = false;
   /** when something changed last */
   let lastChange = 0;
+  /** when the last picture was begun */
+  let lastDrawn = 0;
   let lastTick = 0;
   /** the slider was moved: the effects have to go there too */
   let hasJumped = false;
@@ -275,6 +285,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     watch.observe(canvas);
     gone.addEventListener("abort", () => {
       watch.disconnect();
+      clearTimeout(later);
       cancelAnimationFrame(nextFrame);
       nextFrame = 0;
       renderer?.dispose();
@@ -296,7 +307,25 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   /** something changed */
   function redraw() {
     lastChange = performance.now();
+    clearTimeout(later);
+    later = 0;
     drawNext();
+  }
+
+  /** Something has arrived that makes the picture better. While the model moves the next one shows it, and one that
+   *  stands still is drawn once more */
+  function refresh() {
+    drawIn(ARRIVALS);
+  }
+
+  /** draws again in a while, unless that is already going to happen */
+  function drawIn(ms: number) {
+    if (later === 0 && nextFrame === 0) {
+      later = window.setTimeout(() => {
+        later = 0;
+        drawNext();
+      }, ms);
+    }
   }
 
   function drawNext() {
@@ -317,7 +346,17 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     }
     hasJumped = false;
     lastTick = isRunning ? now : 0;
-    const isMoving = isRunning || now - lastChange < STILL;
+    // where a picture takes long, what has changed since the last one is still moving
+    const hasChanged = lastChange >= lastDrawn || now - lastChange < STILL;
+    const isMoving = isRunning || hasChanged;
+    const hasSettled = wasMoving && !isMoving && renderer?.isSoftware === true;
+    wasMoving = isMoving;
+    lastDrawn = performance.now();
+    if (hasSettled) {
+      drawIn(SETTLED);
+      return;
+    }
+
     draw(pace?.effort(isMoving, now) ?? { triangles: 1, density: 1 }, isMoving);
     if (isMoving) {
       drawNext();
@@ -415,8 +454,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     motionOf,
     attach,
     redraw,
-    /** draws what stands still once more: something has arrived for it */
-    refresh: drawNext,
+    refresh,
     /** the parts that show now */
     partsNow: () => momentAt(time.value).parts,
     /** the model as it stands now */
