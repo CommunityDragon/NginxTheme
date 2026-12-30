@@ -119,6 +119,22 @@ test("a rarity and a prize that came later are after the others, and before what
   );
 });
 
+test("the files' pictures of rarities say nothing about the order", () => {
+  const skins = ["epic", "legendary"].map((rarity) => ({
+    id: rarity,
+    name: rarity,
+    rarity,
+    since: "17.2",
+    lines: [],
+  }));
+  const words = skins.map(({ id }) => ({ kind: "rarity", id, name: "", icon: `${id}.png` }));
+  const library = libraryOf<Library>("lol/latest", { skins }, "17.2", words);
+  assert.deepEqual(
+    entriesOf(library, "skins").map(({ thing }) => thing.thing.id),
+    ["legendary", "epic"],
+  );
+});
+
 test("pages have what is theirs", () => {
   assert.deepEqual(idsOf(skinsOf(patch, "ahri")), ["103000", "103086", "103015", "103001"]);
   assert.deepEqual(idsOf(skinsOfLine(patch, "7")), ["62011"]);

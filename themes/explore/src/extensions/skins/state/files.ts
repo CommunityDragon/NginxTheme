@@ -13,7 +13,7 @@ interface Collected {
 
 type Picture = string | null;
 
-/** from the rarest to the others; one that came later is after them */
+/** from the rarest to the others, which the files do not say; one that came later is after them */
 export const RARITIES = [
   "transcendent",
   "exalted",

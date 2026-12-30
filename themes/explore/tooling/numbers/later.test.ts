@@ -44,6 +44,14 @@ test("the files can name a mode, and say where it stands", () => {
   ]);
 });
 
+test("a mode that the files know without a name stays what it was", () => {
+  const words = [word("mode", "CLASSIC", "Summoner's Rift"), word("mode", "STRAWBERRY", "")];
+  const modes = [{ playedIn: ["STRAWBERRY", "SNOW_FIGHT", "CLASSIC"] }];
+  assert.deepEqual(modesWith(modes, words), ["CLASSIC", "SNOW_FIGHT"]);
+  const t = known("mode_snow_fight");
+  assert.equal(modeName("SNOW_FIGHT", t, [word("mode", "SNOW_FIGHT", "")]), "Snow fight");
+});
+
 test("a new tree and a new row are there, before the shards", () => {
   const rune = (id: number, row?: string, tree?: number) =>
     ({ id, name: "", description: "", row, tree, treeName: tree && `Tree ${tree}` }) as Rune;
