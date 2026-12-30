@@ -23,6 +23,10 @@ export interface OverviewProps {
 /** chips to narrow it down, and the tiles */
 export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
   const { kind } = state.picks.value;
+  if (kind === "units") {
+    return null;
+  }
+
   const isThere = state[kind].value !== undefined && hasAny(state, kind);
   if (!isThere) {
     return <Notice t={t} state={state} />;
@@ -46,7 +50,7 @@ if (import.meta.env.MODE === "development") {
   Overview.displayName = "Overview";
 }
 
-const hasAny = (state: NumbersState, kind: Kind) =>
+const hasAny = (state: NumbersState, kind: Exclude<Kind, "units">) =>
   kind === "champions" ? state.champions.value.champions.length > 0 : state[kind].value.length > 0;
 
 const ROLES = ["fighter", "tank", "mage", "assassin", "marksman", "support"];

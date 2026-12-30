@@ -1,4 +1,5 @@
 // The things of a kind as rows of a list: a picture, a name, and what a filter looks in.
+import { unitIcon } from "../../../lib/league-units";
 import { smallPicture } from "../../../lib/small-picture";
 import type { Augment, Item, Rune } from "./files";
 import { textLang } from "./files";
@@ -49,6 +50,15 @@ export function rowsOf(state: NumbersState): { rows: Row[]; lang?: string } {
   if (kind === "champions") {
     const { champions, lang } = state.champions.value;
     return { rows: champions, lang };
+  }
+  if (kind === "units") {
+    const rows = state.units.listed.value.map((unit) => ({
+      key: unit.id,
+      name: unit.name,
+      icon: pictureOf(state.patch, unitIcon(unit)),
+      words: [unit.name, unit.englishName, unit.id].join(" ").toLowerCase(),
+    }));
+    return { rows, lang: textLang };
   }
   const rows = listed(state)[kind].map((thing) => rowOf(state.patch, thing));
   return { rows: rows.sort(byName), lang: textLang };

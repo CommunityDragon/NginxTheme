@@ -31,6 +31,7 @@ import { createLibrary } from "./library";
 import { modesForChampion, modesOf, modesWith, USUAL_MODE } from "./modes";
 import { createOlder } from "./older";
 import { createStory } from "./story";
+import { createUnits, startUnitDrawer } from "./units";
 
 /** `none`: there is no such champion, item, rune or augment */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -42,6 +43,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   const library = createLibrary(patch, ended);
   const { champions, lanes, items, itemsById, runes, augments, want } = library;
   const picks = signal<Picks>(picksInAddress());
+  const units = createUnits(patch, ended);
+  startUnitDrawer(picks.value);
   const build = signal<Build>(buildInAddress());
   const champion = signal<Champion | undefined>(undefined);
   const status = signal<Status>("waiting");
@@ -62,6 +65,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     const { kind, key } = picks.value;
     const lists: Record<Kind, (Item | Rune | Augment)[]> = {
       champions: [],
+      units: [],
       items: items.value,
       runes: runes.value,
       augments: augments.value,
@@ -77,7 +81,13 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   /** the modes that have any of the items or augments */
   const listModes = computed(() => {
     const { kind } = picks.value;
-    const lists = { items: items.value, augments: augments.value, runes: [], champions: [] };
+    const lists = {
+      items: items.value,
+      augments: augments.value,
+      runes: [],
+      champions: [],
+      units: [],
+    };
     return modesWith(lists[kind], words.value);
   });
   /** the game modes to choose from, the usual one first; none when they are all the same */
@@ -130,7 +140,12 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   /** goes to a page; the way back leads to the same place on this one */
   function pick(change: Partial<Picks>) {
     const before = picks.value;
+
+    const drawer = change.kind === "units" && change.key;
     newPage();
+    if (drawer) {
+      window.history.replaceState({ ...window.history.state, unitDrawer: true }, "");
+    }
     batch(() => {
       picks.value = picksFrom(before, change);
       ranks.value = {};
@@ -139,10 +154,15 @@ export function createNumbers(patch: string, ended: AbortSignal) {
         filter.value = "";
         only.value = "";
         lane.value = "";
+        units.kind.value = "";
+        units.map.value = "";
       }
     });
     writeAddress();
-    toTop();
+
+    if (!drawer) {
+      toTop();
+    }
     load();
   }
 
@@ -209,6 +229,9 @@ export function createNumbers(patch: string, ended: AbortSignal) {
 
   async function loadPicked(stopped: AbortSignal) {
     const { kind, key } = picks.value;
+    if (kind === "units") {
+      return units.load();
+    }
     if (kind !== "champions" || key === "") {
       await want(kind);
       return key === "" || thing.value !== undefined;
@@ -272,6 +295,11 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   // the tab's title says whose numbers these are
   effect(() => {
     const { kind, key, page } = picks.value;
+    if (kind === "units") {
+      const unit = units.all.value.find((row) => row.id === key);
+      showSubject(unit ? { name: unit.name, params: { unit: key } } : undefined);
+      return;
+    }
     const listed = champions.value.champions.find((one) => one.key === key);
     const name = (kind === "champions" ? listed : thing.value)?.name ?? history.name.value;
     const params = { [PARAMETERS[kind]]: key };
@@ -286,6 +314,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   load();
   return {
     ...library,
+    units,
     words,
     ...older,
     history,

@@ -26,7 +26,7 @@ export const NumbersSide: FunctionComponent<NumbersSideProps> = ({ t, state }) =
         state.filter.value = filter;
       }}
       find={t(`find_${kind}`)}
-      isListed={rows.length > 0}
+      isListed={rows.length > 0 || (kind === "units" && state.status.value !== "waiting")}
     >
       {rows
         .filter(({ words }) => words.includes(word))
@@ -39,14 +39,20 @@ export const NumbersSide: FunctionComponent<NumbersSideProps> = ({ t, state }) =
             isCurrent={row.key === key}
             lang={lang}
           >
-            <img
-              src={row.icon}
-              alt=""
-              width={26}
-              height={26}
-              loading="lazy"
-              class={kind === "augments" ? "is-sign" : undefined}
-            />
+            {row.icon ? (
+              <img
+                src={row.icon}
+                alt=""
+                width={26}
+                height={26}
+                loading="lazy"
+                class={kind === "augments" ? "is-sign" : undefined}
+              />
+            ) : (
+              <span class="unit-mark" aria-hidden="true">
+                {row.name[0]}
+              </span>
+            )}
             <span class="side-list__text">{row.name}</span>
           </PageLink>
         ))}

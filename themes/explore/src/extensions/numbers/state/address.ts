@@ -10,6 +10,7 @@ export const PARAMETERS = {
   items: "item",
   runes: "rune",
   augments: "augment",
+  units: "unit",
 } as const;
 
 export type Kind = keyof typeof PARAMETERS;
@@ -73,7 +74,7 @@ export function picksInAddress(): Picks {
     key,
     mode: params.get("mode") ?? "",
     since: PATCH.test(since) ? since : "",
-    page: key !== "" && params.get("show") === HISTORY ? HISTORY : "",
+    page: kind !== "units" && key !== "" && params.get("show") === HISTORY ? HISTORY : "",
     part: kind === "champions" && PART.test(part) ? part : "",
     number: params.get("number") ?? "",
     rank: Math.max(Number.parseInt(params.get("rank") ?? "", 10) || 0, 0),
@@ -120,6 +121,9 @@ export function addressOf(picks: Partial<Picks>, build = NO_BUILD) {
     params.set(PARAMETERS[kind], key);
   } else if (kind !== "champions") {
     params.set("show", kind);
+  }
+  if (kind === "units") {
+    return `?${params}`;
   }
   if (mode) {
     params.set("mode", mode);
