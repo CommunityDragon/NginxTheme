@@ -4,7 +4,7 @@ import { computed, effect, signal, untracked } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import { lookupKey } from "../../../lib/file-library";
 import { createListState } from "../../../lib/list-state";
-import { hasModels } from "../../../lib/models-url";
+import { hasModels, isMap, mapPageUrl } from "../../../lib/models-url";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { createModelPlayer } from "../../../lib/viewer/player";
 import { createModelAddress, type Filters, type Kind, lookIn, PARAMETERS, partOf } from "./address";
@@ -38,6 +38,23 @@ export function createModels(ext: PageExt) {
       groupsOf: (entries, place) => groupsOf(entries, listShown(), library.headings.value, place),
     },
     ext.signal,
+  );
+
+  /** a map lies among the models, and has a page of its own: a link to its file goes on to that one */
+  const mayBeMap = signal(true);
+  const { key: asked } = list.picks.peek();
+  isMap(version, asked).then((isOne) => {
+    if (ext.signal.aborted) {
+      return;
+    }
+    if (isOne) {
+      location.replace(mapPageUrl(version, asked.toLowerCase()));
+    } else {
+      mayBeMap.value = false;
+    }
+  });
+  const status = computed(() =>
+    list.status.value === "none" && mayBeMap.value ? "waiting" : list.status.value,
   );
 
   /** the list that shows, or that of the unit that does */
@@ -162,6 +179,7 @@ export function createModels(ext: PageExt) {
     game,
     ...library,
     ...list,
+    status,
     ...createVersionChoice(version, hasModels, list.writeAddress, ext.signal),
     listShown: computed(listShown),
     form,

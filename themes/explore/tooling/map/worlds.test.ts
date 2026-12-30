@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { signal } from "@preact/signals";
 import "../list-library.ts";
-import manifest from "../../src/extensions/map/manifest.ts";
+import maps from "../../src/extensions/map/manifest.ts";
 import type { Floors } from "../../src/extensions/map/state/world/floors.ts";
 import type { ListedWorld } from "../../src/extensions/map/state/world/games.ts";
 import type { Stick } from "../../src/extensions/map/state/world/walk.ts";
+import models from "../../src/extensions/models/manifest.ts";
 import type { Translate } from "../../src/lib/dict.ts";
 
 const { readAddress, writeAddress } = await import(
@@ -19,7 +20,7 @@ const { footNear, footOf } = await import("../../src/extensions/map/state/world/
 const { createGlide } = await import("../../src/extensions/map/state/world/glide.ts");
 const { pointOf, rankOf } = await import("../../src/extensions/map/state/world/labels.ts");
 const { createWalk, EYES, shotOf } = await import("../../src/extensions/map/state/world/walk.ts");
-const { hasMaps, mapPageUrl } = await import("../../src/lib/models-url.ts");
+const { hasMaps, isMap, mapPageUrl } = await import("../../src/lib/models-url.ts");
 const { viewFrom } = await import("../../src/lib/scene/view.ts");
 Object.assign(globalThis, { matchMedia: () => ({ matches: false }) });
 
@@ -142,16 +143,38 @@ test("the versions with maps have links to them", () => {
   Object.assign(CD.disabledExtensions, { map: false });
 });
 
-test("the files of the maps lead to this page, and those of the models beside them do not", () => {
+test("a map is known by the version's list, also one that is new", async () => {
+  const { fetch: before } = globalThis;
+  const models = [
+    { key: "ascent", file: "ascent.glb" },
+    { key: "brandnew", file: "brandnew.glb" },
+  ];
+  globalThis.fetch = (async (url: string) => {
+    assert.equal(url, "/val/latest/cdragon/models/maps.json");
+    return Response.json({ models: [...models, { key: "unmade" }] });
+  }) as typeof fetch;
+  try {
+    for (const key of ["ascent", "brandnew", "BrandNew"]) {
+      assert.equal(await isMap("val/latest", key), true, key);
+    }
+    for (const key of ["ak_dragon", "unmade", ""]) {
+      assert.equal(await isMap("val/latest", key), false, key);
+    }
+    assert.equal(await isMap("tft/latest", "ascent"), false);
+  } finally {
+    globalThis.fetch = before;
+  }
+});
+
+test("the files of both have the button of the models", () => {
   const actionOf = (file: string) =>
-    manifest.contributes.fileActions.find(({ match }) => new RegExp(match, "i").test(file))?.href;
-  for (const key of ["ascent", "hurm_alley", "skirmish_d", "povegliav2", "tav_tavern"]) {
-    assert.equal(actionOf(`${key}.glb`), "../../?view=map&map={1}", key);
+    [...maps.contributes.fileActions, ...models.contributes.fileActions].find(({ match }) =>
+      new RegExp(match, "i").test(file),
+    )?.href;
+  for (const key of ["ascent", "brandnew", "ak_dragon"]) {
+    assert.equal(actionOf(`${key}.glb`), "../../?view=models&model={1}", key);
   }
   assert.equal(actionOf("room.mapgeo"), "?view=map&file={name}");
-  for (const key of ["ak_dragon", "dmr_afterglow", "wushu", "ahriarcade", "port_2", "bat_base"]) {
-    assert.equal(actionOf(`${key}.glb`), undefined, key);
-  }
 });
 
 // ---- moving about ----

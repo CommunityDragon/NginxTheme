@@ -67,6 +67,11 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     list.value?.groups.flatMap(({ maps }) => maps).find((candidate) => candidate.id === id.value),
   );
   const name = computed(() => entry.value?.name ?? "");
+  /** what an address without a map opens: the usual one, or the first that the version has */
+  const usual = () => {
+    const maps = list.value?.groups.flatMap((group) => group.maps) ?? [];
+    return (maps.find((candidate) => candidate.id === game.first) ?? maps[0])?.id ?? game.first;
+  };
   const callouts = computed((): Callout[] =>
     [...(entry.value?.world.places ?? [])].sort((one, other) => one.name.localeCompare(other.name)),
   );
@@ -90,7 +95,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     tiles?.clear();
     floors = undefined;
     batch(() => {
-      id.value = map || game.first;
+      id.value = map || usual();
       status.value = "loading";
       progress.value = 0;
       isWalking.value = stay.eyes !== undefined;
@@ -99,6 +104,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     try {
       const hasMaps = await loadList();
       stopped.throwIfAborted();
+      id.value = map || usual();
       const { value: opened } = entry;
       showSubject(map && opened ? { name: opened.name, params: { map } } : undefined);
       if (!opened) {
@@ -178,7 +184,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
       clearTimeout(saving);
       const picked = readAddress(location);
       const { value: shown } = entry;
-      if ((picked.map || game.first) !== id.value || status.value !== "ready" || !shown) {
+      if ((picked.map || usual()) !== id.value || status.value !== "ready" || !shown) {
         open(picked);
         return;
       }

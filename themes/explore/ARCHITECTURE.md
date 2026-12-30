@@ -835,8 +835,9 @@ bar and the clock are those of League's maps; `worlds.tsx` is loaded only for th
 - **A map without tiles** (404) says the same as a version without maps. There is no second way of drawing.
 - **Another game** is a file like `valorant` and a line in `games`, `WITH_WORLDS` in `index.tsx`, its versions in
   `lib/models-url.ts`, and texts.
-- **A new map** needs its key in the manifest's `fileActions`: its file lies among those of the models, and only
-  the name tells them apart. Without it the file's button leads to the page of the models.
+- **A new map** needs nothing here. The list is `cdragon/models/maps.json`. A map's file lies among those of the
+  models and has their button; the page of the models sends the visitor on when that list has the file (`isMap` in
+  `lib/models-url.ts`).
 - **Tests.** `tooling/map/worlds.test.ts`.
 
 #### Map tiles
