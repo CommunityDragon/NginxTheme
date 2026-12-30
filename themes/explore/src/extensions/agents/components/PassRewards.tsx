@@ -67,7 +67,7 @@ function tileOf(
       name,
       lang: langOf(state, name),
       source: pictureOf(state.version, picture, 320),
-      look: LOOKS[kind],
+      look: picture ? LOOKS[kind] : undefined,
       // titles have none
       word: picture ? undefined : t(`a_${PARAMETERS[kind]}`),
       count: amount !== null && amount > 1 ? amount : undefined,
