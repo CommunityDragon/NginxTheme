@@ -3,7 +3,8 @@
 import type { Pool } from "./chances.ts";
 import type { Champion } from "./files.ts";
 
-export type RoundKind = "players" | "monsters" | "carousel" | "augment" | "encounter";
+/** "players", "monsters", "carousel", "augment", "encounter", or the game's word for a kind that is newer */
+export type RoundKind = string;
 
 export interface Level {
   level: number;
@@ -53,6 +54,8 @@ export interface Rules {
     losses: number[];
   };
   stages: Stage[];
+  /** below the version's folder: the sign the game has over the board while such a round runs */
+  roundIcons?: Record<RoundKind, string>;
 }
 
 /** the gold for so much experience, which is sold in portions */

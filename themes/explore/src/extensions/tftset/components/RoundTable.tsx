@@ -1,7 +1,6 @@
 // Which rounds each stage has, as the signs the game has for them, and what a lost one costs in health.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import { oldSetOf } from "../../../lib/tft-old-sets";
 import type { RoundKind, Rules } from "../state/rules";
 import { ShopCard } from "./ShopCard";
 
@@ -13,12 +12,9 @@ export interface RoundTableProps {
   rules: Rules;
 }
 
-/** below a version's folder; League's client had none of these pictures */
-const signsOf = (version: string) =>
-  `/${oldSetOf(version) ? "tft/latest" : version}/tft/plugins/gamefeatures/set_shared/content/rounds/icons`;
-
-/** the signs the game has over the board while such a round runs */
-const SIGNS: Record<RoundKind, string> = {
+/** the signs for the patches of League, whose client had none of these pictures */
+const SIGNS_FOLDER = "/tft/latest/tft/plugins/gamefeatures/set_shared/content/rounds/icons";
+const SIGNS: Record<string, string> = {
   players: "combat/combatcurrent",
   monsters: "minions/minionscurrent",
   carousel: "carousel/draftcurrent",
@@ -26,7 +22,18 @@ const SIGNS: Record<RoundKind, string> = {
   encounter: "encounter/encountercurrent",
 };
 
-const KINDS = Object.keys(SIGNS) as RoundKind[];
+/** the address of a kind's sign */
+function signOf(kind: RoundKind, version: string, { roundIcons }: Rules) {
+  const inFiles = roundIcons?.[kind];
+  return inFiles ? `/${version}/${inFiles}` : SIGNS[kind] && `${SIGNS_FOLDER}/${SIGNS[kind]}.png`;
+}
+
+/** a kind that came after the dictionaries has the game's word: "Duel" */
+function nameOfKind(kind: RoundKind, t: Translate) {
+  const key = `round_${kind}`;
+  const name = t(key);
+  return name === key ? kind[0].toUpperCase() + kind.slice(1) : name;
+}
 
 /** a row for each stage, and what the signs mean */
 export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rules }) => {
@@ -34,10 +41,10 @@ export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rul
   const most = Math.max(...stages.map(({ rounds }) => rounds.length));
   const columns = Array.from({ length: most }, (_, index) => index);
   const hasDamage = stages.some(({ damage }) => damage !== undefined);
-  // every kind has its name below in the sets of today; the first ones did not have all of them
-  const kinds = KINDS.filter(
-    (kind) => player || stages.some(({ rounds }) => rounds.includes(kind)),
-  );
+  // those of today in the order they always had, and what is new after them
+  const played = new Set(stages.flatMap(({ rounds }) => rounds));
+  const known = Object.keys(SIGNS).filter((kind) => played.has(kind));
+  const kinds = [...new Set([...known, ...played])];
 
   return (
     <ShopCard
@@ -67,9 +74,9 @@ export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rul
                 <td key={index}>
                   {rounds[index] && (
                     <Sign
-                      version={version}
+                      url={signOf(rounds[index], version, rules)}
                       kind={rounds[index]}
-                      title={`${stage}-${index + 1} ${t(`round_${rounds[index]}`)}`}
+                      title={`${stage}-${index + 1} ${nameOfKind(rounds[index], t)}`}
                     />
                   )}
                 </td>
@@ -86,8 +93,8 @@ export const RoundTable: FunctionComponent<RoundTableProps> = ({ t, version, rul
       <ul class="round-names">
         {kinds.map((kind) => (
           <li key={kind}>
-            <Sign version={version} kind={kind} />
-            {t(`round_${kind}`)}
+            <Sign url={signOf(kind, version, rules)} kind={kind} />
+            {nameOfKind(kind, t)}
           </li>
         ))}
       </ul>
@@ -101,17 +108,18 @@ if (import.meta.env.MODE === "development") {
 
 /** Sign's props */
 interface SignProps {
-  version: string;
+  /** nothing when no file has a picture for it */
+  url: string | undefined;
   kind: RoundKind;
   /** none where its name is beside it */
   title?: string;
 }
 
-/** a kind of round that a new set comes with has no sign here yet */
-function Sign({ version, kind, title = "" }: SignProps) {
-  return SIGNS[kind] ? (
+/** the picture of a round */
+function Sign({ url, kind, title = "" }: SignProps) {
+  return url ? (
     <img
-      src={`${signsOf(version)}/${SIGNS[kind]}.png`}
+      src={url}
       alt={title}
       title={title}
       width={24}
