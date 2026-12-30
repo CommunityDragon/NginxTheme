@@ -1,10 +1,15 @@
 // Loads the figures that stand on a map (placements.ts): each skin once, however often it stands there,
 // with the animation it plays.
-import { keepTextures, loadFigure, loadMotion } from "../../../lib/character/figure.ts";
+import {
+  keepTextures,
+  type LoadTexture,
+  loadFigure,
+  loadMotion,
+} from "../../../lib/character/figure.ts";
 import { type Motion, worldsAt } from "../../../lib/character/motion.ts";
 import type { SkinModel } from "../../../lib/character/skin.ts";
 import { type Downloads, inTurns } from "../../../lib/scene/downloads.ts";
-import type { Group } from "./group.ts";
+import type { Group, Worn } from "./group.ts";
 import { loadPicture } from "./pictures.ts";
 import type { Placement } from "./placements.ts";
 
@@ -21,12 +26,16 @@ export async function loadFigures(
   isShown: (placement: Placement) => boolean,
   downloads: Downloads,
   onGroup: (group: Group) => void,
+  texture?: LoadTexture<Worn>,
 ) {
   const game = `${root}game/`;
-  const load = keepTextures(async (path) => {
-    const image = await loadPicture(game + path, 512, downloads);
-    return image && { image, path };
-  });
+  const load = keepTextures(
+    texture ??
+      (async (path) => {
+        const image = await loadPicture(game + path, 512, downloads);
+        return image && { image, path };
+      }),
+  );
   const skins = groupBy(placements, ({ character, skin }) => `${character} ${skin}`).sort(
     (one, other) => Number(other.some(isShown)) - Number(one.some(isShown)),
   );

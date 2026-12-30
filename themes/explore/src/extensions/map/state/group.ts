@@ -8,7 +8,7 @@ import { IDENTITY, type Matrix, MIRROR, multiply } from "../../../lib/scene/matr
 import type { Placement } from "./placements.ts";
 
 /** a texture, and where its original is under game/ */
-interface Worn extends Texture {
+export interface Worn extends Texture {
   path: string;
 }
 
