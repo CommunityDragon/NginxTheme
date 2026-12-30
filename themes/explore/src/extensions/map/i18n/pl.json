@@ -67,7 +67,6 @@
   "hintWalkTouch": "Lewy kciuk idzie, prawy się rozgląda.",
   "canvasWorld": "Widok 3D: {name}. Wiersz pod nim mówi, jak się poruszać.",
   "pad": "Spacer po mapie {name}. WASD lub strzałki idą, Q i E obracają, Escape kończy.",
-  "loadingOf": "Wczytywanie: {percent}% z {size}",
   "noMaps": "Ta wersja nie ma map w 3D.",
   "newest": "Zobacz najnowszą wersję",
   "notHere": "Ta wersja gry nie ma tej mapy."

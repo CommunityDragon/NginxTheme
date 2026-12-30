@@ -66,7 +66,6 @@
   "hintWalkTouch": "El pulgar izquierdo camina, el derecho mira alrededor.",
   "canvasWorld": "Vista 3D de {name}. La línea de abajo dice cómo moverse.",
   "pad": "Caminando por {name}. WASD o las flechas caminan, Q y E giran, Escape sale.",
-  "loadingOf": "Cargando: {percent} % de {size}",
   "noMaps": "Esta versión no tiene mapas en 3D.",
   "newest": "Ver la versión más reciente",
   "notHere": "Esta versión del juego no tiene este mapa."

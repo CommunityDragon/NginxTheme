@@ -65,7 +65,6 @@
   "hintWalkTouch": "Left thumb walks, right thumb looks around.",
   "canvasWorld": "3D view of {name}. The line under it says how to move.",
   "pad": "Walking through {name}. WASD or the arrow keys walk, Q and E turn, Escape leaves.",
-  "loadingOf": "Loading {percent}% of {size}",
   "noMaps": "This version has no 3D maps.",
   "newest": "See the newest version",
   "notHere": "This version of the game does not have this map."

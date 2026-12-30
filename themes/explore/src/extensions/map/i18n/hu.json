@@ -65,7 +65,6 @@
   "hintWalkTouch": "A bal hüvelykujj sétál, a jobb körülnéz.",
   "canvasWorld": "{name} 3D nézete. Az alatta lévő sor megmondja, hogyan mozoghatsz.",
   "pad": "Séta itt: {name}. A WASD vagy a nyilak sétálnak, a Q és az E fordul, az Escape kilép.",
-  "loadingOf": "Betöltés: {percent}%, összesen {size}",
   "noMaps": "Ebben a verzióban nincsenek 3D térképek.",
   "newest": "A legújabb verzió megnyitása",
   "notHere": "A játék e verziójában nincs meg ez a térkép."

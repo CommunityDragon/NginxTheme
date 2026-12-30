@@ -19,6 +19,8 @@ const NO_NAMES: WorldNames = { names: new Map(), lang: undefined };
 
 /** where a version has its maps */
 export const folderOf = (version: string) => `/${version}/cdragon/models/`;
+/** and a map cut into the pieces that the page draws */
+export const tilesOf = (version: string, key: string) => `/${version}/cdragon/tiles/${key}/`;
 
 /** no groups for a version without maps */
 export async function loadWorlds(

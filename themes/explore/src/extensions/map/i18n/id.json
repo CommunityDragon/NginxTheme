@@ -64,7 +64,6 @@
   "hintWalkTouch": "Jempol kiri berjalan, jempol kanan melihat sekeliling.",
   "canvasWorld": "Tampilan 3D {name}. Baris di bawahnya menjelaskan cara bergerak.",
   "pad": "Berjalan di {name}. WASD atau tombol panah untuk berjalan, Q dan E untuk berbelok, Escape untuk keluar.",
-  "loadingOf": "Memuat {percent}% dari {size}",
   "noMaps": "Versi ini tidak punya peta 3D.",
   "newest": "Lihat versi terbaru",
   "notHere": "Versi game ini tidak punya peta ini."

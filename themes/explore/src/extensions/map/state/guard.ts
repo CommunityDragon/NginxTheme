@@ -1,0 +1,95 @@
+// Keeps a map that was too much for a device from being too much again. A phone has one memory for everything, and
+// its browser closes a page that asks for too much of it, without a word. When a page was closed with a map on it,
+// the map comes back lighter instead of closing the page again.
+
+type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+type Guard = ReturnType<typeof createGuard>;
+
+interface Options {
+  /** what the notes of this viewer in the tab begin with */
+  name: string;
+  /** how many weights it has, from the heaviest to the lightest */
+  levels: number;
+  /** the first one that this device may have */
+  first: number;
+}
+
+/** remembers over a crash what was on the stage; `store` is undefined where a page may keep nothing */
+export function createGuard(store: Store | undefined, { name, levels, first }: Options) {
+  /** the weight of the map that is on the stage; not there while the page is out of sight */
+  const onStage = `${name}-on-stage`;
+  /** the weight that this tab begins with, once one was too much */
+  const begins = `${name}-weight`;
+  const read = (key: string) => Number(store?.getItem(key) ?? -1);
+  let level = Math.max(first, read(begins));
+  let isTooMuch = false;
+
+  /** the weight there is was too much */
+  function lighten() {
+    isTooMuch = level === levels - 1;
+    level = Math.min(level + 1, levels - 1);
+    store?.setItem(begins, String(level));
+  }
+
+  /** the page is left, or out of sight, where it may be closed for other reasons */
+  const rest = () => store?.removeItem(onStage);
+
+  const crashed = read(onStage);
+  if (crashed >= 0) {
+    level = Math.max(level, crashed);
+    lighten();
+    rest();
+  }
+
+  return {
+    /** even the lightest was too much: only the visitor should try that again */
+    isTooMuch: () => isTooMuch,
+    /** which weight it is, 0 for the heaviest */
+    level: () => level,
+    /** a map is on the stage, and in sight */
+    begin: () => store?.setItem(onStage, String(level)),
+    rest,
+    lighten,
+  };
+}
+
+interface Stage {
+  keeper: Pick<Guard, "begin" | "rest" | "lighten">;
+  /** whether a map is on it, or on its way */
+  isOpen(): boolean;
+  /** the graphics card is back, and has nothing on it */
+  onRestored(): void;
+  /** the stage is gone */
+  signal: AbortSignal;
+}
+
+/** tells the keeper when a map comes into sight and goes out of it, and when the card gives up */
+export function watchStage(
+  canvas: HTMLCanvasElement,
+  { keeper, isOpen, onRestored, signal }: Stage,
+) {
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    // a phone may take the graphics card away from a page in the background; from one in sight, it was too much
+    if (!document.hidden) {
+      keeper.lighten();
+    }
+  };
+  canvas.addEventListener("webglcontextlost", onLost, { signal });
+  canvas.addEventListener("webglcontextrestored", onRestored, { signal });
+
+  const onSight = () => (document.hidden || !isOpen() ? keeper.rest() : keeper.begin());
+  document.addEventListener("visibilitychange", onSight, { signal });
+  window.addEventListener("pagehide", keeper.rest, { signal });
+  window.addEventListener("pageshow", onSight, { signal });
+  signal.addEventListener("abort", keeper.rest);
+}
+
+/** what this tab remembers; a browser may forbid it */
+export function tabStore(): Store | undefined {
+  try {
+    return sessionStorage;
+  } catch {
+    return undefined;
+  }
+}

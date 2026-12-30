@@ -65,7 +65,6 @@
   "hintWalkTouch": "De linkerduim loopt, de rechterduim kijkt rond.",
   "canvasWorld": "3D-weergave van {name}. De regel eronder zegt hoe je beweegt.",
   "pad": "Lopen door {name}. WASD of de pijltjestoetsen lopen, Q en E draaien, Escape stopt.",
-  "loadingOf": "{percent}% van {size} geladen",
   "noMaps": "Deze versie heeft geen 3D-kaarten.",
   "newest": "Naar de nieuwste versie",
   "notHere": "Deze versie van het spel heeft deze kaart niet."

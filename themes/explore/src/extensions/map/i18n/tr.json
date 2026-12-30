@@ -65,7 +65,6 @@
   "hintWalkTouch": "Sol başparmak yürür, sağ başparmak etrafa bakar.",
   "canvasWorld": "{name} 3D görünümü. Altındaki satır nasıl hareket edileceğini söyler.",
   "pad": "{name} içinde yürüyüş. WASD ya da ok tuşları yürür, Q ve E döner, Escape çıkar.",
-  "loadingOf": "Yükleniyor: %{percent}, toplam {size}",
   "noMaps": "Bu sürümde 3D harita yok.",
   "newest": "En yeni sürüme git",
   "notHere": "Oyunun bu sürümünde bu harita yok."

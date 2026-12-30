@@ -65,7 +65,6 @@
   "hintWalkTouch": "Der linke Daumen geht, der rechte sieht sich um.",
   "canvasWorld": "3D-Ansicht von {name}. Die Zeile darunter sagt, wie man sich bewegt.",
   "pad": "Zu Fuß durch {name}. WASD oder die Pfeiltasten gehen, Q und E drehen, Escape verlässt die Ansicht.",
-  "loadingOf": "{percent} % von {size} geladen",
   "noMaps": "Diese Version hat keine 3D-Karten.",
   "newest": "Neueste Version ansehen",
   "notHere": "Diese Version des Spiels hat diese Karte nicht."

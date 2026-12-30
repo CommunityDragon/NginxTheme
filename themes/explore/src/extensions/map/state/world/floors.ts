@@ -1,6 +1,5 @@
-// Where one can stand on a map, and how far one can see from there, as the worker measured it
-// (workers/world/floors.ts).
-import type { Levels } from "../../../../workers/world/protocol.ts";
+// Where one can stand on a map, and how far one can see from there, as its file says (workers/tiles/walk-file.ts).
+import type { Levels } from "../../../../workers/tiles/protocol.ts";
 
 /** how high a step one can take, in metres */
 const STAIR = 0.55;

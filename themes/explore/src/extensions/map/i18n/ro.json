@@ -66,7 +66,6 @@
   "hintWalkTouch": "Degetul mare stâng merge, cel drept privește în jur.",
   "canvasWorld": "Vedere 3D: {name}. Rândul de dedesubt spune cum te miști.",
   "pad": "Pe jos prin {name}. WASD sau săgețile merg, Q și E rotesc, Escape iese.",
-  "loadingOf": "Se încarcă: {percent}% din {size}",
   "noMaps": "Această versiune nu are hărți în 3D.",
   "newest": "Vezi cea mai nouă versiune",
   "notHere": "Această versiune a jocului nu are această hartă."
