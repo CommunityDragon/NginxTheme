@@ -9,11 +9,12 @@ import {
 } from "../scene/graphics.ts";
 import { type Matrix, multiply } from "../scene/matrix.ts";
 import type { View } from "../scene/view.ts";
+import { type Clearness, clearnessOf, putSolidFirst } from "./clearness.ts";
 import type { Situation } from "./drivers.ts";
 import type { Figure } from "./figure.ts";
 import { createDresser } from "./materials/painter.ts";
 import { SKINNING, uploadMesh } from "./rig.ts";
-import type { MeshPart } from "./skn.ts";
+import type { Mesh, MeshPart } from "./skn.ts";
 
 /** what is as solid as this lets nothing through that could be seen */
 const FULL = 0.96;
@@ -64,10 +65,13 @@ const CLEAR = [0.3, FULL];
 /** the part of it that hides what is behind it, so that a sleeve does not show its own inside */
 const CLEAR_FRONT = [0.5, FULL];
 
-/** what a part wears (the shader's `cut`) */
+/** what a part wears */
 interface Cloth {
   texture: WebGLTexture;
+  /** the shader's `cut`, for the triangles that can be seen through */
   cut: number;
+  /** how many indices the others have, which come first */
+  solidCount: number;
   isOneSided: boolean;
 }
 
@@ -95,7 +99,26 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
   const cloths = new Map<MeshPart, Cloth>();
   /** the textures by their picture: several parts often share one */
   const images = new Map<ImageBitmap, WebGLTexture>();
+  const clearness = new WeakMap<ImageBitmap, Clearness>();
   const bodies: MeshBuffers[] = [];
+
+  /** what a part wears whose texture is missing or still loading */
+  const bare = ({ indexCount }: MeshPart): Cloth => ({
+    texture: plain,
+    cut: 0,
+    solidCount: indexCount,
+    isOneSided: false,
+  });
+
+  /** Sorts the triangles of a part by whether they can be seen through; how many indices the solid ones have */
+  function sortTriangles(mesh: Mesh, part: MeshPart, image: ImageBitmap) {
+    const squares = clearness.get(image) ?? clearnessOf(image);
+    if (!squares) {
+      return 0;
+    }
+    clearness.set(image, squares);
+    return putSolidFirst(mesh.indices, part, mesh.uvs, squares);
+  }
 
   /** the parts that have a texture and no more, as far as they are this solid */
   function drawPlain({ parts, view, world }: Stance, body: MeshBuffers, range: number[]) {
@@ -104,24 +127,29 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
     gl.uniform1i(shader.uniform("pose"), 1);
     gl.uniform2fv(shader.uniform("range"), range);
     gl.bindVertexArray(body.vertices);
+
     for (const part of parts.filter((candidate) => !dresser.has(candidate))) {
-      const { texture, cut, isOneSided } = cloths.get(part) ?? {
-        texture: plain,
-        cut: 0,
-        isOneSided: false,
-      };
-      gl.uniform1f(shader.uniform("cut"), cut);
+      const cloth = cloths.get(part) ?? bare(part);
+      const { texture, solidCount, isOneSided } = cloth;
       gl.bindTexture(gl.TEXTURE_2D, texture);
       if (isOneSided) {
         gl.enable(gl.CULL_FACE);
       }
-      drawCopies(part, world);
+      if (range === WHOLE) {
+        gl.uniform1f(shader.uniform("cut"), Math.max(0, cloth.cut));
+        drawCopies({ ...part, indexCount: solidCount }, world);
+      }
+      gl.uniform1f(shader.uniform("cut"), cloth.cut);
+      drawCopies(clearOf(part, solidCount), world);
       gl.disable(gl.CULL_FACE);
     }
   }
 
   /** the part everywhere it stands */
   function drawCopies({ firstIndex, indexCount, copies }: MeshPart, world: Matrix) {
+    if (indexCount === 0) {
+      return;
+    }
     for (const place of copies?.map((copy) => multiply(world, copy)) ?? [world]) {
       gl.uniformMatrix4fv(shader.uniform("world"), false, place);
       gl.frontFace(isMirrored(place) ? gl.CW : gl.CCW);
@@ -133,16 +161,20 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
   return {
     /** puts a figure on the card */
     add({ mesh, skeleton, textures, solid, cuts, oneSided, dresses }: Figure): MeshBuffers {
-      const body = uploadMesh(gl, mesh, skeleton);
-      bodies.push(body);
+      // the file's own order stays as it is, for who saves the model
+      const sorted = { ...mesh, indices: mesh.indices.slice() };
       for (const [part, { image }] of textures) {
         if (image) {
           const texture = images.get(image) ?? imageTexture(gl, image);
           images.set(image, texture);
           const cut = solid.has(part) ? 0 : (cuts?.get(part) ?? -1);
-          cloths.set(part, { texture, cut, isOneSided: oneSided?.has(part) ?? false });
+          const solidCount = cut < 0 ? sortTriangles(sorted, part, image) : part.indexCount;
+          cloths.set(part, { texture, cut, solidCount, isOneSided: oneSided?.has(part) ?? false });
         }
       }
+
+      const body = uploadMesh(gl, sorted, skeleton);
+      bodies.push(body);
       for (const [part, dress] of dresses) {
         try {
           dresser.dress(part, dress);
@@ -188,6 +220,13 @@ export function createBodyPainter(gl: WebGL2RenderingContext) {
     },
   };
 }
+
+/** the triangles of a part after its solid ones */
+const clearOf = (part: MeshPart, solidCount: number): MeshPart => ({
+  ...part,
+  firstIndex: part.firstIndex + solidCount,
+  indexCount: part.indexCount - solidCount,
+});
 
 /** whether left is right in it: a front is a back then */
 function isMirrored([rightX, rightY, rightZ, , upX, upY, upZ, , backX, backY, backZ]: Matrix) {
