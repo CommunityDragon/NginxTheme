@@ -10,21 +10,6 @@ const VERSIONS = /^2xko\/(?:latest|\d+\.\d+\.\d+)$/;
 export const hasFighters = (version: string) =>
   VERSIONS.test(version) && !window.CD.disabledExtensions.fighters;
 
-/** the kinds of files, and what one of each is called in addresses and in cdragon/names */
-export const KIND_WORDS = {
-  fighters: "fighter",
-  skins: "skin",
-  taunts: "taunt",
-  stickers: "sticker",
-  cards: "card",
-  titles: "title",
-  avatar: "clothes",
-  emotes: "emote",
-  finishers: "finisher",
-  stages: "stage",
-  fuses: "fuse",
-} as const;
-
 /** the page of one of them: ("2xko/latest", "sticker", "arcade_vi"). A move is on the page of its fighter,
  *  and has its id in front: "ahri/foxfire_blast" */
 export function fightersPageUrl(version: string, kind: string, key: string) {

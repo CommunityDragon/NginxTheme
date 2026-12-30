@@ -2,11 +2,11 @@
 // &show=collectibles for some of everything else and &show=stickers for all stickers. &fighter=ahri, &skin=…,
 // &sticker=… and so on is one of them; with a fighter, &move=foxfire_blast is a move that is open and
 // &video=dS1 the picked one of all videos. The filters stand beside it: &of=ahri,vi&rarity=epic&q=heart.
+import { TWO_XKO_KINDS } from "../../../lib/kind-words.ts";
 import { createListAddress } from "../../../lib/list-address.ts";
-import { KIND_WORDS } from "../../../lib/two-xko.ts";
 
 /** the kinds of things there are, and what the address calls one of each, as cdragon/names does */
-export const PARAMETERS = KIND_WORDS;
+export const PARAMETERS = TWO_XKO_KINDS;
 
 export type ThingKind = keyof typeof PARAMETERS;
 

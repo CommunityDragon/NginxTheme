@@ -1,7 +1,8 @@
 // The ids that the Riot API, a match and the game's own files have in place of names, such as
 // 34306910-4783-d3be-134a-6ea547cf8098: what one of them belongs to.
+
+import { VALORANT_KINDS } from "./kind-words.ts";
 import { askService, ServiceError } from "./service.ts";
-import { KIND_WORDS } from "./valorant.ts";
 
 /** an entry of cdragon/uuids.json */
 export interface IdOwner {
@@ -54,9 +55,9 @@ export async function ownerOfId(version: string, uuid: string): Promise<IdOwner 
   return (await list)[uuid];
 }
 
-type PageKind = keyof typeof KIND_WORDS;
+type PageKind = keyof typeof VALORANT_KINDS;
 
-const hasPage = (kind: string | null): kind is PageKind => kind !== null && kind in KIND_WORDS;
+const hasPage = (kind: string | null): kind is PageKind => kind !== null && kind in VALORANT_KINDS;
 
 /** the thing with a page that an id leads to: a level leads to its skin, the ranked part to its act */
 export const thingWithId = ({ kind, id }: IdOwner) =>

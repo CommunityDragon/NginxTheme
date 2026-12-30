@@ -6,7 +6,7 @@ import { PASS_TYPES } from "../../src/extensions/agents/state/passes.ts";
 import { WALLS, WEAPON_NUMBERS } from "../../src/extensions/agents/state/weapon-table.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en", disabledExtensions: {} } } });
-const { KIND_WORDS } = await import("../../src/lib/valorant.ts");
+const { VALORANT_KINDS } = await import("../../src/lib/kind-words.ts");
 
 const texts = JSON.parse(
   readFileSync(new URL("../../src/extensions/agents/i18n/en.json", import.meta.url), "utf8"),
@@ -18,7 +18,7 @@ const REWARDS = ["skins", "buddies", "cards", "sprays", "titles", "flex", "curre
 const NAMED = ["themes", "borders", "maps", "modes", "ranks", "shields", "bundles"] as const;
 
 test("one of each kind has a word", () => {
-  const words = [...REWARDS, ...NAMED].map((kind) => KIND_WORDS[kind]);
+  const words = [...REWARDS, ...NAMED].map((kind) => VALORANT_KINDS[kind]);
   assert.deepEqual(
     [...words, ...PASS_TYPES].filter((word) => !texts[`a_${word}`]),
     [],

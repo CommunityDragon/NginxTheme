@@ -7,11 +7,11 @@
 // Three pages are about the numbers of a match: &show=numbers has all weapons in a table (&sort=-fireRate) or a few
 // side by side (&as=side&compare=ak,carbine), &show=rules the rules, and &show=patches what every version changed,
 // one of which is &patch=13.06.00.5590001.
+import { VALORANT_KINDS } from "../../../lib/kind-words.ts";
 import { createListAddress } from "../../../lib/list-address.ts";
-import { KIND_WORDS } from "../../../lib/valorant.ts";
 
 /** the kinds of things there are, and what the address calls one of each */
-export const PARAMETERS = KIND_WORDS;
+export const PARAMETERS = VALORANT_KINDS;
 
 export type ThingKind = keyof typeof PARAMETERS;
 

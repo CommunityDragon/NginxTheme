@@ -1,11 +1,12 @@
 // Where the things that a search finds by name lead: to their page, and one of a kind that a game got later, which
 // no page of ours knows yet, to its picture.
+import { TWO_XKO_KINDS, VALORANT_KINDS } from "../../../lib/kind-words.ts";
 import { abilityId, championNumbersUrl } from "../../../lib/numbers-url.ts";
 import { cardsPageUrl } from "../../../lib/runeterra.ts";
 import { skinsPageUrl } from "../../../lib/skins.ts";
 import { setPageUrl } from "../../../lib/tft-set.ts";
-import { fightersPageUrl, KIND_WORDS as KINDS_OF_TWO_XKO } from "../../../lib/two-xko.ts";
-import { agentsPageUrl, KIND_WORDS as KINDS_OF_VALORANT } from "../../../lib/valorant.ts";
+import { fightersPageUrl } from "../../../lib/two-xko.ts";
+import { agentsPageUrl } from "../../../lib/valorant.ts";
 import type { Thing } from "./things.ts";
 
 export const isSet = (patch: string) => patch.startsWith("tft/");
@@ -37,11 +38,11 @@ const PAGES: Record<string, Pages> = {
     url: (patch, { kind, key }) => setPageUrl(patch, kind === "ability" ? "champion" : kind, key),
   },
   val: {
-    kinds: [...Object.values(KINDS_OF_VALORANT), "ability", "colour"],
+    kinds: [...Object.values(VALORANT_KINDS), "ability", "colour"],
     url: (patch, { kind, key }) => agentsPageUrl(patch, kind, key),
   },
   "2xko": {
-    kinds: [...Object.values(KINDS_OF_TWO_XKO), "move"],
+    kinds: [...Object.values(TWO_XKO_KINDS), "move"],
     url: (patch, { kind, key }) => fightersPageUrl(patch, kind, key),
   },
   lor: {

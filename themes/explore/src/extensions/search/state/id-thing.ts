@@ -1,6 +1,7 @@
 // What a pasted id of VALORANT belongs to (lib/valorant-ids), as one of the things that a search finds by name.
+import { VALORANT_KINDS } from "../../../lib/kind-words.ts";
 import { askService } from "../../../lib/service.ts";
-import { agentsLocale, hasAgents, KIND_WORDS } from "../../../lib/valorant.ts";
+import { agentsLocale, hasAgents } from "../../../lib/valorant.ts";
 import { ownerOfId, partWithId, thingWithId, uuidIn } from "../../../lib/valorant-ids.ts";
 import { type NamedSeason, withFullNames } from "../../../lib/valorant-seasons.ts";
 import { lists, loadNames } from "./name-lists.ts";
@@ -47,7 +48,7 @@ export async function thingOfId(
   }
 
   const { kind, id } = found;
-  const word = KIND_WORDS[kind];
+  const word = VALORANT_KINDS[kind];
   // the page is there even when its name is not
   const unnamed: Thing = { kind: word, key: id, name: id };
   if (isInFile(kind)) {

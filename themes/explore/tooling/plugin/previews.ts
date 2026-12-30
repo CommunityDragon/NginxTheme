@@ -11,6 +11,12 @@ import {
   TOOL_VIEWS,
   VIEW_TITLES,
 } from "../../src/core/seo-tables";
+import { PARAMETERS as agents } from "../../src/extensions/agents/state/address";
+import { PARAMETERS as cards } from "../../src/extensions/cards/state/address";
+import { PARAMETERS as fighters } from "../../src/extensions/fighters/state/address";
+import { PARAMETERS as numbers } from "../../src/extensions/numbers/state/address";
+import { PARAMETERS as skins } from "../../src/extensions/skins/state/address";
+import { PARAMETERS as tftset } from "../../src/extensions/tftset/state/address";
 import { OLD_SETS } from "../../src/lib/tft-old-sets.ts";
 import type { BuildGame } from "../extensions/games";
 import { type Dict, readSrc } from "./common";
@@ -18,6 +24,10 @@ import { locale } from "./i18n";
 
 /** the file, at the root of dist/ (served as /.theme/link-previews.json) */
 const FILE = "link-previews.json";
+
+/** The views with lists of things and a page for each: ?view= -> &show= -> what the address calls one of them.
+ *  The server names those pages in link previews and puts them in the sitemap. */
+const LISTS = { agents, cards, fighters, numbers, skins, tftset };
 
 /** the sets of Teamfight Tactics that are among League's patches, with their names in a language */
 function oldSets(language: string) {
@@ -86,6 +96,7 @@ export function emitPreviews(
           { title: text(title[0]), description: text(description[0]) },
         ]),
       ),
+      lists: LISTS,
       /** a game's root, with {g} */
       game: text("seo.dRoot"),
       /** any folder, with {dir} and {game} */

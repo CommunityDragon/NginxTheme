@@ -1,18 +1,11 @@
 // VALORANT, 2XKO and Legends of Runeterra: how their versions are written, what their lists are called,
 // and which page or picture a thing has, those of League too.
 import type { Translate } from "../../../lib/dict";
+import { TWO_XKO_KINDS, VALORANT_KINDS } from "../../../lib/kind-words.ts";
 import { cardsPageUrl, hasCards } from "../../../lib/runeterra.ts";
 import { hasSkins, skinsPageUrl } from "../../../lib/skins.ts";
-import {
-  fightersPageUrl,
-  hasFighters,
-  KIND_WORDS as KINDS_OF_TWO_XKO,
-} from "../../../lib/two-xko.ts";
-import {
-  agentsPageUrl,
-  hasAgents,
-  KIND_WORDS as KINDS_OF_VALORANT,
-} from "../../../lib/valorant.ts";
+import { fightersPageUrl, hasFighters } from "../../../lib/two-xko.ts";
+import { agentsPageUrl, hasAgents } from "../../../lib/valorant.ts";
 import { ownText, spelledOut } from "../../../lib/words.ts";
 import { setPageOf } from "./places.ts";
 
@@ -83,8 +76,8 @@ export const oneOf = (kind: string) => ONE_OF[kind] ?? kind.replace(/s$/, "");
 const WITH_PAGE =
   /^(?:card|champion|relic|power|item|adventure|guardian|board|cardback|emote|icon)$/;
 
-const ONE_OF_VALORANT = new Set<string>(Object.values(KINDS_OF_VALORANT));
-const ONE_OF_TWO_XKO = new Set<string>(Object.values(KINDS_OF_TWO_XKO));
+const ONE_OF_VALORANT = new Set<string>(Object.values(VALORANT_KINDS));
+const ONE_OF_TWO_XKO = new Set<string>(Object.values(TWO_XKO_KINDS));
 
 /** what players of League collect, by its number; skins are elsewhere (components/NewThings) */
 const COLLECTED = /^(?:icon|emote|ward|finisher)$/;
