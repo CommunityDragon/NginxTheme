@@ -1,0 +1,247 @@
+// What the drill looks for on a page. It runs in the page itself, so it can use nothing from outside.
+
+export interface Wanted {
+  pictures: string[];
+  words: string[];
+  choices: string[];
+  /** typed into the search over all pages first, "" for nothing */
+  search: string;
+  /** ids that no visitor should see */
+  raw: string[];
+}
+
+/** what is wrong, each list in words that say where */
+export interface Look {
+  missing: string[];
+  withoutPicture: string[];
+  raw: string[];
+  broken: string[];
+  wide: string[];
+}
+
+export async function lookAtPage({ pictures, words, choices, search, raw }: Wanted): Promise<Look> {
+  /** before it looks further down, and until it gives up */
+  const STILL_MS = 2000;
+  const PATIENCE_MS = 15_000;
+  /** for the other names of a page that lacks one: by then everything is loaded */
+  const AFTER_MISS_MS = 1500;
+  const PICTURE_MS = 6000;
+  const STEP_MS = 60;
+  /** as far as a picture can be from the name of what it shows */
+  const LEVELS = 6;
+  const LISTS = "ul, ol, table, tbody, main, nav, body";
+  /** what is written like a program there is meant to be */
+  const CODE =
+    "code, pre, kbd, script, style, noscript, template, #list, #grid, #details, .crumbs, a:has(.folder-icon)";
+
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function until<Found>(ms: number, find: () => Found | undefined) {
+    const end = performance.now() + ms;
+    for (;;) {
+      const found = find();
+      if (found !== undefined || performance.now() > end) {
+        return found;
+      }
+      await wait(STEP_MS);
+    }
+  }
+
+  const isSeen = (element: Element) =>
+    element.checkVisibility({ visibilityProperty: true, opacityProperty: false });
+  const saysOf = (element: Element) =>
+    ["aria-label", "title", "alt"].map((name) => element.getAttribute(name) ?? "").join(" ");
+
+  /** the innermost elements with the name */
+  function holdersOf(name: string) {
+    const wanted = name.toLowerCase();
+    const has = (text: string | null) => (text ?? "").toLowerCase().includes(wanted);
+    return [...document.body.querySelectorAll("*")].filter((element) => {
+      if (element.closest("script, style, noscript, template, option") || !isSeen(element)) {
+        return false;
+      }
+      const isInnermost =
+        has(element.textContent) && ![...element.children].some((child) => has(child.textContent));
+      return isInnermost || has(saysOf(element));
+    });
+  }
+
+  function showsPicture(element: Element) {
+    if (element instanceof HTMLImageElement) {
+      return element.complete && element.naturalWidth > 0;
+    }
+    if (element instanceof HTMLVideoElement || element instanceof HTMLCanvasElement) {
+      return true;
+    }
+    const { maskImage, backgroundImage } = getComputedStyle(element);
+    return maskImage.includes("url(") || backgroundImage.includes("url(");
+  }
+
+  /** a picture in what holds the name, or around it */
+  function hasPicture(holder: Element) {
+    let around: Element | null = holder;
+    for (let level = 0; around && level < LEVELS && !around.matches(LISTS); level++) {
+      if (showsPicture(around) || [...around.querySelectorAll("*")].some(showsPicture)) {
+        return true;
+      }
+      around = around.parentElement;
+    }
+    return false;
+  }
+
+  /** long lists draw the rest of their things when somebody comes near their end */
+  async function find(name: string) {
+    const there = () => {
+      const holders = holdersOf(name);
+      return holders.length > 0 ? holders : undefined;
+    };
+    const hasWaited = missing.length > 0;
+    const first = await until(hasWaited ? 0 : STILL_MS, there);
+    if (first) {
+      return first;
+    }
+    return (
+      (await until(hasWaited ? AFTER_MISS_MS : PATIENCE_MS, () => {
+        const isAtEnd = scrollY + innerHeight + 2 >= document.documentElement.scrollHeight;
+        window.scrollTo(0, isAtEnd ? 0 : scrollY + innerHeight * 2);
+        return there();
+      })) ?? []
+    );
+  }
+
+  async function lookFor(name: string, isPictured: boolean) {
+    const holders = await find(name);
+    if (holders.length === 0) {
+      missing.push(name);
+      return;
+    }
+    if (!isPictured) {
+      return;
+    }
+    // pictures further down are loaded only when they come near
+    holders[0].scrollIntoView({ block: "center" });
+    const isShown = await until(PICTURE_MS, () => holdersOf(name).some(hasPicture) || undefined);
+    if (!isShown) {
+      withoutPicture.push(name);
+    }
+  }
+
+  const optionsOf = () =>
+    [...document.querySelectorAll("option, [role=option], [role=menuitemradio]")].map(
+      (option) => option.textContent ?? "",
+    );
+
+  const NOTHING = /\bundefined\b|\bNaN\b|\[object Object\]|^\?$|^null$/;
+  const KEY = /^[a-z][A-Za-z\d]*(?:[._][A-Za-z\d]+)+$/;
+  const FILE =
+    /^localizedtext_|\.(?:json|png|jpe?g|webp|glb|zip|ogg|webm|mp4|txt|bin|svg|stringtable|exe)$/;
+
+  /** the texts that a visitor sees or hears, except names of files */
+  function* texts() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = (node.textContent ?? "").trim();
+      const holder = node.parentElement;
+      if (text && holder && !holder.closest(CODE) && isSeen(holder)) {
+        yield text;
+      }
+    }
+    for (const element of document.querySelectorAll("[aria-label], [alt]")) {
+      const text = (element.getAttribute("aria-label") ?? element.getAttribute("alt") ?? "").trim();
+      if (text && !element.closest(CODE) && isSeen(element)) {
+        yield text;
+      }
+    }
+  }
+
+  function rawTexts() {
+    const ids = new RegExp(`(?<![\\w/])(?:${raw.join("|") || "(?!)"})(?![\\w.])`);
+    const isNothing = (text: string) => NOTHING.test(text) || ids.test(text);
+    const isRaw = (text: string) => isNothing(text) || (KEY.test(text) && !FILE.test(text));
+    // the makers' own name for something may be there when somebody points at it
+    const tooltips = [...document.querySelectorAll("[title]")]
+      .filter(isSeen)
+      .map((element) => element.getAttribute("title") ?? "");
+    const found = [...[...texts()].filter(isRaw), ...tooltips.filter(isNothing)];
+    return [...new Set(found.map((text) => text.slice(0, 80)))];
+  }
+
+  /** one without an address is only waiting until somebody comes near */
+  const brokenPictures = () => [
+    ...new Set(
+      [...document.querySelectorAll<HTMLImageElement>("img[src], img[srcset]")]
+        .filter((image) => image.complete && image.naturalWidth === 0 && isSeen(image))
+        .map((image) => image.currentSrc || image.src || image.outerHTML.slice(0, 120)),
+    ),
+  ];
+
+  /** a long row that scrolls on its own makes nothing wider */
+  function isInScroller(element: Element) {
+    let around = element.parentElement;
+    while (around && around !== document.body) {
+      if (getComputedStyle(around).overflowX !== "visible") {
+        return true;
+      }
+      around = around.parentElement;
+    }
+    return false;
+  }
+
+  /** what makes the page wider than the screen */
+  function tooWide() {
+    const width = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= width) {
+      return [];
+    }
+    const wide = [...document.body.querySelectorAll("*")].filter(
+      (element) =>
+        element.getBoundingClientRect().right > width + 1 &&
+        isSeen(element) &&
+        !isInScroller(element),
+    );
+    return [`${document.documentElement.scrollWidth} of ${width}`, ...wide.slice(0, 3).map(nameOf)];
+  }
+
+  const nameOf = (element: Element) =>
+    `${element.localName}.${element.getAttribute("class") ?? ""}`.replaceAll(" ", ".");
+
+  async function searchFor(text: string) {
+    const open = { key: "k", ctrlKey: true, bubbles: true, cancelable: true };
+    const field = await until(PATIENCE_MS, () => {
+      const input = document.querySelector<HTMLInputElement>("[role=dialog] input");
+      if (!input) {
+        document.body.dispatchEvent(new KeyboardEvent("keydown", open));
+      }
+      return input ?? undefined;
+    });
+    if (field) {
+      field.value = text;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+
+  if (search) {
+    await searchFor(search);
+  }
+  const missing: string[] = [];
+  const withoutPicture: string[] = [];
+  for (const name of pictures) {
+    await lookFor(name, true);
+  }
+  for (const name of words) {
+    await lookFor(name, false);
+  }
+  for (const name of choices) {
+    const isOffered = () => optionsOf().some((option) => option.includes(name)) || undefined;
+    if (!(await until(PICTURE_MS, isOffered))) {
+      missing.push(`${name} (to pick)`);
+    }
+  }
+  return {
+    missing,
+    withoutPicture,
+    raw: rawTexts(),
+    broken: brokenPictures(),
+    wide: tooWide(),
+  };
+}
