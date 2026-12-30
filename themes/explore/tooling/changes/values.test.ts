@@ -93,7 +93,7 @@ test("the rounds of a stage are said in the page's words", () => {
   const words = (key: string) =>
     ({ round_players: "Spieler", round_carousel: "Karussell" })[key] ?? key;
   const text = { en: "Stage 3: players, carousel, duel", zh: "第 3 阶段：玩家对战、选秀、duel" };
-  assert.equal(roundsOf(text, words as never), "Spieler, Karussell, duel");
+  assert.equal(roundsOf(text, words as never), "Spieler, Karussell, Duel");
   assert.equal(roundsOf(null, words as never), "");
   assert.equal(basisOf(change("rounds.3", []), t as never), 'inStage {"n":"3"}');
 });

@@ -5,10 +5,11 @@ import type { Translate } from "../../../lib/dict";
 import { skinPageOf } from "../../../lib/skins";
 import { smallPicture } from "../../../lib/small-picture";
 import { costColor } from "../../../lib/tft-costs";
+import { wordFor } from "../../../lib/words";
 import type { PatchChanges, Thing } from "../state/files";
 import { isThingFitting } from "../state/fitting";
 import { modeName, nameLang, nameOf } from "../state/names";
-import { isOtherGame, isTopKind, pageOf, signClass, titleKey } from "../state/other-games";
+import { isOtherGame, isTopKind, pageOf, signClass, titleOf } from "../state/other-games";
 import { CutoutCard, ThingTile } from "./ThingTile";
 
 /** NewThings's props */
@@ -63,7 +64,7 @@ function NewKind({ t, game, folder, kind, list }: NewKindProps) {
   return (
     <section class="changes-card" id={`new-${kind}`}>
       <h3>
-        {t(titleKey("new", game, kind))} <span class="num">{list.length}</span>
+        {titleOf(t, "new", game, kind)} <span class="num">{list.length}</span>
       </h3>
       <div class={isLarge ? "changes-skins" : "changes-tiles"}>
         {shown.map((thing) => {
@@ -113,7 +114,7 @@ function SkinCard({ t, folder, skin }: { t: Translate; folder: string; skin: Thi
       <span class="changes-skin__name" lang={nameLang(skin.name)}>
         {nameOf(skin.name)}
       </span>
-      {skin.rarity && <span class="changes-skin__rarity">{t(`rarity_${skin.rarity}`)}</span>}
+      {skin.rarity && <span class="changes-skin__rarity">{wordFor(t, "rarity", skin.rarity)}</span>}
     </a>
   );
 }

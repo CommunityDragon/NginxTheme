@@ -3,6 +3,7 @@
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
+import { wordFor } from "../../../lib/words";
 import type { Thing } from "../state/files";
 import { nameLang, nameOf } from "../state/names";
 import { pageOf, pictureOf, signClass } from "../state/other-games";
@@ -77,7 +78,9 @@ export const CutoutCard: FunctionComponent<Omit<ThingTileProps, "hint" | "hasPic
       <span class="changes-skin__name" lang={nameLang(thing.name)}>
         {nameOf(thing.name) || t("unnamed")}
       </span>
-      {thing.rarity && <span class="changes-skin__rarity">{t(`rarity_${thing.rarity}`)}</span>}
+      {thing.rarity && (
+        <span class="changes-skin__rarity">{wordFor(t, "rarity", thing.rarity)}</span>
+      )}
     </a>
   );
 };

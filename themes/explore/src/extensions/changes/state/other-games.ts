@@ -1,9 +1,19 @@
 // VALORANT, 2XKO and Legends of Runeterra: how their versions are written, what their lists are called,
 // and which page or picture a thing has, those of League too.
+import type { Translate } from "../../../lib/dict";
 import { cardsPageUrl, hasCards } from "../../../lib/runeterra.ts";
 import { hasSkins, skinsPageUrl } from "../../../lib/skins.ts";
-import { fightersPageUrl, hasFighters } from "../../../lib/two-xko.ts";
-import { agentsPageUrl, hasAgents } from "../../../lib/valorant.ts";
+import {
+  fightersPageUrl,
+  hasFighters,
+  KIND_WORDS as KINDS_OF_TWO_XKO,
+} from "../../../lib/two-xko.ts";
+import {
+  agentsPageUrl,
+  hasAgents,
+  KIND_WORDS as KINDS_OF_VALORANT,
+} from "../../../lib/valorant.ts";
+import { ownText, spelledOut } from "../../../lib/words.ts";
 import { setPageOf } from "./places.ts";
 
 /** the games whose finished files the server compares: they have no champions to pick, no builds of a test
@@ -44,10 +54,14 @@ const OWN_WORDS: Record<string, string> = {
   "lor/icons": "playerIcons",
 };
 
-/** the key of a list's title: ("new", "2xko", "cards") */
-export function titleKey(what: "new" | "changed", game: string, kind: string) {
+/** the title of a list: "New player cards" for ("new", "2xko", "cards"), "New: Charms" for a kind that came later */
+export function titleOf(t: Translate, what: "new" | "changed", game: string, kind: string) {
   const word = OWN_WORDS[`${game}/${kind}`] ?? kind;
-  return what === "new" ? `new_${word}` : `changed_${word}`;
+  const things = ownText(t, `changed_${word}`) ?? spelledOut(word);
+  if (what === "changed") {
+    return things;
+  }
+  return ownText(t, `new_${word}`) ?? `${t("part_added")}: ${things}`;
 }
 
 /** kinds that the pages of the games call something else than one of the list's name */
@@ -69,6 +83,9 @@ export const oneOf = (kind: string) => ONE_OF[kind] ?? kind.replace(/s$/, "");
 const WITH_PAGE =
   /^(?:card|champion|relic|power|item|adventure|guardian|board|cardback|emote|icon)$/;
 
+const ONE_OF_VALORANT = new Set<string>(Object.values(KINDS_OF_VALORANT));
+const ONE_OF_TWO_XKO = new Set<string>(Object.values(KINDS_OF_TWO_XKO));
+
 /** what players of League collect, by its number; skins are elsewhere (components/NewThings) */
 const COLLECTED = /^(?:icon|emote|ward|finisher)$/;
 
@@ -84,10 +101,11 @@ export function pageOf(folder: string, kind: string, key = "", game = folder.spl
   if (key && COLLECTED.test(one) && hasSkins(folder)) {
     return skinsPageUrl(folder, one, key);
   }
-  if (key && hasAgents(folder)) {
+  if (key && hasAgents(folder) && ONE_OF_VALORANT.has(one)) {
     return agentsPageUrl(folder, one, key);
   }
-  return key && hasFighters(folder) ? fightersPageUrl(folder, one, key) : undefined;
+  const isFighters = key && hasFighters(folder) && ONE_OF_TWO_XKO.has(one);
+  return isFighters ? fightersPageUrl(folder, one, key) : undefined;
 }
 
 /** a thing's picture, which may be in another version than the thing */

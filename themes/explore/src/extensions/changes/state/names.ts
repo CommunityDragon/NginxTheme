@@ -1,5 +1,6 @@
 // Names and texts in the page's language, as far as the server has them: English and Chinese.
 import type { Translate } from "../../../lib/dict";
+import { spelledOut, wordFor } from "../../../lib/words.ts";
 import type { Text } from "./files";
 
 const isChinese = window.CD.lang.startsWith("zh");
@@ -40,12 +41,9 @@ export function buildDay(build: string) {
 /** "Build of 18 December" */
 export const buildName = (build: string, t: Translate) => t("build", { date: buildDay(build) });
 
-/** a mode's name, or Riot's code for one nobody named yet */
-export function modeName(mode: string, t: Translate) {
-  const key = `mode_${mode.toLowerCase()}`;
-  const name = t(key);
-  return name === key ? mode : name;
-}
+/** a mode's name, or Riot's code as a word for one nobody named yet; some are only a hash */
+export const modeName = (mode: string, t: Translate) =>
+  wordFor(t, "mode", mode.toLowerCase(), mode.startsWith("{") ? t("unnamed") : spelledOut(mode));
 
 /** modes have copies of items under their id with a prefix: 3153 is 223153 in Arena */
 const ITEM_COPIES: Record<string, string> = {
