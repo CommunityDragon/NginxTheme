@@ -123,8 +123,8 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/models/`        | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
 | `tooling/map/`           | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
 | `tooling/store/`         | the tests of what the page accepts from an added extension                                                                                                              |
-| `tooling/local-tiles.ts` | the tiles of maps from a folder of this computer, for the dev server and the toaster ([Map tiles](#map-tiles))                                                          |
-| `tooling/toaster/`       | measures a map page on the weakest machine (`npm run toaster`)                                                                                                          |
+| `tooling/local-tiles.ts` | the tiles of maps from a folder, for the dev server ([Map tiles](#map-tiles))                                                                                           |
+| `tooling/toaster/`       | measures a map page on the weakest machine: `npm run toaster` ([Map tiles](#map-tiles))                                                                                 |
 | `tooling/tiles.sh`       | makes the home tiles' images                                                                                                                                            |
 
 ### The pages
@@ -362,23 +362,23 @@ also fails on an import cycle.
 
 ### Names and parameters
 
-| #  | Rule                                                                                                                                        | From                        |
-| -- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| R1 | A name that lies about the type or role is a bug. Fix wrong names before short ones.                                                        | [T] Avidan & Feitelson 2017 |
-| R2 | Name length follows scope: `i` or `e` in a few lines, full words for anything module-level or exported. `tooling/check-names.ts` checks it. | [O] Google TS guide         |
-| R3 | At most three positional parameters. More become one object with named fields.                                                              | [T] Avidan & Feitelson 2017 |
+| #   | Rule                                                                                                                                        | From                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| R1  | A name that lies about the type or role is a bug. Fix wrong names before short ones.                                                        | [T] Avidan & Feitelson 2017 |
+| R2  | Name length follows scope: `i` or `e` in a few lines, full words for anything module-level or exported. `tooling/check-names.ts` checks it. | [O] Google TS guide         |
+| R3  | At most three positional parameters. More become one object with named fields.                                                              | [T] Avidan & Feitelson 2017 |
 
 ### Functions
 
-| #  | Rule                                                                                                                                           | From                   |
-| -- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| R4 | A long function reads like a table of contents: it calls named steps, and the steps sit below it **in the same file**. No tiny files for them. | [O] Google, Ousterhout |
+| #   | Rule                                                                                                                                                                              | From                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| R4  | A long function reads like a table of contents: it calls named steps, and the steps sit below it **in the same file**. No tiny files for them.                                    | [O] Google, Ousterhout                |
 | R5  | No `a && doThing()` or `a \|\| doThing()` as a statement. Write `if`. Checked.                                                                                                    | [T] Langhout & Aniche 2021            |
-| R6 | Braces on every `if`, `for` and `while` (Biome `useBlockStatements`). | [T] Langhout & Aniche 2021 |
-| -- | --------------------------------------------------------------------- | -------------------------- |
+| R6  | Braces on every `if`, `for` and `while` (Biome `useBlockStatements`).                                                                                                             | [T] Langhout & Aniche 2021            |
+| R7  | No `++` or `--` inside another expression. Checked.                                                                                                                               | [T] Langhout & Aniche 2021            |
 | R8  | No implicit coercion (`!!x`, `x == y`, `x \|\| 1` across types). Write the comparison.                                                                                            | [T] Langhout & Aniche 2021            |
 | R9  | Outside hot code, `for…of`, array methods and named predicates instead of index loops. Hot code (`src/lib/search/`, the workers' loops) keeps index loops, with a comment on why. | [T] Ajami et al. 2019                 |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| R10 | A complex condition gets a name (`const isPrefetchOnly = …`). Avoid double negatives.                                                                                             | [T] Ajami et al. 2019                 |
 | R11 | No nested ternaries: `if`/`else`, or a lookup table (Biome `noNestedTernary`).                                                                                                    | [O] Biome, Google                     |
 | R12 | Numbers get a name (`SLICE_MS = 8`). Hash and bit-mixing constants stay literal.                                                                                                  | [T] Langhout & Aniche 2021 (indirect) |
 | R13 | Each mutable variable has one owner: a module `let` is written only in its own file, other files call its functions. No `export let`. Checked.                                    | [O] Google                            |
@@ -440,25 +440,25 @@ writes:
 The keys and the shapes of what they hold never change: a saved value from an older build must
 still read. Add a key; do not reshape one.
 
-| key        | value                                                                                                |
-| ---------- | ---------------------------------------------------------------------------------------------------- |
-| `cd.theme` | `"dark"` or `"light"`; absent means follow the system                                                |
-| `cd.lang`  | language tag (`de`, `pt-BR`, `zh-TW`); absent means `navigator.languages`, then `en`                 |
-| `cd.prefs` | `{compact, noart, view, nodet}`: `view` is `auto`, `list` or `grid`; `nodet` hides the details panel |
+| key                | value                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| `cd.theme`         | `"dark"` or `"light"`; absent means follow the system                                                |
+| `cd.lang`          | language tag (`de`, `pt-BR`, `zh-TW`); absent means `navigator.languages`, then `en`                 |
+| `cd.prefs`         | `{compact, noart, view, nodet}`: `view` is `auto`, `list` or `grid`; `nodet` hides the details panel |
 | `cd.ext`           | the extension switches, `{"<id>": 0 \| 1}`, only where they differ from the default                  |
-| `cd.x.<id>.<key>`  | an extension's own storage (`ext.storage`)                                                       |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| `cd.added`         | the extensions the visitor added, `{extensions: {"<id>": {entry, isOn, stopped?}}, dev?}`        |
-| `cd.xh.<place>`    | the room the added extensions took last time (`src/lib/added-room.ts`)                           |
-| `cd.pins`          | pinned paths (folders end in `/`), in pin order; written by the details panel                    |
-| `cd.notice`        | a timestamp; the notice stays hidden for 14 days after it                                        |
-| `cd.ver`           | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h |
-| `cd.recent`        | the last folders visited                                                                         |
-| `cd.gv`            | folders (one path per line) the user showed as a grid                                            |
-| `cd.vw.<view>`     | `"files"` when a view is folded to its Files tab                                                 |
-| `cd.feed.<game>`   | another game's landing data, cached by `land`                                                    |
-| `cd.rl`            | set by the host when it reloads the page once for a chunk that failed to load                    |
-| `cd.search.recent` | owned by search                                                                                  |
+| `cd.x.<id>.<key>`  | an extension's own storage (`ext.storage`)                                                           |
+| `cd.xs.<id>`       | an extension's settings (`ext.settings`)                                                             |
+| `cd.added`         | the extensions the visitor added, `{extensions: {"<id>": {entry, isOn, stopped?}}, dev?}`            |
+| `cd.xh.<place>`    | the room the added extensions took last time (`src/lib/added-room.ts`)                               |
+| `cd.pins`          | pinned paths (folders end in `/`), in pin order; written by the details panel                        |
+| `cd.notice`        | a timestamp; the notice stays hidden for 14 days after it                                            |
+| `cd.ver`           | the latest version numbers and when they were read; the `ver` extension refreshes them after 6 h     |
+| `cd.recent`        | the last folders visited                                                                             |
+| `cd.gv`            | folders (one path per line) the user showed as a grid                                                |
+| `cd.vw.<view>`     | `"files"` when a view is folded to its Files tab                                                     |
+| `cd.feed.<game>`   | another game's landing data, cached by `land`                                                        |
+| `cd.rl`            | set by the host when it reloads the page once for a chunk that failed to load                        |
+| `cd.search.recent` | owned by search                                                                                      |
 
 IndexedDB helpers are in `src/lib/store.ts` (`idbGet`, `idbSet`, `idbDel`; db `cd`, store `kv`).
 Calls never reject. Use them for heavy caches such as file indexes and bin JSON. The details panel
@@ -881,6 +881,10 @@ the memory for that, which goes to the page and comes back.
 - **The governor** watches how long pictures take that follow each other. It goes down as far as it has to at once
   and up in small steps, and does not try a step again soon that was too much. It starts low on a phone and
   without a graphics card. When nothing moves, the picture gets sharp in three steps, and then nothing is drawn.
+- **Fewer pixels** are drawn into a corner of the canvas, which is then shown larger. For a canvas of another size
+  the page would have to wait until the card has drawn all that it was given before.
+- **Requests.** A browser lets only one request at a time through its cache to the same file, and all parts of a map
+  are in a few files. So while one is on its way there the others go round the cache.
 - **Without a graphics card** Chrome draws with the processor. There every pixel is what costs, so there are fewer
   of them while something moves, no smooth edges and no blending between levels.
 - **After a crash** the map opens with the least there is (`guard`): a phone that closes a page does it without a
