@@ -747,6 +747,7 @@ map, and the hash what was picked since: another map, its version, where the cam
 | `glb`, `colors`, `save`          | write what shows as a `.glb`, with the light in the vertices                                 |
 | `glb-looks`, `glb-figures`       | its materials and pictures; the figures in it, in the pose they have                         |
 | `names`                          | the maps of the patch and what they are called                                               |
+| `weight`                         | how much of a map a device gets, and less of it after a crash                                |
 | `viewer`                         | the state the components read                                                                |
 
 - **The file stays as it is.** Summoner's Rift is 92 MB of vertices (35 on their way here, nginx packs them).
@@ -791,6 +792,9 @@ map, and the hash what was picked since: another map, its version, where the cam
   and tinted skies are left out. The figures are under one node, `Characters`: a mesh for each skin, in the
   pose it has at that moment and without its skeleton, and an object for each place it stands at. A box that
   is only there to be clicked on is left out. So are the effects: glTF has no particles.
+- **Phones** keep the map only on the graphics card (`isSlim`): the pictures and the vertices as they came are
+  dropped once they are there, which halves what the Rift takes. Saving it, or a card that lost it, reads the
+  file again. After a crash the map opens lighter, see below.
 - **Not drawn:** water that flows, meshes that bend what is behind them.
 - `.mapgeo` files are online for the newest live patch and PBE only. Versions 13 to 18 of the format are read.
 - **Tests.** `tooling/map/*.test.ts`, on a map of a few square tiles that they make themselves.
@@ -815,7 +819,6 @@ maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map
 | `glide`                     | the way from one camera to the other                                                 |
 | `callouts`                  | where the ground is at a callout, which may be on the roof over its place            |
 | `labels`                    | puts the callouts where they are on the picture                                      |
-| `weight`                    | how much of a map a device gets, and less of it after a crash                        |
 | `viewer`                    | the state the components read                                                        |
 
 - **The worker** (`src/workers/world/`) reads the file, so that the page never stands still. `scene` lists every
@@ -829,7 +832,7 @@ maps; `worlds.tsx` is loaded only for these two games. Under `src/extensions/map
   triangles a little sooner. The scenery round a map (`Vista` in the name of a node at the top) would lie over
   it from high above, and shows from 30 metres down. Where pictures take too long, `QUALITIES` in `viewer` goes on
   to less of everything.
-- **Phones** have one memory for everything, and the browser closes a page that takes too much of it. `weight`
+- **Phones** have one memory for everything, and the browser closes a page that takes too much of it. `../weight`
   says how many bytes of the card the pictures may take: all of them get smaller by halves until they fit.
   Ascent's take 207 MB as they are and 52 MB on a phone. While a map is in sight the tab remembers it; when the
   page comes back and that is still there, it crashed, and the map opens lighter. When the lightest crashes too,
