@@ -67,6 +67,9 @@ export interface Ability extends Described {
   shapes?: Ability[];
 }
 
+/** a lane, by the name Riot's match data has for it */
+export type Lane = "TOP" | "JUNGLE" | "MIDDLE" | "BOTTOM" | "UTILITY";
+
 export interface Champion {
   id: number;
   alias: string;
@@ -78,6 +81,20 @@ export interface Champion {
   resource?: string;
   stats: Record<string, number>;
   abilities: Ability[];
+  /** "melee" or "ranged" */
+  attackType?: string;
+  /** "physical", "magic" or "mixed" */
+  damageType?: string;
+  /** 1 to 3 */
+  difficulty?: number;
+  /** "damage", "mobility": 1 to 3 */
+  strengths?: Record<string, number>;
+  /** "Burst", in the language of the texts */
+  tags?: string[];
+  /** the patch it came with, where the game says so */
+  since?: string;
+  /** the one it is most often in first */
+  positions?: { position: Lane }[];
 }
 
 export interface Item extends Described {
@@ -92,6 +109,10 @@ export interface Item extends Described {
   inStore: boolean;
   playedIn: string[];
   stats: Record<string, number>;
+  /** the gold it gives back */
+  sell?: number;
+  /** how many items of a group fit in one inventory */
+  limits?: { group: string; most: number }[];
 }
 
 export interface Rune extends Described {
@@ -167,6 +188,18 @@ async function load<T>(patch: string, kind: string, signal: AbortSignal, champio
 
 export const loadChampion = (patch: string, champion: string, signal: AbortSignal) =>
   load<Champion>(patch, "champions", signal, champion);
+
+/** the lanes of every champion, by its key; none for a patch without the short list */
+export async function loadLanes(patch: string, signal: AbortSignal) {
+  const url = fileOf(patch, "champions/summary", undefined, ENGLISH);
+  const file = await ifThere<{ champions: Champion[] }>(url, signal).catch(() => undefined);
+  return new Map(
+    file?.champions.map(({ alias, positions = [] }) => [
+      alias.toLowerCase(),
+      positions.map(({ position }) => position),
+    ]),
+  );
+}
 
 export const loadItems = async (patch: string, signal: AbortSignal) =>
   (await load<{ items: Item[] }>(patch, "items", signal)).items;

@@ -3,13 +3,23 @@ import { computed, signal } from "@preact/signals";
 import { type ChampionList, isOwnChampion, loadChampionList } from "../../../lib/champion-list";
 import { onceEach } from "../../../lib/once-each";
 import type { Kind } from "./address";
-import { type Augment, type Item, loadAugments, loadItems, loadRunes, type Rune } from "./files";
+import {
+  type Augment,
+  type Item,
+  type Lane,
+  loadAugments,
+  loadItems,
+  loadLanes,
+  loadRunes,
+  type Rune,
+} from "./files";
 
 export type Library = ReturnType<typeof createLibrary>;
 
 /** the lists as signals, empty until they are there */
 export function createLibrary(patch: string, ended: AbortSignal) {
   const champions = signal<ChampionList>({ champions: [] });
+  const lanes = signal(new Map<string, Lane[]>());
   const items = signal<Item[]>([]);
   const runes = signal<Rune[]>([]);
   const augments = signal<Augment[]>([]);
@@ -17,7 +27,12 @@ export function createLibrary(patch: string, ended: AbortSignal) {
 
   const want = onceEach<Kind>({
     async champions() {
-      const { champions: all, lang } = await loadChampionList(patch);
+      // together, so that the lanes' chips do not move what is below them
+      const [{ champions: all, lang }, known] = await Promise.all([
+        loadChampionList(patch),
+        loadLanes(patch, ended),
+      ]);
+      lanes.value = known;
       champions.value = { champions: all.filter(isOwnChampion), lang };
     },
     async items() {
@@ -31,5 +46,5 @@ export function createLibrary(patch: string, ended: AbortSignal) {
     },
   });
 
-  return { champions, items, itemsById, runes, augments, want };
+  return { champions, lanes, items, itemsById, runes, augments, want };
 }

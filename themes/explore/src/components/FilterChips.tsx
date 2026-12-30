@@ -5,7 +5,8 @@ import { isInRow, toMiddle } from "../lib/scroll-row";
 
 /** FilterChips' props */
 export interface FilterChipsProps {
-  chips: { id: string; name: string }[];
+  /** an icon is the address of a picture, drawn in the colour of the text */
+  chips: { id: string; name: string; icon?: string }[];
   /** "" for all */
   picked: string;
   onPick: (id: string) => void;
@@ -24,7 +25,7 @@ export const FilterChips: FunctionComponent<FilterChipsProps> = ({ chips, picked
 
   return chips.length > 0 ? (
     <div class="numbers-chips" ref={row}>
-      {chips.map(({ id, name }) => (
+      {chips.map(({ id, name, icon }) => (
         <button
           key={id}
           type="button"
@@ -32,6 +33,7 @@ export const FilterChips: FunctionComponent<FilterChipsProps> = ({ chips, picked
           aria-pressed={id === picked}
           onClick={() => onPick(id === picked ? "" : id)}
         >
+          {icon && <i class="chip__sign" style={{ "--sign": `url("${icon}")` }} />}
           {name}
         </button>
       ))}

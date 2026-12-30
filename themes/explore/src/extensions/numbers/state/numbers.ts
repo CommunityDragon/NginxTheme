@@ -21,6 +21,7 @@ import {
   type Champion,
   type Item,
   isMissing,
+  type Lane,
   loadChampion,
   type Rune,
   withParts,
@@ -39,7 +40,7 @@ export type NumbersState = ReturnType<typeof createNumbers>;
 /** champions, items, runes and augments of a patch ("lol/latest") */
 export function createNumbers(patch: string, ended: AbortSignal) {
   const library = createLibrary(patch, ended);
-  const { champions, items, itemsById, runes, augments, want } = library;
+  const { champions, lanes, items, itemsById, runes, augments, want } = library;
   const picks = signal<Picks>(picksInAddress());
   const build = signal<Build>(buildInAddress());
   const champion = signal<Champion | undefined>(undefined);
@@ -47,6 +48,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   const filter = signal("");
   /** a role or a stat the overview is narrowed down to, "" for all */
   const only = signal("");
+  /** the lane the champions are narrowed down to, "" for all */
+  const lane = signal<Lane | "">("");
   /** ranks picked by hand, by the ability's key */
   const ranks = signal<Record<string, number>>({});
   /** what no build says, by the formulas' name for it: "target's health", "Q stacks" */
@@ -130,6 +133,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       if (picks.value.kind !== before.kind) {
         filter.value = "";
         only.value = "";
+        lane.value = "";
       }
     });
     writeAddress();
@@ -290,6 +294,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     status,
     filter,
     only,
+    lane,
+    lanes,
     ranks,
     given,
     modes,

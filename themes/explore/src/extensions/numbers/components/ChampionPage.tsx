@@ -17,6 +17,7 @@ import { ItemPicker } from "./ItemPicker";
 import { Notice } from "./Notice";
 import { PageHeader } from "./PageHeader";
 import { PageTabs } from "./PageTabs";
+import { Profile } from "./Profile";
 import { StatsCard } from "./StatsCard";
 import { WornItems } from "./WornItems";
 
@@ -75,11 +76,15 @@ function NumbersPage({ t, state }: ChampionPageProps) {
 type OfChampion = ChampionPageProps & { champion: Champion };
 
 function Who({ t, champion }: Omit<OfChampion, "state">) {
+  const { positions = [], attackType } = champion;
   const roles = champion.roles.map((role) => t(`role_${role}`)).join(", ");
+  const lanes = positions.map(({ position }) => t(`lane_${position}`)).join(", ");
   return (
     <>
       <span lang={textLang}>{champion.title}</span>
       {roles && <span class="numbers-roles">{roles}</span>}
+      {lanes && <span class="numbers-roles is-extra">{lanes}</span>}
+      {attackType && <span class="numbers-roles is-extra">{t(`attack_${attackType}`)}</span>}
     </>
   );
 }
@@ -131,6 +136,7 @@ function Worked({ t, state, champion }: OfChampion) {
         ))}
       </div>
       <WornItems t={t} state={state} setup={setup} />
+      <Profile t={t} champion={champion} />
     </>
   );
 }

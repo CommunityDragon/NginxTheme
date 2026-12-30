@@ -15,7 +15,7 @@ import {
   textLang,
 } from "../state/files";
 import { trees } from "../state/groups";
-import { isCurrent, pictureOf } from "../state/lists";
+import { isCurrent, listed, pictureOf } from "../state/lists";
 import { knownModes, modeName, USUAL_MODE } from "../state/modes";
 import { amountOf, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
@@ -108,13 +108,20 @@ function About({ t, state, kind, thing }: Partial<AboutProps> & Omit<AboutProps,
 /** the line under the name: the price, the tree and row, or the rarity */
 function aboutOf(thing: Thing, t: Translate): ComponentChildren {
   if ("price" in thing) {
-    const { price, priceTotal, from } = thing;
+    const { price, priceTotal, from, sell } = thing;
     if (priceTotal <= 0) {
       return t("noPrice");
     }
-    return from.length > 0 && price > 0
-      ? t("priceCombine", { total: priceTotal, combine: price })
-      : t("price", { total: priceTotal });
+    return (
+      <>
+        {from.length > 0 && price > 0
+          ? t("priceCombine", { total: priceTotal, combine: price })
+          : t("price", { total: priceTotal })}
+        {sell !== undefined && (
+          <span class="numbers-roles">{t("sells", { n: Math.round(sell) })}</span>
+        )}
+      </>
+    );
   }
   if ("rarity" in thing) {
     return t(`group_${thing.rarity === "eventchoice" ? "event" : thing.rarity}`);
@@ -142,6 +149,7 @@ function Related({ t, state, kind, thing }: AboutProps) {
       <>
         <Row state={state} kind={kind} title={t("madeOf")} things={known(thing.from)} />
         <Row state={state} kind={kind} title={t("partOf")} things={known(thing.to)} />
+        <Row state={state} kind={kind} title={t("oneOfThese")} things={rivalsOf(state, thing)} />
         <PlayedIn t={t} thing={thing} />
       </>
     );
@@ -156,6 +164,23 @@ function Related({ t, state, kind, thing }: AboutProps) {
       things={rows.flat()}
     />
   ));
+}
+
+/** a longer row says little: all boots, everything a jungler can start with */
+const MOST_RIVALS = 20;
+
+/** the items that do not fit in one inventory with this one, and this one among them */
+function rivalsOf(state: NumbersState, item: Item) {
+  const groups = (item.limits ?? []).filter(({ most }) => most === 1).map(({ group }) => group);
+  const isRival = ({ limits = [] }: Item) =>
+    limits.some(({ group, most }) => most === 1 && groups.includes(group));
+
+  // modes have copies of an item, by the same name
+  const byName = new Map(listed(state).items.map((one) => [one.name, one]));
+  byName.set(item.name, item);
+
+  const rivals = [...byName.values()].filter(isRival);
+  return rivals.length > 1 && rivals.length <= MOST_RIVALS ? rivals : [];
 }
 
 /** Row's props */

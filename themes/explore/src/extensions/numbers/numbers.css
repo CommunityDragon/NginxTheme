@@ -50,6 +50,27 @@
   content: "·";
   margin: 0 7px;
 }
+/* on a phone they are in the profile only, the line has no room */
+@media (max-width: 640px) {
+  .numbers-roles.is-extra {
+    display: none;
+  }
+}
+
+/* ---- one to three, in a champion's profile ---- */
+.numbers-marks {
+  display: inline-flex;
+  gap: 4px;
+}
+.numbers-marks i {
+  width: 18px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hover-strong);
+}
+.numbers-marks .is-on {
+  background: var(--fg);
+}
 
 /* ---- the level and the items, over the numbers they change ---- */
 .build-bar {

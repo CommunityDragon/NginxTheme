@@ -4,7 +4,7 @@ import { FilterChips } from "../../../components/FilterChips";
 import { ThingTile, type TileThing } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import type { Kind } from "../state/address";
-import { type Augment, type Item, type Rune, textLang } from "../state/files";
+import { type Augment, type Item, type Lane, type Rune, textLang } from "../state/files";
 import { type Group, rarities, shelves, trees } from "../state/groups";
 import { listed, pictureOf } from "../state/lists";
 import { statName } from "../state/names";
@@ -34,6 +34,7 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
           state.only.value = id;
         }}
       />
+      {kind === "champions" && <Lanes state={state} t={t} />}
       {kind === "champions" ? <Champions state={state} t={t} /> : <Things state={state} t={t} />}
     </>
   );
@@ -71,14 +72,38 @@ const chipsOf = (kind: Kind, t: Translate) =>
     name: kind === "champions" ? t(`role_${id}`) : statName(id, t),
   }));
 
+const LANES: Lane[] = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
+
+/** the client's own sign of a lane */
+const signOf = (lane: Lane) =>
+  `/lol/latest/plugins/rcp-fe-lol-static-assets/global/default/svg/position-${lane.toLowerCase()}.svg`;
+
+/** the lanes to choose from, where the patch's files know them */
+function Lanes({ t, state }: OverviewProps) {
+  const isKnown = state.lanes.value.size > 0;
+  return (
+    <FilterChips
+      chips={isKnown ? LANES.map((id) => ({ id, name: t(`lane_${id}`), icon: signOf(id) })) : []}
+      picked={state.lane.value}
+      onPick={(id) => {
+        state.lane.value = id as Lane | "";
+      }}
+    />
+  );
+}
+
 const wordOf = (state: NumbersState) => state.filter.value.trim().toLowerCase();
 
 function Champions({ t, state }: OverviewProps) {
   const { champions, lang } = state.champions.value;
   const word = wordOf(state);
   const only = state.only.value;
+  const lane = state.lane.value;
+  const isIn = (key: string) => lane === "" || state.lanes.value.get(key)?.includes(lane);
+
   const shown = champions.filter(
-    ({ words, roles }) => words.includes(word) && (only === "" || roles.includes(only)),
+    ({ key, words, roles }) =>
+      words.includes(word) && (only === "" || roles.includes(only)) && isIn(key),
   );
   if (shown.length === 0) {
     return <p class="numbers-none">{t("noMatch")}</p>;

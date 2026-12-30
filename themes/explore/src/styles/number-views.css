@@ -67,6 +67,17 @@
   background: var(--fg);
   color: var(--bg);
 }
+.numbers-chips + .numbers-chips {
+  margin-top: -10px;
+}
+/* a picture in the colour of the text beside it */
+.chip__sign {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--sign) center / contain no-repeat;
+}
 .numbers-faces {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
