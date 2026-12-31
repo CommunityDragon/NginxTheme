@@ -1,6 +1,9 @@
 // The top of a page with a picture: the picture in full beside a card with the facts and the text. Its
 // styles are in styles/list-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { t } from "../api";
+import { similarUrl } from "../lib/find-url";
+import { Icon } from "./Icon";
 
 /** ArtPage's props */
 export interface ArtPageProps {
@@ -19,14 +22,21 @@ export interface ArtPageProps {
   children?: ComponentChildren;
 }
 
-/** the picture leads to its file; one that is missing keeps its room */
+/** the picture leads to its file, and the link on it to others like it; one that is missing keeps its room */
 export const ArtPage: FunctionComponent<ArtPageProps> = (props) => {
-  const { media, look, shape, children } = props;
+  const { picture, media, look, shape, children } = props;
+  const similar = picture && !media ? similarUrl(picture.href) : "";
   const classes = look ? `art-page__picture ${look}` : "art-page__picture";
   return (
     <div class={shape ? `art-page ${shape}` : "art-page"}>
       {media ? <div class={classes}>{media}</div> : <Picture {...props} class={classes} />}
       {children && <section class="numbers-card">{children}</section>}
+      {similar && (
+        <a class="art-page__similar" href={similar}>
+          <Icon name="scan" class="sm" />
+          {t("pictures.similar")}
+        </a>
+      )}
     </div>
   );
 };

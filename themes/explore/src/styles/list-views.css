@@ -420,6 +420,38 @@ a.name-row:hover {
   object-fit: cover;
   background: center / cover;
 }
+/* in the picture's upper corner */
+.art-page:has(> .art-page__similar) > .art-page__picture,
+.art-page__similar {
+  grid-area: 1 / 1;
+}
+.art-page__similar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: end;
+  gap: 7px;
+  height: 34px;
+  margin: 10px;
+  padding: 0 13px;
+  border-radius: 11px;
+  background: rgb(0 0 0 / 62%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 550;
+}
+.art-page__similar:hover {
+  background: rgb(0 0 0 / 82%);
+}
+.art-page__similar:active {
+  background: #000;
+}
+@media (pointer: coarse) {
+  .art-page__similar {
+    height: 44px;
+  }
+}
 .art-page__picture.is-round {
   background: var(--glass-in);
   box-shadow: var(--edge);
