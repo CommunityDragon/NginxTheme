@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import type { Translate } from "../../../lib/dict";
 import { type Unit, unitIcon } from "../../../lib/league-units";
-import { spelledOut, wordFor } from "../../../lib/words";
+import { modeName as nameOfMode } from "../../../lib/mode-names";
+import { wordFor } from "../../../lib/words";
 import { fileOf } from "../state/files";
 import { modeName } from "../state/modes";
 import { statName } from "../state/names";
@@ -143,7 +144,7 @@ function UnitStats({ unit, t }: Pick<Required<UnitDrawerProps>, "unit" | "t">) {
             <option value="">{t("baseStats")}</option>
             {Object.keys(unit.variants).map((id) => (
               <option key={id} value={id}>
-                {wordFor(t, "mode", id, spelledOut(id))}
+                {nameOfMode(t, id)}
               </option>
             ))}
           </Choice>

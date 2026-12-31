@@ -5,7 +5,7 @@ import { ListFilters } from "../../../components/ListFilters";
 import { wordFor } from "../../../lib/words";
 import type { FilterName } from "../state/address";
 import type { InterfaceState } from "../state/interface";
-import { choicesOf, filtersOf, screenName } from "../state/lists";
+import { choicesOf, filtersOf, modeName, screenName } from "../state/lists";
 
 /** FilterBar's props */
 export interface FilterBarProps {
@@ -38,6 +38,9 @@ function Choice({ state, name }: FilterBarProps & { name: FilterName }) {
   const nameOf = (id: string) => {
     if (name === "patch") {
       return t(`patch_${id}`, { patch: state.before.value });
+    }
+    if (name === "mode") {
+      return modeName(t, id);
     }
     return name === "on" ? screenName(byId.screens.value, id) : wordFor(t, name, id);
   };
