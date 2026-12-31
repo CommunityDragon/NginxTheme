@@ -1,27 +1,11 @@
-// A zip file made in the browser. Recordings do not get any smaller, so they stand in it as they are, one
-// after the other, with the list of them at the end.
+// A zip file made in the browser. Recordings and pictures do not get any smaller, so they stand in it as they are,
+// one after the other, with the list of them at the end.
+import { checksum } from "./checksum.ts";
 
 export interface ZipEntry {
   /** with its folders: "wushu_en_us/kill/e02_kill.ogg" */
   name: string;
   bytes: Uint8Array<ArrayBuffer>;
-}
-
-/** the checksum of every zip file: CRC-32, a byte at a time */
-const CRC_OF_BYTE = Uint32Array.from({ length: 256 }, (_, byte) => {
-  let value = byte;
-  for (let bit = 0; bit < 8; bit++) {
-    value = value & 1 ? (value >>> 1) ^ 0xedb88320 : value >>> 1;
-  }
-  return value;
-});
-
-function checksum(bytes: Uint8Array) {
-  let value = 0xffffffff;
-  for (const byte of bytes) {
-    value = (value >>> 8) ^ CRC_OF_BYTE[(value ^ byte) & 0xff];
-  }
-  return (value ^ 0xffffffff) >>> 0;
 }
 
 /** numbers of two and four bytes, the lowest byte first */
@@ -65,32 +49,47 @@ const factsOf = (bytes: Uint8Array, nameLength: number): [2 | 4, number][] => [
 ];
 
 export function zipOf(entries: ZipEntry[]): Blob {
-  const files: Uint8Array<ArrayBuffer>[] = [];
+  const zip = createZip();
+  for (const entry of entries) {
+    zip.add(entry);
+  }
+  return zip.done();
+}
+
+/** a zip that grows: the browser keeps what is in it already, and not the page */
+export function createZip() {
+  const files: BlobPart[] = [];
   const list: Uint8Array<ArrayBuffer>[] = [];
+  let count = 0;
   let at = 0;
 
-  for (const { name, bytes } of entries) {
+  function add({ name, bytes }: ZipEntry) {
     const nameBytes = new TextEncoder().encode(name);
     const facts = factsOf(bytes, nameBytes.length);
     const header = numbersOf([[4, FILE_HEADER], ...facts]);
-    files.push(header, nameBytes, bytes);
+    files.push(header, nameBytes, new Blob([bytes]));
     list.push(
       numbersOf([[4, LIST_ENTRY], [2, VERSION], ...facts, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]),
       nameBytes,
     );
     at += header.length + nameBytes.length + bytes.length;
+    count += 1;
   }
 
-  const listLength = list.reduce((sum, { length }) => sum + length, 0);
-  const end = numbersOf([
-    [4, LIST_END],
-    [2, 0],
-    [2, 0],
-    [2, entries.length],
-    [2, entries.length],
-    [4, listLength],
-    [4, at],
-    [2, 0],
-  ]);
-  return new Blob([...files, ...list, end], { type: "application/zip" });
+  function done() {
+    const listLength = list.reduce((sum, { length }) => sum + length, 0);
+    const end = numbersOf([
+      [4, LIST_END],
+      [2, 0],
+      [2, 0],
+      [2, count],
+      [2, count],
+      [4, listLength],
+      [4, at],
+      [2, 0],
+    ]);
+    return new Blob([...files, ...list, end], { type: "application/zip" });
+  }
+
+  return { add, done };
 }
