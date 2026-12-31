@@ -36,6 +36,8 @@ export const LargePicture: FunctionComponent<LargePictureProps> = ({ state, pict
     return () => clearTimeout(timer);
   }, [status]);
 
+  // the browser would wait for the first request again, were the address the same
+  const address = attempt > 0 ? `${source}?again=${attempt}` : source;
   function again() {
     setAttempt(attempt + 1);
     setStatus("waiting");
@@ -48,15 +50,14 @@ export const LargePicture: FunctionComponent<LargePictureProps> = ({ state, pict
       onErrorCapture={() => setStatus("failed")}
     >
       <GamePicture
-        key={attempt}
         picture={picture}
-        source={source}
+        source={address}
         ratio={RATIO}
         most={MOST}
         isSharp={Math.max(width, height) <= SMALL}
       >
         {picture.frames && (
-          <Film source={source} frames={picture.frames} play={t("play")} stop={t("stop")} />
+          <Film source={address} frames={picture.frames} play={t("play")} stop={t("stop")} />
         )}
       </GamePicture>
       {status === "failed" && (
