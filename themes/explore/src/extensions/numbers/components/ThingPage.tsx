@@ -55,7 +55,8 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
 
   // only the history has something that is no longer there
   const isGone = page === "history" && state.history.versions.value[0]?.data === null;
-  const about = outline && aboutOf(outline, t, state.words.value);
+  const known = outline && aboutOf(outline, t, state.words.value);
+  const about = kind === "items" ? <span class="numbers-price">{known}</span> : known;
   return (
     <>
       <PageHeader t={t} state={state} subtitle={isGone ? t("removed") : about}>

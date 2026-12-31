@@ -50,10 +50,15 @@
   content: "·";
   margin: 0 7px;
 }
-/* on a phone they are in the profile only, the line has no room */
 @media (max-width: 640px) {
+  /* on a phone they are in the profile only, the line has no room */
   .numbers-roles.is-extra {
     display: none;
+  }
+  /* what an item costs and sells for takes two lines there, so they are kept free until it is known */
+  .numbers-price {
+    display: block;
+    min-height: 40px;
   }
 }
 
