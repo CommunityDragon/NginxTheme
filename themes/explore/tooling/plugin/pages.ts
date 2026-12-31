@@ -85,6 +85,7 @@ export function emitPages(
 
     if (entry.kind === "listing") {
       const [header, footer] = cutListing(html).map((half) => fill(squash(half)));
+      emitFramePage(folder, header);
       if (!/<h1 id="?path"?[^>]*>$/.test(header)) {
         throw new Error(`${source}: the header must end with the open <h1 id=path>`);
       }
@@ -93,6 +94,14 @@ export function emitPages(
       return;
     }
     emit(folder + entry.out, fill(withHeading(squash(html), source)));
+  }
+
+  /** The page of a frame on another page (src/embed) ends with the boot script, which hides whatever follows. In a
+   *  whole listing the browser finds the files of the site before that script runs, and loads them for nothing. */
+  function emitFramePage(folder: string, header: string) {
+    const boot = `<script>${bootJs}</script>`;
+    emit(`${folder}embed/nginx-before.html`, header.slice(0, header.indexOf(boot) + boot.length));
+    emit(`${folder}embed/nginx-after.html`, "\n");
   }
 
   /** the page as the edition has it: the Chinese one translated and with its links under /cn/ */

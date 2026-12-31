@@ -1161,12 +1161,16 @@ The worker `src/workers/light-model/` unpacks (`model-file`) and fetches with th
 stage, for an `<iframe>` on somebody else's page. The words of the address are in
 `lib/embed-address.ts`, which reads them, writes them, and writes the line of HTML.
 
-**How it starts.** nginx sends the same page as always. The boot script (`src/boot/embed.ts`) sees the
-word, stops the rest of the page (`window.stop()`) and writes an empty `<body>`: no list, no core, no
-tag script. It sets the background, `robots: noindex` and the canonical address of the full page, and
+**How it starts.** nginx sends a folder with `embed=1` in its address between `embed/nginx-before.html`,
+the usual page up to the end of the boot script, and an empty `embed/nginx-after.html`. (With the usual
+page, as the dev server sends it, the frame works too, but the browser has begun to load the site's
+files before the script runs.) The boot script (`src/boot/embed.ts`) sees the word and writes a `<body>` with a hidden `<plaintext>`, so that the browser takes the rest of the page as
+one text: no list, no core, no tag script. It sets the background, `robots: noindex` and the canonical address of the full page, and
 waits for the frame to come on the screen (an `IntersectionObserver`, which knows about the page
 around the frame). Then it loads `embed.*.css` and `embed.*.js`. The `<body>` has to come from the
-parser (`document.write`): Chrome never draws one that a script made after `window.stop()`.
+parser (`document.write`), because a browser draws nothing before it has read one. `window.stop()` would
+end the page sooner, but a frame that was stopped never tells the page around it that it has loaded, and
+a page that shows a spinner until then would show it for ever.
 
 **A bundle of its own.** `tooling/plugin/embed.ts` builds `src/embed/main.tsx` before the site, one
 after the other, since both at once need more than 4 GB. The build fails when a file of core gets in.

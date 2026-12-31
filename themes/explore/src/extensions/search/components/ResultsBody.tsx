@@ -69,15 +69,7 @@ function emptyNotice(palette: PaletteState) {
   return (
     <div class="search-results__message">
       <div>{translate("palette.empty", { q: palette.query.trim() })}</div>
-      {palette.nearest ? (
-        <button
-          class="search-results__button"
-          type="button"
-          onClick={() => palette.onType(palette.nearest)}
-        >
-          {translate("list.nearest", { name: palette.nearest })}
-        </button>
-      ) : null}
+      {nearestButton(palette)}
       {palette.folderFound
         ? [
             <div class="search-results__hint" key="fh">
@@ -122,6 +114,15 @@ function downloadLine(palette: PaletteState): ComponentChildren {
 const loading = (palette: PaletteState, text: ComponentChildren, hint = "") => (
   <div class="search-results__message search-results__message--loading">
     <div>{text}</div>
+    {nearestButton(palette)}
     {hint ? <div class="search-results__hint">{palette.tr(hint)}</div> : null}
   </div>
 );
+
+function nearestButton({ nearest, onType, tr: translate }: PaletteState) {
+  return nearest ? (
+    <button class="search-results__button" type="button" onClick={() => onType(nearest)}>
+      {translate("list.nearest", { name: nearest })}
+    </button>
+  ) : null;
+}

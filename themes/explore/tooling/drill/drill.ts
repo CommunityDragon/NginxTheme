@@ -168,13 +168,17 @@ async function loaded(ask: (method: string, params?: object) => Promise<Record<s
   }).catch(() => loaded(ask));
 }
 
-const problemsIn = ({ missing, withoutPicture, raw, broken, wide }: Look, console: string[]) =>
+const problemsIn = (
+  { missing, withoutPicture, raw, broken, wide, unfinished }: Look,
+  console: string[],
+) =>
   Object.entries({
     "not there": missing,
     "without a picture": withoutPicture,
     "raw on the page": raw,
     "broken pictures": broken,
     "wider than the page": wide,
+    "never says that it has loaded": unfinished,
     "errors in the console": console,
   }).flatMap(([what, all]) => (all.length > 0 ? [`${what}: ${all.join(" | ")}`] : []));
 
