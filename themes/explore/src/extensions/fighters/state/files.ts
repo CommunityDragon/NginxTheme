@@ -21,6 +21,8 @@ export interface Move extends Named {
   /** what stands beside the name: what it costs, when it can be used */
   notes: string[];
   video: string | null;
+  /** the ids of its attacks (state/frames.ts); older versions do not have it */
+  frames?: string[];
 }
 
 /** a video of the game's list of commands */

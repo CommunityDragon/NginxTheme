@@ -1402,6 +1402,9 @@ League's champions and items (`?view=numbers`), the champions of a TFT set (`?vi
   `item-table.ts` in `numbers/state/`, `champion-table.ts` in `tftset/state/`.
 - **A new stat** of the files is a column by itself when at least three things differ in it (`telling`). In fewer, only
   a comparison of those things has it. Its place in the table is in `ORDER` or `STATS`; without one it comes last.
+- **Without pages and comparison** `NumberTable` stands alone: the frame data of 2XKO's fighters is on the page of each
+  (`fighters/state/frame-table.ts`), in the order of the game until somebody sorts it. Its file comes with the page, and
+  what is below the table waits for it.
 - What an item's stats are worth is worked out from the same patch's shop: the cheapest item with this stat and
   nothing else is its price. There is no list of such items.
 

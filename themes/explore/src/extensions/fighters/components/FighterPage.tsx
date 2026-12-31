@@ -1,13 +1,17 @@
-// A fighter: how they fight, all their videos and moves, what players can have of them, and who they are.
+// A fighter: how they fight, all their videos and moves with their frame data, what players can have of them, and who
+// they are.
 import type { FunctionComponent } from "preact";
+import { useEffect } from "preact/hooks";
 import { ArtPage } from "../../../components/ArtPage";
 import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import { clearPicture } from "../../../lib/version-pictures";
 import type { FightersState } from "../state/fighters";
 import type { Fighter } from "../state/files";
+import { hasFrames } from "../state/frames";
 import { langOf } from "../state/library";
 import { ownedBy } from "../state/lists";
+import { FrameTable } from "./FrameTable";
 import { MoveList } from "./MoveList";
 import { MoveVideos } from "./MoveVideos";
 import { PageHeader } from "./PageHeader";
@@ -25,7 +29,15 @@ const OWN = ["skins", "taunts", "stickers", "cards"] as const;
 
 /** the story can be long: it is at the end, so that the moves are near the top */
 export const FighterPage: FunctionComponent<FighterPageProps> = ({ t, state, fighter }) => {
-  const { id, name, nickname, bio, story, portraits } = fighter;
+  const { id, nickname, bio, portraits } = fighter;
+  const isTold = hasFrames(fighter);
+  const attacks = isTold ? state.attacks.value.get(id) : [];
+  useEffect(() => {
+    if (isTold) {
+      state.wantFrames(id);
+    }
+  }, [isTold, id]);
+
   return (
     <>
       <PageHeader
@@ -45,6 +57,27 @@ export const FighterPage: FunctionComponent<FighterPageProps> = ({ t, state, fig
 
       <MoveVideos key={id} t={t} state={state} fighter={fighter} />
       <MoveList t={t} state={state} fighter={fighter} />
+      {attacks ? (
+        <>
+          <FrameTable t={t} fighter={fighter} attacks={attacks} />
+          <Rest t={t} state={state} fighter={fighter} />
+        </>
+      ) : (
+        <div class="page-rest" aria-busy />
+      )}
+    </>
+  );
+};
+
+if (import.meta.env.MODE === "development") {
+  FighterPage.displayName = "FighterPage";
+}
+
+/** what is below the frame data, of which nobody knows how long it is before it is there */
+function Rest({ t, state, fighter }: FighterPageProps) {
+  const { id, name, story } = fighter;
+  return (
+    <>
       <Augments t={t} state={state} fighter={fighter} />
 
       {OWN.map((kind) => (
@@ -77,10 +110,6 @@ export const FighterPage: FunctionComponent<FighterPageProps> = ({ t, state, fig
       )}
     </>
   );
-};
-
-if (import.meta.env.MODE === "development") {
-  FighterPage.displayName = "FighterPage";
 }
 
 /** what older versions do not have */

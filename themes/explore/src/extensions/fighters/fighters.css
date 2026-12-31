@@ -272,6 +272,33 @@
   background: none;
 }
 
+/* ---- the frame data ---- */
+.number-table.is-frames {
+  --name: 104px;
+  --row: 44px;
+}
+/* the names of the moves; they are the only words among the numbers */
+.is-frames tbody td:nth-child(2) {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--fg);
+  text-align: left;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.is-frames thead th:nth-child(2) button {
+  align-items: flex-start;
+  padding-left: 6px;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  /* the first number has room beside the names */
+  .number-table.is-frames {
+    --name: 84px;
+  }
+}
+
 @media (max-width: 760px) {
   .move-cards,
   .move-videos {
