@@ -147,9 +147,6 @@ section.changes-card {
   color: var(--faint);
   font-weight: 450;
 }
-.changes-card__more {
-  margin-top: 12px;
-}
 .changes-none {
   margin: 22px 2px;
   color: var(--muted);

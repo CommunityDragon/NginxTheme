@@ -121,6 +121,19 @@
   color: var(--faint);
   font-weight: 450;
 }
+/* a heading that leads to a page of its own */
+.shelf-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.shelf-link .i {
+  margin-left: 2px;
+  color: var(--faint);
+}
+.shelf-link:hover .i {
+  color: var(--fg);
+}
 .numbers-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(218px, 1fr));
@@ -568,6 +581,15 @@
   }
 }
 @media (pointer: coarse) {
+  /* a finger needs more room than the name takes */
+  .shelf-link {
+    position: relative;
+  }
+  .shelf-link::after {
+    content: "";
+    position: absolute;
+    inset: -14px -9px;
+  }
   .ability-card__header .icon-button {
     width: 44px;
     height: 44px;

@@ -122,6 +122,9 @@
   background: var(--glass-in);
   box-shadow: var(--edge);
 }
+.changes-card__more {
+  margin-top: 12px;
+}
 .changes-entry__header {
   display: flex;
   align-items: center;
@@ -174,6 +177,10 @@
   font-size: 13.5px;
   font-weight: 550;
   line-height: 18px;
+}
+/* "Augmentierung" and "Neu" have no room beside each other */
+.changes-part__name:has(.changes-part__tag + .changes-part__tag) {
+  flex-wrap: wrap;
 }
 .changes-part__name img {
   flex: none;
@@ -260,5 +267,8 @@
 @media (pointer: coarse) {
   .changes-entry__header h4 a {
     padding: 12px 0;
+  }
+  .numbers-group > .changes-card__more {
+    height: 44px;
   }
 }

@@ -69,20 +69,6 @@
   justify-content: space-between;
   min-width: 96px;
 }
-/* ---- the headings of the lists ---- */
-/* one that leads to a list of its own */
-.shelf-link {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 8px;
-}
-.shelf-link .i {
-  margin-left: 2px;
-  color: var(--faint);
-}
-.shelf-link:hover .i {
-  color: var(--fg);
-}
 
 /* ---- rows of which only those near the window are drawn (components/RowsInSight) ---- */
 .rows-in-sight {
@@ -670,10 +656,10 @@ a.name-row:hover {
     height: 44px;
   }
   /* a finger needs more room than the names take */
-  :is(.owner-link, .shelf-link) {
+  .owner-link {
     position: relative;
   }
-  :is(.owner-link, .shelf-link)::after {
+  .owner-link::after {
     content: "";
     position: absolute;
     inset: -14px -9px;
