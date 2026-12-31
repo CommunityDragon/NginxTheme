@@ -169,6 +169,7 @@ interface RowProps<Thing extends TableThing> extends RowLook {
   compareText: string;
 }
 
+/** Its picture says "lazy" before it gets its address: the other way round the browser asks for every row's at once */
 function Row<Thing extends TableThing>(props: RowProps<Thing>) {
   const { thing, face, linkTo, hasPictures } = props;
   const { compared, mostCompared, onCompare, compareText } = props;
@@ -190,7 +191,7 @@ function Row<Thing extends TableThing>(props: RowProps<Thing>) {
         <InnerLink {...linkTo(key)} lang={lang}>
           {hasPictures && (
             <span class="number-table__picture" style={ring && { "--ring": ring }}>
-              {picture && <img src={picture} alt="" loading="lazy" decoding="async" />}
+              {picture && <img loading="lazy" decoding="async" src={picture} alt="" />}
             </span>
           )}
           <b>{name}</b>
