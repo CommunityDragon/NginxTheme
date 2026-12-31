@@ -32,7 +32,12 @@ export function createAlone(host: EmbedHost) {
   /** the light list says nothing about the animations: then they have the names in the model's file */
   function clipsOf(model: ListedModel, unit: Unit, names: string[]): ClipList {
     const listOf = (one: ListedModel) => game.clipsOf(one, unit, t);
-    return model.animations ? listOf(model) : clipsByName(model, names, listOf);
+    if (model.animations) {
+      return listOf(model);
+    }
+    const list = clipsByName(model, names, listOf);
+    // there is no list to pick from here: without one to stand with it begins with the first
+    return { ...list, idle: list.idle ?? list.clips[0] };
   }
 
   const load = (clip = first.clip) =>
