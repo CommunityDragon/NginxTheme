@@ -5,7 +5,7 @@ import { smallPicture } from "../../../lib/small-picture";
 import { addressOf } from "../state/address";
 import { type Entry, placeOf } from "../state/files";
 import { nameLang, nameOf } from "../state/names";
-import { pageOf, pictureOf, signClass } from "../state/other-games";
+import { lookOf, pageOf, pictureOf } from "../state/other-games";
 import { PartList } from "./EntryCard";
 
 /** ThingEntry's props */
@@ -29,7 +29,7 @@ export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind
       <header class="changes-entry__header">
         {picture && (
           <img
-            class={signClass(entry.picture)}
+            class={lookOf(kind, entry.picture)}
             src={smallPicture(picture, 80)}
             alt=""
             loading="lazy"

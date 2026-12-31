@@ -7,7 +7,7 @@ import { smallPicture } from "../../../lib/small-picture";
 import { pageAt } from "../state/address";
 import type { Changes } from "../state/changes";
 import { modeOfItem, nameLang, patchName } from "../state/names";
-import { pageOf, pictureOf, signClass, titleOf } from "../state/other-games";
+import { lookOf, pageOf, pictureOf, titleOf } from "../state/other-games";
 import { folderOf } from "../state/places";
 import { entryName } from "../state/values";
 import { PartList } from "./EntryCard";
@@ -98,7 +98,7 @@ function OtherHeader({ t, changes }: HistoryProps) {
   return (
     <ThingHeader
       icon={picture && smallPicture(picture, 80)}
-      look={signClass(entry?.picture)}
+      look={lookOf(kind, entry?.picture)}
       label={title}
       name={moments && entryName(entry ?? { name: {}, key })}
       lang={nameLang(entry?.name)}

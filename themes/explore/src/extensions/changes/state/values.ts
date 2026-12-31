@@ -3,6 +3,7 @@ import { LEVELS, numbersOf } from "../../../lib/changed-numbers.ts";
 import type { Translate } from "../../../lib/dict";
 import { ownText, spelledOut } from "../../../lib/words.ts";
 import type { Change, Entry } from "./files";
+import { matchBasis, matchLabel } from "./match-numbers.ts";
 import { basisOfRule } from "./match-rules.ts";
 import { nameOf } from "./names.ts";
 import { numberName } from "./riot-names.ts";
@@ -16,6 +17,9 @@ const PLUS_ONE = /MinusOne$/;
 
 /** what a change is called: "Cooldown", "Base damage", "Total damage" */
 export function labelOf(change: Change, t: Translate) {
+  if (change.name) {
+    return matchLabel(change, t);
+  }
   const [kind, riotName = ""] = change.what.split(".");
   const name = riotName.replace(PLUS_ONE, "");
   // a name nobody knows yet is a hash
@@ -35,6 +39,9 @@ export function labelOf(change: Change, t: Translate) {
 
 /** what the number goes with: "bonus attack damage", "at level 18", "levels 1 to 18" */
 export function basisOf(change: Change, t: Translate) {
+  if (change.name) {
+    return matchBasis(change, t);
+  }
   const ofRule = basisOfRule(change, t);
   if (ofRule !== undefined) {
     return ofRule;

@@ -5,6 +5,7 @@ import { TextDiff } from "../../../components/TextDiff";
 import { everyLevel, written } from "../../../lib/changed-numbers";
 import type { Translate } from "../../../lib/dict";
 import type { Change, Text, Thing, Value } from "../state/files";
+import { labelLang, matchValue } from "../state/match-numbers";
 import { isRounds, roundsOf } from "../state/match-rules";
 import { modeName, nameLang, nameOf, rarityName } from "../state/names";
 import { sentencePairs } from "../state/sentence-pairs";
@@ -23,7 +24,11 @@ export const ChangeRow: FunctionComponent<ChangeRowProps> = ({ t, change }) => {
   const basis = basisOf(change, t);
   const label = (
     <>
-      {labelOf(change, t)}
+      {labelLang(change, t) ? (
+        <span lang={labelLang(change, t)}>{labelOf(change, t)}</span>
+      ) : (
+        labelOf(change, t)
+      )}
       {basis && <span class="change__basis">{basis}</span>}
       {change.mode && <span class="change__mode">{modeName(change.mode, t)}</span>}
     </>
@@ -118,6 +123,9 @@ const ADDED_UP = /^(?:recipe|traits)$/;
 
 /** the parts of a recipe, a word, or numbers */
 function Side({ t, change, side }: SideProps) {
+  if (change.name) {
+    return <>{matchValue(change, side, t)}</>;
+  }
   if (isThings(side)) {
     return <>{namesOf(side, ADDED_UP.test(change.what) ? " + " : ", ")}</>;
   }

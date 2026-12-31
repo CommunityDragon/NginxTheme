@@ -6,8 +6,8 @@ import type { Change, Text } from "./files";
 
 const ROUNDS = /^rounds\./;
 
-/** a stage's rounds are a list of words */
-export const isRounds = ({ what }: Change) => ROUNDS.test(what);
+/** a stage's rounds are a list of words; VALORANT's rounds have numbers with names */
+export const isRounds = ({ what, name }: Change) => !name && ROUNDS.test(what);
 
 /** what a rule goes with: "in stage 3", "by cost"; undefined for everything that is no such rule */
 export function basisOfRule({ what }: Change, t: Translate) {

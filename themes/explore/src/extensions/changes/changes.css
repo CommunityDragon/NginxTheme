@@ -329,6 +329,20 @@ section.changes-card {
   border-radius: 11px;
   background: var(--hover-strong);
 }
+.changes-entry__header img.is-weapon {
+  width: 92px;
+  padding: 4px 6px;
+}
+:is(.changes-entry__header, .view-header__portrait) img.is-weapon {
+  object-fit: contain;
+}
+.view-header__portrait img.is-weapon {
+  padding: 4px;
+}
+/* on a dark page the grey weapons are seen best on nearly black, as they are on their own page */
+.dark :is(.changes-entry__header, .view-header__portrait) img.is-weapon {
+  background: #141414;
+}
 .changes-entry__header h4 {
   margin: 0;
   font-size: 15px;

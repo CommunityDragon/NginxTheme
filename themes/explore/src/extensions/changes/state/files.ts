@@ -46,8 +46,14 @@ export interface Change {
   /** the stat it is multiplied with: "bonus ad" */
   by?: string;
   percent?: boolean;
-  /** what several numbers are for: a TFT champion's stars, or how many champions of a trait there are */
-  per?: "star" | "units";
+  /** the numbers of a VALORANT match, which come with a name and a unit of their own ("seconds") */
+  name?: Text;
+  unit?: string;
+  /** the metres at which a bullet does that damage; the last ones have no end */
+  distance?: [number, number | null];
+  /** what several numbers are for: a TFT champion's stars, how many champions of a trait there are, or a
+   *  hit on the head, the body and the legs */
+  per?: "star" | "units" | "hit";
   /** those counts: 2, 4 and 6 */
   units?: number[];
   from: Value;
@@ -56,7 +62,7 @@ export interface Change {
 
 /** an ability, the base stats, or all of an item */
 export interface Part {
-  /** base, attack, P, Q, W, E or R; TFT has base and ability, VALORANT C, Q, E, X and passive,
+  /** base, attack, P, Q, W, E or R; TFT has base and ability, VALORANT C, Q, E, X, passive, primary and secondary,
    *  Runeterra "star 4" and "level 12", 2XKO augment */
   slot?: string;
   name?: Text;
