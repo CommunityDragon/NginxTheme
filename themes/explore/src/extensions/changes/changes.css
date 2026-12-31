@@ -117,17 +117,6 @@
 }
 
 /* ---- cards ---- */
-.changes-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-.changes-card {
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--glass-in);
-  box-shadow: var(--edge);
-}
 section.changes-card {
   margin-bottom: 12px;
 }
@@ -315,32 +304,7 @@ section.changes-card {
   color: var(--faint);
 }
 
-/* ---- a champion or an item, ability by ability ---- */
-.changes-entry__header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 40px;
-}
-.changes-entry__header img {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: var(--hover-strong);
-}
-.changes-entry__header h4 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 620;
-}
-.changes-entry__header .text-link {
-  margin-left: auto;
-}
-.changes-entry__header h4 a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+/* ---- a champion or an item; its parts are in styles/change-rows.css ---- */
 .changes-entry__about {
   overflow: hidden;
   color: var(--faint);
@@ -348,77 +312,9 @@ section.changes-card {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.changes-part {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: 4px 18px;
-  padding: 10px 0;
-  border-top: 1px solid var(--hover-strong);
-}
-.changes-entry__header + .changes-part {
-  margin-top: 10px;
-}
-.changes-part:last-child {
-  padding-bottom: 0;
-}
-/* a card without a header */
-.changes-entry > .changes-part:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-.changes-part__name {
-  display: flex;
-  align-items: center;
-  align-self: start;
-  gap: 8px;
-  min-height: 28px;
-  font-size: 13.5px;
-  font-weight: 550;
-  line-height: 18px;
-}
-.changes-part__name img {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--hover-strong);
-}
 .view-header__portrait .changes-sign {
   padding: 8px;
   background: #26262c;
-}
-.changes-part__name .changes-sign {
-  padding: 3px;
-  background: #26262c;
-}
-.changes-part__name kbd {
-  flex: none;
-}
-.changes-part__tag {
-  flex: none;
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: var(--hover-strong);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 450;
-}
-.changes-part__rows {
-  grid-column: 2;
-  min-width: 0;
-}
-.changes-part__rows dl {
-  margin: 0;
-}
-.changes-part__source {
-  margin: 8px 0 2px;
-  color: var(--faint);
-  font-size: 12px;
-  line-height: 18px;
-}
-/* an item has one part, without a name: its numbers have the whole width */
-.changes-part__rows:first-child {
-  grid-column: 1 / -1;
 }
 /* ---- files ---- */
 .changes-files {
@@ -588,24 +484,6 @@ section.changes-card {
 .changes-text__words {
   max-width: 100%;
 }
-.changes-text__sides {
-  flex: 1 1 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 22px;
-  overflow-wrap: anywhere;
-}
-.changes-text__side:last-child .text-diff {
-  color: var(--fg);
-}
-/* read out; seen where one version is under the other */
-.changes-text__when {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
 .changes-text__keys {
   display: flex;
   flex-wrap: wrap;
@@ -667,25 +545,7 @@ section.changes-card {
   --fate: #dc4c4c;
 }
 
-@media (max-width: 860px) {
-  .changes-part {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .changes-part__rows {
-    grid-column: 1;
-  }
-}
 @media (max-width: 640px) {
-  /* what has no room beside a long name goes below it */
-  .changes-entry__header {
-    flex-wrap: wrap;
-    row-gap: 2px;
-  }
-  .changes-entry__header h4 {
-    flex: 1 1 50%;
-    min-width: min-content;
-    max-width: max-content;
-  }
   .changes-entry__about {
     flex: 1 1 0;
     max-width: max-content;
@@ -705,9 +565,6 @@ section.changes-card {
   .changes-skin--cutout:has(.changes-skin__rarity) {
     aspect-ratio: 1;
   }
-  .changes-card {
-    padding: 12px;
-  }
   .changes-texts > .changes-jumps {
     flex-wrap: nowrap;
     margin-bottom: 10px;
@@ -715,20 +572,6 @@ section.changes-card {
   }
   .changes-text + .changes-text {
     margin-top: 12px;
-  }
-  .changes-text__sides {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 8px;
-  }
-  .changes-text__when {
-    position: static;
-    display: block;
-    width: auto;
-    height: auto;
-    clip-path: none;
-    color: var(--faint);
-    font-size: 12px;
-    line-height: 18px;
   }
   .changes-text__far > span {
     display: none;
@@ -759,8 +602,7 @@ section.changes-card {
   .changes-header kbd {
     display: none;
   }
-  .changes .text-link,
-  .changes-entry__header h4 a {
+  .changes .text-link {
     padding: 12px 0;
   }
   .changes-jumps,

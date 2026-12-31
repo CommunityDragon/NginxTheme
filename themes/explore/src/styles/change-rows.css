@@ -1,4 +1,5 @@
-/* What something was and is now (components/BeforeAfter, TextDiff): in ?view=changes and ?view=numbers */
+/* What something was and is now (components/BeforeAfter, TextDiff), and all that a patch changed on a thing
+   (components/ChangedParts): in ?view=changes, ?view=numbers and on the page of every thing with a history */
 .change {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -32,6 +33,22 @@
 .change__fate {
   margin-inline-end: 8px;
   color: var(--faint);
+}
+/* a dot in front says what happened, as it does with files */
+.change__fate::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--fate);
+}
+.change__fate.is-added {
+  --fate: #22a06b;
+}
+.change__fate.is-removed {
+  --fate: #dc4c4c;
 }
 .change__new {
   color: var(--fg);
@@ -73,9 +90,175 @@
   background: var(--hover-strong);
   font: 12px / 1.4 var(--mono);
 }
+/* ---- a text that was written anew: both versions (components/ChangedSentence) ---- */
+.changes-text__sides {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 22px;
+  overflow-wrap: anywhere;
+}
+.changes-text__side:last-child .text-diff {
+  color: var(--fg);
+}
+/* read out; seen where one version is under the other */
+.changes-text__when {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- a card per patch or per thing, ability by ability (components/ChangedParts) ---- */
+.changes-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.changes-card {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.changes-entry__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+}
+.changes-entry__header img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--hover-strong);
+}
+.changes-entry__header h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 620;
+}
+.changes-entry__header .text-link {
+  margin-left: auto;
+}
+.changes-entry__header h4 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.changes-part {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 4px 18px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hover-strong);
+}
+.changes-entry__header + .changes-part {
+  margin-top: 10px;
+}
+.changes-part:last-child {
+  padding-bottom: 0;
+}
+/* a card without a header */
+.changes-entry > .changes-part:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.changes-part__name {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 8px;
+  min-height: 28px;
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 18px;
+}
+.changes-part__name img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--hover-strong);
+}
+.changes-part__name .changes-sign {
+  padding: 3px;
+  background: #26262c;
+}
+.changes-part__name kbd {
+  flex: none;
+}
+.changes-part__tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--hover-strong);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+.changes-part__rows {
+  grid-column: 2;
+  min-width: 0;
+}
+.changes-part__rows dl {
+  margin: 0;
+}
+.changes-part__source {
+  margin: 8px 0 2px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 18px;
+}
+/* an item has one part, without a name: its numbers have the whole width */
+.changes-part__rows:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 860px) {
+  .changes-part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .changes-part__rows {
+    grid-column: 1;
+  }
+}
 @media (max-width: 640px) {
   .change {
     grid-template-columns: minmax(0, 1fr);
     padding: 5px 0;
+  }
+  /* what has no room beside a long name goes below it */
+  .changes-entry__header {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .changes-entry__header h4 {
+    flex: 1 1 50%;
+    min-width: min-content;
+    max-width: max-content;
+  }
+  .changes-card {
+    padding: 12px;
+  }
+  .changes-text__sides {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .changes-text__when {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    color: var(--faint);
+    font-size: 12px;
+    line-height: 18px;
+  }
+}
+@media (pointer: coarse) {
+  .changes-entry__header h4 a {
+    padding: 12px 0;
   }
 }
