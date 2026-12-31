@@ -86,6 +86,10 @@ export const NOT_FOUND_CLOSEST =
     "notFound:closest",
   );
 
+/** Used by search; provided by find: shows the page that finds a picture with this one, over the page
+ *  that is there. A picture is in no address, so the page cannot be loaded with it. */
+export const FIND_PICTURE = defineService<(picture: File) => void>("find:picture");
+
 /** Used by store; provided by details once its panel is in the page, with the details.top place in
  *  it: true. */
 export const DETAILS_PANEL = defineService<true>("details:panel");

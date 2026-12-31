@@ -6,5 +6,19 @@ export default {
   name: "Find a picture",
   description: "Finds a file by a picture of it or by some words about it.",
   page: true,
-  contributes: { view: true, places: { "view.center": true, "view.side": true } },
+  contributes: {
+    view: true,
+    places: { "view.center": true, "view.side": true, page: { class: "find-page" } },
+    provides: ["find:picture"],
+    fileActions: [
+      {
+        match: "\\.(?:png|jpe?g|webp|gif)$",
+        label: "pictures.similar",
+        en: "Similar pictures",
+        icon: "scan",
+        href: "/{patch}/?view=find&like={folder}{name}",
+        isExtra: true,
+      },
+    ],
+  },
 } satisfies Manifest;

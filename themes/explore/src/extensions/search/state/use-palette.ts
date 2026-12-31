@@ -3,6 +3,7 @@
 // components draw. The hooks run in a fixed order below (effects depend on it); keep it. The keys
 // are ./keyboard.ts, what choosing a row does ./actions.ts, the pure part ./derive.ts.
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { findUrl } from "../../../lib/find-url";
 import { insideUrl } from "../../../lib/inside-url";
 import { hasNumbers } from "../../../lib/numbers-url";
 import { hasCards } from "../../../lib/runeterra";
@@ -32,6 +33,7 @@ import { useCut } from "./use-cut";
 import { useIdThing } from "./use-id-thing";
 import { useLeaving } from "./use-leaving";
 import { useMotion } from "./use-motion";
+import { usePicture } from "./use-picture";
 import { useQuery } from "./use-query";
 import { useResults } from "./use-results";
 import { useChosenInView, useSelection } from "./use-selection";
@@ -92,6 +94,9 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   useNextShorterForm(facts.nextShorterForm, answer.setShorterForm);
   useChosenInView(selection, chosen, rows.length);
 
+  const findPage = findUrl(opts.patch);
+  const picture = usePicture(findPage ? opts.onPicture : undefined, onClose);
+
   return paletteState({
     translation,
     onClose,
@@ -112,7 +117,18 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     placeholder,
     thingsTitle: thingsTitleFor(opts.patch, things),
     insideUrl: insideUrl(opts.patch, question.query),
+    picture,
+    findUrl: findPage,
+    findWordsUrl: isDescription(question.query) ? findUrl(opts.patch, question.query) : "",
   });
+}
+
+/** letters before some words can say what a picture looks like */
+const ENOUGH_LETTERS = 3;
+
+/** words about a picture, and no path, ending or pattern of file names */
+function isDescription(query: string) {
+  return query.trim().length >= ENOUGH_LETTERS && !/[/\\*._]/.test(query);
 }
 
 /** what the field says can be found in the whole patch */
@@ -194,6 +210,12 @@ interface Composed {
   thingsTitle: string;
   /** the same text searched inside the files; "" where that is not possible */
   insideUrl: string;
+  /** what a picture that is pasted or dropped does */
+  picture: ReturnType<typeof usePicture>;
+  /** the page that finds a picture, "" when it is turned off; and the same for the words in the field, "" when they
+   *  do not say what one looks like */
+  findUrl: string;
+  findWordsUrl: string;
 }
 
 /** everything the palette's components draw from, and their handlers */
@@ -246,6 +268,9 @@ function paletteState(palette: Composed) {
       focusIn();
     },
     insideUrl: palette.insideUrl,
+    picture: palette.picture,
+    findUrl: palette.findUrl,
+    findWordsUrl: palette.findWordsUrl,
     // the list
     body: bodyOf(facts),
     rows,

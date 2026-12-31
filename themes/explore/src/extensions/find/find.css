@@ -139,6 +139,10 @@
   overflow: hidden;
   background: var(--hover);
 }
+/* what did not come leaves its place empty */
+[aria-busy="false"] > span.find-example {
+  visibility: hidden;
+}
 .find-example img {
   display: block;
   width: 100%;
@@ -282,7 +286,7 @@
   height: var(--stage);
   transition: opacity 0.15s;
 }
-.find-best > * {
+.find-best > :is(.numbers-card, .numbers-notice) {
   margin: 0;
   height: 100%;
 }
@@ -413,6 +417,57 @@
   border-radius: 10px;
   background: rgb(0 0 0 / 62%);
   color: #fff;
+}
+
+/* ---- over another page (state/over-page.ts) ---- */
+/* that one waits above the window, as wide as before, so that nothing in it is laid out again */
+.has-page-over #main {
+  position: fixed;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  visibility: hidden;
+}
+.find-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 92px 0 80px;
+  background: var(--bg);
+}
+.find-page__head {
+  margin-bottom: 26px;
+}
+.find-page__head h1 {
+  margin: 0;
+  outline: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+}
+.find-page__head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+.find-page__columns {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.find-page__columns > * {
+  min-width: 0;
+}
+@media (max-width: 1240px) {
+  .find-page__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .find-page aside {
+    display: none;
+  }
 }
 
 @media (max-width: 860px) {

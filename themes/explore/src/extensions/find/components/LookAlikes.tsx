@@ -96,7 +96,7 @@ function Tile({ finder, picture }: { finder: Finder; picture: FoundPicture }) {
             look: "is-checked is-whole",
             about: (
               <span class="num">
-                {siteText(`games.${game}Short`)} · {`${width} × ${height}`}
+                {`${width} × ${height}`} · {siteText(`games.${game}Short`)}
               </span>
             ),
           }}

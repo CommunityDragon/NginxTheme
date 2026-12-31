@@ -110,6 +110,8 @@ export const ENGLISH: Record<string, string> = {
   "palette.errOffline": "You are offline. Search needs to download the file list once.",
   "palette.errMissing": "This patch has no file list to search.",
   "palette.errFailed": "Could not load the file list.",
+  "palette.find": "Search with a picture",
+  "palette.findWords": "Pictures that look like “{q}”",
   "palette.kMove": "move",
   "palette.kOpen": "open",
   "palette.kCopy": "copy link",

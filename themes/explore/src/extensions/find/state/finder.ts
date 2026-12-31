@@ -1,14 +1,7 @@
 // The page's state: what is asked, the answer, and the browser's history of both. Words, one of our pictures and the
 // game are in the address; a given picture is only in this tab's memory.
 import { computed, signal } from "@preact/signals";
-import {
-  newPage,
-  pageDepth,
-  scrollBack,
-  slideTo,
-  toTop,
-  toWhereItWas,
-} from "../../../lib/view-pages";
+import { newPage, pageDepth, scrollBack, slideTo, toWhereItWas } from "../../../lib/view-pages";
 import {
   type Asked,
   cleanWords,
@@ -37,14 +30,16 @@ interface FinderOptions {
   folder: string;
   /** words to try */
   examples: string[];
+  /** scrolls up to the start of the page */
+  toStart: () => void;
   /** aborted when the page is over */
   ended: AbortSignal;
 }
 
 export type Finder = ReturnType<typeof createFinder>;
 
-/** starts with what the address says */
-export function createFinder({ folder, examples, ended }: FinderOptions) {
+/** empty until it is told to `show` what the address says */
+export function createFinder({ folder, examples, toStart, ended }: FinderOptions) {
   const folderGame = GAMES.find((game) => game === folder) ?? "";
   const given = createGivenPictures();
   const answers = createAnswers(ended);
@@ -121,15 +116,14 @@ export function createFinder({ folder, examples, ended }: FinderOptions) {
       return;
     }
     newPage();
+    slideTo("forward", () => become(next), toStart);
+  }
+
+  /** the page that shows is now about this */
+  function become(next: Question) {
     depth = pageDepth();
-    slideTo(
-      "forward",
-      () => {
-        show({ question: next, game: game.peek() });
-        writePlace();
-      },
-      toTop,
-    );
+    show({ question: next, game: game.peek() });
+    writePlace();
   }
 
   /** What is typed is asked after a short rest. Chinese and other writing is put together from several keys: until it
@@ -164,14 +158,20 @@ export function createFinder({ folder, examples, ended }: FinderOptions) {
     }
   }
 
-  function give(file: Blob) {
+  /** `isFirst`: the page has only just come for it, so Back does not lead to the page without it */
+  function give(file: Blob, isFirst = false) {
     const id = given.add(file, () => {
       const asked = question.peek();
       if (asked.kind === "given" && asked.id === id) {
         ask();
       }
     });
-    open({ kind: "given", id });
+    const next: Question = { kind: "given", id };
+    if (isFirst) {
+      become(next);
+    } else {
+      open(next);
+    }
   }
 
   function setFrame(frame: Frame) {
@@ -188,8 +188,18 @@ export function createFinder({ folder, examples, ended }: FinderOptions) {
     ask({ isKept: true });
   }
 
+  /** whether the page shows what the address and the entry say: Back also closes the menu of a phone, for one */
+  function isThere() {
+    const next = placeNow();
+    const isSameQuestion = isSame(next.question, question.peek());
+    return isSameQuestion && next.game === game.peek() && pageDepth() === depth;
+  }
+
   /** Back and Forward between the pages of this view */
   function follow({ hasUAVisualTransition }: PopStateEvent) {
+    if (isThere()) {
+      return;
+    }
     const next = placeNow();
     const direction = pageDepth() < depth ? "back" : "forward";
     depth = pageDepth();
@@ -222,7 +232,6 @@ export function createFinder({ folder, examples, ended }: FinderOptions) {
     return same.value ? found.value.slice(1) : found.value;
   });
 
-  show(placeNow());
   return {
     question,
     game,
@@ -244,8 +253,12 @@ export function createFinder({ folder, examples, ended }: FinderOptions) {
     give,
     setFrame,
     pickGame,
+    isThere,
     follow,
-    show: () => show(placeNow()),
+    show: () => {
+      depth = pageDepth();
+      show(placeNow());
+    },
   };
 }
 
