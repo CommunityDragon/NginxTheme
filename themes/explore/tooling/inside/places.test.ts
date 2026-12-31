@@ -43,13 +43,13 @@ test("VALORANT uses a hyphen in the game and an underscore in the agent and skin
   });
 });
 
-test("Simplified Chinese uses 2XKO's Traditional Chinese files", () => {
+test("2XKO has Simplified Chinese files, and only Traditional game text", () => {
   site.lang = "zh-CN";
   assert.deepEqual(placesOf("2xko"), {
     all: "",
-    fighters: "cdragon/fighters/zh_tw",
-    skins: "cdragon/skins/zh_tw",
-    text: "lion/content/localization/game/zh-tw",
+    fighters: "cdragon/fighters/zh_cn",
+    skins: "cdragon/skins/zh_cn",
+    text: "lion/content/localization/game/zh-",
     settings: ".ini",
   });
   assert.equal(placesOf("val").text, "content/localization/game/zh-cn");

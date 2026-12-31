@@ -26,13 +26,10 @@ const LOCALES: Record<string, (version: string) => string> = {
   lor: cardsLocale,
 };
 
-/** besides English the lists have Chinese already, which is the Traditional one in 2XKO */
-const chineseIn = (game: string) => (game === "2xko" ? "zh_tw" : "zh_cn");
-
 /** Riot's name of the language to get a version's names in, "" when the list has them already */
 export function localeOfNames(game: string, version = "latest") {
   const locale = LOCALES[game]?.(version) ?? "";
-  return locale.startsWith("en_") || locale === chineseIn(game) ? "" : locale;
+  return locale.startsWith("en_") || locale === "zh_cn" ? "" : locale;
 }
 
 /** what a patch or a build changed, in the page's language where the game has it */

@@ -43,3 +43,18 @@ test("only languages the game has are asked for", () => {
     assert.equal(localeOfNames(game), "de_de");
   }
 });
+
+test("the lists have English and Simplified Chinese already", () => {
+  const { CD } = window;
+  for (const [lang, locale] of [
+    ["en", ""],
+    ["zh-CN", ""],
+    ["zh-TW", "zh_tw"],
+  ]) {
+    CD.lang = lang;
+    for (const game of ["lol", "val", "2xko", "lor"]) {
+      assert.equal(localeOfNames(game), locale, `${game} ${lang}`);
+    }
+  }
+  CD.lang = "de";
+});
