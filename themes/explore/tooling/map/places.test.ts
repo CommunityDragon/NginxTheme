@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { picksHash, readPicks } from "../../src/extensions/map/state/address.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "de", disabledExtensions: {} } } });
-const { namePlaces } = await import("../../src/extensions/map/state/places.ts");
+const { namePlaces, rankOfPlace } = await import("../../src/extensions/map/state/places.ts");
 
 /** a text is its own name, with what is put into it */
 const t = (key: string, values?: Record<string, unknown>) =>
@@ -93,4 +93,15 @@ test("a position that is no numbers is none", () => {
     const { stand, mark } = readPicks(hash);
     assert.deepEqual([stand, mark], [undefined, undefined], hash);
   }
+});
+
+test("over the map the camps get their names first, those of nobody's before a side's", () => {
+  const ids = ["tower/blue/mid/outer", "camp/order-red", "shop/red", "camp/baron", "portal/new"];
+  const order = ids
+    .map((id) => ({ id, side: id === "camp/baron" ? ("neutral" as const) : ("blueSide" as const) }))
+    .sort((one, other) => rankOfPlace(one) - rankOfPlace(other));
+  assert.deepEqual(
+    order.map(({ id }) => id),
+    ["camp/baron", "camp/order-red", "tower/blue/mid/outer", "shop/red", "portal/new"],
+  );
 });

@@ -7,6 +7,7 @@ import type { MapViewer } from "../state/viewer";
 import { LoadingBar } from "./LoadingBar";
 import { MapMark } from "./MapMark";
 import { NoMaps } from "./NoMaps";
+import { PlaceNames } from "./PlaceNames";
 import { StageBar } from "./StageBar";
 import { StageMessage } from "./StageMessage";
 import { TooLarge } from "./TooLarge";
@@ -47,6 +48,13 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
         >
           {t("noWebgl")}
         </canvas>
+        <PlaceNames
+          places={viewer.names.value}
+          map={viewer.id.value}
+          labels={viewer.labels}
+          redraw={viewer.redraw}
+          onPick={(index) => viewer.flyTo(viewer.names.value[index].place)}
+        />
         <MapMark t={t} viewer={viewer} />
         <div class="map-stage__versions">
           <Versions
@@ -74,14 +82,20 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
       <StageBar
         t={t}
         hint={t(isTouched ? "hintTouch" : "hint")}
-        switches={
-          viewer.allowance.value.triangles === 0
+        switches={[
+          ...(viewer.allowance.value.triangles === 0
             ? []
             : [
                 { text: "figures", isOn: viewer.hasFigures, onToggle: viewer.toggleFigures },
                 { text: "effects", isOn: viewer.hasEffects, onToggle: viewer.toggleEffects },
-              ]
-        }
+              ]),
+          {
+            text: "places",
+            isOn: viewer.hasNames,
+            isOff: viewer.places.value.length === 0,
+            onToggle: viewer.toggleNames,
+          },
+        ]}
         isIdle={viewer.status.value !== "ready"}
         reset={{ text: t("reset"), isOff: !viewer.isMoved.value, run: viewer.reset }}
         zoomBy={viewer.zoomBy}

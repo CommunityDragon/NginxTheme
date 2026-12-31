@@ -27,6 +27,8 @@ export interface Picks {
   isBare?: boolean;
   /** without the effects that play on it */
   isPlain?: boolean;
+  /** with the names of the places over it */
+  hasNames?: boolean;
 }
 
 const DEGREES = 180 / Math.PI;
@@ -59,6 +61,7 @@ export function readPicks(hash: string): Picks {
     mark: position ?? spotOf(readNumbers(values.get("mark"))),
     isBare: values.get("figures") === "0",
     isPlain: values.get("effects") === "0",
+    hasNames: values.get("places") === "1",
   };
 }
 
@@ -87,13 +90,14 @@ const standText = ({ x, z, distance, turn, tilt }: Stand) => {
 };
 
 /** the hash for the picks, "" for none */
-export function picksHash({ map, layers, stand, mark, isBare, isPlain }: Picks) {
+export function picksHash({ map, layers, stand, mark, isBare, isPlain, hasNames }: Picks) {
   const parts = [
     map && `map=${map}`,
     layers.layer && `layer=${layers.layer}`,
     layers.pit && `pit=${layers.pit}`,
     isBare && "figures=0",
     isPlain && "effects=0",
+    hasNames && "places=1",
     stand && `at=${standText(stand)}`,
     mark && `mark=${Math.round(-mark.x)},${Math.round(mark.z)}`,
   ].filter(Boolean);

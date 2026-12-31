@@ -4,10 +4,11 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
+import type { Callout } from "../state/world/games";
 import type { WorldViewer } from "../state/world/viewer";
-import { CalloutNames } from "./CalloutNames";
 import { LoadingBar } from "./LoadingBar";
 import { NoMaps } from "./NoMaps";
+import { PlaceNames } from "./PlaceNames";
 import { StageBar } from "./StageBar";
 import { StageMessage } from "./StageMessage";
 import { WalkPad } from "./WalkPad";
@@ -17,6 +18,9 @@ export interface WorldStageProps {
   t: Translate;
   viewer: WorldViewer;
 }
+
+/** nobody needs the names of places while walking through them */
+const NO_NAMES: Callout[] = [];
 
 /** the stage, what is over it and the bar under it */
 export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) => {
@@ -42,6 +46,8 @@ export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) =>
     : ["hintWalk", texts.hint];
   const percent = Math.round(viewer.progress.value * 100);
   const { picture = "" } = viewer.entry.value ?? {};
+  const hasNames = viewer.hasNames.value && !isWalking && viewer.status.value === "ready";
+  const callouts = hasNames ? viewer.callouts.value : NO_NAMES;
   const names = { text: "callouts", isOn: viewer.hasNames, onToggle: viewer.toggleNames };
   return (
     <div class="map-view__main">
@@ -55,7 +61,14 @@ export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) =>
           >
             {t("noWebgl")}
           </canvas>
-          <CalloutNames viewer={viewer} />
+          <PlaceNames
+            places={callouts}
+            lang="en"
+            map={viewer.id.value}
+            labels={viewer.labels}
+            redraw={viewer.placeNames}
+            onPick={(index) => viewer.walkTo(callouts[index])}
+          />
         </div>
         <WalkPad t={t} viewer={viewer} pad={pad} />
         {viewer.status.value !== "ready" && picture && (

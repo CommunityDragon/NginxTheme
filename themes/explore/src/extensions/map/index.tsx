@@ -14,7 +14,8 @@
 //                     game's files (state/renderer)
 //   state/extras      draws the figures (state/crowd) and the effects, within what the machine allows
 //   state/flight      the camera over it; state/clock says when the next picture is due
-//   state/places      the towers, camps and starts one can fly to, state/pin the mark over one
+//   state/places      the towers, camps and starts one can fly to, state/pin the mark over one, and
+//                     state/world/labels their names over the map
 //   state/glb         writes what shows as a .glb, state/save fetches what goes into it
 //   state/names       the maps of the patch and what they are called
 //   state/viewer      ties them together for the components

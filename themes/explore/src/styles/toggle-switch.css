@@ -26,6 +26,10 @@
 .toggle-switch[aria-checked="true"]::after {
   transform: translateX(14px);
 }
+.toggle-switch:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 @media (max-width: 640px) {
   .toggle-switch {
     width: 44px;

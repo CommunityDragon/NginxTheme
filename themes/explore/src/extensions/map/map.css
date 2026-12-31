@@ -229,6 +229,36 @@
   padding: 0;
 }
 
+/* ---- the names of the places ---- */
+.map-names {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.map-names__name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  color: var(--fg);
+  background: rgb(18 19 23 / 72%);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  visibility: hidden;
+  touch-action: none;
+  pointer-events: auto;
+}
+.map-names__name:hover {
+  background: rgb(18 19 23 / 92%);
+}
+.map-names__name:active {
+  opacity: 0.65;
+}
+
 /* ---- the lists beside it ---- */
 .map-side {
   display: flex;
@@ -348,6 +378,28 @@
   padding-inline: 10px;
   contain-intrinsic-size: auto 36px;
 }
+/* a narrow stage has no room for the hint beside three switches */
+@media (max-width: 1100px) {
+  .map-bar--three {
+    flex-wrap: wrap;
+    height: 68px;
+  }
+  .map-bar--three .map-bar__hint {
+    flex: none;
+    display: block;
+    width: 100%;
+    height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .map-bar--three .map-bar__switch:last-of-type {
+    margin-right: auto;
+  }
+  /* the page keeps the room it had */
+  .map-view:has(.map-bar--three) .map-stage {
+    height: calc(var(--stage) - 22px);
+  }
+}
 @media (max-width: 860px) {
   .map-view__body {
     grid-template-columns: minmax(0, 1fr);
@@ -402,6 +454,14 @@
     contain-intrinsic-size: auto 44px;
   }
 }
+@media (pointer: coarse) and (max-width: 1100px) {
+  .map-bar--three {
+    height: 76px;
+  }
+  .map-view:has(.map-bar--three) .map-stage {
+    height: calc(var(--stage) - 24px);
+  }
+}
 /* a phone has three rows: the hint, the switches, the buttons */
 @media (pointer: coarse) and (max-width: 640px) {
   .map-bar {
@@ -430,6 +490,25 @@
   }
   .map-bar .chip:first-of-type {
     margin-right: auto;
+  }
+  /* League's maps have a third switch, in a row of its own */
+  .map-bar--three {
+    height: 184px;
+  }
+  .map-bar--three .map-bar__hint {
+    display: -webkit-box;
+    height: 32px;
+    white-space: normal;
+  }
+  .map-view:has(.map-bar--three) .map-stage {
+    height: var(--stage);
+  }
+  .map-bar--three .map-bar__switch:nth-of-type(3) {
+    flex: 0 0 calc(50% - 12px);
+    margin: 0 45% 0 0;
+  }
+  .map-view:has(.map-bar--three) .map-side {
+    height: 264px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -16,16 +16,22 @@ import type { Layers } from "./layers.ts";
 import { firstMapIn, loadMaps, type MapList, wordsOf } from "./names.ts";
 import { isOnPhone } from "./pictures.ts";
 import { createPin, type Mark } from "./pin.ts";
-import { loadPlaces, type Place } from "./places.ts";
+import { loadPlaces, type Place, rankOfPlace } from "./places.ts";
 import { finishedFile } from "./saved.ts";
 import { createTiledWay } from "./tiled.ts";
 import type { Host, MapFacts, Way } from "./way.ts";
 import { createKeeper } from "./weight.ts";
 import { createWholeWay } from "./whole.ts";
+import { createLabels, type Named } from "./world/labels.ts";
 
 /** "empty" is a map whose file has nothing to draw, and "tooLarge" one that this machine cannot hold */
 export type Status = "loading" | "ready" | "none" | "empty" | "missing" | "failed" | "tooLarge";
 export type MapViewer = ReturnType<typeof createMapViewer>;
+
+/** a place's name over the map */
+interface PlaceName extends Named {
+  place: Place;
+}
 
 export function createMapViewer(ext: PageExt) {
   const patch = ext.route.patch || ext.route.home;
@@ -65,6 +71,22 @@ export function createMapViewer(ext: PageExt) {
   /** what has a mark over it: a place somebody flew to, or the position in the address */
   const mark = signal<Mark | undefined>(first.mark && { id: "", name: "", ...first.mark });
   const pin = createPin();
+  /** whether the names of the places stand over the map */
+  const hasNames = signal(first.hasNames === true);
+  const labels = createLabels<PlaceName>(({ place }) => rankOfPlace(place));
+  /** the one with a mark has its name there */
+  const names = computed((): PlaceName[] =>
+    hasNames.value && status.value === "ready"
+      ? places.value
+          .filter((place) => place.id !== mark.value?.id)
+          .map((place) => ({
+            name: place.name,
+            lang: place.lang,
+            position: [place.x, place.y, place.z],
+            place,
+          }))
+      : [],
+  );
   const canDraw = signal(true);
   /** what there is for a machine that cannot hold the map, once that is so */
   const instead = signal<Instead | undefined>(undefined);
@@ -218,6 +240,7 @@ export function createMapViewer(ext: PageExt) {
       mark: mark.value,
       isBare: !wantsFigures.value,
       isPlain: wantsEffects.value === false,
+      hasNames: hasNames.value,
     });
     history.replaceState(history.state, "", hash || location.pathname + location.search);
   }
@@ -354,7 +377,9 @@ export function createMapViewer(ext: PageExt) {
       return isFlying;
     }
     const shot = flight.shot(stage.clientWidth / Math.max(1, stage.clientHeight));
-    pin.place(viewFrom(shot).viewProjection, mark.value, map.value.ground.height);
+    const { viewProjection } = viewFrom(shot);
+    pin.place(viewProjection, mark.value, map.value.ground.height);
+    labels.place(viewProjection, names.value);
     const goesOn = way.draw({
       shot,
       layers: layers.value,
@@ -386,6 +411,9 @@ export function createMapViewer(ext: PageExt) {
     places,
     mark,
     pin,
+    hasNames,
+    names,
+    labels,
     redraw,
     /** flies to a place and puts the mark over it */
     flyTo(place: Place) {
@@ -429,6 +457,10 @@ export function createMapViewer(ext: PageExt) {
       extras.refresh();
       writeAddress();
       redraw();
+    },
+    toggleNames() {
+      hasNames.value = !hasNames.value;
+      writeAddress();
     },
     toggleEffects() {
       wantsEffects.value = !hasEffects.value;

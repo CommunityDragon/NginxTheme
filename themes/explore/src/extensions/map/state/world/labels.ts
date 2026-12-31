@@ -1,13 +1,22 @@
 // Puts the names of the places where they are on the picture of the map. Where two would lie on each other the
 // one that matters less is left out.
 import type { Matrix } from "../../../../lib/scene/matrix.ts";
-import type { Callout } from "./games.ts";
 
 /** how high over the ground a name stands, in metres */
 const HEIGHT = 2;
 /** what is free around a name, in pixels */
 const GAP = 3;
-/** what players look for first */
+
+/** what has a name over the map */
+export interface Named {
+  name: string;
+  /** the lang attribute of the name, when it is not in the page's language */
+  lang?: string;
+  /** x, the height and z */
+  position: number[];
+}
+
+/** what players of VALORANT look for first */
 const FIRST = [/\bsite$/i, /\bspawn$/i];
 
 /** the middle of a name's lower edge on the picture, in pixels; undefined behind the camera */
@@ -21,8 +30,8 @@ export function pointOf(matrix: Matrix, [x, y, z]: number[], [width, height]: nu
   return [(row(0) / depth + 1) * 0.5 * width, (1 - row(1) / depth) * 0.5 * height];
 }
 
-/** the order in which the places get their names */
-export const rankOf = ({ name }: Callout) => {
+/** the order in which its places get their names */
+export const rankOf = ({ name }: Pick<Named, "name">) => {
   const rank = FIRST.findIndex((pattern) => pattern.test(name));
   return rank < 0 ? FIRST.length : rank;
 };
@@ -43,7 +52,8 @@ const isFree = (spot: Spot, taken: Spot[]) =>
       spot.top > bottom + GAP,
   );
 
-export function createLabels() {
+/** `rank` says which names matter more: those with a lower number */
+export function createLabels<Place extends Named>(rank: (place: Place) => number) {
   let box: HTMLElement | undefined;
   let sizes: number[][] = [];
 
@@ -54,7 +64,7 @@ export function createLabels() {
       sizes = [];
     },
     /** moves the names to their places */
-    place(matrix: Matrix, places: Callout[]) {
+    place(matrix: Matrix, places: Place[]) {
       const names = [...(box?.children ?? [])] as HTMLElement[];
       if (!box || names.length !== places.length) {
         return;
@@ -64,7 +74,7 @@ export function createLabels() {
       }
       const picture = [box.clientWidth, box.clientHeight];
       const taken: Spot[] = [];
-      const order = places.map((_, i) => i).sort((a, b) => rankOf(places[a]) - rankOf(places[b]));
+      const order = places.map((_, i) => i).sort((a, b) => rank(places[a]) - rank(places[b]));
 
       for (const i of order) {
         const point = pointOf(matrix, places[i].position, picture);

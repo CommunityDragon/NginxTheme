@@ -17,7 +17,7 @@ import { footOf } from "./callouts.ts";
 import { type Floors, floorsOf } from "./floors.ts";
 import type { Callout, ListedWorld, WorldGame } from "./games.ts";
 import { createGlide } from "./glide.ts";
-import { createLabels } from "./labels.ts";
+import { createLabels, rankOf } from "./labels.ts";
 import { landAt } from "./landing.ts";
 import { folderOf, loadWorlds, tilesOf, type WorldList } from "./maps.ts";
 import type { Overview } from "./overview.ts";
@@ -286,7 +286,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
   let overview: Overview<ListedWorld> | undefined;
   let walk: Walk | undefined;
   let glide: ReturnType<typeof createGlide> | undefined;
-  const labels = createLabels();
+  const labels = createLabels<Callout>(rankOf);
   let lastShot: Shot | undefined;
 
   const clock = createClock({ draw });

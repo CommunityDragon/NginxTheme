@@ -930,6 +930,8 @@ map, and the hash what was picked since: another map, its version, where the cam
 - **Places.** `cdragon/maps/places.json` lists them for every map of a patch, and `cdragon/maps/<language>.json` has the
   names of the monsters. They come after the map, which needs nothing of them; the tab `Places` stays off for a map
   without any. A camp of a kind that nobody has seen before shows the name in the list.
+  The switch `Places` writes their names over the map (`places=1` in the address), as many as fit beside each other,
+  the camps first; a press on one flies there.
 - **A position in the address.** `#at=9866,4414`, the game's x and z as a match has them, looks at that spot from close
   by and puts a mark over it. When the camera moves on, the mark stays in the address as `mark=9866,4414`.
 - **`Download .glb`** saves what shows, with every picture in its full size: 10 MB for a TFT arena,

@@ -41,36 +41,6 @@
   z-index: 1;
 }
 
-/* ---- the names of the places ---- */
-.map-names {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.map-names__name {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 3px 8px;
-  border-radius: 7px;
-  color: var(--fg);
-  background: rgb(18 19 23 / 72%);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
-  white-space: nowrap;
-  visibility: hidden;
-  touch-action: none;
-  pointer-events: auto;
-}
-.map-names__name:hover {
-  background: rgb(18 19 23 / 92%);
-}
-.map-names__name:active {
-  opacity: 0.65;
-}
-
 /* ---- walking ---- */
 .map-walk {
   position: absolute;

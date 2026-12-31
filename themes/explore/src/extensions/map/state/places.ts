@@ -2,6 +2,7 @@
 // list of them for all languages (cdragon/maps/places.json), and the names of the monsters in a file for each.
 import type { Translate } from "../../../lib/dict.ts";
 import { langAttributeOf, riotLocale } from "../../../lib/localized.ts";
+import { placeIn } from "../../../lib/words.ts";
 
 export interface Place {
   id: string;
@@ -38,6 +39,9 @@ const NUMBER = /\d+$/;
 const BLUE_CAMP = /^camp\/order-/;
 const RED_CAMP = /^camp\/chaos-/;
 
+/** whose name goes first where two would lie on each other over the map: the camps are what one looks for */
+const NAMED_FIRST = ["camp", "nexus", "tower", "inhibitor", "shop", "spawn", "island"];
+
 const TOWERS = {
   outer: "towerOuter",
   inner: "towerInner",
@@ -50,6 +54,10 @@ interface Names {
   monsters: Record<string, string | null>;
   lang: string | undefined;
 }
+
+/** the order of the names over the map. What nobody owns, like Baron, goes before the camps of a side */
+export const rankOfPlace = ({ id, side }: Pick<Place, "id" | "side">) =>
+  placeIn(NAMED_FIRST, id.split("/")[0]) * 2 + (side === "neutral" ? 0 : 1);
 
 /** the places of a map ("map11/base_srx"), none for a map or a patch without */
 export async function loadPlaces(root: string, id: string, t: Translate): Promise<Place[]> {

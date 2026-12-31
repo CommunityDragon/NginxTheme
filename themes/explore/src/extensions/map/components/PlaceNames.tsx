@@ -3,27 +3,41 @@
 // it went down.
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import type { WorldViewer } from "../state/world/viewer";
+import type { Named } from "../state/world/labels";
 
-/** CalloutNames's props */
-export interface CalloutNamesProps {
-  viewer: WorldViewer;
+/** PlaceNames's props */
+export interface PlaceNamesProps {
+  /** none while they are not to be seen */
+  places: Named[];
+  /** the language of all names, when it is not the page's */
+  lang?: string;
+  /** another map has other places */
+  map: string;
+  /** state/world/labels.ts puts them where they belong */
+  labels: { attach(box: HTMLElement | null): void };
+  /** the names are there, or there are others */
+  redraw(): void;
+  onPick(index: number): void;
 }
 
 /** a press moved less than so many pixels */
 const PRESS = 6;
 
-/** state/world/labels.ts puts them where they belong */
-export const CalloutNames: FunctionComponent<CalloutNamesProps> = ({ viewer }) => {
+/** a name for each place */
+export const PlaceNames: FunctionComponent<PlaceNamesProps> = ({
+  places,
+  lang: allNames,
+  map,
+  labels,
+  redraw,
+  onPick,
+}) => {
   const box = useRef<HTMLDivElement>(null);
   const down = useRef({ x: 0, y: 0, place: -1 });
-  const isShown =
-    viewer.hasNames.value && !viewer.isWalking.value && viewer.status.value === "ready";
-  const callouts = isShown ? viewer.callouts.value : [];
 
   useEffect(() => {
-    viewer.labels.attach(box.current);
-    viewer.placeNames();
+    labels.attach(box.current);
+    redraw();
     // the map takes the pointer as soon as it is down: what comes after goes to the box around both
     const gone = new AbortController();
     box.current?.parentElement?.addEventListener(
@@ -32,22 +46,23 @@ export const CalloutNames: FunctionComponent<CalloutNamesProps> = ({ viewer }) =
         const { x, y, place } = down.current;
         down.current.place = -1;
         if (place >= 0 && Math.hypot(clientX - x, clientY - y) < PRESS) {
-          viewer.walkTo(callouts[place]);
+          onPick(place);
         }
       },
       { signal: gone.signal },
     );
     return () => gone.abort();
-  }, [callouts.length, viewer.id.value]);
+  }, [places, map]);
 
   return (
     // the list beside the map has the same for the keyboard
-    <div class="map-names" ref={box} lang="en" aria-hidden="true">
-      {callouts.map(({ name }, place) => (
+    <div class="map-names" ref={box} lang={allNames} aria-hidden="true">
+      {places.map(({ name, lang }, place) => (
         <button
-          key={name}
+          key={place}
           type="button"
           class="map-names__name"
+          lang={lang}
           tabIndex={-1}
           onPointerDown={(e) => {
             down.current = { x: e.clientX, y: e.clientY, place };
@@ -61,5 +76,5 @@ export const CalloutNames: FunctionComponent<CalloutNamesProps> = ({ viewer }) =
 };
 
 if (import.meta.env.MODE === "development") {
-  CalloutNames.displayName = "CalloutNames";
+  PlaceNames.displayName = "PlaceNames";
 }

@@ -9,6 +9,8 @@ export interface StageSwitch {
   /** the key of its text */
   text: string;
   isOn: ReadonlySignal<boolean>;
+  /** this map has nothing of the kind */
+  isOff?: boolean;
   onToggle(): void;
 }
 
@@ -58,12 +60,12 @@ export const StageBar: FunctionComponent<StageBarProps> = ({
   ];
 
   return (
-    <div class="map-bar">
+    <div class={`map-bar${switches.length > 2 ? " map-bar--three" : ""}`}>
       <p class="map-bar__hint">{hint}</p>
-      {switches.map(({ text, isOn, onToggle }) => (
+      {switches.map(({ text, isOn, isOff, onToggle }) => (
         <label key={text} class="map-bar__switch">
           {t(text)}
-          <ToggleSwitch checked={isOn.value} label={t(text)} onToggle={onToggle} />
+          <ToggleSwitch checked={isOn.value} label={t(text)} disabled={isOff} onToggle={onToggle} />
         </label>
       ))}
       <button type="button" class="chip" disabled={isIdle || reset.isOff} onClick={reset.run}>

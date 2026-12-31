@@ -7,6 +7,8 @@ export interface ToggleSwitchProps {
   checked: boolean;
   /** its accessible name */
   label: string;
+  /** there is nothing to switch */
+  disabled?: boolean;
   /** called on a press */
   onToggle: () => void;
 }
@@ -15,6 +17,7 @@ export interface ToggleSwitchProps {
 export const ToggleSwitch: FunctionComponent<ToggleSwitchProps> = ({
   checked,
   label,
+  disabled,
   onToggle,
 }) => (
   <button
@@ -23,6 +26,7 @@ export const ToggleSwitch: FunctionComponent<ToggleSwitchProps> = ({
     role="switch"
     aria-checked={checked}
     aria-label={label}
+    disabled={disabled}
     onClick={onToggle}
   />
 );
