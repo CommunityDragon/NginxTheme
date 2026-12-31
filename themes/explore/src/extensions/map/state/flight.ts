@@ -286,7 +286,11 @@ export function createFlight(
       const box = canvas.getBoundingClientRect();
       zoom(factor, { x: box.left + box.width / 2, y: box.top + box.height / 2 }, go);
     },
-    turnBy: (angle: number) => go({ turn: goal.turn + angle }),
+    /** it goes round without an end */
+    turnBy(angle: number) {
+      go({ turn: goal.turn + angle });
+      return true;
+    },
     /** undefined while it shows the whole map, as it does at the start */
     stand: () => (isSame(goal, whole) ? undefined : goal),
     shot,

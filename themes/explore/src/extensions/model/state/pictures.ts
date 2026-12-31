@@ -6,6 +6,7 @@ import { inTurns } from "../../../lib/in-turns.ts";
 import { hasCard } from "../../../lib/scene/card.ts";
 import { type Downloads, ifPresent } from "../../../lib/scene/downloads.ts";
 import { readPicture, type Side, smallBytes } from "../../../lib/small-picture.ts";
+import { isLikePhone } from "../../../lib/viewer/device.ts";
 import type { StagedPictures } from "../../../lib/viewer/player.ts";
 
 /** a texture by its file, and the picture the viewer draws. The .glb gets the file itself */
@@ -29,7 +30,7 @@ function sizesHere(): { first: Size; later: Size | undefined } {
   if (!hasCard()) {
     return { first: 512, later: undefined };
   }
-  return { first: 512, later: matchMedia("(pointer: coarse)").matches ? 1024 : WHOLE };
+  return { first: 512, later: isLikePhone() ? 1024 : WHOLE };
 }
 
 /** The same for the pictures of effects, of which only one is fetched. Most are small, and what glows has no fine lines:

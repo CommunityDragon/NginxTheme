@@ -1,6 +1,7 @@
 // Fetches the pictures of a map, small ones: those of what shows first, the largest before the others.
 import type { Downloads } from "../../../lib/scene/downloads.ts";
 import { smallPicture } from "../../../lib/small-picture.ts";
+import { isLikeSmallPhone } from "../../../lib/viewer/device.ts";
 import type { LoadedMap } from "./files.ts";
 import { loadGrass } from "./grass.ts";
 import { picturePath } from "./materials.ts";
@@ -94,7 +95,7 @@ export async function loadPicture(url: string, side: 512 | 1024, { signal }: Dow
 async function toImage(blob: Blob) {
   const options = { premultiplyAlpha: "none", colorSpaceConversion: "none" } as const;
   const image = await createImageBitmap(blob, options);
-  if (!isOnPhone()) {
+  if (!isLikeSmallPhone()) {
     return image;
   }
   // a quarter of the graphics card's memory, and as sharp on a small screen
@@ -107,6 +108,3 @@ async function toImage(blob: Blob) {
   image.close();
   return small;
 }
-
-/** a small screen that is touched, whose graphics card shares the memory of everything else */
-export const isOnPhone = () => matchMedia("(pointer: coarse) and (max-width: 860px)").matches;

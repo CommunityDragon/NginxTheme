@@ -72,9 +72,13 @@ export interface Camera {
   frame(bounds: Bounds, start?: Outset): void;
   /** looks at something from its start, or from another spot */
   open(setting: Setting, spot?: Spot): void;
+  /** goes to a spot, as far as it may */
+  go(spot: Partial<Spot>): void;
   /** back to the start */
   reset(): void;
   zoom(factor: number): void;
+  /** circles its point by so many radians; false where it goes no further that way */
+  turnBy(angle: number): boolean;
   /** where it is; undefined while it is at the start */
   spot(): Spot | undefined;
   shot(aspect: number): Shot;
@@ -194,8 +198,14 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
       open(settingOf({ target, turn, tilt, distance }, lens));
     },
     open,
+    go,
     reset,
     zoom,
+    turnBy(angle) {
+      const { turn } = now;
+      go({ turn: turn + angle });
+      return now.turn !== turn;
+    },
     spot: () => (isSame(now, setting.start) ? undefined : now),
     shot,
     look: (aspect) => viewFrom(shot(aspect)),

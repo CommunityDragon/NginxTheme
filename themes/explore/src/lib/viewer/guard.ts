@@ -1,6 +1,7 @@
 // Keeps a map or a model that was too much for a device from being too much again. A phone has one memory for
 // everything, and its browser closes a page that asks for too much of it, without a word. When a page was closed with
 // one of them on it, that comes back lighter instead of closing the page again.
+import { isInSight } from "./frames.ts";
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type Guard = ReturnType<typeof createGuard>;
@@ -71,7 +72,7 @@ export function watchStage(
   const onLost = (e: Event) => {
     e.preventDefault();
     // a phone may take the graphics card away from a page in the background; from one in sight, it was too much
-    if (!document.hidden) {
+    if (isInSight()) {
       keeper.lighten();
     }
   };
@@ -88,8 +89,21 @@ export function watchStage(
 /** what this tab remembers; a browser may forbid it */
 export function tabStore(): Store | undefined {
   try {
-    return sessionStorage;
+    return window.CD.isEmbedded ? frameStore(sessionStorage) : sessionStorage;
   } catch {
     return undefined;
   }
+}
+
+/** Several frames on one page share what the tab remembers, and one must not take the note of another for that of a
+ *  crash. Each has a place on the page, which is the same when the page is loaded again */
+function frameStore(store: Store): Store {
+  const { parent: page } = window;
+  const place = Array.from({ length: page.length }, (_, i) => page[i]).indexOf(window);
+  const nameOf = (key: string) => `${key} ${place} ${location.pathname}${location.search}`;
+  return {
+    getItem: (key) => store.getItem(nameOf(key)),
+    setItem: (key, value) => store.setItem(nameOf(key), value),
+    removeItem: (key) => store.removeItem(nameOf(key)),
+  };
 }

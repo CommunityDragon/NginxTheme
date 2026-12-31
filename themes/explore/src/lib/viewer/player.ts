@@ -18,7 +18,8 @@ import { HttpError } from "../http-error";
 import { type CountedDownloads, type Downloads, startDownloads } from "../scene/downloads.ts";
 import { IDENTITY, type Matrix } from "../scene/matrix.ts";
 import { type Bounds, boundsOf, FLOOR_HEIGHT } from "./bounds.ts";
-import { type Angles, type Camera, createCamera, type Outset } from "./camera.ts";
+import { type Angles, type Camera, createCamera, type Outset, type Spot } from "./camera.ts";
+import { askFrame, dropFrame } from "./frames.ts";
 import type { Effort } from "./governor.ts";
 import { createGuard, tabStore, watchStage } from "./guard.ts";
 import { createPace, type Pace } from "./pace.ts";
@@ -323,8 +324,8 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   /** where the spot under the model is: x, z and how wide */
   let ground = [0, 0, 1];
 
-  /** draws on the canvas until `gone` */
-  function attach(canvas: HTMLCanvasElement, gone: AbortSignal) {
+  /** draws on the canvas until `gone`; `spot` is where the camera was on the last one, for the same model */
+  function attach(canvas: HTMLCanvasElement, gone: AbortSignal, spot?: Spot) {
     camera = createCamera(canvas, redraw, gone);
     const start = () => {
       renderer = createRenderer(canvas, (gl) => createPainter(gl, isLeast()));
@@ -340,6 +341,9 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     start();
     note();
     frame();
+    if (spot) {
+      camera.go(spot);
+    }
 
     watchStage(canvas, { keeper: guard, isOpen: isStaged, onRestored: start, signal: gone });
     const watch = new ResizeObserver(redraw);
@@ -347,7 +351,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     gone.addEventListener("abort", () => {
       watch.disconnect();
       clearTimeout(later);
-      cancelAnimationFrame(nextFrame);
+      dropFrame(nextFrame);
       nextFrame = 0;
       renderer?.dispose();
       renderer = undefined;
@@ -422,7 +426,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
 
   function drawNext() {
     if (nextFrame === 0) {
-      nextFrame = requestAnimationFrame(tick);
+      nextFrame = askFrame(tick);
     }
   }
 
@@ -568,6 +572,10 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     now: () => playMomentAt(time.value),
     /** says when the visitor went on to another model */
     stopped: () => load.signal,
+    /** where the camera is; undefined while it is at the start */
+    spot: () => camera?.spot(),
+    /** turns the model by so many radians; false where it goes no further that way */
+    turnBy: (angle: number) => camera?.turnBy(angle) === true,
     togglePlay() {
       playing.value = !playing.value;
       redraw();
