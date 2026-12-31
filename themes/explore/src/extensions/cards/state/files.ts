@@ -52,6 +52,8 @@ export interface Card extends ListedCard, Described {
   /** the card that this is another version of */
   baseCard: string | null;
   championSpell: string | null;
+  /** files made before the end of 2026 do not say it */
+  artist?: string | null;
 }
 
 /** a keyword, or a term that the texts use */

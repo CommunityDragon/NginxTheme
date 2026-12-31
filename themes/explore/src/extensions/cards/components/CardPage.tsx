@@ -124,7 +124,7 @@ function numbersOf({ type, cost, attack, health }: ListedCard, t: Translate): St
 
 /** where it is from and where it can be played; only what the card has */
 function factsOf(card: Card, state: CardsState, t: Translate): Stat[] {
-  const { set, rarity, subtypes, formats, isCollectible } = card;
+  const { set, rarity, subtypes, formats, isCollectible, artist } = card;
   const named = (kind: "subtypes" | "formats", ids: string[]) =>
     ids.map((id) => wordFor(state, kind, id)).join(", ");
   const facts = {
@@ -133,6 +133,7 @@ function factsOf(card: Card, state: CardsState, t: Translate): Stat[] {
     fact_subtypes: named("subtypes", subtypes),
     fact_formats: named("formats", formats),
     fact_collectible: t(isCollectible ? "yes" : "no"),
+    fact_artist: artist,
     fact_code: card.id,
   };
   return Object.entries(facts).flatMap(([id, value]) =>

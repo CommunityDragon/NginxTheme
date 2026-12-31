@@ -80,6 +80,7 @@
   "fact_subtypes": "Tribe",
   "fact_formats": "Formats",
   "fact_collectible": "Collectible",
+  "fact_artist": "Artist",
   "fact_code": "Card code",
   "yes": "Yes",
   "no": "No",
