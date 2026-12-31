@@ -1,6 +1,7 @@
 // The viewer's frame: the stage with its player, what it can play and its parts beside it and the skins
 // under it. Every box has its final size from the start, so nothing moves while a model loads.
 import type { FunctionComponent } from "preact";
+import { EmbedChip } from "../../../components/EmbedChip";
 import { ModelStage, type StageForms } from "../../../components/ModelStage";
 import { PartList } from "../../../components/PartList";
 import { PlayerBar } from "../../../components/PlayerBar";
@@ -40,6 +41,7 @@ export const ModelView: FunctionComponent<ModelViewProps> = ({ t, viewer, files 
           <a class="chip" href={files}>
             {t("files")}
           </a>
+          <EmbedChip name={skin?.name || `${labelOf(viewer.character)} ${name}`} />
           <DownloadMenu t={t} viewer={viewer} />
         </div>
       </div>
