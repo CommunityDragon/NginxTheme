@@ -2,9 +2,12 @@
 // the avatar that goes where nothing went before, and new sounds.
 import {
   added,
+  CHANGED_WORDS,
   type Change,
   filesOf,
   type Game,
+  historyAdded,
+  historyMove,
   inChanges,
   patchMoves,
   versionAdded,
@@ -117,17 +120,20 @@ const PATCH = versionAdded("2xko", VERSION, {
   ],
 });
 
+const HISTORIES = [historyAdded("2xko", VERSION, "fighters/vexora")];
+
 export const TWO_XKO: Game = {
   id: "2xko",
   version: VERSION,
   moves: [
     [/\/2xko\/1\.4\.0\//, "/2xko/latest/"],
     ...patchMoves("2xko", VERSION, LIKE),
+    historyMove("fighters/vexora", "fighters/ahri"),
     [/vexorapaper|paperkite/, "ahriarcade"],
     [/vexora/, "ahri"],
     [/paperrain/, "stages"],
   ],
-  changes: [...LISTS, ...MOVING, ...PATCH],
+  changes: [...LISTS, ...MOVING, ...PATCH, ...HISTORIES],
   raw: [
     "vexora",
     "vexorapaper",
@@ -141,7 +147,11 @@ export const TWO_XKO: Game = {
   pages: [
     { path: "/2xko/", words: [VERSION] },
     { path: "?view=fighters", pictures: [FIGHTER, FUSE] },
-    { path: "?view=fighters&fighter=vexora", pictures: [FIGHTER], words: [MOVE, "Stance", "F1"] },
+    {
+      path: "?view=fighters&fighter=vexora",
+      pictures: [FIGHTER],
+      words: [MOVE, "Stance", "F1", ...CHANGED_WORDS],
+    },
     { path: "?view=fighters&show=skins", pictures: [SKIN] },
     { path: "?view=fighters&skin=vexorapaper", pictures: [SKIN], words: ["Prismatic"] },
     { path: "?view=fighters&show=avatar", choices: ["Wings"] },

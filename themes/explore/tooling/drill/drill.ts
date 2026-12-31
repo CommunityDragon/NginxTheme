@@ -56,6 +56,9 @@ interface Visit {
 /** they know nothing of an invented patch: the pages have to do without their answers */
 const SHORT_LINKS = "https://cdn.communitydragon.org/";
 
+/** most things never changed, and the page of one asks for its history all the same */
+const HISTORY = /\/changes\/\w+\/history\//;
+
 /** the errors that a page and its workers write to the console, those of the visits side by side each on their own */
 function listenForErrors(chrome: Chrome) {
   const errors = new Map<string, string[]>();
@@ -97,7 +100,8 @@ function errorIn(method = "", params: Record<string, unknown>) {
   }
   if (method === "Log.entryAdded") {
     const { level, text, url = "" } = params.entry as Record<string, string | undefined>;
-    return level === "error" && !url.startsWith(SHORT_LINKS) ? `${text} ${url}` : undefined;
+    const isExpected = url.startsWith(SHORT_LINKS) || HISTORY.test(url);
+    return level === "error" && !isExpected ? `${text} ${url}` : undefined;
   }
   return undefined;
 }

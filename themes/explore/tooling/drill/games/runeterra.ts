@@ -2,9 +2,12 @@
 // keyword, a champion who is played in a new way, a power of a new source, and an adventure with a new kind of meeting.
 import {
   added,
+  CHANGED_WORDS,
   type Change,
   filesOf,
   type Game,
+  historyAdded,
+  historyMove,
   inChanges,
   patchMoves,
   versionAdded,
@@ -129,15 +132,22 @@ const PATCH = versionAdded("lor", VERSION, {
   ],
 });
 
+const HISTORIES = [
+  historyAdded("lor", VERSION, "cards/19pl001"),
+  historyAdded("lor", VERSION, "champions/vexora"),
+];
+
 export const RUNETERRA: Game = {
   id: "lor",
   version: VERSION,
   moves: [
     [/\/lor\/8\.1\.5\//, "/lor/latest/"],
     ...patchMoves("lor", VERSION, LIKE),
+    historyMove("cards/19pl001", "cards/06bc042"),
+    historyMove("champions/vexora", "champions/aatrox"),
     [/guardian_paper|stand_paper/, "guardian_anivia"],
   ],
-  changes: [...LISTS, MODELS, ...PATCH],
+  changes: [...LISTS, MODELS, ...PATCH, ...HISTORIES],
   raw: ["PaperLands", "fabled", "relay", "lantern", "paperDuel", "seasonal", "patient", "Set19"],
   pages: [
     { path: "/lor/", words: [VERSION] },
@@ -146,10 +156,14 @@ export const RUNETERRA: Game = {
     {
       path: "?view=cards&card=19PL001",
       pictures: [CARD],
-      words: [REGION, "Relay", "Fabled", KEYWORD, ARTIST],
+      words: [REGION, "Relay", "Fabled", KEYWORD, ARTIST, ...CHANGED_WORDS],
     },
     { path: "?view=cards&show=champions", pictures: [CHAMPION] },
-    { path: "?view=cards&champion=Vexora", pictures: [CHAMPION], words: ["Patient", REGION] },
+    {
+      path: "?view=cards&champion=Vexora",
+      pictures: [CHAMPION],
+      words: ["Patient", REGION, ...CHANGED_WORDS],
+    },
     { path: "?view=cards&show=relics", pictures: [RELIC], words: ["Fabled"] },
     { path: "?view=cards&relic=R0990", pictures: [RELIC], words: ["Fabled"] },
     { path: "?view=cards&show=powers&q=paper", pictures: [POWER] },

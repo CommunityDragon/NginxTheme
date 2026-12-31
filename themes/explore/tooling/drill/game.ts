@@ -148,6 +148,33 @@ function withKinds<Name extends string>(kinds: Kind<Name>[], name: Name, more: K
   return [...known, ...more.filter(({ kind }) => !kinds.some((one) => one.kind === kind))];
 }
 
+/** the history of an invented thing ("cards/19pl001") is that of a real one */
+export const historyMove = (place: string, like: string): Game["moves"][number] => [
+  new RegExp(`(?<=/(?:history|words-of/\\w+)/)${place}(?=\\.json$|$)`),
+  like,
+];
+
+/** and the version did something to it */
+export const historyAdded = (game: string, version: string, place: string): Change => ({
+  path: new RegExp(`^/changes/${game}/history/${place}\\.json$`),
+  change: (moments: Thing[]) => [
+    {
+      patch: version,
+      parts: [
+        {
+          slot: "omen",
+          name: { en: "Drizzle" },
+          changes: [{ what: "value.foldTime", from: [3], to: [4] }],
+        },
+      ],
+    },
+    ...moments,
+  ],
+});
+
+/** what a page says about that */
+export const CHANGED_WORDS = ["Drizzle", "Fold time"];
+
 /** something in the changes of a patch */
 export const inChanges = (id: number, name: string, picture: string) => ({
   id,

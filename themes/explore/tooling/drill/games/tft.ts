@@ -3,9 +3,12 @@
 // collection a little legend of a new species, an arena without a group, a boom of a new group, and more, of a new rarity.
 import {
   added,
+  CHANGED_WORDS,
   type Change,
   filesOf,
   type Game,
+  historyAdded,
+  historyMove,
   inChanges,
   patchMoves,
   type Thing,
@@ -285,12 +288,15 @@ const PATCH = versionAdded("tft", VERSION, {
   ],
 });
 
+const HISTORIES = [historyAdded("tft", VERSION, "champions/vexora20")];
+
 export const TEAMFIGHT_TACTICS: Game = {
   id: "tft",
   version: VERSION,
   moves: [
     [/\/tft\/20\.1\//, "/tft/latest/"],
     ...patchMoves("tft", VERSION, LIKE),
+    historyMove("champions/vexora20", "champions/karma12"),
     [/vexora20/, "elise19"],
     [/lantern_paper/, "minion_krug19"],
     // the page finds the pictures of a monster in its folder
@@ -299,7 +305,7 @@ export const TEAMFIGHT_TACTICS: Game = {
     [/paperfox_base/, "akalidragon_beatmaker"],
     [/weather_paperrain/, "vfx_shared"],
   ],
-  changes: [...LISTS, ...COLLECTION, RULES, PLANNER, ...MOVING, ...PATCH],
+  changes: [...LISTS, ...COLLECTION, RULES, PLANNER, ...MOVING, ...PATCH, ...HISTORIES],
   raw: [
     "vexora",
     "emberchoir",
@@ -322,7 +328,7 @@ export const TEAMFIGHT_TACTICS: Game = {
     {
       path: "?view=tftset&champion=vexora",
       pictures: [CHAMPION, TRAIT, "Paper Storm"],
-      words: ["cranes ("],
+      words: ["cranes (", ...CHANGED_WORDS],
     },
     { path: "?view=tftset&show=traits", pictures: [TRAIT] },
     { path: "?view=tftset&trait=emberchoir", pictures: [TRAIT, CHAMPION] },

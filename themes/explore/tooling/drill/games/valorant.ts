@@ -2,9 +2,12 @@
 // currency, an act, a festival with a pass of a new type that gives something of a new kind, and new sounds.
 import {
   added,
+  CHANGED_WORDS,
   type Change,
   filesOf,
   type Game,
+  historyAdded,
+  historyMove,
   inChanges,
   patchMoves,
   type Thing,
@@ -235,19 +238,22 @@ const PATCH = versionAdded("val", VERSION, {
   ],
 });
 
+const HISTORIES = [historyAdded("val", VERSION, "agents/vexora")];
+
 export const VALORANT: Game = {
   id: "val",
   version: VERSION,
   moves: [
     [new RegExp(`/val/${VERSION}/`), "/val/latest/"],
     ...patchMoves("val", VERSION, LIKE),
+    historyMove("agents/vexora", "agents/wushu"),
     [/halberd_cinder/, "ak_abstractheroes"],
     [/halberd(?=\.json)/, "ak"],
     [/vexora|banner_paper/, "wushu"],
     [/paperparade/, "training"],
     [/paperharbour/, "ascent"],
   ],
-  changes: [...LISTS, WORLDS, RULES, HISTORY, ...MOVING, ...PATCH],
+  changes: [...LISTS, WORLDS, RULES, HISTORY, ...MOVING, ...PATCH, ...HISTORIES],
   raw: [
     "vexora",
     "warden",
@@ -263,7 +269,7 @@ export const VALORANT: Game = {
   pages: [
     { path: "/val/", words: ["14.01"] },
     { path: "?view=agents", pictures: [AGENT], words: [ROLE.name] },
-    { path: "?view=agents&agent=vexora", pictures: [AGENT], words: [ROLE.name] },
+    { path: "?view=agents&agent=vexora", pictures: [AGENT], words: [ROLE.name, ...CHANGED_WORDS] },
     { path: "?view=agents&show=skins&q=cinder", pictures: [SKIN] },
     { path: "?view=agents&skin=halberd_cinder", pictures: [SKIN], words: [WEAPON] },
     { path: "?view=agents&show=weapons", pictures: [WEAPON], words: ["Polearms"] },
