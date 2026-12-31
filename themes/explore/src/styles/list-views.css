@@ -220,6 +220,18 @@
   font-size: 11px;
 }
 
+/* ---- a button that says in its place that something is copied, and stays as wide (components/CopyButton) ---- */
+.copy-button {
+  position: relative;
+}
+.copy-button .is-away {
+  visibility: hidden;
+}
+.copy-button__said {
+  position: absolute;
+  left: 38px;
+}
+
 /* ---- how a picture is drawn, in a tile, a row or on its page ---- */
 /* all of it */
 :is(.is-whole, .is-sign) > img {
