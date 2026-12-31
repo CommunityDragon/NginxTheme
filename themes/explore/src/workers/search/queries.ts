@@ -1,6 +1,7 @@
 // Queries: one runs at a time, in slices of ~8 ms; a newer query replaces it between slices.
 // Each slice is a MessageChannel message, which yields to incoming messages (unlike a loop) and
 // is not clamped like setTimeout.
+import { oneOfEach } from "../../lib/search/one-of-each.ts";
 import type { Result } from "../../lib/search/types.ts";
 import { now, post, type Query, type Run, worker } from "./worker-state.ts";
 
@@ -97,6 +98,14 @@ function step() {
 }
 
 function finishRun(run: Run, result: Result) {
+  const text = oneOfEach(run.query.text);
+  const isFinal = result.done || run.folderComplete;
+  if (isFinal && result.items.length === 0 && text !== run.query.text) {
+    worker.run = null;
+    runQuery({ ...run.query, text });
+    return;
+  }
+
   postResult(run, result, now());
   if (run.folderComplete) {
     worker.finalQueryId = run.query.id;
