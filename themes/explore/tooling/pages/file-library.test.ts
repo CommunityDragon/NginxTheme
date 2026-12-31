@@ -115,6 +115,19 @@ test("a thing that the links know by several keys is asked for with each", async
   assert.deepEqual(asked, [LIGHT, ...levels]);
 });
 
+test("League's links have no game in front, and our numbers under a word of their own", async () => {
+  const link = "https://cdn.communitydragon.org/latest/item/9001/numbers?lang=de_de";
+  const blade = { id: "9001", name: "Frostklinge", story: "40 Schaden" };
+  const { asked } = openLibrary({ [link]: blade });
+  const { signal } = new AbortController();
+  const library = createFileLibrary<{ items: Skin[] }>("lol/latest", ["items"], "de_de", signal, {
+    light: { items: { word: "item", part: "numbers" } },
+  });
+  await library.want("items/9001");
+  assert.deepEqual(library.whole("items", "9001"), blade);
+  assert.deepEqual(asked, [link]);
+});
+
 test("a page about what the links do not have needs only the whole list", async () => {
   const { library, asked } = openLibrary({ [LIGHT]: light, [WHOLE]: whole }, {});
   await Promise.all(["skins/ares", "skins/odin"].map((name) => library.want(name as "skins/ares")));

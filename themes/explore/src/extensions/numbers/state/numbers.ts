@@ -66,15 +66,15 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   const isPicking = signal(false);
   let running: AbortController | undefined;
 
-  /** the picked item, rune or augment */
-  const thing = computed((): Item | Rune | Augment | undefined => {
-    const { kind, key } = picks.value;
-    return hasLists(kind) ? whole(kind, key) : undefined;
-  });
-  /** what is known of it: its list is there first */
+  /** what the list says of the picked item, rune or augment */
   const outline = computed((): ListedItem | Rune | ListedAugment | undefined => {
     const { kind, key } = picks.value;
-    return hasLists(kind) ? (byId[kind].value.get(lookupKey(key)) ?? thing.value) : undefined;
+    return hasLists(kind) ? byId[kind].value.get(lookupKey(key)) : undefined;
+  });
+  /** all of it. When it comes before the list it waits: the items it is made of would push the rest of the page down */
+  const thing = computed((): Item | Rune | Augment | undefined => {
+    const { kind, key } = picks.value;
+    return hasLists(kind) && outline.value ? whole(kind, key) : undefined;
   });
   /** the build's items, as far as they are known */
   const worn = computed(() => build.value.items.flatMap((id) => whole("items", String(id)) ?? []));
@@ -237,8 +237,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       return units.load();
     }
     if (kind !== "champions" && key !== "") {
-      const rest = restOf(kind, key);
-      await Promise.all((rest.length > 0 ? rest : [kind]).map(want));
+      // the list too: it has what an item is made of, and the names of the modes
+      await Promise.all([kind, ...restOf(kind, key)].map(want));
       return thing.value !== undefined;
     }
     if (key === "") {

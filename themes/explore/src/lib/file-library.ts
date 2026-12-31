@@ -107,6 +107,8 @@ export interface LightKind<Thing> {
   /** what the short links call one of its things: "skin". Without it they do not have them as the files do, and a page
    *  needs the file with everything */
   word?: string;
+  /** the link that has them as the files do, when it is not "data" */
+  part?: "numbers";
   /** what they know a thing by that is several there; its id is enough for all others */
   keysOf?: (thing: Thing) => string[];
 }
@@ -186,7 +188,7 @@ export function createFileLibrary<Lists extends AnyLists<Lists>, Whole = object>
 
   /** the thing as the short links have it */
   async function askFor(kind: Kind<Lists>, id: string) {
-    const { word, keysOf } = light[kind] as LightKind<Thing>;
+    const { word, part, keysOf } = light[kind] as LightKind<Thing>;
     if (!word) {
       await addWhole(kind);
       return undefined;
@@ -197,7 +199,7 @@ export function createFileLibrary<Lists extends AnyLists<Lists>, Whole = object>
     const thing = byId[kind].peek().get(id);
     const keys = keysOf ? thing && keysOf(thing) : [id];
     const things =
-      keys && (await askForThings<Thing>({ version, word, keys, locale: wanted }, ended));
+      keys && (await askForThings<Thing>({ version, word, keys, part, locale: wanted }, ended));
     const [one] = things ? prepare(kind, things as Lists[typeof kind]) : [];
     return one && lookupKey(one.id) === id ? one : undefined;
   }

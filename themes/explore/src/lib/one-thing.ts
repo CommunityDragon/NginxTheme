@@ -13,18 +13,22 @@ interface Asked {
   word: string;
   /** what the links know the things by */
   keys: string[];
+  /** the last word of the link: League's "data" is what the client says, and "numbers" what our files say */
+  part?: "data" | "numbers";
   locale: string;
 }
 
 /** the things as the finished files have them; undefined when one of them is not to be had */
 export async function askForThings<T>(
-  { version, word, keys, locale }: Asked,
+  { version, word, keys, part = "data", locale }: Asked,
   ended: AbortSignal,
 ): Promise<T[] | undefined> {
   const signal = AbortSignal.any([ended, AbortSignal.timeout(PATIENCE_MS)]);
+  // League's links have no game in front
+  const start = version.replace(/^lol\//, "");
   const ask = async (key: string) => {
-    const place = `${version}/${word}/${encodeURIComponent(key)}`;
-    const response = await fetch(`${cdnHost()}/${place}/data?lang=${locale}`, { signal });
+    const place = `${start}/${word}/${encodeURIComponent(key)}`;
+    const response = await fetch(`${cdnHost()}/${place}/${part}?lang=${locale}`, { signal });
     if (!response.ok) {
       throw new ServiceError(response.status);
     }
