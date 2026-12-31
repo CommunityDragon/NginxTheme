@@ -215,7 +215,15 @@
   border-radius: 8px;
   font-size: 13px;
   text-align: left;
-  overflow-wrap: anywhere;
+}
+/* a long name is cut, so that every row is as high as the others: the tooltip has the makers' name */
+.model-lists__row span,
+.model-parts__row span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .model-lists__row:hover {
   background: var(--hover-strong);
@@ -274,10 +282,6 @@
   height: 15px;
   margin: 0;
   accent-color: var(--fg);
-}
-.model-parts__row span {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 /* a phone: one column */
