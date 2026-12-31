@@ -4,9 +4,10 @@
 export function startWorkersInSandbox(site = location.origin) {
   const { Worker: BrowserWorker } = window;
   window.Worker = class extends BrowserWorker {
-    constructor(url: string | URL, options?: WorkerOptions) {
+    constructor(url: string | URL) {
       const code = loaderOf(new URL(url, site).href, site);
-      super(URL.createObjectURL(new Blob([code], { type: "text/javascript" })), options);
+      // Chrome starts one there as a script, and not as a module; import() works in both
+      super(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
     }
   };
 }
