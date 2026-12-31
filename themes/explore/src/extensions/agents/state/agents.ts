@@ -40,6 +40,7 @@ export function createAgents(version: string, ended: AbortSignal) {
       library,
       address: { kinds: KINDS, read: placeInAddress, write: addressOf },
       parameters: PARAMETERS,
+      search: { version, locale: library.locale },
       subjectOf: sheetSubject,
       filters: FILTERS,
       filesOf: (kind) => filesOf(kind).filter(library.has),

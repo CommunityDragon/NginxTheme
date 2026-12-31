@@ -1,11 +1,13 @@
 // What the filters and the typed text leave of a list.
 import { folded } from "./fold.ts";
+import { fold } from "./name-fit.ts";
 
 /** a thing with what the text is looked for in, folded (lib/fold) */
 export interface Entry<Thing> {
   thing: Thing;
   name: string;
   text: string;
+  search?: string[];
 }
 
 /** ids by the name of a filter: of a thing, or the picked ones */
@@ -37,7 +39,23 @@ export function filtered<Thing>(
   if (word === "") {
     return fitting.map(({ thing }) => thing);
   }
-  const named = fitting.filter(({ name }) => name.includes(word));
-  const told = fitting.filter(({ name, text }) => !name.includes(word) && text.includes(word));
-  return [...named, ...told].map(({ thing }) => thing);
+  const asked = fold(word).text;
+  const exact: Thing[] = [];
+  const aliases: Thing[] = [];
+  const named: Thing[] = [];
+  const told: Thing[] = [];
+
+  for (const entry of fitting) {
+    const { name, search, thing } = entry;
+    if (name === word) {
+      exact.push(thing);
+    } else if (asked && search?.includes(asked)) {
+      aliases.push(thing);
+    } else if (name.includes(word) || (asked && search?.some((alias) => alias.includes(asked)))) {
+      named.push(thing);
+    } else if (entry.text.includes(word)) {
+      told.push(thing);
+    }
+  }
+  return [...exact, ...aliases, ...named, ...told];
 }

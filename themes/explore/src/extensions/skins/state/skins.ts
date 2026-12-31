@@ -32,6 +32,7 @@ export function createSkins(version: string, t: Translate, ended: AbortSignal) {
       library,
       address: { kinds: KINDS, read: placeInAddress, write: addressOf },
       parameters: PARAMETERS,
+      search: { version, locale: library.locale, folder: "collectibles" },
       filters: FILTERS,
       filesOf: (kind) => filesOf(kind).filter(isThere),
       filesOfPage: () => [],

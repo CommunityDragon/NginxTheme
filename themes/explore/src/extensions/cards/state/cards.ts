@@ -6,6 +6,7 @@ import { filtersAmong } from "../../../lib/filtered";
 import { createListPages, type ListAddress } from "../../../lib/list-pages";
 import { nearestName, spelled } from "../../../lib/nearest-name";
 import { hasCards } from "../../../lib/runeterra";
+import { createSearchWords } from "../../../lib/search-words";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { showSubject } from "../../../lib/view-subject";
 import {
@@ -150,9 +151,16 @@ export function createCards(version: string, ended: AbortSignal) {
   const isOutlined = computed(
     () => isListed.value && thing.value !== undefined && status.value === "waiting",
   );
+  const words = createSearchWords({ version, locale: library.locale, text }, ended);
   const entries = computed(() =>
     isListed.value
-      ? kindsIn(listed.value).map((kind) => ({ kind, all: entriesOf(library, kind) }))
+      ? kindsIn(listed.value).map((kind) => ({
+          kind,
+          all: entriesOf(library, kind).map((entry) => ({
+            ...entry,
+            search: words(PARAMETERS[kind], entry.thing.id),
+          })),
+        }))
       : [],
   );
   const groups = computed(() => {

@@ -44,16 +44,20 @@ const byNewness = (one: Listed, other: Listed) =>
 export const entriesOf = (
   kind: Kind,
   looks: Look[],
-  englishOf: (kind: Kind, look: Look) => string,
+  englishOf: (kind: Kind, look: Look) => { english?: string; search?: string[] },
 ): Entry<Listed>[] =>
   looks
     .map((thing): Listed => ({ kind, thing }))
     .sort(byNewness)
-    .map((listed) => ({
-      thing: listed,
-      name: folded(listed.thing.name),
-      text: folded(textOf(listed.thing, englishOf(kind, listed.thing))),
-    }));
+    .map((listed) => {
+      const { english = "", search } = englishOf(kind, listed.thing);
+      return {
+        thing: listed,
+        name: folded(listed.thing.name),
+        text: folded(textOf(listed.thing, english)),
+        search,
+      };
+    });
 
 interface Question {
   kind: Kind;

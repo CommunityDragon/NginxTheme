@@ -1,9 +1,10 @@
 // The things of a kind as rows of a list and in groups: a picture, a name, and what a filter looks in.
 import { folded } from "../../../lib/fold.ts";
 import { nearestName, spelled } from "../../../lib/nearest-name.ts";
+import { hasSearchWord } from "../../../lib/search-words.ts";
 import { smallPicture } from "../../../lib/small-picture.ts";
 import { type GameWord, inOrder, orderIn } from "../../../lib/words.ts";
-import { listOf } from "./address.ts";
+import { listOf, PARAMETERS } from "./address.ts";
 import type { Augment, Champion, Item, Trait } from "./files";
 import { isInShop } from "./rules.ts";
 import type { SetState } from "./tftset";
@@ -76,7 +77,12 @@ export const nearestIn = (state: SetState) =>
 /** whether what is typed in the filter is in its name or what belongs to it */
 export function isFound(state: SetState, thing: Champion | Trait | Item | Augment) {
   const word = wordOf(state);
-  return word === "" || wordsOf(state, thing).includes(word);
+  return word === "" || wordsOf(state, thing).includes(word) || matchesWord(state, thing.key, word);
+}
+
+export function matchesWord(state: SetState, key: string, word: string) {
+  const kind = PARAMETERS[listOf(state.picks.value.kind)];
+  return hasSearchWord(state.searchWords(kind, key), word);
 }
 
 /** its name and what belongs to it, folded (lib/fold) */
