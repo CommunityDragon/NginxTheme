@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 Object.assign(globalThis, { window: { CD: { lang: "en", disabledExtensions: {} } } });
-const { addressOf, EVERY_TEXT, picksInAddress, wordInAddress } = await import(
+const { addressOf, EVERY_TEXT, historyOf, picksInAddress, wordInAddress } = await import(
   "../../src/extensions/changes/state/address.ts"
 );
 const { placeOf } = await import("../../src/lib/changes/files.ts");
+const { changesUrl } = await import("../../src/lib/changes-url.ts");
 
 /** opens an address and writes it again from what was read */
 function again(search: string, game = "lol") {
@@ -45,9 +46,31 @@ test("the history of a thing has its own address, in every game", () => {
   ]) {
     assert.equal(again(`?view=changes&of=${of}`, game), `?view=changes&of=${of}`);
   }
-  assert.equal(again("?view=changes&of=../../secret"), "?view=changes");
+  for (const nowhere of ["../../secret", "items/..", "items/3153/..", "items"]) {
+    assert.equal(again(`?view=changes&of=${nowhere}`), "?view=changes");
+  }
   assert.equal(again("?view=changes&champion=ahri&of=items/1"), "?view=changes&champion=ahri");
   assert.equal(again("?view=changes&of=items/1&texts=all"), "?view=changes&of=items/1");
+});
+
+test("the page of a thing links to its history", () => {
+  const linked = (game: string, version: string, place: string) => {
+    const { pathname, search } = new URL(changesUrl(game, version, place), "https://site.test");
+    Object.assign(globalThis, { location: { search } });
+    return [pathname, historyOf(picksInAddress(game))];
+  };
+  // both games were in this patch, and the names of Runeterra have more than letters in them
+  for (const [game, version, place, folder] of [
+    ["lol", "12.4", "items/3153", "/lol/12.4/"],
+    ["tft", "12.4", "champions/camille6", "/lol/12.4/"],
+    ["tft", "latest", "traits/arcanist19", "/tft/latest/"],
+    ["lor", "latest", "champions/lee sin", "/lor/latest/"],
+    ["lor", "7.11.16", "powers/dragon's rage", "/lor/7.11.16/"],
+    ["lor", "7.11.16", "powers/50% + 1|a: b", "/lor/7.11.16/"],
+  ]) {
+    assert.deepEqual(linked(game, version, place), [folder, place]);
+  }
+  assert.match(changesUrl("tft", "12.4", "champions/camille6"), /&game=tft&champion=camille6$/);
 });
 
 test("a thing is where the server puts its history", () => {

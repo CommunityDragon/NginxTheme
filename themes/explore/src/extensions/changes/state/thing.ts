@@ -13,7 +13,8 @@ export interface Subject {
   entry: Entry;
 }
 
-const PLACE = /^[a-z0-9]+\/[\w.-]+$/;
+/** a kind and a key, which can have more than letters in it: "powers/dragon's rage" */
+const PLACE = /^[a-z0-9]+\/(?!\.+$)[^/\\]+$/;
 
 /** the thing an address names, "" when it names none */
 export function thingIn(address: string) {

@@ -99,7 +99,10 @@ export interface Moment {
 
 /** all patches that changed a thing ("champions/ahri", "items/3153"), newest first */
 export const thingHistory = (game: string, place: string, signal: AbortSignal) =>
-  askService<Moment[]>(`/changes/${game}/history/${place}.json`, signal);
+  askService<Moment[]>(`/changes/${game}/history/${inAddress(place)}.json`, signal);
+
+/** a champion of Runeterra can have a space in its place: "champions/lee sin" */
+const inAddress = (place: string) => place.split("/").map(encodeURIComponent).join("/");
 
 /** where the history of an entry is: "items/3153", "agents/rift" */
 export const placeOf = (kind: string, { key, id }: Pick<Entry, "key" | "id">) =>
@@ -107,4 +110,7 @@ export const placeOf = (kind: string, { key, id }: Pick<Entry, "key" | "id">) =>
 
 /** the words for a thing's history, by patch */
 export const wordsOfHistory = (game: string, place: string, locale: string, signal: AbortSignal) =>
-  askService<Record<string, Words>>(`/changes/${game}/words-of/${locale}/${place}`, signal);
+  askService<Record<string, Words>>(
+    `/changes/${game}/words-of/${locale}/${inAddress(place)}`,
+    signal,
+  );

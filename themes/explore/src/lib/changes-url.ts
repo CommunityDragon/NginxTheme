@@ -17,5 +17,16 @@ export const isGuestIn = (folder: string, game: string) => !folder.startsWith(`$
 export function changesUrl(game: string, version: string, place = "") {
   const folder = folderOf(game, version);
   const guest = isGuestIn(folder, game) ? `&game=${game}` : "";
-  return `/${folder}/?view=changes${guest}${place && `&of=${place}`}`;
+  return `/${folder}/?view=changes${guest}${place && pickOf(game, place)}`;
+}
+
+/** the champions of these two are picked from a list of their own on that page */
+const WITH_CHAMPIONS = /^(?:lol|tft)$/;
+
+function pickOf(game: string, place: string) {
+  const [kind, key] = place.split("/");
+  const name = encodeURIComponent(key);
+  return kind === "champions" && WITH_CHAMPIONS.test(game)
+    ? `&champion=${name}`
+    : `&of=${kind}/${name}`;
 }
