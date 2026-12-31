@@ -1,0 +1,494 @@
+/* A drawn screen of the game (?view=interface&screen=…): the stage, the list of its parts, and the panel of the one that
+   is picked. All three have their size before the files are there */
+
+.screen-page .tabs {
+  margin: 0;
+}
+/* the makers' names of the parts are long */
+.screen-page code {
+  font-family: inherit;
+}
+.screen-opening {
+  grid-area: opening;
+  justify-self: start;
+}
+.screen-opening button {
+  padding: 5px 13px;
+  font-size: 13px;
+}
+.screen-page {
+  display: grid;
+  grid-template:
+    "opening zoom parts" auto
+    "stage stage parts" auto
+    "panel panel parts" 232px / minmax(0, 1fr) auto 272px;
+  gap: 12px;
+}
+
+/* ---- the stage ---- */
+.screen-stage {
+  /* the game is behind its interface: neither light nor dark */
+  --behind: #39434b;
+  grid-area: stage;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--behind);
+  color: var(--fg);
+}
+/* a finger that goes up and down moves the page, until the screen is zoomed in (state/stage.ts) */
+.screen-stage__view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.screen-stage__view.is-over {
+  cursor: pointer;
+}
+.screen-stage__view:active {
+  cursor: grabbing;
+}
+.screen-stage__view:focus-visible {
+  outline-offset: -3px;
+}
+/* only this moves while a finger does */
+.screen-stage__paper {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* a quarter larger than the stage on each side (state/stage.ts) */
+.screen-stage__paper canvas {
+  position: absolute;
+  top: -25%;
+  left: -25%;
+  display: block;
+  width: 150%;
+  height: 150%;
+}
+.screen-mark {
+  position: absolute;
+  min-width: 2px;
+  min-height: 2px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.screen-mark.is-hovered {
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 0 3px rgb(0 0 0 / 55%);
+}
+.screen-mark.is-picked {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 4px rgb(0 0 0 / 55%);
+}
+.screen-stage__caption {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 8px;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgb(18 19 23 / 88%);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.screen-stage__caption code {
+  color: var(--fg);
+  font-weight: 600;
+}
+.screen-stage__caption > :last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.screen-zoom {
+  grid-area: zoom;
+  justify-self: end;
+}
+.screen-zoom button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  padding: 0;
+}
+.screen-stage__message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--fg);
+  font-size: 13.5px;
+  text-align: center;
+  background: var(--behind);
+}
+.screen-stage__message p {
+  max-width: 40ch;
+  margin: 0;
+}
+.screen-stage__lost {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 6px 6px 12px;
+  border-radius: 12px;
+  background: rgb(18 19 23 / 88%);
+  font-size: 12.5px;
+}
+
+/* ---- the list of its parts ---- */
+.screen-parts {
+  grid-area: parts;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  /* as high as what is beside it, however long the list is */
+  height: 0;
+  min-height: 100%;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.screen-parts h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 620;
+}
+.screen-parts h3 button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px 8px;
+  text-align: left;
+  pointer-events: none;
+}
+.screen-parts h3 .num {
+  margin-left: 6px;
+  color: var(--faint);
+  font-weight: 450;
+}
+.screen-parts h3 .i {
+  display: none;
+  margin-left: auto;
+  color: var(--faint);
+}
+.screen-parts__inside {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 8px 8px;
+}
+.screen-parts .view-frame__find {
+  flex: none;
+  height: 34px;
+}
+.screen-parts__list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.part-row {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.part-row:not(.is-scene):hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.part-row.on {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.part-row.is-scene {
+  padding-left: 8px;
+  color: var(--fg);
+  font-weight: 620;
+}
+.part-row.is-hidden .part-row__pick {
+  opacity: 0.5;
+}
+.part-row__pick {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding-left: 6px;
+  text-align: left;
+}
+.part-row__pick:active {
+  opacity: 0.65;
+}
+.part-row__pick:focus-visible,
+.part-row__eye:focus-visible {
+  outline-offset: -2px;
+  border-radius: 9px;
+}
+.part-row .side-picture {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+/* a long name is cut in the middle */
+.part-row__name {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+.part-row__name > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.part-row__name > :last-child {
+  flex: none;
+}
+.part-row small {
+  flex: none;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+.part-row__eye {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 100%;
+  border-radius: 9px;
+  color: var(--faint);
+}
+.part-row__eye:hover {
+  color: var(--fg);
+}
+.part-row__eye:active {
+  opacity: 0.65;
+}
+
+/* ---- what is picked ---- */
+.part-panel {
+  grid-area: panel;
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.part-panel__inside {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.part-panel__hint {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 16px 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+.part-panel.is-open .part-panel__hint,
+.part-panel:not(.is-open) .part-panel__inside {
+  display: none;
+}
+.part-panel header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.part-panel header > div {
+  flex: 1;
+  min-width: 0;
+}
+.part-panel__picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.part-panel h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+.part-panel header p {
+  margin: 0;
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.part-panel__close {
+  flex: none;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.part-panel__close:hover {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.part-panel__close:active {
+  opacity: 0.65;
+}
+.part-panel__words {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.part-panel__ways,
+.part-panel__states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.part-panel__ways > * {
+  max-width: 100%;
+}
+.part-panel__ways .btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.part-panel__ways :is(.btn, .chip) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 860px) {
+  .screen-page {
+    grid-template: "opening" auto "stage" auto "zoom" auto "parts" auto / minmax(0, 1fr);
+  }
+  .screen-stage {
+    aspect-ratio: 4 / 3;
+  }
+  .screen-stage__caption {
+    display: none;
+  }
+  .screen-parts {
+    height: auto;
+    min-height: 0;
+  }
+  .screen-parts h3 button {
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 16px;
+    pointer-events: auto;
+  }
+  .screen-parts h3 button:active {
+    opacity: 0.65;
+  }
+  .screen-parts h3 .i {
+    display: block;
+  }
+  .screen-parts.is-open h3 .i {
+    rotate: 180deg;
+  }
+  .screen-parts:not(.is-open) .screen-parts__inside {
+    display: none;
+  }
+  .screen-parts__list {
+    flex: none;
+    height: 352px;
+  }
+
+  /* a sheet over the lower half, below the stage */
+  .part-panel {
+    position: fixed;
+    z-index: 30;
+    inset: auto 0 0;
+    max-height: 52dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 20px 20px 0 0;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+    overscroll-behavior: contain;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition:
+      transform 0.25s cubic-bezier(0.3, 0.7, 0.2, 1),
+      visibility 0s 0.25s;
+  }
+  .part-panel.is-open {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  /* it goes down with what is in it */
+  .part-panel:not(.is-open) .part-panel__inside {
+    display: grid;
+  }
+  .part-panel .part-panel__hint {
+    display: none;
+  }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+  .part-panel,
+  .part-panel.is-open {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  .screen-opening button {
+    min-height: 40px;
+  }
+  .screen-zoom button {
+    width: 48px;
+    min-height: 40px;
+  }
+  .screen-parts .view-frame__find {
+    height: 44px;
+  }
+  .part-row__eye,
+  .part-panel__close {
+    width: 44px;
+    height: 44px;
+  }
+  .part-panel :is(.btn, .chip) {
+    height: 44px;
+  }
+}

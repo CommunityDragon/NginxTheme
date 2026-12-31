@@ -14,6 +14,7 @@ import {
 import { PARAMETERS as agents } from "../../src/extensions/agents/state/address";
 import { PARAMETERS as cards } from "../../src/extensions/cards/state/address";
 import { PARAMETERS as fighters } from "../../src/extensions/fighters/state/address";
+import { PARAMETERS as gameInterface } from "../../src/extensions/interface/state/address";
 import { PARAMETERS as numbers } from "../../src/extensions/numbers/state/address";
 import { PARAMETERS as skins } from "../../src/extensions/skins/state/address";
 import { PARAMETERS as tftset } from "../../src/extensions/tftset/state/address";
@@ -28,7 +29,16 @@ const FILE = "link-previews.json";
 
 /** The views with lists of things and a page for each: ?view= -> &show= -> what the address calls one of them.
  *  The server names those pages in link previews and puts them in the sitemap. */
-const LISTS = { agents, cards, collection, fighters, numbers, skins, tftset };
+const LISTS = {
+  agents,
+  cards,
+  collection,
+  fighters,
+  interface: gameInterface,
+  numbers,
+  skins,
+  tftset,
+};
 
 /** the sets of Teamfight Tactics that are among League's patches, with their names in a language */
 function oldSets(language: string) {
