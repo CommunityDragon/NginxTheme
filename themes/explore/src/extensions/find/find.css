@@ -458,7 +458,9 @@
   gap: 28px;
   align-items: start;
 }
+/* as wide as its column, whatever is in it */
 .find-page__columns > * {
+  width: 100%;
   min-width: 0;
 }
 @media (max-width: 1240px) {
