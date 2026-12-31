@@ -1,6 +1,6 @@
 // The palette already needs the lists of names. A page with a filter asks for one only on the first search.
 import { effect, type ReadonlySignal, signal } from "@preact/signals";
-import { fold } from "./name-fit.ts";
+import { fold, isInNickname } from "./name-fit.ts";
 import { askService } from "./service.ts";
 
 interface Named {
@@ -100,7 +100,7 @@ export function createSearchWords(options: Options, ended: AbortSignal) {
 /** In a list the other filters still apply, whichever spelling matched. */
 export function hasSearchWord(aliases: string[] | undefined, word: string) {
   const asked = word.replace(/\s/g, "");
-  return asked !== "" && aliases !== undefined && aliases.some((alias) => alias.includes(asked));
+  return asked !== "" && aliases?.some((alias) => isInNickname(alias, asked)) === true;
 }
 
 /** Keep the filter when a link to a list is copied or opened with Back. */

@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { signal } from "@preact/signals";
 import { filtered } from "../../src/lib/filtered.ts";
-import { fold } from "../../src/lib/name-fit.ts";
+import { fold, searchFit } from "../../src/lib/name-fit.ts";
 import { nearestName, spelled } from "../../src/lib/nearest-name.ts";
-import { createSearchWords } from "../../src/lib/search-words.ts";
+import { createSearchWords, hasSearchWord } from "../../src/lib/search-words.ts";
 
 test("the first filter loads search words once and joins ability words to the champion", async (context) => {
   const text = signal("");
@@ -45,4 +45,15 @@ test("letters are compared without accents, capitals and signs, and remember whe
   assert.equal(text, "kaisaelite2金克丝");
   assert.deepEqual(from, [0, 1, 2, 4, 5, 8, 9, 10, 11, 12, 14, 18, 19, 20]);
   assert.deepEqual([...starts], [0, 5, 10, 11]);
+});
+
+test("a few letters in the middle of a nickname are no match", () => {
+  const isFound = (word: string) => hasSearchWord(["grievouswounds", "jinkesi", "暴走萝莉"], word);
+  for (const word of ["ie", "es", "kes"]) {
+    assert.equal(isFound(word), false, word);
+    assert.equal(searchFit(["grievouswounds", "jinkesi"], [word]), undefined, word);
+  }
+  for (const word of ["gri", "wounds", "ke si", "萝莉"]) {
+    assert.equal(isFound(word), true, word);
+  }
 });

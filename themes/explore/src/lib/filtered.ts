@@ -1,6 +1,7 @@
 // What the filters and the typed text leave of a list.
 import { folded } from "./fold.ts";
 import { fold } from "./name-fit.ts";
+import { hasSearchWord } from "./search-words.ts";
 
 /** a thing with what the text is looked for in, folded (lib/fold) */
 export interface Entry<Thing> {
@@ -51,7 +52,7 @@ export function filtered<Thing>(
       exact.push(thing);
     } else if (asked && search?.includes(asked)) {
       aliases.push(thing);
-    } else if (name.includes(word) || (asked && search?.some((alias) => alias.includes(asked)))) {
+    } else if (name.includes(word) || hasSearchWord(search, asked)) {
       named.push(thing);
     } else if (entry.text.includes(word)) {
       told.push(thing);

@@ -86,6 +86,15 @@ export function betterFit(first?: Fit, second?: Fit) {
   return second && (!first || second.rank < first.rank) ? second : first;
 }
 
+/** the fewest letters that say something in the middle of a nickname: "ie" is also in "grievous wounds" */
+const LEAST_INSIDE = 4;
+
+/** What was typed is in a nickname: at its start, or two syllables of it anywhere, "kesi" in "jinkesi". */
+export function isInNickname(nickname: string, asked: string) {
+  const isEnough = asked.length >= LEAST_INSIDE || NO_SPACES.test(asked);
+  return isEnough ? nickname.includes(asked) : nickname.startsWith(asked);
+}
+
 /** Join the syllables of pinyin even when the visitor typed spaces. */
 export function searchFit(aliases: string[] | undefined, words: string[]): Fit | undefined {
   if (!aliases?.length) {
@@ -99,7 +108,7 @@ export function searchFit(aliases: string[] | undefined, words: string[]): Fit |
     }
     if (word.startsWith(asked)) {
       rank = SEARCH_START;
-    } else if (rank === undefined && word.includes(asked)) {
+    } else if (rank === undefined && isInNickname(word, asked)) {
       rank = WORDS;
     }
   }
