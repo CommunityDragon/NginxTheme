@@ -1,7 +1,7 @@
 // A text of the set in the game's colours. A number that goes by a champion's stars is a list with one
 // for each, of which the picked one stands out.
 import type { FunctionComponent } from "preact";
-import { GameText, Words } from "../../../components/GameText";
+import { GameText } from "../../../components/GameText";
 import { RankList } from "../../../components/RankList";
 import type { Translate } from "../../../lib/dict";
 import { textOf } from "../../../lib/game-text";
@@ -27,11 +27,8 @@ export const SetText: FunctionComponent<SetTextProps> = ({ t, state, markup, sta
       number={({ children }) => (
         <RankList text={textOf(children)} ranks={ranks} rank={stars} isNumber />
       )}
-      words={(text) => (
-        <Words text={text} onlyInGame={t("onlyInGame")}>
-          {(part) => part}
-        </Words>
-      )}
+      words={(text) => text}
+      onlyInGame={t("onlyInGame")}
     />
   );
 };

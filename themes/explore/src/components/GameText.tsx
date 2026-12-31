@@ -2,31 +2,44 @@
 // things are drawn by the view that shows it.
 import { type ComponentChildren, Fragment, type FunctionComponent } from "preact";
 import { useMemo } from "preact/hooks";
-import { type Piece, readMarkup, type Tagged, textOf } from "../lib/game-text";
+import { type Piece, readMarkup, type Tagged, textOf, VARIABLE } from "../lib/game-text";
 
 /** GameText's props */
 export interface GameTextProps extends Drawing {
   /** the text with the game's tags, and <number> around each number */
   markup: string;
   lang?: string;
+  /** why a number is missing, said under a text that has a "?" for one */
+  onlyInGame?: string;
 }
 
 /** how a view draws what is in a text */
 interface Drawing {
   /** a <number> */
   number: (piece: Tagged) => ComponentChildren;
-  /** text without tags; it can have a list of numbers in it, or one that only a match knows */
+  /** text without tags; it can have a list of numbers in it */
   words: (text: string) => ComponentChildren;
   /** a tag that says what it is `of`, with what is inside of it: a link to a card */
   name?: (piece: Tagged, inside: ComponentChildren) => ComponentChildren;
 }
 
 /** the text as one block */
-export const GameText: FunctionComponent<GameTextProps> = ({ markup, lang, ...drawing }) => {
+export const GameText: FunctionComponent<GameTextProps> = (props) => {
+  const { markup, lang, onlyInGame, words, ...drawing } = props;
   const pieces = useMemo(() => readMarkup(markup), [markup]);
+  const isMissingOne = onlyInGame !== undefined && VARIABLE.test(markup);
   return (
     <div class="game-text" lang={lang}>
-      <Pieces pieces={pieces} {...drawing} />
+      <Pieces
+        pieces={pieces}
+        words={isMissingOne ? (text) => withUnknown(text, words) : words}
+        {...drawing}
+      />
+      {isMissingOne && (
+        <p class="game-text__note" lang={window.CD.lang}>
+          <Unknown /> {onlyInGame}
+        </p>
+      )}
     </div>
   );
 };
@@ -117,31 +130,12 @@ function Tag({ piece, ...drawing }: Drawing & { piece: Tagged }) {
   return LOOKS[tag] ? <span class={LOOKS[tag]}>{inside}</span> : inside;
 }
 
-/** a number the game keeps to itself until a match runs: "@f1@" */
-const ONLY_IN_GAME = /(@[^@\s]+@)/;
-
-/** Words' props */
-export interface WordsProps {
-  text: string;
-  /** why a number is missing */
-  onlyInGame: string;
-  /** the rest of the text */
-  children: (text: string) => ComponentChildren;
-}
+const Unknown = () => <span class="game-text__unknown">?</span>;
 
 /** text with a "?" for each number that only a running match knows */
-export const Words: FunctionComponent<WordsProps> = ({ text, onlyInGame, children }) => (
-  <>
-    {text.split(ONLY_IN_GAME).map((part, index) => (
-      <Fragment key={`${index}`}>
-        {ONLY_IN_GAME.test(part) ? (
-          <abbr class="game-text__unknown" title={onlyInGame}>
-            ?
-          </abbr>
-        ) : (
-          children(part)
-        )}
-      </Fragment>
-    ))}
-  </>
-);
+const withUnknown = (text: string, words: Drawing["words"]) =>
+  text
+    .split(VARIABLE)
+    .map((part, index) => (
+      <Fragment key={`${index}`}>{VARIABLE.test(part) ? <Unknown /> : words(part)}</Fragment>
+    ));

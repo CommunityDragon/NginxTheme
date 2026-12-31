@@ -1,6 +1,7 @@
 // A sentence with what is gone crossed out and what is new marked. Its styles are in
 // styles/change-rows.css.
 import type { FunctionComponent } from "preact";
+import { VARIABLE, variableName } from "../lib/game-text";
 import { shortened, wordDiff } from "../lib/word-diff";
 
 /** TextDiff's props */
@@ -12,9 +13,6 @@ export interface TextDiffProps {
   isShort?: boolean;
 }
 
-/** a number the game fills in: @TotalDamage@ */
-const VARIABLE = /(@[^@\s]+@)/;
-
 const piecesOf = ({ from, to, isShort = false }: TextDiffProps) =>
   isShort ? shortened(wordDiff(from, to)) : wordDiff(from, to);
 
@@ -25,7 +23,7 @@ export const TextDiff: FunctionComponent<TextDiffProps> = (props) => (
       const words = text.split(VARIABLE).map((part) =>
         VARIABLE.test(part) ? (
           <i key={part} class="change__variable">
-            {part.slice(1, -1)}
+            {variableName(part)}
           </i>
         ) : (
           part

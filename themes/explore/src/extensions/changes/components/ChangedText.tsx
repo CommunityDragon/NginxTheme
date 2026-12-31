@@ -5,7 +5,7 @@ import { useMemo, useState } from "preact/hooks";
 import { GameText } from "../../../components/GameText";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { textOf } from "../../../lib/game-text";
+import { textOf, VARIABLE, variableName } from "../../../lib/game-text";
 import { highlight } from "../../../lib/highlight";
 import { tidied } from "../state/text-markup";
 import type { TextRow } from "../state/text-sections";
@@ -52,9 +52,6 @@ if (import.meta.env.MODE === "development") {
   ChangedText.displayName = "ChangedText";
 }
 
-/** what the game fills in: "@TotalDamage@" */
-const VARIABLE = /(@[^@\s]+@)/;
-
 /** text with its variables, and with what is looked for, marked */
 function Words({ text, word }: { text: string; word: string }) {
   return (
@@ -62,7 +59,7 @@ function Words({ text, word }: { text: string; word: string }) {
       {text.split(VARIABLE).map((part, index) =>
         VARIABLE.test(part) ? (
           <i key={`${index}`} class="change__variable">
-            {highlight(part.slice(1, -1), word)}
+            {highlight(variableName(part), word)}
           </i>
         ) : (
           highlight(part, word)

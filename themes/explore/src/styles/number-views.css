@@ -405,8 +405,13 @@
   padding: 0 5px;
   border-radius: 5px;
   background: var(--hover-strong);
-  text-decoration: none;
-  cursor: help;
+}
+/* why there is a "?" in the text above */
+.game-text__note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
 }
 .rank-list {
   color: var(--faint);

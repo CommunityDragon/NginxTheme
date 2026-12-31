@@ -1,6 +1,6 @@
 // A text of the game: its keywords and terms open their meaning, its cards lead to their pages.
 import type { FunctionComponent } from "preact";
-import { GameText, Words } from "../../../components/GameText";
+import { GameText } from "../../../components/GameText";
 import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import { textOf } from "../../../lib/game-text";
@@ -22,11 +22,8 @@ export const CardText: FunctionComponent<CardTextProps> = ({ t, state, text }) =
     markup={text.markup}
     lang={langOf(state, text.description)}
     number={({ children }) => <b>{textOf(children)}</b>}
-    words={(part) => (
-      <Words text={part} onlyInGame={t("onlyInGame")}>
-        {(plain) => plain}
-      </Words>
-    )}
+    words={(plain) => plain}
+    onlyInGame={t("onlyInGame")}
     name={({ tag, of = "" }, inside) => {
       if (tag === "card") {
         return thingOf(state, "cards", of) ? (

@@ -1,7 +1,7 @@
 // A text of the game about something here. With someone to work it out for, a number that goes by level or
 // stats has what it comes to in front of its formula, and a list with a number per rank shows which.
 import type { ComponentChildren, FunctionComponent } from "preact";
-import { GameText, Words } from "../../../components/GameText";
+import { GameText } from "../../../components/GameText";
 import { RankList } from "../../../components/RankList";
 import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
@@ -24,11 +24,8 @@ export const AbilityText: FunctionComponent<AbilityTextProps> = ({ t, thing, wea
     markup={thing.markup ?? thing.description}
     lang={textLang}
     number={(piece) => <GameNumber piece={piece} thing={thing} wearer={wearer} />}
-    words={(text) => (
-      <Words text={text} onlyInGame={t("onlyInGame")}>
-        {(part) => <RankList text={part} ranks={wearer?.ranks} rank={wearer?.rank} />}
-      </Words>
-    )}
+    words={(text) => <RankList text={text} ranks={wearer?.ranks} rank={wearer?.rank} />}
+    onlyInGame={t("onlyInGame")}
   />
 );
 

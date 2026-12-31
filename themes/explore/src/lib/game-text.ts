@@ -21,6 +21,15 @@ export interface NumberTag {
   unit: string;
 }
 
+/** what the game fills in: "@TotalDamage@" */
+export const VARIABLE = /(@[^@\s]+@)/;
+/** one that has no name, only a place: "@f1@", or "@f1.1@" for one decimal */
+const NAMELESS = /^@f\d+(\.\d+)?@$/;
+
+/** how a view writes a variable: its name, "?" without one */
+export const variableName = (variable: string) =>
+  NAMELESS.test(variable) ? "?" : variable.slice(1, -1);
+
 const TAG = /<(\/?)([a-z][\w-]*)([^>]*)>|\n/gi;
 const ATTRIBUTE = /([\w-]+)=["']([^"']*)["']/g;
 /** tags that nothing is inside of */
