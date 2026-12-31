@@ -26,6 +26,8 @@ interface MapNames {
   id: string;
   name: string;
   picture: string | null;
+  /** each with its English name, "A Garden", when that is another one */
+  callouts: { name: string; english?: string; area: { name: string } }[];
 }
 
 export const valorantWorlds: WorldGame = {
@@ -58,8 +60,20 @@ export const valorantWorlds: WorldGame = {
 async function loadNames(version: string, ended: AbortSignal): Promise<WorldNames> {
   const files = createFileLibrary<{ maps: MapNames[] }>(version, ["maps"], agentsLocale(), ended);
   await files.want("maps");
-  return { names: files.byId.maps.value, lang: files.lang.value };
+  const words = [...files.byId.maps.value].map(
+    ([id, { name, picture, callouts }]) =>
+      [id, { name, picture, places: placesOf(callouts) }] as const,
+  );
+  return { names: new Map(words), lang: files.lang.value };
 }
+
+/** what players call the places of a map, by the English names that the list of the maps has */
+const placesOf = (callouts: MapNames["callouts"]) =>
+  new Map(
+    callouts.flatMap(({ name, english, area }) =>
+      english ? [[english, `${area.name} ${name}`]] : [],
+    ),
+  );
 
 function groundOf({ camera: { position, target }, ...world }: ListedWorld): Ground {
   const { low, high } = areaOf({ camera: { position, target }, ...world });

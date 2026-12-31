@@ -42,7 +42,6 @@ export const WorldAlone: FunctionComponent<WorldAloneProps> = ({ t, viewer }) =>
         />
         <PlaceNames
           places={callouts}
-          lang="en"
           map={viewer.id.value}
           labels={viewer.labels}
           redraw={viewer.placeNames}
@@ -58,13 +57,14 @@ if (import.meta.env.MODE === "development") {
   WorldAlone.displayName = "WorldAlone";
 }
 
-/** in the visitor's language they are a file more, and nothing here shows them */
+/** the names are a file more, which only the places of a map need, and not those in English */
 const noNames = async (): Promise<WorldNames> => ({ names: new Map(), lang: undefined });
 
 export function openAlone({ stage, ...host }: EmbedHost): EmbedView {
   const { t } = host;
-  const game = { ...worldGameOf(host.route.patch), loadNames: noNames };
-  const viewer = createWorldViewer(host, game, stage);
+  const game = worldGameOf(host.route.patch);
+  const hasWords = game.hasCallouts && window.CD.lang !== "en";
+  const viewer = createWorldViewer(host, hasWords ? game : { ...game, loadNames: noNames }, stage);
   return {
     name: viewer.name,
     status: computed(() => statusOf(t, viewer)),

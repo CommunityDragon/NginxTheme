@@ -51,13 +51,13 @@ if (import.meta.env.MODE === "development") {
   WorldSide.displayName = "WorldSide";
 }
 
-/** the words that players have for the places, which the files have in English only */
+/** the words that players have for the places. Both the visitor's and the English one find a place */
 function CalloutList({ t, viewer }: WorldSideProps) {
   return (
     <SideList t={t} label={t("filterCallouts")} isLoaded={true}>
       {(fits) =>
         viewer.callouts.value
-          .filter(({ name }) => fits(name))
+          .filter(({ name, english = "" }) => fits(name) || fits(english))
           .map((callout) => (
             <button
               key={callout.name}
@@ -66,7 +66,7 @@ function CalloutList({ t, viewer }: WorldSideProps) {
               disabled={viewer.status.value !== "ready"}
               onClick={() => viewer.walkTo(callout)}
             >
-              <span class="map-list__name" lang="en">
+              <span class="map-list__name" lang={callout.lang}>
                 {callout.name}
               </span>
             </button>

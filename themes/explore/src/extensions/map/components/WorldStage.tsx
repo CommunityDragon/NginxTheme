@@ -61,7 +61,6 @@ export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) =>
           />
           <PlaceNames
             places={callouts}
-            lang="en"
             map={viewer.id.value}
             labels={viewer.labels}
             redraw={viewer.placeNames}

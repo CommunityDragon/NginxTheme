@@ -31,8 +31,8 @@ export function pointOf(matrix: Matrix, [x, y, z]: number[], [width, height]: nu
 }
 
 /** the order in which its places get their names */
-export const rankOf = ({ name }: Pick<Named, "name">) => {
-  const rank = FIRST.findIndex((pattern) => pattern.test(name));
+export const rankOf = ({ name, english = name }: { name: string; english?: string }) => {
+  const rank = FIRST.findIndex((pattern) => pattern.test(english));
   return rank < 0 ? FIRST.length : rank;
 };
 

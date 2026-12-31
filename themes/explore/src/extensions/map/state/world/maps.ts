@@ -5,7 +5,7 @@ import { lookupKey } from "../../../../lib/file-library.ts";
 import { askService, ServiceError } from "../../../../lib/service.ts";
 import { fileUrl } from "../../../../lib/version-pictures.ts";
 import type { MapEntry, MapList } from "../names.ts";
-import type { ListedWorld, WorldGame, WorldNames } from "./games.ts";
+import type { Callout, ListedWorld, WorldGame, WorldNames } from "./games.ts";
 
 /** a map of the list, and what is known of it */
 export interface WorldEntry extends MapEntry {
@@ -48,23 +48,31 @@ async function listWorlds(version: string, ended: AbortSignal): Promise<ListedWo
   }
 }
 
+/** a place with its name in the visitor's language, as far as the version has one */
+const inWords =
+  ({ lang }: WorldNames, words?: Map<string, string>) =>
+  (place: Callout): Callout => {
+    const name = words?.get(place.name);
+    return name ? { ...place, name, english: place.name, lang } : { ...place, lang: "en" };
+  };
+
 export function groupsOf(
   game: WorldGame,
   version: string,
   worlds: ListedWorld[],
-  { names }: WorldNames,
+  words: WorldNames,
   t: Translate,
 ): WorldList["groups"] {
   const entries = worlds
     .filter(({ file }) => file)
     .map((world): WorldEntry => {
-      const { name = world.name, picture } = names.get(lookupKey(world.id)) ?? {};
+      const { name = world.name, picture, places } = words.names.get(lookupKey(world.id)) ?? {};
       return {
         id: world.key,
         name,
         picture: picture ? fileUrl(version, picture) : "",
         size: world.bytes,
-        world,
+        world: { ...world, places: world.places?.map(inWords(words, places)) },
       };
     })
     .sort((one, other) => one.name.localeCompare(other.name, window.CD.lang, { numeric: true }));

@@ -12,6 +12,10 @@ import { valorantWorlds } from "./valorant.ts";
 export interface Callout {
   name: string;
   position: number[];
+  /** the lang attribute of the name, when it is not in the page's language */
+  lang?: string;
+  /** what the list of the maps calls it, when the name is in another language */
+  english?: string;
 }
 
 /** a map as the version's list has it (cdragon/models/maps.json). Metres, with Y up */
@@ -33,9 +37,17 @@ export interface ListedWorld {
   places?: Callout[];
 }
 
-/** what the game's files say about a map in the visitor's language */
+/** what they say about one map */
+interface WorldWords {
+  name: string;
+  picture: string | null;
+  /** its places by their English names */
+  places?: Map<string, string>;
+}
+
+/** what the game's files say about the maps in the visitor's language */
 export interface WorldNames {
-  names: Map<string, { name: string; picture: string | null }>;
+  names: Map<string, WorldWords>;
   /** the lang attribute of the names, when they are not in the page's language */
   lang: string | undefined;
 }

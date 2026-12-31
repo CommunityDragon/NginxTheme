@@ -358,6 +358,35 @@ test("a map of VALORANT is seen from above, from where its list says", () => {
 
 // ---- the names of the places ----
 
+test("a place has its name in the visitor's language, and keeps the English one", () => {
+  const map = world("ascent", {
+    places: [
+      { name: "A Garden", position: [1, 2, 3] },
+      { name: "Mid Oval", position: [4, 5, 6] },
+    ],
+  });
+  const words = new Map([
+    ["ascent", { name: "亚海悬城", picture: null, places: new Map([["A Garden", "A区 花园"]]) }],
+  ]);
+  const list = groupsOf(
+    worldGameOf("val/latest"),
+    "val/latest",
+    [map],
+    { names: words, lang: undefined },
+    t,
+  );
+  assert.deepEqual(list[0].maps[0].world.places, [
+    { name: "A区 花园", english: "A Garden", position: [1, 2, 3], lang: undefined },
+    // one that the version has no other word for
+    { name: "Mid Oval", position: [4, 5, 6], lang: "en" },
+  ]);
+  // where a round is won matters more than a garden, in every language
+  assert.ok(
+    rankOf({ name: "A区 部署区", english: "A Site" }) <
+      rankOf({ name: "A区 花园", english: "A Garden" }),
+  );
+});
+
 test("a name stands over its place, and those that matter most come first", () => {
   const above = { target: [0, 2, 0], turn: 0, tilt: 1.5, distance: 50, angle: 0.6, aspect: 1 };
   const { viewProjection } = viewFrom(above);
