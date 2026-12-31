@@ -117,7 +117,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     chosen,
     facts,
     placeholder,
-    nearest: isWholePatch && bodyOf(facts) === "none" ? nearestIn(opts.patch, asked) : "",
+    nearest: isWholePatch && hasNoRows(facts) ? nearestIn(opts.patch, asked) : "",
     thingsTitle: thingsTitleFor(opts.patch, things),
     insideUrl: insideUrl(opts.patch, question.query),
     picture,
@@ -125,6 +125,9 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     findWordsUrl: isDescription(question.query) ? findUrl(opts.patch, question.query) : "",
   });
 }
+
+/** nothing is found, or not yet: the names are there long before the list of all files */
+const hasNoRows = (facts: PaletteFacts) => ["none", "dl"].includes(bodyOf(facts) ?? "");
 
 /** a champion, an item or the like with nearly that name, "" for none */
 function nearestIn(patch: string, text: string) {
