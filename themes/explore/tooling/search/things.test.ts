@@ -262,3 +262,25 @@ test("skins and what else players collect are found, a champion and a skin line 
   assert.deepEqual(kinds("kda"), ["skin"]);
   assert.deepEqual(kinds("ahri/skins"), []);
 });
+
+test("search words rank between names and starts, with no mark on unrelated letters", () => {
+  const names = readNames([
+    champion("alistar", "阿利斯塔", { english: "Alistar" }),
+    champion("ahri", "阿狸", { search: ["狐狸", "huli", "ali", "al", "阿璃"] }),
+    champion("jinx", "金克丝", { search: ["jinkesi"] }),
+    item("first", "Ali"),
+    { ...item("second", "Short"), search: ["A little"] },
+    item("third", "Some Ali"),
+  ]);
+
+  const found = thingsFor(names, "ali");
+  assert.deepEqual(
+    found.map(({ thing }) => thing.name),
+    ["Ali", "阿狸", "阿利斯塔", "Short"],
+  );
+  assert.deepEqual(found[1].name.ranges, []);
+  for (const word of ["狐狸", "HuLi", "al", "阿璃"]) {
+    assert.equal(thingsFor(names, word)[0].thing.name, "阿狸");
+  }
+  assert.equal(thingsFor(names, "jin kesi")[0].thing.key, "jinx");
+});

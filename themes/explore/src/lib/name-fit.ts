@@ -63,8 +63,35 @@ export interface Fit {
 
 /** the ranks */
 export const WHOLE = 0;
-export const START = 1;
-export const WORDS = 2;
+const EXACT_SEARCH = 1;
+export const START = 2;
+const SEARCH_START = 3;
+export const WORDS = 4;
+
+/** Prefer the printed name on a tie. Search words have no letters to mark in that name. */
+export function betterFit(first?: Fit, second?: Fit) {
+  return second && (!first || second.rank < first.rank) ? second : first;
+}
+
+/** Join the syllables of pinyin even when the visitor typed spaces. */
+export function searchFit(aliases: string[] | undefined, words: string[]): Fit | undefined {
+  if (!aliases?.length) {
+    return undefined;
+  }
+  const asked = words.join("");
+  let rank: number | undefined;
+  for (const word of aliases) {
+    if (word === asked) {
+      return { rank: EXACT_SEARCH, parts: [] };
+    }
+    if (word.startsWith(asked)) {
+      rank = SEARCH_START;
+    } else if (rank === undefined && word.includes(asked)) {
+      rank = WORDS;
+    }
+  }
+  return rank === undefined ? undefined : { rank, parts: [] };
+}
 
 /** the name is the text, starts with it, or has all its words */
 export function fitOf(name: Folded, words: string[]): Fit | undefined {

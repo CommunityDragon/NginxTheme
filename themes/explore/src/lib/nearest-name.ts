@@ -18,8 +18,11 @@ const MOST_LETTERS = 30;
 const LETTERS_PER_MISTAKE = 3;
 const MOST_MISTAKES = 3;
 
-/** how many letters can be wrong. A Chinese name of two has one for each word of it */
+/** A shared pair of Chinese characters in a longer title is often a different name. */
 function mistakesIn(asked: string) {
+  if (/\p{Script=Han}/u.test(asked)) {
+    return Math.min(Math.floor(asked.length / LETTERS_PER_MISTAKE), MOST_MISTAKES);
+  }
   if (NO_SPACES.test(asked)) {
     return Math.min(Math.floor(asked.length / 2), MOST_MISTAKES);
   }

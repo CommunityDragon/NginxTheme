@@ -1,10 +1,12 @@
 // The things that have links, from the lists of names that the site has of each version, and how to find one.
 import {
+  betterFit,
   type Fit,
   type Folded,
   fitOf,
   fold,
   partOf,
+  searchFit,
   WORDS,
   wordsOf,
 } from "../../../lib/name-fit.ts";
@@ -19,6 +21,7 @@ export interface Thing {
   name: string;
   /** the same as `name` in English */
   english: string;
+  search?: string[];
   /** what it belongs to: an agent's role, the weapon of a skin */
   about: string;
   /** the path of a small picture below the version's folder, "" without one */
@@ -33,6 +36,7 @@ export interface NamedEntry {
   slot?: string;
   name: string;
   english?: string;
+  search?: string[];
   about?: string;
   icon?: string;
   /** of a legend or a boom of Teamfight Tactics, whose levels have one name */
@@ -42,10 +46,11 @@ export interface NamedEntry {
 export const fromNames = (names: NamedEntry[], kind: string): Thing[] =>
   names
     .filter((entry) => entry.kind === kind)
-    .map(({ key, slot, name, english, about, icon, stars = 0 }) => ({
+    .map(({ key, slot, name, english, search, about, icon, stars = 0 }) => ({
       id: slot ? `${key}/${slot}` : key,
       name,
       english: english ?? name,
+      ...(search && { search }),
       about: about ?? "★".repeat(stars),
       icon: icon ?? "",
     }));
@@ -137,6 +142,7 @@ interface Entry {
   thing: Thing;
   name: Folded;
   english: Folded;
+  aliases?: string[];
   about: Folded;
 }
 
@@ -150,6 +156,7 @@ function entriesOf(things: Thing[]) {
       thing,
       name: fold(thing.name),
       english: fold(thing.english),
+      aliases: thing.search?.map((word) => fold(word).text),
       about: fold(thing.about),
     }));
   entries.set(things, ready);
@@ -187,7 +194,10 @@ export function findIn(things: Thing[], text: string): Found[] {
     .flatMap((entry) => {
       const fit = isId(entry.thing, asked)
         ? { rank: 0 }
-        : (fitOf(entry.name, words) ?? fitOf(entry.english, words) ?? sharedFit(entry, words));
+        : (betterFit(
+            betterFit(fitOf(entry.name, words), fitOf(entry.english, words)),
+            searchFit(entry.aliases, words),
+          ) ?? sharedFit(entry, words));
       return fit ? [{ thing: entry.thing, rank: fit.rank }] : [];
     })
     .sort((a, b) => a.rank - b.rank || a.thing.name.length - b.thing.name.length);
