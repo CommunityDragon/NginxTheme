@@ -17,6 +17,7 @@ import type { Route } from "./route";
 import { breadcrumbs } from "./seo-breadcrumbs";
 import {
   GAME_VIEW_DESCRIPTIONS,
+  GAME_VIEW_TITLES,
   ORIGINS,
   SITE_NAME,
   SUBJECT_DESCRIPTIONS,
@@ -137,7 +138,8 @@ function readPage(CD: CDGlobal, route: Route): Page {
 function titleView(page: Page) {
   const { CD, view, bin } = page;
   const secondPage = SUBJECT_PAGES[`${view}.${CD.subject?.page}`];
-  const [titleKey, englishTitle] = secondPage?.title ?? VIEW_TITLES[view];
+  const [titleKey, englishTitle] =
+    secondPage?.title ?? GAME_VIEW_TITLES[`${CD.gameRoot}/${view}`] ?? VIEW_TITLES[view];
   setTitle(CD, () => [
     bin?.split("/").pop() || CD.subject?.name || "",
     CD.t(titleKey, englishTitle),

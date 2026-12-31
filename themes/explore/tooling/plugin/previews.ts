@@ -6,6 +6,7 @@
 import { CN } from "../../../../shared/tooling/editions.ts";
 import {
   GAME_VIEW_DESCRIPTIONS,
+  GAME_VIEW_TITLES,
   SUBJECT_DESCRIPTIONS,
   SUBJECT_PAGES,
   TOOL_VIEWS,
@@ -90,6 +91,10 @@ export function emitPreviews(
             isTool: TOOL_VIEWS.has(view),
           },
         ]),
+      ),
+      /** <game>/<view> -> the title of a view that has more than that in this game */
+      gameTitles: Object.fromEntries(
+        Object.entries(GAME_VIEW_TITLES).map(([page, [key]]) => [page, text(key)]),
       ),
       /** <game>/<view> -> the description of a view that has other things in that game */
       gameViews: Object.fromEntries(

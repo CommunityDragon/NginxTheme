@@ -300,6 +300,7 @@
     "models": "TFTの3Dモデル",
     "modelsDesc": "チャンピオン、モンスター、リトルレジェンド、アリーナをアニメーション付きで。",
     "sounds_val": "サウンド",
+    "sounds_tft": "サウンド",
     "models_val": "VALORANTの3Dモデル",
     "models_2xko": "2XKOの3Dモデル",
     "models_lor": "ルーンテラの3Dモデル",

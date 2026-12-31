@@ -38,6 +38,12 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   tftplan: ["seo.tftplan", "TFT set data"],
 };
 
+/** <game>/<view> -> the title, key and English, of a view that has more than that in this game */
+export const GAME_VIEW_TITLES: Record<string, [string, string]> = {
+  "val/sounds": ["tools.sounds_val", "Sounds"],
+  "tft/sounds": ["tools.sounds_tft", "Sounds"],
+};
+
 /** <game>/<view> -> the description, key and English, of a view that has other things in that game */
 export const GAME_VIEW_DESCRIPTIONS: Record<string, [string, string]> = {
   "val/changes": [

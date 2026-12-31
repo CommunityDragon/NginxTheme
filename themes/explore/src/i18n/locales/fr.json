@@ -316,6 +316,7 @@
     "models": "Modèles 3D de TFT",
     "modelsDesc": "Champions, monstres, petites légendes et arènes, avec leurs animations.",
     "sounds_val": "Sons",
+    "sounds_tft": "Sons",
     "models_val": "Modèles 3D de VALORANT",
     "models_2xko": "Modèles 3D de 2XKO",
     "models_lor": "Modèles 3D de Runeterra",

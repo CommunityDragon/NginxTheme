@@ -65,7 +65,7 @@ const TOOLS: Record<string, Tool[]> = {
     MODELS,
     TFT_PLANNER,
     INTERFACE,
-    { ...SOUNDS, text: "views.sounds_tft" },
+    { ...SOUNDS, title: "tools.sounds_tft", text: "views.sounds_tft" },
     CHANGES,
     INSIDE,
     SHORT_LINKS,
