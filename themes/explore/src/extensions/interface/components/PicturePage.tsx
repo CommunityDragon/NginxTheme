@@ -7,7 +7,7 @@ import { TileShelf } from "../../../components/TileShelf";
 import { interfaceFile } from "../../../lib/interface-url";
 import type { Listed, Picture } from "../state/files";
 import type { InterfaceState } from "../state/interface";
-import { modeName } from "../state/lists";
+import { aboutThing } from "../state/lists";
 import { frameSize } from "../state/pictures";
 import { CopyButton } from "./CopyButton";
 import { LargePicture } from "./LargePicture";
@@ -38,9 +38,7 @@ export const PicturePage: FunctionComponent<PicturePageProps> = ({ state, listed
         isLong
         file={{ href: interfaceFile(folder, "pictures.json"), title: t("file") }}
       >
-        {[t(`game_${picture?.game ?? "lol"}`), modeName(t, picture?.mode)]
-          .filter(Boolean)
-          .join(" · ")}
+        {picture && aboutThing(t, picture, state.before.value)}
       </ListHeader>
       <div class="picture-page">
         <div class="picture-page__stage is-checked">

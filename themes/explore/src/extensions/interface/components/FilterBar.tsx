@@ -1,4 +1,4 @@
-// What narrows a list down: the words, the game, the game mode, and the screen that shows a picture.
+// What narrows a list down: the words, the game, what the patch did, the game mode, and the screen that shows a picture.
 import type { FunctionComponent } from "preact";
 import { FilterSelect } from "../../../components/FilterSelect";
 import { ListFilters } from "../../../components/ListFilters";
@@ -35,8 +35,12 @@ function Choice({ state, name }: FilterBarProps & { name: FilterName }) {
   const { kind } = state.picks.value;
   const filters = state.filters.value;
   const { compare } = new Intl.Collator(window.CD.lang, { numeric: true });
-  const nameOf = (id: string) =>
-    name === "on" ? screenName(byId.screens.value, id) : wordFor(t, name, id);
+  const nameOf = (id: string) => {
+    if (name === "patch") {
+      return t(`patch_${id}`, { patch: state.before.value });
+    }
+    return name === "on" ? screenName(byId.screens.value, id) : wordFor(t, name, id);
+  };
   const choices = choicesOf(state.entries.value, name, { kind, filters, text: "", game })
     .map((id) => ({ id, name: nameOf(id) }))
     .sort((one, other) => compare(one.name, other.name));

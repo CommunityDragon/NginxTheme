@@ -1,6 +1,6 @@
 // What the page shows, and its address: ?view=interface for all pictures and &show=screens for the screens.
 // &picture=assets/ux/… is one picture and &screen=itemshop one screen, with &part=… marked on it. The filters
-// stand beside a list: &game=tft&mode=cherry&on=itemshop&q=gold.
+// stand beside a list: &game=tft&patch=new&mode=cherry&on=itemshop&q=gold.
 import { createListAddress, partOf } from "../../../lib/list-address.ts";
 import type { Lists } from "./files.ts";
 
@@ -12,12 +12,12 @@ export const KINDS: Kind[] = ["pictures", "screens"];
 /** what an address calls one of them */
 export const PARAMETERS: Record<Kind, string> = { pictures: "picture", screens: "screen" };
 
-/** `on` is the screen that shows a picture */
-export type FilterName = "game" | "mode" | "on";
+/** `on` is the screen that shows a picture, and `patch` what the patch did to it (files.ts, News) */
+export type FilterName = "game" | "patch" | "mode" | "on";
 
 export const FILTERS: Record<Kind, readonly FilterName[]> = {
-  pictures: ["game", "mode", "on"],
-  screens: ["game", "mode"],
+  pictures: ["game", "patch", "mode", "on"],
+  screens: ["game", "patch", "mode"],
 };
 
 /** the picked ids of each filter: one of them has to fit */

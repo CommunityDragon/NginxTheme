@@ -155,7 +155,7 @@ const SHOP_ID = "itemshop";
 const FOLDED = { mode: "paperfold" };
 const INTERFACE: Change[] = [
   {
-    path: file("light-lists/items"),
+    path: file("items"),
     change: (list) => ({
       ...list,
       words: [...list.words, { kind: "mode", id: "PAPERFOLD", name: MODE }],
@@ -167,6 +167,14 @@ const INTERFACE: Change[] = [
   added(drawn("screens"), "screens", [
     [SHOP_ID, { ...FOLDED, id: "paperfold/foldshop", name: FOLDS, picture: CRANE_ID }],
   ]),
+  {
+    path: drawn("changes"),
+    change: ({ pictures, screens, ...file }) => ({
+      ...file,
+      pictures: { ...pictures, new: [CRANE_ID] },
+      screens: { ...screens, new: ["paperfold/foldshop"] },
+    }),
+  },
   {
     path: drawn("screens/paperfold/foldshop"),
     change: ({ size }) => ({
@@ -353,6 +361,7 @@ export const LEAGUE: Game = {
     { path: "?view=interface", choices: [MODE, FOLDS] },
     { path: "?view=interface&mode=paperfold", pictures: [CRANE], words: [MODE] },
     { path: "?view=interface&q=crane+paperfold", pictures: [CRANE] },
+    { path: "?view=interface&patch=new", pictures: [CRANE], choices: ["New since "] },
     { path: `?view=interface&picture=${CRANE_ID}`, pictures: [FOLDS], words: [CRANE, MODE] },
     { path: "?view=interface&show=screens&mode=paperfold", pictures: [FOLDS] },
     {

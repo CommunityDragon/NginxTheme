@@ -31,9 +31,14 @@ test("an id keeps its slashes in the address, and comes back from it", () => {
 });
 
 test("the filters, the text and the marked part are in the address", () => {
-  const list = "?view=interface&game=tft&mode=paperfold&on=foldshop&q=gold";
+  const list = "?view=interface&game=tft&patch=new&mode=paperfold&on=foldshop&q=gold";
   const place = placeAt(list);
-  assert.deepEqual(place.filters, { game: ["tft"], mode: ["paperfold"], on: ["foldshop"] });
+  assert.deepEqual(place.filters, {
+    game: ["tft"],
+    patch: ["new"],
+    mode: ["paperfold"],
+    on: ["foldshop"],
+  });
   assert.equal(addressOf(place), list);
 
   const screen = "?view=interface&screen=foldshop&part=fold_button";

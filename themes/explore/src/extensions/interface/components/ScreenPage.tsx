@@ -7,7 +7,7 @@ import { TileShelf } from "../../../components/TileShelf";
 import { interfaceFile } from "../../../lib/interface-url";
 import type { Listed } from "../state/files";
 import type { InterfaceState } from "../state/interface";
-import { modeName } from "../state/lists";
+import { aboutThing } from "../state/lists";
 import { type OpenScreen, openScreen } from "../state/open-screen";
 import { PartPanel } from "./PartPanel";
 import { ScreenParts } from "./ScreenParts";
@@ -43,10 +43,7 @@ export const ScreenPage: FunctionComponent<ScreenPageProps> = ({ state, id }) =>
         isLong
         file={{ href: interfaceFile(state.folder, `screens/${id}.json`), title: t("screenFile") }}
       >
-        {listed &&
-          [t(`game_${listed.thing.game ?? "lol"}`), modeName(t, listed.thing.mode)]
-            .filter(Boolean)
-            .join(" · ")}
+        {listed && aboutThing(t, listed.thing, state.before.value)}
       </ListHeader>
       <div class="screen-page">
         <Opening state={state} screen={screen} />

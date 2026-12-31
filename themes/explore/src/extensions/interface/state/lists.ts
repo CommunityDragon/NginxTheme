@@ -42,6 +42,7 @@ export const entriesOf = <K extends Kind>(kind: K, things: Lists[K]): Entry<List
 /** what each filter compares with */
 const valuesOf = ({ thing }: Listed): Record<FilterName, string[]> => ({
   game: [thing.game ?? FIRST_GAME],
+  patch: thing.news ? [thing.news] : [],
   mode: thing.mode ? [thing.mode] : [],
   on: "screens" in thing ? thing.screens : [],
 });
@@ -109,3 +110,13 @@ export const screenName = (screens: Map<string, ListedScreen>, id: string) =>
 
 /** what a mode is called on the page, "" for none */
 export const modeName = (t: Translate, mode = "") => (mode ? nameOfMode(t, mode) : "");
+
+/** what is under the name of a picture or a screen: its game, its mode, and what the patch did to it */
+export const aboutThing = (t: Translate, { game, mode, news }: Listed["thing"], before: string) =>
+  [
+    t(`game_${game ?? FIRST_GAME}`),
+    modeName(t, mode),
+    news && t(`patch_${news}`, { patch: before }),
+  ]
+    .filter(Boolean)
+    .join(" · ");

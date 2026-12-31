@@ -20,8 +20,23 @@ export interface Frames {
   fps: number;
 }
 
+/** what a patch did to a picture or a screen: "changed" when it looks different */
+export type News = "new" | "changed";
+
+/** changes.json: ids by what happened to them since the patch before. What is gone is in that one's files */
+export interface ChangesFile {
+  before: string;
+  pictures: Record<News | "gone", string[]>;
+  screens: Record<News | "gone", string[]>;
+}
+
+/** what the page adds to the files' lists */
+interface WithNews {
+  news?: News;
+}
+
 /** one of pictures.json */
-export interface Picture {
+export interface Picture extends WithNews {
   /** where it lies, without its ending: "assets/ux/itemshop/gold_icon" */
   id: string;
   name: string;
@@ -42,7 +57,7 @@ export interface Picture {
 }
 
 /** one of screens.json */
-export interface ListedScreen {
+export interface ListedScreen extends WithNews {
   id: string;
   name: string;
   game?: string;
