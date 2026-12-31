@@ -17,7 +17,7 @@
   "notHere": "Isto não está neste conjunto.",
   "noMatch": "Nada encontrado. Tente com menos letras.",
   "onlyInGame": "O jogo só preenche este número durante uma partida.",
-  "allNumbers": "Todos os números",
+  "allNumbers": "Todos os valores",
   "file": "O arquivo com estes valores",
   "gold": {
     "one": "{n} de ouro",
