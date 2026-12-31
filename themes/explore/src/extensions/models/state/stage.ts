@@ -1,6 +1,7 @@
 // The stage of a model: the player, and how a model gets there, from its light files or from its .glb. The page has the
 // lists besides (models.ts); a frame on somebody else's page has one model and nothing else (alone.ts).
 import { effect } from "@preact/signals";
+import { loadClipWords } from "../../../lib/character/clip-names";
 import type { ClipList } from "../../../lib/character/clips";
 import type { ViewHost } from "../../../lib/embed-view";
 import { later } from "../../../lib/later";
@@ -42,6 +43,8 @@ export function createModelStage(
   { version, game, onPlay, clipsOf }: Options,
 ) {
   const isPhone = isLikePhone();
+  // the first model then does not wait for them
+  loadClipWords();
   /** what the graphics card takes, as soon as there is one; nothing on a page that cannot draw */
   const card = later<LightCard | undefined>();
   const player = createModelPlayer<StagedModel>({
@@ -67,7 +70,7 @@ export function createModelStage(
   /** loads what `find` gives; the player says so when that is nothing */
   const open = (find: () => Wanted | undefined | Promise<Wanted | undefined>, clip: string) =>
     player.open(async (downloads): Promise<StagedModel | undefined> => {
-      const found = await find();
+      const [found] = await Promise.all([find(), loadClipWords()]);
       const file = found?.model.file;
       if (!found || !file) {
         return undefined;
