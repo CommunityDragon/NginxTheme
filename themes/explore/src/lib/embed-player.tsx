@@ -43,9 +43,7 @@ export function embedPlayer({ t, player, name, clips, retry, missing }: Alone): 
         class="embed-stage__canvas"
         tabIndex={0}
         aria-label={t("canvas", { name: name.value })}
-      >
-        {t("noWebgl")}
-      </canvas>
+      />
     );
   };
 

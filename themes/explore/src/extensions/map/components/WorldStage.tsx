@@ -58,9 +58,7 @@ export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) =>
             class="map-stage__canvas"
             tabIndex={0}
             aria-label={t("canvasWorld", { name: viewer.name.value })}
-          >
-            {t("noWebgl")}
-          </canvas>
+          />
           <PlaceNames
             places={callouts}
             lang="en"

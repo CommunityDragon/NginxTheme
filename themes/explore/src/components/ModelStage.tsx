@@ -43,9 +43,7 @@ export const ModelStage: FunctionComponent<ModelStageProps> = (props) => {
         class="model-stage__canvas"
         tabIndex={0}
         aria-label={t("canvas", { name })}
-      >
-        {t("noWebgl")}
-      </canvas>
+      />
       {forms && forms.options.length > 1 && <FormTabs label={t("forms")} forms={forms} />}
       <StageMessage t={t} player={player} onRetry={onRetry} />
       <LoadingBar t={t} player={player} />

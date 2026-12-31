@@ -39,9 +39,7 @@ export const WorldAlone: FunctionComponent<WorldAloneProps> = ({ t, viewer }) =>
           class="map-stage__canvas"
           tabIndex={0}
           aria-label={t("canvasWorld", { name: viewer.name.value })}
-        >
-          {t("noWebgl")}
-        </canvas>
+        />
         <PlaceNames
           places={callouts}
           lang="en"

@@ -35,9 +35,7 @@ export const MapAlone: FunctionComponent<MapAloneProps> = ({ t, viewer }) => {
         class="map-stage__canvas"
         tabIndex={0}
         aria-label={t("canvas", { name: viewer.name.value })}
-      >
-        {t("noWebgl")}
-      </canvas>
+      />
       <PlaceNames
         places={viewer.names.value}
         map={viewer.id.value}
