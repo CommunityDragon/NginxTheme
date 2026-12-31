@@ -10,8 +10,7 @@ import type { InterfaceState } from "../state/interface";
 import { modeName } from "../state/lists";
 import { frameSize } from "../state/pictures";
 import { CopyButton } from "./CopyButton";
-import { Film } from "./Film";
-import { GamePicture } from "./GamePicture";
+import { LargePicture } from "./LargePicture";
 import { SlicedFrame } from "./SlicedFrame";
 import { layoutOf, NAMES_IN, sizeOf } from "./tiles";
 
@@ -22,12 +21,6 @@ export interface PicturePageProps {
   listed?: Listed & { kind: "pictures" };
 }
 
-/** the stage is as wide as this for its height (interface.css) */
-const RATIO = 4 / 3;
-/** how much a small picture is enlarged, so that its points can be told apart */
-const MOST = 8;
-/** one that is smaller than this is enlarged on every page, and the others are not */
-const SMALL = 320;
 /** where a sheet has hundreds of pictures */
 const MOST_ROWS = 2;
 
@@ -51,7 +44,14 @@ export const PicturePage: FunctionComponent<PicturePageProps> = ({ state, listed
       </ListHeader>
       <div class="picture-page">
         <div class="picture-page__stage is-checked">
-          {picture && <Large state={state} picture={picture} />}
+          {picture && (
+            <LargePicture
+              key={picture.id}
+              state={state}
+              picture={picture}
+              source={fileUrl({ state, picture })}
+            />
+          )}
         </div>
         <section class="numbers-card picture-page__facts">
           {picture && <Facts state={state} picture={picture} />}
@@ -74,30 +74,6 @@ interface PictureProps {
 
 const fileUrl = ({ state, picture }: PictureProps) =>
   interfaceFile(state.folder, `${picture.id}.png`);
-
-/** the file itself, not a small copy of it */
-function Large({ state, picture }: PictureProps) {
-  const { width, height } = frameSize(picture);
-  const source = fileUrl({ state, picture });
-  return (
-    <GamePicture
-      picture={picture}
-      source={source}
-      ratio={RATIO}
-      most={MOST}
-      isSharp={Math.max(width, height) <= SMALL}
-    >
-      {picture.frames && (
-        <Film
-          source={source}
-          frames={picture.frames}
-          play={state.t("play")}
-          stop={state.t("stop")}
-        />
-      )}
-    </GamePicture>
-  );
-}
 
 function Facts({ state, picture }: PictureProps) {
   const { t } = state;

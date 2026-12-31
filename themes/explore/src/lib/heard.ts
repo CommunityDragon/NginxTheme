@@ -35,6 +35,10 @@ export async function fetchHeard(url: string, ended: AbortSignal, silence = SILE
   }
 }
 
+/** the server was given up, and did not say no */
+export const isSilence = (error: unknown) =>
+  error instanceof DOMException && error.name === "AbortError";
+
 /** a JSON file */
 export async function readHeard<T>(url: string, ended: AbortSignal): Promise<T> {
   const response = await fetchHeard(url, ended);

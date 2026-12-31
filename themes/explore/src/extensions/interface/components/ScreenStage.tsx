@@ -125,7 +125,7 @@ function Message({ state, screen }: ScreenStageProps) {
       <div class="screen-stage__message" role="status">
         <p>{t(file.status.value === "none" ? "notHere" : "failed")}</p>
         {file.status.value === "failed" && (
-          <button type="button" class="btn" onClick={file.want}>
+          <button type="button" class="btn primary" onClick={file.want}>
             {t("again")}
           </button>
         )}
@@ -138,7 +138,7 @@ function Message({ state, screen }: ScreenStageProps) {
       <div class="screen-stage__message" role="status">
         <p>{t(isAll.value ? "nothingDrawn" : "nothingOpen")}</p>
         {!isAll.value && (
-          <button type="button" class="btn" onClick={() => screen.showAll(true)}>
+          <button type="button" class="btn primary" onClick={() => screen.showAll(true)}>
             {t("everything")}
           </button>
         )}

@@ -4,7 +4,7 @@ import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, test } from "node:test";
 
-const { fetchHeard, readHeard } = await import("../../src/lib/heard.ts");
+const { fetchHeard, isSilence, readHeard } = await import("../../src/lib/heard.ts");
 
 const ANSWERS: Record<string, (response: ServerResponse) => void> = {
   "/good": (response) => response.end('{"ok":true}'),
@@ -42,12 +42,13 @@ test("an answer is read, however long it takes in all", async () => {
 });
 
 test("silence is a failure, before the first byte and after it", async () => {
-  await assert.rejects(read("/silent"));
-  await assert.rejects(read("/half"));
+  await assert.rejects(read("/silent"), isSilence);
+  await assert.rejects(read("/half"), isSilence);
 });
 
 test("a file that is not there says so, and a page that is left asks no longer", async () => {
   await assert.rejects(read("/none"), { status: 404 });
+  await assert.rejects(read("/none"), (error) => !isSilence(error));
   const ended = new AbortController();
   const reading = fetchHeard(`${BASE}/silent`, ended.signal, 5000);
   ended.abort();

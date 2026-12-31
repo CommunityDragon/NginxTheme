@@ -1,7 +1,7 @@
 // The pictures of the screen that shows: each is asked for once, when it is to be seen, and all of them are given back
 // when the page is left.
 import { signal } from "@preact/signals";
-import { fetchHeard } from "../../../lib/heard.ts";
+import { fetchHeard, isSilence } from "../../../lib/heard.ts";
 import { interfaceFile } from "../../../lib/interface-url.ts";
 import { type Side, smallPicture } from "../../../lib/small-picture.ts";
 import type { Picture } from "./files.ts";
@@ -35,7 +35,13 @@ export function createPictures(folder: string, ended: AbortSignal) {
   const missing = signal(0);
   let running = 0;
 
+  /** those will not come now */
+  function giveUp(ids: string[]) {
+    failed.value = new Set([...failed.peek(), ...ids]);
+  }
+
   async function load(id: string) {
+    const before = images.size;
     try {
       const response = await fetchHeard(drawnPicture(folder, id), ended);
       const image = await createImageBitmap(await response.blob());
@@ -44,9 +50,15 @@ export function createPictures(folder: string, ended: AbortSignal) {
         return;
       }
       images.set(id, image);
-    } catch {
-      if (!ended.aborted) {
-        failed.value = new Set([...failed.peek(), id]);
+    } catch (error) {
+      if (ended.aborted) {
+        return;
+      }
+      giveUp([id]);
+      // a server that sent none of them in all that time has nothing for those that wait either
+      if (isSilence(error) && images.size === before) {
+        missing.value -= waiting.length;
+        giveUp(waiting.splice(0));
       }
     }
   }
