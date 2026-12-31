@@ -1,9 +1,9 @@
 // The lists of the page: what the filters and the typed text leave of a kind, the newest first and in groups.
 import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
-import { inOrder, orderIn, placeIn } from "../../../lib/words.ts";
+import { inOrder, placeIn } from "../../../lib/words.ts";
 import { FILTERS, type FilterName, type Filters, type Kind } from "./address.ts";
-import { type Line, type Listed, RARITIES, type Skin } from "./files.ts";
+import { type Line, type Listed, type ListedSkin, RARITIES } from "./files.ts";
 import { type Library, skinsIn, thingOf } from "./library.ts";
 import { COMING, OLDER, placeOf, yearOf } from "./patches.ts";
 
@@ -30,7 +30,7 @@ const byName = () => new Intl.Collator(window.CD.lang, { numeric: true }).compar
 const byNumber = (one: Listed, other: Listed) => Number(one.thing.id) - Number(other.thing.id);
 
 /** the newest of its skins, which stands for a line in the lists */
-export function newestIn(library: Library, line: Line): Skin | undefined {
+export function newestIn(library: Library, line: Line): ListedSkin | undefined {
   const [first, ...others] = skinsIn(library, line);
   return others.reduce(
     (newest, skin) => (placeOf(sinceOf(skin)) >= placeOf(sinceOf(newest)) ? skin : newest),
@@ -81,14 +81,11 @@ function orderOf(
   if (skin.since === null) {
     return compare(skin.championName, next.championName) || byNumber(one, other);
   }
-  const rarities = raritiesOf(library);
-  return rarityPlace(skin, rarities) - rarityPlace(next, rarities) || compare(skin.name, next.name);
+  return rarityPlace(skin) - rarityPlace(next) || compare(skin.name, next.name);
 }
 
-const raritiesOf = (library: Library) => orderIn(library.words.value, "rarity", RARITIES);
-
-const rarityPlace = ({ rarity }: Skin, order: readonly string[]) =>
-  rarity === null ? order.length + 1 : placeIn(order, rarity);
+const rarityPlace = ({ rarity }: ListedSkin) =>
+  rarity === null ? RARITIES.length + 1 : placeIn(RARITIES, rarity);
 
 /** the texts of a thing that the filter looks in, besides its name */
 function textOf(library: Library, { kind, thing }: Listed): (string | undefined)[] {
@@ -256,7 +253,7 @@ export function choicesOf(
         .map(({ id, name: title }) => ({ id, name: title }))
         .sort((a, b) => compare(a.name, b.name));
     case "rarity":
-      return inOrder(raritiesOf(library), [...used].sort(noneLast)).map((id) => ({ id, name: "" }));
+      return inOrder(RARITIES, [...used].sort(noneLast)).map((id) => ({ id, name: "" }));
     default:
       return [...used].sort((a, b) => placeOf(b) - placeOf(a)).map((id) => ({ id, name: "" }));
   }

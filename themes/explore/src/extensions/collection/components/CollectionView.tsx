@@ -53,9 +53,17 @@ function Page({ t, state }: CollectionViewProps) {
   }
 
   const status = state.status.value;
-  if (state.picks.value.key !== "") {
-    return status === "done" && state.shown.value ? (
-      <ThingPage t={t} state={state} listed={state.shown.value} />
+  const { kind, key } = state.picks.value;
+  if (key !== "") {
+    const listed = state.shown.value;
+    const isDone = status === "done";
+    return listed && (isDone || state.isOutlined.value) ? (
+      <ThingPage
+        t={t}
+        state={state}
+        listed={listed}
+        whole={isDone ? state.whole(kind, listed.thing.id) : undefined}
+      />
     ) : (
       <Notice t={t} state={state} />
     );

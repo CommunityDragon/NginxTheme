@@ -13,7 +13,7 @@ interface Collected {
 
 type Picture = string | null;
 
-/** from the rarest to the others; one that came later is after them */
+/** from the rarest to the others, which the files do not say; one that came later is after them */
 export const RARITIES = [
   "transcendent",
   "exalted",
@@ -63,17 +63,24 @@ export interface Preview {
   video: Picture;
 }
 
-export interface Skin extends Collected, Art {
+/** what the lists know of a skin: the light file has no more (lib/file-library), so a list that needs something else
+ *  has to get it there first */
+export interface ListedSkin extends Collected, Pick<Art, "splash" | "centered" | "tile"> {
   /** the champion's name in the files, in lower case, and its name */
   champion: string;
   championName: string;
   /** what a champion looks like without a skin */
   isBase: boolean;
-  isLegacy: boolean | null;
   rarity: string | null;
   /** China has rarities of its own */
   regionRarity: { name: string; picture: Picture } | null;
   lines: string[];
+  chromas: { id: string }[];
+  tiers: { id: string }[];
+}
+
+export interface Skin extends ListedSkin, Art {
+  isLegacy: boolean | null;
   description: string;
   /** what is special about it, in a few words each */
   features: string[];
@@ -144,7 +151,7 @@ export interface Finisher extends Collected {
 
 /** everything there is, by file */
 export interface Lists {
-  skins: Skin[];
+  skins: ListedSkin[];
   lines: Line[];
   icons: Icon[];
   emotes: Emote[];
@@ -152,6 +159,11 @@ export interface Lists {
   banners: Banner[];
   trophies: Trophy[];
   finishers: Finisher[];
+}
+
+/** everything about a thing, where the lists know less */
+export interface Whole {
+  skins: Skin;
 }
 
 /** a thing with the kind that it is of, by which its page is found */

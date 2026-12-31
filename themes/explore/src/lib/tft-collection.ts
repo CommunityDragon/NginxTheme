@@ -40,31 +40,39 @@ export interface Named {
   name: string;
 }
 
-/** a thing of cdragon/<list>/<language>.json. The paths of its pictures are below the version's folder */
-export interface Collectible {
+/** what the lists know of a thing: the light file has no more (lib/file-library), so a list that needs something else
+ *  has to get it there first. The paths of the pictures are below the version's folder */
+export interface ListedCollectible {
   key: string;
-  /** the one the game's servers use */
-  id: string;
   itemId: number;
   /** a few have none */
   name: string | null;
-  description: string | null;
   rarity: string;
   stars: number | null;
-  /** large, small, in a circle, and beside a reward */
+  /** large */
   picture: string | null;
-  icon: string | null;
-  circleIcon?: string | null;
-  rewardIcon?: string | null;
+  /** small; the light files have it where it is another picture: of legends and emotes */
+  icon?: string | null;
   tags: Named[];
   species?: (Named & { id: number }) | null;
   group?: (Named & { id: number }) | null;
+}
+
+/** a thing of cdragon/<list>/<language>.json */
+export interface Collectible extends ListedCollectible {
+  /** the one the game's servers use */
+  id: string;
+  description: string | null;
+  icon: string | null;
+  /** in a circle, and beside a reward */
+  circleIcon?: string | null;
+  rewardIcon?: string | null;
   /** the key of its 3D model */
   model?: string | null;
 }
 
 /** "" for one without */
-export const nameOf = ({ name }: Pick<Collectible, "name">) => name?.trim() ?? "";
+export const nameOf = ({ name }: Pick<ListedCollectible, "name">) => name?.trim() ?? "";
 
 /** the rarity that says nothing about a thing */
 export const PLAIN = "standard";

@@ -1,6 +1,6 @@
 // A champion's stats at a level with items, and what a formula is multiplied with.
 import type { Build } from "./address";
-import type { Champion, Item } from "./files";
+import type { Champion, Item, ListedItem } from "./files";
 
 /** what a champion has on their own, what items add, and both */
 export interface Stat {
@@ -141,7 +141,7 @@ export function statIn(stats: Stats, asked: string) {
 }
 
 /** a finished item: one that is made of others and is a part of none */
-export const isFinished = ({ from, to, priceTotal, categories }: Item) =>
+export const isFinished = ({ from, to, priceTotal, categories }: ListedItem) =>
   to.length === 0 &&
   !categories.includes("Boots") &&
   !categories.includes("Consumable") &&

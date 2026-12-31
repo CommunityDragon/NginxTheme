@@ -16,7 +16,10 @@ interface Named {
   name: string;
 }
 
-export interface Card extends Named, Described {
+/** what the lists know of a card: the light file has no more (lib/file-library), so a list that needs something else
+ *  has to get it there first */
+export interface ListedCard extends Named {
+  description: string;
   /** "unit", "spell": the words of the game name all of them */
   type: string | null;
   rarity: string | null;
@@ -25,26 +28,30 @@ export interface Card extends Named, Described {
   cost: number;
   attack: number;
   health: number;
-  /** of a spell: "burst" */
-  speed: string | null;
   /** ids, as are the others */
   regions: string[];
   /** what the game shows and nobody plays is of no set: "Nexus" */
   set: string | null;
-  formats: string[];
   keywords: string[];
   subtypes: string[];
   /** how a champion levels up */
-  levelUp: Described | null;
-  flavor: string;
+  levelUp: Pick<Described, "description"> | null;
   /** the cards it makes, and a champion's other levels */
   associatedCards: string[];
   /** other versions of it */
   alternateCards: string[];
+  picture: string | null;
+}
+
+export interface Card extends ListedCard, Described {
+  /** of a spell: "burst" */
+  speed: string | null;
+  formats: string[];
+  levelUp: Described | null;
+  flavor: string;
   /** the card that this is another version of */
   baseCard: string | null;
   championSpell: string | null;
-  picture: string | null;
 }
 
 /** a keyword, or a term that the texts use */
@@ -73,10 +80,14 @@ export interface GivenItem {
   item: string;
 }
 
-interface Given extends Described {
-  name: string;
+/** the powers and items that a star or a level gives */
+interface Gifts {
   powers: string[];
   items: GivenItem[];
+}
+
+interface Given extends Described, Gifts {
+  name: string;
 }
 
 export interface Price {
@@ -105,18 +116,25 @@ export interface Level extends Given {
   experience: number;
 }
 
-export interface Champion extends Named {
+/** what the lists know of a champion */
+export interface ListedChampion extends Named {
   title: string;
-  lore: string;
   card: string;
   regions: string[];
   difficulty: number | null;
   playStyle: string | null;
+  starPowers: (Gifts & { star: number; description: string })[];
+  constellation: (Gifts & Pick<Star, "star">)[];
+  levels: (Gifts & Pick<Level, "level">)[];
+  picture: string | null;
+}
+
+export interface Champion extends ListedChampion {
+  lore: string;
   deck: { card: string; count: number }[];
   starPowers: (Given & { star: number })[];
   constellation: Star[];
   levels: Level[];
-  picture: string | null;
   /** the champion without a background */
   background: string | null;
 }
@@ -211,8 +229,8 @@ export interface PlayerIcon extends Collectible {
 
 /** everything there is, by file */
 export interface Lists {
-  cards: Card[];
-  champions: Champion[];
+  cards: ListedCard[];
+  champions: ListedChampion[];
   relics: Relic[];
   powers: Power[];
   items: Item[];
@@ -227,6 +245,12 @@ export interface Lists {
   regions: Region[];
   sets: CardSet[];
   words: Word[];
+}
+
+/** everything about a thing, where the lists know less */
+export interface Whole {
+  cards: Card;
+  champions: Champion;
 }
 
 export type FileKind = keyof Lists;

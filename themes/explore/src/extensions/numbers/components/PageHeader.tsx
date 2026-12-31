@@ -27,7 +27,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
   const { kind, key } = state.picks.value;
   const { rows, lang } = rowsOf(state);
   const listed = rows.find((row) => row.key === key);
-  const own = kind === "champions" ? state.champion.value : state.thing.value;
+  const own = kind === "champions" ? state.champion.value : state.outline.value;
 
   return (
     <ThingHeader

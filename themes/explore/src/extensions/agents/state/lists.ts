@@ -13,7 +13,7 @@ import {
   type Sheet,
   type ThingKind,
 } from "./address.ts";
-import type { Agent, GameEvent, Listed, Pass, Season } from "./files.ts";
+import type { Agent, GameEvent, Listed, ListedPass, Season } from "./files.ts";
 import { type Library, thingOf } from "./library.ts";
 import { PASS_TYPES, rewardsOf } from "./passes.ts";
 import { isPlayed, placeInTime } from "./seasons.ts";
@@ -103,7 +103,7 @@ export function filesOfPage(kind: Kind): ThingKind[] {
 }
 
 /** the act or the event of a pass; the gear of an agent has none */
-export function timeOf(library: Library, { of }: Pass): Season | GameEvent | undefined {
+export function timeOf(library: Library, { of }: ListedPass): Season | GameEvent | undefined {
   const owner = of ? thingOf(library, of.kind, of.id) : undefined;
   return owner && "start" in owner ? owner : undefined;
 }

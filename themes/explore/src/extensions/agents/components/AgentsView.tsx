@@ -10,6 +10,7 @@ import { agentsLocale } from "../../../lib/valorant";
 import { type Kind, TABS, type Tab, tabOf } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
+import { isLight } from "../state/library";
 import { zipsOf } from "../state/picture-zips";
 import { AgentPage } from "./AgentPage";
 import { BundlePage } from "./BundlePage";
@@ -120,23 +121,35 @@ function Page({ t, state }: AgentsViewProps) {
     return <PatchPage t={t} state={state} />;
   }
   const listed = state.shown.value;
-  if (state.status.value !== "done" || !listed) {
+  const isDone = state.status.value === "done";
+  const isOutlined = listed && isLight(listed.kind) && state.isOutlined.value;
+  if (!listed || !(isDone || isOutlined)) {
     return <Notice t={t} state={state} />;
   }
+  const { kind, thing } = listed;
   return (
     <>
-      <PageOf t={t} state={state} listed={listed} />
-      <ThingId key={listed.thing.id} id={listed.thing.uuid} copy={t("copyId")} />
+      <PageOf t={t} state={state} listed={listed} isDone={isDone} />
+      {isDone && (
+        <ThingId key={thing.id} id={state.whole(kind, thing.id)?.uuid} copy={t("copyId")} />
+      )}
     </>
   );
 }
 
-function PageOf({ t, state, listed }: AgentsViewProps & { listed: Listed }) {
+function PageOf({
+  t,
+  state,
+  listed,
+  isDone,
+}: AgentsViewProps & { listed: Listed; isDone: boolean }) {
   switch (listed.kind) {
     case "agents":
       return <AgentPage t={t} state={state} agent={listed.thing} />;
-    case "skins":
-      return <SkinPage t={t} state={state} skin={listed.thing} />;
+    case "skins": {
+      const whole = isDone ? state.whole("skins", listed.thing.id) : undefined;
+      return <SkinPage t={t} state={state} skin={listed.thing} whole={whole} />;
+    }
     case "weapons":
       return <WeaponPage t={t} state={state} weapon={listed.thing} />;
     case "themes":
@@ -150,6 +163,6 @@ function PageOf({ t, state, listed }: AgentsViewProps & { listed: Listed }) {
     case "events":
       return <EventPage t={t} state={state} event={listed.thing} />;
     default:
-      return <CollectiblePage t={t} state={state} listed={listed} />;
+      return <CollectiblePage t={t} state={state} listed={listed} isOutlined={!isDone} />;
   }
 }

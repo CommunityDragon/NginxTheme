@@ -1,7 +1,7 @@
 // The levels of a legend or a boom: its picture with one, two and three stars, one of which the page shows.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import type { Collectible } from "../../../lib/tft-collection";
+import type { ListedCollectible } from "../../../lib/tft-collection";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { CollectionState } from "../state/collection";
 
@@ -9,7 +9,7 @@ import type { CollectionState } from "../state/collection";
 export interface LevelsProps {
   t: Translate;
   state: CollectionState;
-  levels: Collectible[];
+  levels: ListedCollectible[];
 }
 
 /** nothing for what has only one */

@@ -146,7 +146,7 @@ function MoreOfIt({ t, state, listed }: CollectiblePageProps) {
           title={name}
           lang={langOf(state, name)}
           to={to}
-          things={things.filter(({ thing }) => thing !== listed.thing)}
+          things={things.filter(({ thing }) => thing.id !== listed.thing.id)}
           layout={layout}
           mostRows={to && MOST_ROWS}
         />

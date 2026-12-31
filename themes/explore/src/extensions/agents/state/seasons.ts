@@ -1,5 +1,5 @@
 // The seasons with their acts: which one it is today, and what belongs to an act.
-import type { Dates, GameEvent, Pass, Season } from "./files.ts";
+import type { Dates, GameEvent, ListedPass, Season } from "./files.ts";
 
 /** those that are played: the acts, and the closed beta, which had none */
 export const isPlayed = ({ ranked }: Season) => ranked !== null;
@@ -51,5 +51,8 @@ export const actOf = (event: Dates, seasons: Season[]) =>
   seasons.find((season) => isPlayed(season) && isNow(season, timeOf(event.start)));
 
 /** the passes that belong to an act, an event or an agent */
-export const passesOf = (passes: Pass[], kind: NonNullable<Pass["of"]>["kind"], id: string) =>
-  passes.filter(({ of }) => of?.kind === kind && of.id === id);
+export const passesOf = (
+  passes: ListedPass[],
+  kind: NonNullable<ListedPass["of"]>["kind"],
+  id: string,
+) => passes.filter(({ of }) => of?.kind === kind && of.id === id);

@@ -163,6 +163,15 @@ test("what came later has its own heading and its place in the filters, after th
   assert.equal(names.kindText(t, later, "price", "moonShard"), "Moon shard");
 });
 
+test("a rarity that older files have no name for is called by the page until they do", () => {
+  const named = libraryOf({ words: [{ id: "legendary", name: "LEGENDARY", kind: "rarities" }] });
+  const t = (key: string) => `text: ${key}`;
+  assert.equal(names.rarityText(t, named, "legendary"), "Legendary");
+  assert.equal(names.rarityText(t, libraryOf({}), "legendary"), "text: rarity_legendary");
+  assert.equal(names.rarityText(t, libraryOf({}), "special"), "text: encounter_special");
+  assert.equal(names.rarityText(t, libraryOf({}), "mythic"), "Mythic");
+});
+
 test("words in capitals are written as other words are", () => {
   assert.equal(readable("SEA MONSTER", "en"), "Sea monster");
   assert.equal(readable("Champion", "en"), "Champion");

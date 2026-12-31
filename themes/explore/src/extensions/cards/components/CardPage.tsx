@@ -8,7 +8,7 @@ import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { fullPicture, pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
-import type { Card } from "../state/files";
+import type { Card, ListedCard } from "../state/files";
 import { pickedFrom, thingOf } from "../state/library";
 import { langOf, rarityText, wordFor } from "../state/names";
 import { hasRoundPicture } from "../state/pictures";
@@ -22,14 +22,16 @@ import { cardTile, regionLine } from "./things";
 export interface CardPageProps {
   t: Translate;
   state: CardsState;
-  card: Card;
+  /** as the list has it */
+  card: ListedCard;
+  /** everything about it, when it is there */
+  whole?: Card;
 }
 
-/** a champion's card leads to its page in The Path of Champions too */
-export const CardPage: FunctionComponent<CardPageProps> = ({ t, state, card }) => {
-  const { type, regions, picture, description, levelUp, flavor } = card;
+/** the picture and what it does stand at once. A champion's card leads to its page in The Path of Champions too */
+export const CardPage: FunctionComponent<CardPageProps> = ({ t, state, card, whole }) => {
+  const { type, regions, picture, description } = card;
   const champion = state.lists.champions.value.find((one) => one.card === card.id);
-  const related = Object.entries(relatedCards(state, card));
   const facts = [regionLine(state, regions), type && wordFor(state, "types", type)];
 
   return (
@@ -49,35 +51,12 @@ export const CardPage: FunctionComponent<CardPageProps> = ({ t, state, card }) =
       >
         <StatGrid stats={numbersOf(card, t)} />
         <Keywords state={state} card={card} />
-        {description && <CardText t={t} state={state} text={card} />}
-        {levelUp && (
-          <div class="level-up">
-            <h3>{t("levelUp")}</h3>
-            <CardText t={t} state={state} text={levelUp} />
-          </div>
+        {description && (
+          <CardText t={t} state={state} text={whole ?? { description, markup: description }} />
         )}
-        {flavor && (
-          <p class="flavor" lang={langOf(state, flavor)}>
-            {flavor}
-          </p>
-        )}
+        {whole && <LevelUp t={t} state={state} card={whole} />}
       </ArtPage>
-
-      <section class="numbers-card card-facts">
-        <StatGrid stats={factsOf(card, state, t)} />
-      </section>
-      {related.map(([id, cards]) => (
-        <Tiles
-          key={id}
-          state={state}
-          title={t(`related_${id}`)}
-          tiles={cards.map((other: Card) => ({
-            key: other.id,
-            to: { kind: "cards", key: other.id },
-            thing: cardTile(state, other),
-          }))}
-        />
-      ))}
+      {whole ? <Rest t={t} state={state} card={whole} /> : <div class="page-rest" aria-busy />}
     </>
   );
 };
@@ -86,8 +65,55 @@ if (import.meta.env.MODE === "development") {
   CardPage.displayName = "CardPage";
 }
 
+interface CardPartProps {
+  t: Translate;
+  state: CardsState;
+  card: Card;
+}
+
+function LevelUp({ t, state, card: { levelUp, flavor } }: CardPartProps) {
+  return (
+    <>
+      {levelUp && (
+        <div class="level-up">
+          <h3>{t("levelUp")}</h3>
+          <CardText t={t} state={state} text={levelUp} />
+        </div>
+      )}
+      {flavor && (
+        <p class="flavor" lang={langOf(state, flavor)}>
+          {flavor}
+        </p>
+      )}
+    </>
+  );
+}
+
+function Rest({ t, state, card }: CardPartProps) {
+  const related = Object.entries(relatedCards(state, card));
+  return (
+    <>
+      <section class="numbers-card card-facts">
+        <StatGrid stats={factsOf(card, state, t)} />
+      </section>
+      {related.map(([id, cards]) => (
+        <Tiles
+          key={id}
+          state={state}
+          title={t(`related_${id}`)}
+          tiles={cards.map((other: ListedCard) => ({
+            key: other.id,
+            to: { kind: "cards", key: other.id },
+            thing: cardTile(state, other),
+          }))}
+        />
+      ))}
+    </>
+  );
+}
+
 /** what it costs, and what it fights with */
-function numbersOf({ type, cost, attack, health }: Card, t: Translate): Stat[] {
+function numbersOf({ type, cost, attack, health }: ListedCard, t: Translate): Stat[] {
   const fights = type === "unit" || type === "equipment" || attack > 0 || health > 0;
   return [
     { id: "cost", name: t("cost"), value: String(cost) },
@@ -115,7 +141,7 @@ function factsOf(card: Card, state: CardsState, t: Translate): Stat[] {
 }
 
 /** a press on one opens its meaning */
-function Keywords({ state, card }: Omit<CardPageProps, "t">) {
+function Keywords({ state, card }: Pick<CardPageProps, "state" | "card">) {
   const keywords = pickedFrom(state, "keywords", card.keywords).filter(({ name }) => name);
   if (keywords.length === 0) {
     return null;

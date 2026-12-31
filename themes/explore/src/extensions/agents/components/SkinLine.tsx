@@ -2,7 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { TileShelf } from "../../../components/TileShelf";
 import type { AgentsState } from "../state/agents";
-import type { Listed, Skin, Theme } from "../state/files";
+import type { Listed, Theme } from "../state/files";
 import { langOf } from "../state/library";
 import { layoutOf } from "./things";
 
@@ -10,8 +10,8 @@ import { layoutOf } from "./things";
 export interface SkinLineProps {
   state: AgentsState;
   theme: Theme;
-  /** the one whose page it is on */
-  without?: Skin;
+  /** the id of the one whose page it is on */
+  without?: string;
 }
 
 export const SkinLine: FunctionComponent<SkinLineProps> = ({ state, theme, without }) => (
@@ -21,7 +21,7 @@ export const SkinLine: FunctionComponent<SkinLineProps> = ({ state, theme, witho
     lang={langOf(state, theme.name)}
     to={{ kind: "themes", key: theme.id }}
     things={state.lists.skins.value
-      .filter((skin) => skin.theme === theme.id && skin !== without)
+      .filter((skin) => skin.theme === theme.id && skin.id !== without)
       .map((thing): Listed => ({ kind: "skins", thing }))}
     layout={layoutOf(state, "skins", { isOwnerKnown: true })}
   />

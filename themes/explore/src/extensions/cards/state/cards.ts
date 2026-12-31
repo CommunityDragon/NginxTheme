@@ -1,6 +1,6 @@
 // The page's state as signals: which list or thing shows, the filters, and what the files have about it.
 import { computed, effect, signal } from "@preact/signals";
-import { lookupKey } from "../../../lib/file-library";
+import { lookupKey, type Wanted } from "../../../lib/file-library";
 import { createFileLoading } from "../../../lib/file-loading";
 import { filtersAmong } from "../../../lib/filtered";
 import { createListPages, type ListAddress } from "../../../lib/list-pages";
@@ -20,7 +20,7 @@ import {
   placeInAddress,
   TABS,
 } from "./address";
-import type { FileKind, Listed, Thing } from "./files";
+import type { FileKind, Listed, Lists, Thing } from "./files";
 import { createLibrary } from "./library";
 import { entriesOf, foundIn, groupsOf, kindsIn } from "./lists";
 
@@ -99,7 +99,9 @@ export function createCards(version: string, ended: AbortSignal) {
   /** what the page is about, undefined on a list */
   const thing = computed((): Thing | undefined => {
     const { kind, key } = picks.value;
-    return key && kind !== "collection" ? library.byId[kind].value.get(lookupKey(key)) : undefined;
+    return key && kind !== "collection"
+      ? (library.byId[kind].value.get(lookupKey(key)) ?? library.whole(kind, key))
+      : undefined;
   });
 
   /** the list beside a page: the cards for one of a kind that the version does not have */
@@ -117,15 +119,16 @@ export function createCards(version: string, ended: AbortSignal) {
       !library.byId[listed.value].value.has(lookupKey(collection));
     return [...FOR_LIST[listed.value], ...(isElsewhere ? COLLECTIBLES : [])].filter(library.has);
   });
-  const needed = computed(() => {
+  const needed = computed((): Wanted<Lists>[] => {
     const { kind, key } = picks.value;
+    const rest = key && kind !== "collection" && hasList(kind) ? library.restOf(kind, key) : [];
     const forPage = [
       ...((key && FOR_PAGE[kind]) || []),
       ...(thing.value ? filesFor(thing.value) : []),
     ];
-    return [...forList.value, ...forPage.filter(library.has)];
+    return [...forList.value, ...forPage.filter(library.has), ...rest];
   });
-  const loading = createFileLoading({ ...library, needed, page: picks }, ended);
+  const loading = createFileLoading<Wanted<Lists>>({ ...library, needed, page: picks }, ended);
 
   const status = computed<Status>(() => {
     const { kind, key } = picks.value;
@@ -142,6 +145,10 @@ export function createCards(version: string, ended: AbortSignal) {
 
   /** the list is there */
   const isListed = computed(() => forList.value.every((kind) => library.loaded.value.has(kind)));
+  /** the page can stand with what the list knows of its thing, while the rest is on its way */
+  const isOutlined = computed(
+    () => isListed.value && thing.value !== undefined && status.value === "waiting",
+  );
   const entries = computed(() =>
     isListed.value
       ? kindsIn(listed.value).map((kind) => ({ kind, all: entriesOf(library, kind) }))
@@ -186,6 +193,7 @@ export function createCards(version: string, ended: AbortSignal) {
     status,
     listed,
     isListed,
+    isOutlined,
     found,
     groups,
     pickStar: (node: number) => pages.pickPart(node ? String(node) : ""),

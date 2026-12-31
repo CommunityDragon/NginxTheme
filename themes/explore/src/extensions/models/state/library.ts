@@ -2,13 +2,13 @@
 // other files have (state/games.ts).
 import { batch, computed, type ReadonlySignal, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict.ts";
-import { type FileLibrary, lookupKey } from "../../../lib/file-library.ts";
-import { onceEach } from "../../../lib/once-each.ts";
+import { type FileLibrary, lookupKey, type Wanted } from "../../../lib/file-library.ts";
+import { onceByName } from "../../../lib/once-each.ts";
 import { askService, ServiceError } from "../../../lib/service.ts";
 import type { ListedModel, Lists, Unit } from "./files.ts";
 import type { Contents, Game, Heading } from "./games.ts";
 
-export interface Library extends Omit<FileLibrary<Lists>, "words"> {
+export interface Library extends Omit<FileLibrary<Lists>, "words" | "whole" | "restOf"> {
   headings: ReadonlySignal<Heading[]>;
   /** the version has no models */
   isEmpty: ReadonlySignal<boolean>;
@@ -34,15 +34,13 @@ export function createLibrary(
   const units = computed(() => contents.value.units);
   const names = game.openNames(version, ended, t);
 
-  const want = onceEach({
-    async models() {
-      const asked = loadModels(version, ended);
-      const [models, contentsOf] = await Promise.all([asked, names.load(asked)]);
-      batch(() => {
-        contents.value = contentsOf(models);
-        loaded.value = new Set(["models"]);
-      });
-    },
+  const want = onceByName<Wanted<Lists>>(async () => {
+    const asked = loadModels(version, ended);
+    const [models, contentsOf] = await Promise.all([asked, names.load(asked)]);
+    batch(() => {
+      contents.value = contentsOf(models);
+      loaded.value = new Set(["models"]);
+    });
   });
 
   return {

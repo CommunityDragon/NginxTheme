@@ -3,11 +3,12 @@
 // own word, and stands after the others: nothing here has to be told about it.
 import type { Translate } from "./dict.ts";
 
-/** what a file calls one of the ids in it; the words of a kind are in the order of the game */
+/** what a file calls one of the ids in it; the words of a kind are in the order of the game, if it has one */
 export interface GameWord {
   /** the field that has the id: "rarity" */
   kind: string;
   id: string;
+  /** empty when the game has none */
   name: string;
   icon?: string | null;
 }

@@ -20,5 +20,8 @@ export function libraryOf(lists: { [K in FileKind]?: Partial<Lists[K][number]>[]
     lang: signal(lang),
     lists: perKind((kind) => signal(list(kind))),
     byId: perKind((kind) => signal(new Map(list(kind).map((one) => [one.id.toLowerCase(), one])))),
+    whole: (kind: FileKind, id: string) =>
+      list(kind).find((one) => one.id.toLowerCase() === id.toLowerCase()),
+    restOf: () => [],
   } as unknown as Library;
 }

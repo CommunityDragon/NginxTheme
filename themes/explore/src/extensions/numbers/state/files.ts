@@ -158,6 +158,30 @@ export const locale = riotLocale() || ENGLISH;
 /** the texts' lang attribute when they are not in the page's language */
 export const textLang = langAttributeOf(locale);
 
+/** what the light list has of an item: enough for the shop, and for all of its page that is there at once */
+export type ListedItem = Pick<
+  Item,
+  | "id"
+  | "name"
+  | "icon"
+  | "summary"
+  | "price"
+  | "priceTotal"
+  | "sell"
+  | "stats"
+  | "playedIn"
+  | "inStore"
+  | "categories"
+  | "from"
+  | "to"
+  | "limits"
+>;
+
+export type ListedAugment = Pick<
+  Augment,
+  "id" | "name" | "icon" | "summary" | "rarity" | "playedIn"
+>;
+
 /** where the file of all things of a kind or of one champion is */
 export const fileOf = (patch: string, kind: string, champion?: string, language = locale) =>
   `/${patch}/cdragon/${kind}/${language}${champion ? `/${champion}` : ""}.json`;
@@ -194,20 +218,17 @@ export async function ifThere<T>(url: string, stopped: AbortSignal) {
   }
 }
 
-/** a file in the page's language, or in English: the game came later in some languages */
-async function load<T>(patch: string, kind: string, signal: AbortSignal, champion?: string) {
+/** a champion in the page's language, or in English: the game came later in some languages */
+export async function loadChampion(patch: string, champion: string, signal: AbortSignal) {
   try {
-    return await askService<T>(fileOf(patch, kind, champion), signal);
+    return await askService<Champion>(fileOf(patch, "champions", champion), signal);
   } catch (error) {
     if (locale === ENGLISH || !isMissing(error)) {
       throw error;
     }
-    return askService<T>(fileOf(patch, kind, champion, ENGLISH), signal);
+    return askService<Champion>(fileOf(patch, "champions", champion, ENGLISH), signal);
   }
 }
-
-export const loadChampion = (patch: string, champion: string, signal: AbortSignal) =>
-  load<Champion>(patch, "champions", signal, champion);
 
 /** the lanes of every champion, by its key; none for a patch without the short list */
 export async function loadLanes(patch: string, signal: AbortSignal) {
@@ -221,17 +242,6 @@ export async function loadLanes(patch: string, signal: AbortSignal) {
   );
 }
 
-/** a list of a patch, and the words its file has for the ids in it */
-export async function loadList<T>(
-  patch: string,
-  kind: "items" | "runes" | "augments",
-  signal: AbortSignal,
-) {
-  type File = Record<typeof kind, T[]> & { words?: GameWord[] };
-  const { [kind]: things, words = [] } = await load<File>(patch, kind, signal);
-  return { things, words };
-}
-
 /** every formula and number of a thing by its name in the files, as they are written */
 export const numbersOf = ({ formulas = {}, values = {} }: Numbers): [string, string][] => [
   ...Object.entries(formulas).map(([name, { text }]): [string, string] => [name, text]),
@@ -242,7 +252,10 @@ export const numbersOf = ({ formulas = {}, values = {} }: Numbers): [string, str
 ];
 
 /** things with the names of what they are made of, for comparing with patches that had other items */
-export function withParts<T extends Item | Rune | Augment>(things: T[], thing: T): T {
+export function withParts<T extends Item | Rune | Augment>(
+  things: { id: number; name: string }[],
+  thing: T,
+): T {
   if (!("from" in thing)) {
     return thing;
   }

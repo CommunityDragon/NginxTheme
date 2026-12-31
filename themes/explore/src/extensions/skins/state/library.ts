@@ -5,17 +5,20 @@ import { skinsLocale } from "../../../lib/skins.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import { wordFor } from "../../../lib/words.ts";
 import { KINDS, type Kind } from "./address.ts";
-import type { Banner, Line, Listed, Lists, Skin, Trophy } from "./files.ts";
+import type { Banner, Line, Listed, ListedSkin, Lists, Trophy, Whole } from "./files.ts";
 
-export type Library = FileLibrary<Lists>;
+export type Library = FileLibrary<Lists, Whole>;
 
 /** the lists as signals, empty until they are there */
 export const createLibrary = (version: string, t: Translate, ended: AbortSignal): Library =>
-  createFileLibrary<Lists>(version, KINDS, skinsLocale(), ended, (kind, things) => {
-    for (const thing of things) {
-      prepare(t, { kind, thing } as Listed);
-    }
-    return things;
+  createFileLibrary<Lists, Whole>(version, KINDS, skinsLocale(), ended, {
+    prepare(kind, things) {
+      for (const thing of things) {
+        prepare(t, { kind, thing } as Listed);
+      }
+      return things;
+    },
+    light: { skins: { word: "skin" } },
   });
 
 const asTexts = (ids: string[]) => ids.map(String);
@@ -33,7 +36,7 @@ export function prepare(t: Translate, { kind, thing }: Listed) {
   thing.name ||= `${t(`one_${kind}`)} ${thing.id}`;
 }
 
-function prepareSkin(skin: Skin) {
+function prepareSkin(skin: ListedSkin) {
   skin.lines = asTexts(skin.lines);
   for (const part of [...skin.chromas, ...skin.tiers]) {
     part.id = String(part.id);
@@ -62,7 +65,7 @@ export const langOf = (library: Pick<Library, "lang">, text: string) =>
   isEnglishIn(library.lang.value ?? window.CD.lang, text) ? "en" : library.lang.value;
 
 /** the skins of a line that the patch has */
-export const skinsIn = (library: Pick<Library, "byId">, { skins }: Line): Skin[] =>
+export const skinsIn = (library: Pick<Library, "byId">, { skins }: Line): ListedSkin[] =>
   skins.flatMap((id) => thingOf(library, "skins", id) ?? []);
 
 /** the skin that a chroma or a form with this number is of */

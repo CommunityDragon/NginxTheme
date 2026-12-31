@@ -6,7 +6,13 @@ import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import { inOrder, wordFor } from "../../../lib/words";
 import type { Kind } from "../state/address";
-import { type Augment, type Item, type Lane, type Rune, textLang } from "../state/files";
+import {
+  type Lane,
+  type ListedAugment,
+  type ListedItem,
+  type Rune,
+  textLang,
+} from "../state/files";
 import { type Group, rarities, shelves, trees } from "../state/groups";
 import { listed, pictureOf } from "../state/lists";
 import { laterStats, rarityName, statName } from "../state/names";
@@ -139,15 +145,15 @@ function Champions({ t, state }: OverviewProps) {
 }
 
 /** the stats of an item that a chip stands for: percent and flat move speed are one */
-const hasStat = (item: Item, stat: string) =>
+const hasStat = (item: ListedItem, stat: string) =>
   item.stats[stat] !== undefined || item.stats[`${stat}Percent`] !== undefined;
 
 /** the groups of the kind that shows, with what fits the filter and the chip */
-function groupsOf(state: NumbersState): Group<Item | Rune | Augment>[] {
+function groupsOf(state: NumbersState): Group<ListedItem | Rune | ListedAugment>[] {
   const { kind } = state.picks.value;
   const word = wordOf(state);
   const only = state.only.value;
-  const fits = ({ name, summary = "", id }: Item | Rune | Augment) =>
+  const fits = ({ name, summary = "", id }: ListedItem | Rune | ListedAugment) =>
     `${name} ${summary} ${id}`.toLowerCase().includes(word);
   const { items, runes, augments } = listed(state);
   if (kind === "items") {
@@ -193,7 +199,11 @@ function Things({ t, state }: OverviewProps) {
   ));
 }
 
-const tileOf = (patch: string, kind: Kind, thing: Item | Rune | Augment): TileThing => ({
+const tileOf = (
+  patch: string,
+  kind: Kind,
+  thing: ListedItem | Rune | ListedAugment,
+): TileThing => ({
   name: thing.name,
   icon: pictureOf(patch, thing.icon),
   look: kind === "augments" ? "is-sign" : undefined,

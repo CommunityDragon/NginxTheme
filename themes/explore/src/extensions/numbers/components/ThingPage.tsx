@@ -11,6 +11,8 @@ import {
   fileOfPage,
   type Item,
   inMode,
+  type ListedAugment,
+  type ListedItem,
   numbersOf,
   type Rune,
   textLang,
@@ -38,10 +40,13 @@ export interface ThingPageProps {
 }
 
 type Thing = Item | Rune | Augment;
+type ListedThing = ListedItem | Rune | ListedAugment;
 
-/** the name is there before the numbers are, so that nothing below it moves */
+/** the name is there before the numbers are, so that nothing below it moves. A short page is as high as the window, or
+ *  its numbers would pull up what is below */
 export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
-  const thing = state.thing.value;
+  const { value: thing } = state.thing;
+  const { value: outline } = state.outline;
   const status = state.status.value;
   const { kind, key, page } = state.picks.value;
   if (page === "" && (status === "none" || status === "failed")) {
@@ -50,7 +55,7 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
 
   // only the history has something that is no longer there
   const isGone = page === "history" && state.history.versions.value[0]?.data === null;
-  const about = thing && aboutOf(thing, t, state.words.value);
+  const about = outline && aboutOf(outline, t, state.words.value);
   return (
     <>
       <PageHeader t={t} state={state} subtitle={isGone ? t("removed") : about}>
@@ -59,7 +64,7 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
         </a>
       </PageHeader>
       <PageTabs t={t} state={state} />
-      <div key={page} class="view-page">
+      <div key={page} class="view-page page-rest">
         {page === "history" ? (
           <HistoryPage t={t} state={state} />
         ) : (
@@ -107,7 +112,7 @@ function About({ t, state, kind, thing }: Partial<AboutProps> & Omit<AboutProps,
 }
 
 /** the line under the name: the price, the tree and row, or the rarity */
-function aboutOf(thing: Thing, t: Translate, words: GameWord[]): ComponentChildren {
+function aboutOf(thing: ListedThing, t: Translate, words: GameWord[]): ComponentChildren {
   if ("price" in thing) {
     const { price, priceTotal, from, sell } = thing;
     if (priceTotal <= 0) {
@@ -173,9 +178,9 @@ function Related({ t, state, kind, thing }: AboutProps) {
 const MOST_RIVALS = 20;
 
 /** the items that do not fit in one inventory with this one, and this one among them */
-function rivalsOf(state: NumbersState, item: Item) {
+function rivalsOf(state: NumbersState, item: ListedItem) {
   const groups = (item.limits ?? []).filter(({ most }) => most === 1).map(({ group }) => group);
-  const isRival = ({ limits = [] }: Item) =>
+  const isRival = ({ limits = [] }: ListedItem) =>
     limits.some(({ group, most }) => most === 1 && groups.includes(group));
 
   // modes have copies of an item, by the same name
@@ -191,7 +196,7 @@ interface RowProps {
   state: NumbersState;
   kind: Kind;
   title: string;
-  things: Thing[];
+  things: ListedThing[];
 }
 
 function Row({ state, kind, title, things }: RowProps) {

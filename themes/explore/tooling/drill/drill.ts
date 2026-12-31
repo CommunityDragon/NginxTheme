@@ -53,6 +53,9 @@ interface Visit {
   screen: Screen;
 }
 
+/** they know nothing of an invented patch: the pages have to do without their answers */
+const SHORT_LINKS = "https://cdn.communitydragon.org/";
+
 /** the errors that a page and its workers write to the console, those of the visits side by side each on their own */
 function listenForErrors(chrome: Chrome) {
   const errors = new Map<string, string[]>();
@@ -94,7 +97,7 @@ function errorIn(method = "", params: Record<string, unknown>) {
   }
   if (method === "Log.entryAdded") {
     const { level, text, url = "" } = params.entry as Record<string, string | undefined>;
-    return level === "error" ? `${text} ${url}` : undefined;
+    return level === "error" && !url.startsWith(SHORT_LINKS) ? `${text} ${url}` : undefined;
   }
   return undefined;
 }

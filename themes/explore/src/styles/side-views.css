@@ -131,6 +131,11 @@
   color: var(--fg);
 }
 
+/* what is still on its way below a page that stands already: nobody sees where it will end */
+.page-rest {
+  min-height: 100vh;
+}
+
 /* ---- from one page of the picked one to another (lib/view-pages, slideTo): the old one leaves to the
    side and the new one comes in beside it; the rest of the page stands still ---- */
 .view-page {

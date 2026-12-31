@@ -35,7 +35,7 @@ const UNTOLD = /^(?:\{|WIP|(?:RUBY|SNOWURF|FIRSTBLOOD|STRAWBERRY)(?:_|$))/;
 /** the modes to show of those in the files, each once */
 const offered = (modes: string[], words: GameWord[]) =>
   inOrder(orderIn(words, "mode", ORDER), modes).filter(
-    (mode) => !UNTOLD.test(mode) || wordIn(words, "mode", mode),
+    (mode) => !UNTOLD.test(mode) || wordIn(words, "mode", mode)?.name,
   );
 
 /** the modes that have a number or a text of their own for something */
@@ -85,4 +85,4 @@ export const toldModes = ({ playedIn }: Played, words: GameWord[] = []) => offer
 
 /** "Arena" */
 export const modeName = (mode: string, t: Translate, words: GameWord[] = []) =>
-  wordFor(t, "mode", mode.toLowerCase(), wordIn(words, "mode", mode)?.name ?? spelledOut(mode));
+  wordFor(t, "mode", mode.toLowerCase(), wordIn(words, "mode", mode)?.name || spelledOut(mode));

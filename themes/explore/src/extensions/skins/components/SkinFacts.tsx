@@ -7,7 +7,7 @@ import type { SkinPageProps } from "./SkinPage";
 import { rarityOf } from "./things";
 
 /** the first and the last lead to the list with what they name */
-export const SkinFacts: FunctionComponent<SkinPageProps> = ({ t, state, skin }) => {
+export const SkinFacts: FunctionComponent<Omit<SkinPageProps, "whole">> = ({ t, state, skin }) => {
   const { champion, championName } = skin;
   const rarity = rarityOf(t, state, skin);
   return (

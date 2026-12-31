@@ -2,23 +2,36 @@
 import type { Translate } from "../../../lib/dict.ts";
 import { createFileLibrary, type FileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
-import { COLLECTION, type Collectible, nameOf, withoutLevel } from "../../../lib/tft-collection.ts";
+import {
+  COLLECTION,
+  type ListedCollectible,
+  nameOf,
+  withoutLevel,
+} from "../../../lib/tft-collection.ts";
 import { setLocale } from "../../../lib/tft-set.ts";
 import { KINDS, type Kind } from "./address.ts";
-import type { Lists, Look } from "./files.ts";
+import type { Lists, Look, Whole } from "./files.ts";
 
-export type Library = FileLibrary<Lists>;
+export type Library = FileLibrary<Lists, Whole>;
+
+/** the short links know each level by its key */
+const keysOf = ({ levels }: Look) => levels.map(({ key }) => key);
 
 /** the lists as signals, empty until they are there */
 export const createLibrary = (version: string, t: Translate, ended: AbortSignal): Library =>
-  createFileLibrary<Lists>(version, KINDS, setLocale(version), ended, (kind, things) =>
+  createFileLibrary<Lists, Whole>(version, KINDS, setLocale(version), ended, {
     // that is how the server writes them
-    looksOf(t, kind, things as unknown as Collectible[]),
-  );
+    prepare: (kind, things) => looksOf(t, kind, things as unknown as ListedCollectible[]),
+    light: {
+      legends: { word: COLLECTION.legends, keysOf },
+      emotes: { word: COLLECTION.emotes, keysOf },
+      icons: { word: COLLECTION.icons, keysOf },
+    },
+  });
 
 /** the levels put together, and what the game gave no name gets one */
-export function looksOf(t: Translate, kind: Kind, things: Collectible[]): Look[] {
-  const levels = new Map<string, Collectible[]>();
+export function looksOf(t: Translate, kind: Kind, things: ListedCollectible[]): Look[] {
+  const levels = new Map<string, ListedCollectible[]>();
   for (const thing of things) {
     const id = lookupKey(withoutLevel(thing.key));
     levels.set(id, [...(levels.get(id) ?? []), thing]);

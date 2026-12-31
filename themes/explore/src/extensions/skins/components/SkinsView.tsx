@@ -60,12 +60,15 @@ function List({ t, state }: SkinsViewProps) {
 
 function Page({ t, state }: SkinsViewProps) {
   const listed = state.shown.value;
-  if (state.status.value !== "done" || !listed) {
+  const isDone = state.status.value === "done";
+  if (listed?.kind === "skins" && (isDone || state.isOutlined.value)) {
+    const whole = isDone ? state.whole("skins", listed.thing.id) : undefined;
+    return <SkinPage t={t} state={state} skin={listed.thing} whole={whole} />;
+  }
+  if (!isDone || !listed) {
     return <Notice t={t} state={state} />;
   }
   switch (listed.kind) {
-    case "skins":
-      return <SkinPage t={t} state={state} skin={listed.thing} />;
     case "lines":
       return <LinePage t={t} state={state} line={listed.thing} />;
     default:

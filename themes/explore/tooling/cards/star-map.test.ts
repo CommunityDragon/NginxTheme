@@ -1,7 +1,7 @@
 // The constellation as a map (src/extensions/cards/state/star-map.ts), and which things belong together.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Card, Star } from "../../src/extensions/cards/state/files.ts";
+import type { ListedCard, Star } from "../../src/extensions/cards/state/files.ts";
 import { libraryOf } from "./fixture.ts";
 
 const { neighboursOf, openedBy, starMap } = await import(
@@ -82,9 +82,9 @@ test("each card that belongs to another stands under one heading", () => {
     ],
   });
   const related = (id: string) => {
-    const own = library.byId.cards.value.get(id.toLowerCase());
+    const own = library.whole("cards", id);
     assert.ok(own);
-    const headings = Object.entries<Card[]>({ ...relations.relatedCards(library, own) });
+    const headings = Object.entries<ListedCard[]>({ ...relations.relatedCards(library, own) });
     return Object.fromEntries(headings.map(([id, cards]) => [id, cards.map((one) => one.id)]));
   };
 

@@ -733,6 +733,26 @@ and turns (`matrix`), the numbers Riot has for names (`name-hash`), fetching wit
 WebGL (`graphics`, `srgb`, `card`: whether a graphics card draws or the processor, `corner`: fewer pixels on the same canvas, and `unseen`: leaving out what shows nothing), the camera's projection (`view`) and what is in its sight (`sight`), putting a
 `.glb` together (`glb-file`), and reading one (`glb-reader`) with what its materials say (`surface`).
 
+### The lists of a game's things (`lib/file-library`)
+
+A program on the server puts together what each game says about its things, `cdragon/<kind>/<language>.json` below a
+version. The pages with lists read those files through `src/lib/file-library.ts`: each once, when a page needs it.
+
+- **Light lists.** The largest files have a small one beside them, `cdragon/light-lists/<kind>/<language>.json`, with
+  the fields that a list shows, filters by and searches in, and `"light": true`. A library reads it for the kinds in
+  its option `light`. The types of the pages say what is in it (`ListedSkin`), and everything about a thing is another
+  type (`Skin`, in `Whole`). A list that needs one more field has to get it on the server first.
+- **Everything about one thing** comes from the short links when its page opens (`src/lib/one-thing.ts`).
+  `restOf(kind, id)` is what such a page has to want besides, and `whole(kind, id)` what came. League's items and
+  augments have links in another form, so their kinds have no `word` in `light` and a page of one reads the whole list.
+- **The page stands before that.** While `isOutlined` (`src/lib/list-state.ts`) is true, a page shows what the list
+  knows, the name and the picture, and has `.page-rest` below it, which is as high as the window. What comes later may
+  only stand below what is there already.
+- **Without them** nobody notices anything: where a version has no light list, and where the short links do not answer,
+  the whole list is read. Try both with every page that is new.
+- **Words.** A file can say what the ids in it are called, `"words"` (`src/lib/words.ts`): its order and its names come
+  before those that a page knows. Only the order of League's rarities says nothing, as the game has none for them.
+
 ### The 3D models of the other games (`models`)
 
 `?view=models` on a version of Teamfight Tactics, VALORANT, 2XKO or Legends of Runeterra lists its 3D
@@ -793,7 +813,7 @@ them in the viewer above. The lists, the filter and the addresses are the ones o
 emotes and icons of TFT's own client: a list each (`&show=arenas`), and a page for each thing
 (`&legend=chibiahri_base_classic&stars=2`) with its levels, its files, and the ways to its 3D model, its sounds
 and its short links. The server writes a file for each list and language, `cdragon/<list>/<language>.json`, and
-the page reads one when its tab is opened. Its tests are in `tooling/collection/`.
+the page reads one, or its light list, when its tab is opened. Its tests are in `tooling/collection/`.
 
 | Files                                 | What they do                                                                                       |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------- |

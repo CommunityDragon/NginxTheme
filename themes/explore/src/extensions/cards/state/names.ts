@@ -23,7 +23,7 @@ export const kindText = (
   id: string,
 ) => ownText(t, `${kind}_${id}`) ?? wordFor(library, kind, id);
 
-/** the words for how rare something is that the game's files leave out: of legendary boards, and of powers */
+/** the words for how rare something is that a version's file can be without: of legendary boards, and of powers */
 const MISSING_RARITIES: Record<string, string> = {
   legendary: "rarity_legendary",
   special: "encounter_special",
@@ -31,7 +31,9 @@ const MISSING_RARITIES: Record<string, string> = {
 
 /** how rare something is */
 export const rarityText = (t: Translate, library: Library, rarity: string) =>
-  rarity in MISSING_RARITIES ? t(MISSING_RARITIES[rarity]) : wordFor(library, "rarities", rarity);
+  rarity in MISSING_RARITIES && !wordIn(library.lists.words.value, "rarities", rarity)
+    ? t(MISSING_RARITIES[rarity])
+    : wordFor(library, "rarities", rarity);
 
 /** the names of the regions with these ids */
 export const regionNames = (library: Library, ids: string[]) =>

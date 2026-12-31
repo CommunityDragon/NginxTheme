@@ -11,7 +11,7 @@ import type { Translate } from "../../../lib/dict";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
 import { wordFor, wordIn } from "../../../lib/words";
 import type { Kind } from "../state/address";
-import { type Listed, RARITIES, type Skin } from "../state/files";
+import { type Listed, type ListedSkin, RARITIES } from "../state/files";
 import { langOf } from "../state/library";
 import { newestIn } from "../state/lists";
 import { hasGems, OLDER } from "../state/patches";
@@ -82,7 +82,7 @@ export const rarityName = (t: Translate, { words }: SkinsState, rarity: string) 
 const GEMS = "plugins/rcp-be-lol-game-data/global/default/v1/rarity-gem-icons";
 
 /** how rare a skin is, with the client's sign for it; China has its own */
-export function rarityOf(t: Translate, state: SkinsState, skin: Skin) {
+export function rarityOf(t: Translate, state: SkinsState, skin: ListedSkin) {
   const { rarity, regionRarity } = skin;
   if (regionRarity) {
     const gem = pictureOf(state.version, regionRarity.picture, 80);

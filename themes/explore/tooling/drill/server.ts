@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { setTimeout } from "node:timers/promises";
 import type { Game } from "./game.ts";
+import { lightOf } from "./light-lists.ts";
 
 /** what a page needs to know of an answer */
 const HEADERS = ["content-type", "content-range", "accept-ranges", "last-modified", "location"];
@@ -22,6 +23,12 @@ const withVersion = (file: unknown, version: string) =>
 /** The live site counts its visitors with a script of another address. The drill's visits are none, and its patch does
  * not exist. */
 const OTHER_SCRIPTS = /<script src="https:[^>]*><\/script>/g;
+
+/** "/val/99.1/cdragon/light-lists/skins/en_us.json" */
+const LIGHT_LIST = /\/light-lists\/(\w+)\//;
+
+/** where the whole list is that a light one was made of */
+const wholeOf = (path: string) => path.replace("/light-lists/", "/");
 
 const isPage = (headers: Record<string, string>) =>
   headers["content-type"]?.startsWith("text/html");
@@ -97,12 +104,34 @@ export async function startServer(site: string, games: Game[], port = 0) {
     return known;
   }
 
+  /** the list of an address with the invented things in it, as light as the site has it */
+  async function changeLight(path: string, search: string): Promise<Answer> {
+    const [, kind = ""] = LIGHT_LIST.exec(path) ?? [];
+    const [answer, whole] = await Promise.all([
+      ask(path, search),
+      changeOnce(wholeOf(path), search),
+    ]);
+    if (answer.status !== 200) {
+      return answer;
+    }
+    const [wholeFile, file] = [whole, answer].map(({ body }) => JSON.parse(body.toString()));
+    return { ...answer, body: Buffer.from(JSON.stringify(lightOf(wholeFile, file, kind))) };
+  }
+
+  /** what the drill makes of an address, undefined for what it leaves alone */
+  function changeFor(path: string) {
+    const isChanged = (address: string) => changes.some((one) => one.path.test(address));
+    if (LIGHT_LIST.test(path)) {
+      return isChanged(wholeOf(path)) ? changeLight : undefined;
+    }
+    return isChanged(path) ? changeOnce : undefined;
+  }
+
   async function serve(request: IncomingMessage, response: ServerResponse) {
     const { pathname, search } = new URL(request.url ?? "/", site);
     const path = decodeURI(pathname);
-    const answer = changes.some((one) => one.path.test(path))
-      ? await changeOnce(path, search)
-      : await ask(path, search, request.headers.range);
+    const make = changeFor(path);
+    const answer = make ? await make(path, search) : await ask(path, search, request.headers.range);
     // the same page comes in two widths, and most files are on all pages
     const isKept = answer.status === 200 && !isPage(answer.headers);
     const headers = isKept ? { ...answer.headers, "cache-control": "max-age=600" } : answer.headers;

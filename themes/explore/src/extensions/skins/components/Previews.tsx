@@ -4,10 +4,10 @@ import { VideoScreen } from "../../../components/VideoScreen";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
 import type { Preview } from "../state/files";
 import { langOf } from "../state/library";
-import type { SkinPageProps } from "./SkinPage";
+import type { SkinPartProps } from "./SkinPage";
 
 /** nothing for the many skins without any */
-export const Previews: FunctionComponent<SkinPageProps> = (props) => {
+export const Previews: FunctionComponent<SkinPartProps> = (props) => {
   const { t, skin } = props;
   const { previews } = skin;
   if (previews.length === 0) {
@@ -29,7 +29,7 @@ if (import.meta.env.MODE === "development") {
   Previews.displayName = "Previews";
 }
 
-function PreviewCard({ t, state, skin, preview }: SkinPageProps & { preview: Preview }) {
+function PreviewCard({ t, state, skin, preview }: SkinPartProps & { preview: Preview }) {
   const { name, description, icon, video } = preview;
   const { version, playing } = state;
   return (

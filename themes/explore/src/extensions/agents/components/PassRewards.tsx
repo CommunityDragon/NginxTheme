@@ -4,7 +4,7 @@ import { ArtTiles, type LinkedArt } from "../../../components/ArtTiles";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { AgentsState } from "../state/agents";
-import type { Pass } from "../state/files";
+import type { ListedPass } from "../state/files";
 import { langOf } from "../state/library";
 import { hasPage, kindName } from "../state/names";
 import { isFree, type PassPart, type PassReward, partsOf } from "../state/passes";
@@ -14,7 +14,7 @@ import { lookOf, SMALL } from "./things";
 export interface PassRewardsProps {
   t: Translate;
   state: AgentsState;
-  pass: Pass;
+  pass: ListedPass;
 }
 
 /** in a pass that is free as a whole, no reward has to say it */

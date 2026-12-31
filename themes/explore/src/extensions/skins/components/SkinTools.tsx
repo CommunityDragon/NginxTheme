@@ -1,19 +1,19 @@
 // What else the site has about a skin: its model, its voice lines and its files.
 import type { FunctionComponent } from "preact";
 import { soundsUrl } from "../../../lib/sounds-url";
+import type { Form } from "../state/files";
 import { hasModels } from "../state/patches";
-import type { SkinPageProps } from "./SkinPage";
-import { formOf } from "./SkinSplash";
+import { formOf, type SkinSplashProps } from "./SkinSplash";
 
 /** the page with a champion in 3D, in the skin or the chroma with this number (extensions/model) */
 export const modelUrl = (version: string, champion: string, id: string) =>
   `/${version}/game/data/characters/${champion}/?view=model#skin=${Number(id) % 1000}`;
 
-/** of the form that is picked */
-export const SkinTools: FunctionComponent<SkinPageProps> = ({ t, state, skin }) => {
+/** of the form that is picked. The list does not know where the files are: their link has its place already */
+export const SkinTools: FunctionComponent<SkinSplashProps> = ({ t, state, skin }) => {
   const { version } = state;
   const { champion } = skin;
-  const { id, folder } = formOf(state, skin);
+  const { id = skin.id, folder }: Partial<Form> = formOf(state, skin);
   return (
     <>
       {hasModels(version) && (
@@ -24,8 +24,8 @@ export const SkinTools: FunctionComponent<SkinPageProps> = ({ t, state, skin }) 
       <a class="chip" href={soundsUrl(version, champion, Number(id))}>
         {t("voice")}
       </a>
-      {folder && (
-        <a class="chip" href={`/${version}/${folder}`}>
+      {folder !== null && (
+        <a class="chip" href={folder && `/${version}/${folder}`}>
           {t("files")}
         </a>
       )}

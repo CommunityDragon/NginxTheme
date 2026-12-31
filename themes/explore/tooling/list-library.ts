@@ -35,5 +35,8 @@ export function libraryOf<Library>(
     words: signal(words),
     lists: perKind((kind) => signal(list(kind))),
     byId: perKind((kind) => signal(new Map(list(kind).map((one) => [one.id.toLowerCase(), one])))),
+    whole: (kind: string, id: string) =>
+      list(kind).find((one) => one.id.toLowerCase() === id.toLowerCase()),
+    restOf: () => [],
   } as unknown as Library;
 }

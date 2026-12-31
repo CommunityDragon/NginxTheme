@@ -2,7 +2,7 @@
 // boom and a portal have their sounds in the same folder of the makers as their pictures.
 import { fileOf } from "../../../lib/file-library.ts";
 import { askService } from "../../../lib/service.ts";
-import { type Collectible, makersFolder, SOUND_KINDS } from "../../../lib/tft-collection.ts";
+import { type ListedCollectible, makersFolder, SOUND_KINDS } from "../../../lib/tft-collection.ts";
 import type { Kind } from "./address.ts";
 
 /** a list of cdragon/sounds/index.json */
@@ -13,7 +13,7 @@ export interface ListedSounds {
 }
 
 /** the id of the list, undefined for a thing without sounds */
-export function soundsIn(lists: ListedSounds[], kind: Kind, thing: Collectible) {
+export function soundsIn(lists: ListedSounds[], kind: Kind, thing: ListedCollectible) {
   const folder = makersFolder(thing.picture ?? "");
   const own = lists.filter((list) => SOUND_KINDS[list.kind as keyof typeof SOUND_KINDS] === kind);
   const found =
