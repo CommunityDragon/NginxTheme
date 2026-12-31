@@ -60,12 +60,7 @@ const TYPES = ["banner", "flag", "frame", "trophy", "pedestal"];
 const typePlace = ({ thing }: Listed) => ("type" in thing ? placeIn(TYPES, thing.type) : 0);
 
 /** what decides between things of one patch: for skins how rare they are, and before our files the champion */
-function orderOf(
-  library: Library,
-  one: Listed,
-  other: Listed,
-  compare: (one: string, other: string) => number,
-) {
+function orderOf(one: Listed, other: Listed, compare: (one: string, other: string) => number) {
   if (one.kind === "lines") {
     return compare(one.thing.name, other.thing.name);
   }
@@ -118,7 +113,7 @@ function sorted(library: Library, kind: Kind, isAsked: (listed: Listed) => boole
       (one, other) =>
         typePlace(one.listed) - typePlace(other.listed) ||
         other.place - one.place ||
-        orderOf(library, one.listed, other.listed, compare),
+        orderOf(one.listed, other.listed, compare),
     )
     .map(({ listed }) => listed);
 }

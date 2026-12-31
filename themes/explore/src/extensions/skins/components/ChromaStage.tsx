@@ -62,7 +62,7 @@ function ChromaHead({ t, state, skin, chroma }: SkinPartProps & { chroma?: Chrom
     <div class="chroma-stage__head">
       <div>
         <h4 lang={langOf(state, name)}>{name}</h4>
-        <p>{patchSentence(t, "skins", sinceOf(chroma ?? skin))}</p>
+        <p>{patchSentence(t, state, { kind: "skins", since: sinceOf(chroma ?? skin) })}</p>
       </div>
       {hasModels(version) && (
         <a class="chip" href={modelUrl(version, skin.champion, chroma?.id ?? skin.id)}>
