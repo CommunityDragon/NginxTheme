@@ -2,6 +2,8 @@
 // is there, and one run of bytes with all numbers and pictures. In metres, where League counts in
 // centimetres.
 
+import { offerFile } from "../offer-file.ts";
+
 export const METRES = 0.01;
 const MAGIC = 0x46546c67;
 const JSON_CHUNK = 0x4e4f534a;
@@ -127,12 +129,5 @@ function words(...values: number[]) {
 }
 
 /** the browser saves the file; what can't be in a file's name becomes "_" */
-export function offerGlb(file: Blob, name: string) {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${name.replace(/[^\w.-]+/g, "_")}.glb`;
-  link.click();
-  // the browser reads it after the click
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
+export const offerGlb = (file: Blob, name: string) =>
+  offerFile(file, `${name.replace(/[^\w.-]+/g, "_")}.glb`);
