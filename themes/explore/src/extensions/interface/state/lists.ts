@@ -3,7 +3,7 @@
 import type { Translate } from "../../../lib/dict.ts";
 import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
-import { wordFor } from "../../../lib/words.ts";
+import { modeName as nameOfMode } from "../../../lib/mode-names.ts";
 import { FILTERS, type FilterName, type Filters, type Kind } from "./address.ts";
 import type { Listed, ListedScreen, Lists } from "./files.ts";
 
@@ -108,4 +108,4 @@ export const screenName = (screens: Map<string, ListedScreen>, id: string) =>
   screens.get(id.toLowerCase())?.name ?? id;
 
 /** what a mode is called on the page, "" for none */
-export const modeName = (t: Translate, mode = "") => (mode ? wordFor(t, "mode", mode) : "");
+export const modeName = (t: Translate, mode = "") => (mode ? nameOfMode(t, mode) : "");

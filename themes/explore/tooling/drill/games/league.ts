@@ -28,6 +28,8 @@ const BANNER = "Drill Season Pennant";
 const TROPHY = "Drill Season Chalice";
 const ICON = "First Fire Drill Icon";
 
+/** the makers' word for the mode is "paperfold" */
+const MODE = "Paper Storm";
 const FOLDS = "Fold Shop";
 const CRANE = "Paper Crane";
 const CRANE_ID = "assets/ux/paperfold/crane";
@@ -152,6 +154,13 @@ const COIN_ID = "assets/ux/itemshop/itemshop_texture_atlas/itemshop_footer_goldi
 const SHOP_ID = "itemshop";
 const FOLDED = { mode: "paperfold" };
 const INTERFACE: Change[] = [
+  {
+    path: file("light-lists/items"),
+    change: (list) => ({
+      ...list,
+      words: [...list.words, { kind: "mode", id: "PAPERFOLD", name: MODE }],
+    }),
+  },
   added(drawn("pictures"), "pictures", [
     [COIN_ID, { ...FOLDED, id: CRANE_ID, name: CRANE, screens: ["paperfold/foldshop"] }],
   ]),
@@ -341,15 +350,15 @@ export const LEAGUE: Game = {
       pictures: [CHAMPION.name, "Lucky Drill Charm", "Paper Drake"],
       words: ["17.2", "Charms", "Drakes", "Fold time", "Temper"],
     },
-    { path: "?view=interface", choices: ["Paperfold", FOLDS] },
-    { path: "?view=interface&mode=paperfold", pictures: [CRANE], words: ["Paperfold"] },
+    { path: "?view=interface", choices: [MODE, FOLDS] },
+    { path: "?view=interface&mode=paperfold", pictures: [CRANE], words: [MODE] },
     { path: "?view=interface&q=crane+paperfold", pictures: [CRANE] },
-    { path: `?view=interface&picture=${CRANE_ID}`, pictures: [FOLDS], words: [CRANE, "Paperfold"] },
+    { path: `?view=interface&picture=${CRANE_ID}`, pictures: [FOLDS], words: [CRANE, MODE] },
     { path: "?view=interface&show=screens&mode=paperfold", pictures: [FOLDS] },
     {
       path: "?view=interface&screen=paperfold/foldshop&part=fold_button",
       pictures: [CRANE],
-      words: [FOLDS, "Paperfold", "Paper kite", "Half folded"],
+      words: [FOLDS, MODE, "Paper kite", "Half folded"],
     },
     // a phone has the champions in a menu
     { path: "?view=sounds", choices: [CHAMPION.name] },
