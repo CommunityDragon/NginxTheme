@@ -1,0 +1,125 @@
+// A list of things with their numbers, in a table to sort or a few of them side by side, and what the address says
+// about it (lib/number-pages.ts). A view gives it the things and the numbers they have.
+import type { ComponentChildren } from "preact";
+import { useNarrow } from "../lib/narrow";
+import { type TablePicks, toggled } from "../lib/number-pages";
+import {
+  comparedIn,
+  type NumberColumn,
+  orderIn,
+  sortedBy,
+  sortOf,
+  type TableThing,
+} from "../lib/number-table";
+import { NumberPicks } from "./NumberPicks";
+import { NumberSides, type SideRow, type SideWords } from "./NumberSides";
+import { NumberTable, type TableWords } from "./NumberTable";
+
+/** NumberForms' props */
+export interface NumberFormsProps<Thing extends TableThing> {
+  words: TableWords & SideWords;
+  columns: NumberColumn<Thing>[];
+  /** all of the list by name; undefined until they are known */
+  things?: Thing[];
+  /** how many there will be, as far as that is known before */
+  expected?: number;
+  /** what the filters leave of them; all without it */
+  found?: Thing[];
+  /** the order the table starts with */
+  start: string;
+  picks: TablePicks;
+  /** another order, or others to compare: no page of their own for the way back */
+  onPicks: (change: Partial<TablePicks>) => void;
+  /** shows those that are picked side by side */
+  onSides: () => void;
+  linkTo: (key: string) => { href: string; onPick: () => void };
+  look?: string;
+  /** how many can stand side by side; as many as there is room for without it */
+  most?: number;
+  /** the keys of those that do until somebody picks others; the first of the table without it */
+  atFirst?: string[];
+  /** rows of the comparison that are no number of the table */
+  moreOf?: (compared: Thing[]) => SideRow[];
+  /** over the table: what narrows it down */
+  filters?: ComponentChildren;
+  /** in the place of the table when the filters leave nothing */
+  nothing: ComponentChildren;
+  /** what to know about the numbers, under them */
+  children?: ComponentChildren;
+}
+
+const ON_PHONE = 3;
+const ON_WIDE = 4;
+/** as many as a comparison needs */
+const TO_COMPARE = 2;
+
+/** the table, or the comparison */
+export function NumberForms<Thing extends TableThing>(props: NumberFormsProps<Thing>) {
+  const { words, columns, things, expected, found = things, start, picks, onPicks } = props;
+  const { onSides, linkTo, look, atFirst, moreOf, filters, nothing, children } = props;
+  const isNarrow = useNarrow();
+  const { most = isNarrow ? ON_PHONE : ON_WIDE } = props;
+  const order = orderIn(columns, picks.sort, start);
+  const picked = comparedIn(things ?? [], picks.compare, ON_WIDE);
+
+  if (picks.form === "side") {
+    const first = () =>
+      atFirst ??
+      sortedBy(columns, things ?? [], order)
+        .slice(0, TO_COMPARE)
+        .map(({ key }) => key);
+    const compared = picked.length > 0 ? picked : comparedIn(things ?? [], first(), most);
+    return (
+      <>
+        <NumberSides
+          words={words}
+          columns={columns}
+          things={things ?? []}
+          compared={compared}
+          // a link can have more than a phone offers
+          most={Math.max(most, compared.length)}
+          onPick={(compare) => onPicks({ compare })}
+          linkTo={linkTo}
+          look={look}
+          more={moreOf?.(compared)}
+        />
+        {children}
+      </>
+    );
+  }
+  return (
+    <>
+      {filters}
+      {found?.length === 0 ? (
+        nothing
+      ) : (
+        <NumberTable
+          words={words}
+          columns={columns}
+          things={found && sortedBy(columns, found, order)}
+          expected={expected}
+          order={order}
+          onOrder={(next) => onPicks({ sort: sortOf(next, start) })}
+          linkTo={linkTo}
+          look={look}
+          compared={picked.map(({ key }) => key)}
+          mostCompared={most}
+          onCompare={(key) =>
+            onPicks({
+              compare: toggled(
+                picked.map((thing) => thing.key),
+                key,
+              ),
+            })
+          }
+        />
+      )}
+      {children}
+      <NumberPicks picked={picked} sideBySide={words.sideBySide} onOpen={onSides} />
+    </>
+  );
+}
+
+if (import.meta.env.MODE === "development") {
+  NumberForms.displayName = "NumberForms";
+}

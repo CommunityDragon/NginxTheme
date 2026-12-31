@@ -109,7 +109,7 @@
   "find_patches": "Chercher un agent, une compétence ou une arme",
   "all_weapons": "Toutes les armes",
   "sideBySide": "Côte à côte",
-  "sortBy": "Trier par",
+  "best": "meilleur",
   "addWeapon": "Ajouter",
   "compare": "{name} : afficher côte à côte",
   "tableAbout": "Les dégâts sont ceux d’un tir de près, avec tous ses plombs.",
