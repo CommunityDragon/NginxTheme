@@ -17,7 +17,7 @@
   "notHere": "Non è presente in questo set.",
   "noMatch": "Nessun risultato. Prova con meno lettere.",
   "onlyInGame": "Il gioco calcola questo numero solo durante una partita.",
-  "allNumbers": "Tutti i numeri",
+  "allNumbers": "Tutti i valori",
   "file": "Il file con questi valori",
   "gold": {
     "one": "{n} oro",
@@ -64,7 +64,7 @@
   "stat_magicResist": "Resistenza magica",
   "stat_attackSpeed": "Velocità d'attacco",
   "stat_critChance": "Probabilità di colpo critico",
-  "stat_critDamage": "Danni da colpo critico",
+  "stat_critDamage": "Danni critici",
   "stat_dodgeChance": "Probabilità di schivata",
   "stat_range": "Gittata",
   "stat_omnivamp": "Rubavita globale",

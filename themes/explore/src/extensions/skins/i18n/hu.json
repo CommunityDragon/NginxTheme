@@ -55,7 +55,7 @@
   "rank_diamond": "Gyémánt",
   "rank_master": "Mesteri",
   "rank_grandmaster": "Nagymesteri",
-  "rank_challenger": "Kihívók",
+  "rank_challenger": "Kihívó",
   "level": "{n}. szint",
   "teams": {
     "one": "{n} csapat",

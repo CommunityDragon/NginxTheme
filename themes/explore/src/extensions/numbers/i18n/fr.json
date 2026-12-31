@@ -52,11 +52,11 @@
   "passive": "Passif",
   "rank": "Rang",
   "rankN": "Rang {rank}",
-  "cooldown": "Délai",
+  "cooldown": "Délai de récupération",
   "cost": "Coût",
   "range": "Portée",
   "charges": "Charges",
-  "recharge": "Recharge",
+  "recharge": "Délai de rechargement",
   "castTime": "Temps d'incantation",
   "channel": "Canalisation",
   "missileSpeed": "Vitesse du projectile",
@@ -65,7 +65,7 @@
   "seconds": "{n} s",
   "onlyInGame": "Le jeu ne calcule ce nombre que pendant une partie.",
   "differentIn": "Différent en",
-  "allNumbers": "Tous les nombres",
+  "allNumbers": "Toutes les valeurs",
   "ask_stacks": "Effets cumulés",
   "ask_elapsed": "Secondes écoulées",
   "ask_missingHealth": "Ses PV manquants",
@@ -85,7 +85,7 @@
   "madeOf": "Composé de",
   "partOf": "Sert à fabriquer",
   "oneOfThese": "Un seul de ceux-ci à la fois",
-  "playedIn": "Modes qui l'ont",
+  "playedIn": "Modes de jeu disponibles",
   "group_finished": "Objets terminés",
   "group_boots": "Bottes",
   "group_parts": "Composants",
@@ -187,5 +187,5 @@
   "stat_experienceGiven": "Expérience",
   "stat_attackSpeedRatio": "Ratio de vitesse d’attaque",
   "maps": "Cartes",
-  "miniIcon": "Mini-carte"
+  "miniIcon": "Minicarte"
 }

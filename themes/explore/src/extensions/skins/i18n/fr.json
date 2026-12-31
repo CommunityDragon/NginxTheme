@@ -86,7 +86,7 @@
   "version": "Version",
   "failed": "Le chargement a échoué. Réessaie dans un instant.",
   "again": "Réessayer",
-  "notHere": "Cette version du jeu ne l’a pas.",
+  "notHere": "Cet élément n’est pas disponible dans cette version du jeu.",
   "noMatch": "Rien ne correspond à ces filtres.",
-  "clear": "Enlever les filtres"
+  "clear": "Effacer les filtres"
 }

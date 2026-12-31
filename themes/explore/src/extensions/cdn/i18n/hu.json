@@ -80,7 +80,7 @@
     "icon": "Ikonok",
     "item": "Tárgyak",
     "keyword": "Kulcsszavak",
-    "legend": "Kis legendák",
+    "legend": "Kicsi legendák",
     "map": "Pályák",
     "mastery": "Mesteri szintek",
     "mode": "Játékmódok",
@@ -105,7 +105,7 @@
     "stat-mod": "Jellemzőszilánkok",
     "sticker": "Matricák",
     "summoner-spell": "Idézővarázslatok",
-    "tactician": "Kis legendák",
+    "tactician": "Kicsi legendák",
     "taunt": "Gúnyolódások",
     "theme": "Skinsorozatok",
     "tier": "Skinkategóriák",
@@ -143,7 +143,7 @@
     "large": "Nagy",
     "level": "Szint",
     "locked": "Zárolt",
-    "minimap": "Minitérkép",
+    "minimap": "Kistérkép",
     "model": "3D-modell",
     "models": "Minden 3D-modell",
     "models_maps": "Minden 3D-pálya",
@@ -168,6 +168,6 @@
     "up": "Rangemelkedés",
     "wide": "Széles",
     "words": "A játék szavai",
-    "minimap-icon": "Minitérkép"
+    "minimap-icon": "Kistérkép"
   }
 }

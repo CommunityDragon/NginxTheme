@@ -1,7 +1,7 @@
 {
   "champions": "英雄",
   "monsters": "野怪",
-  "legends": "小小英雄",
+  "legends": "聯盟精靈",
   "arenas": "競技場",
   "chibis": "聯萌英雄",
   "unbound": "無縛英雄",
@@ -38,7 +38,7 @@
   "fighter": "英雄",
   "skin": "造型",
   "skin_val": "造型",
-  "buddy": "吊飾",
+  "buddy": "槍枝吊飾",
   "agent": "特務",
   "guardian": "守護精靈",
   "board": "盤面",

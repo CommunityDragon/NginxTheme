@@ -43,7 +43,7 @@
   "failed": "Impossible de charger la carte.",
   "retry": "Réessayer",
   "tooLarge": "Cette carte est trop grande pour être affichée en 3D sur cet appareil.",
-  "minimap": "Mini-carte : {name}",
+  "minimap": "Minicarte : {name}",
   "showAnyway": "Essayer quand même",
   "titleStages": "Arènes 3D",
   "filterStages": "Filtrer les arènes",

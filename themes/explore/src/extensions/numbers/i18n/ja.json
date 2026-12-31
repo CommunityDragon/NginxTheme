@@ -56,7 +56,7 @@
   "cost": "コスト",
   "range": "射程",
   "charges": "チャージ数",
-  "recharge": "チャージ時間",
+  "recharge": "リチャージ時間",
   "castTime": "詠唱時間",
   "channel": "持続詠唱",
   "missileSpeed": "弾速",
@@ -185,7 +185,7 @@
   "stat_goldGivenNearby": "付近のチャンピオンへのゴールド",
   "stat_globalGoldGiven": "チーム全員へのゴールド",
   "stat_experienceGiven": "経験値",
-  "stat_attackSpeedRatio": "攻撃速度レシオ",
+  "stat_attackSpeedRatio": "攻撃速度反映率",
   "maps": "マップ",
   "miniIcon": "ミニマップ"
 }
