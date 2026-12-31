@@ -445,6 +445,7 @@
       "other": "objetos neste arquivo de propriedades"
     },
     "nopv": "Sem visualização para este tipo de arquivo",
+    "licence": "Licença",
     "noVideo": "Este navegador não consegue reproduzir o vídeo.",
     "image": "Imagem {x}",
     "audio": "Áudio {x}",
@@ -456,6 +457,7 @@
   "pictures": {
     "button": "Imagens",
     "hint": "Baixar todas as imagens de um tipo",
+    "shown": "Exibidos aqui: {n}",
     "missing": "Não existe nesta versão",
     "pictures": "Imagens",
     "icons": "Ícones",

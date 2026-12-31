@@ -445,6 +445,7 @@
       "other": "oggetti in questo file di proprietà"
     },
     "nopv": "Nessuna anteprima per questo tipo di file",
+    "licence": "Licenza",
     "noVideo": "Questo browser non può riprodurre il video.",
     "image": "Immagine {x}",
     "audio": "Audio {x}",
@@ -456,6 +457,7 @@
   "pictures": {
     "button": "Immagini",
     "hint": "Scarica tutte le immagini di un tipo",
+    "shown": "Mostrati qui: {n}",
     "missing": "Non in questa versione",
     "pictures": "Immagini",
     "icons": "Icone",

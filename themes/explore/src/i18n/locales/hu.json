@@ -435,6 +435,7 @@
       "other": "objektum ebben a tulajdonságfájlban"
     },
     "nopv": "Ehhez a fájltípushoz nincs előnézet",
+    "licence": "Licenc",
     "noVideo": "Ez a böngésző nem tudja lejátszani a videót.",
     "image": "{x}-kép",
     "audio": "{x}-hangfájl",
@@ -446,6 +447,7 @@
   "pictures": {
     "button": "Képek",
     "hint": "Egy fajta összes képének letöltése",
+    "shown": "Itt látható: {n}",
     "missing": "Ebben a verzióban nincs",
     "pictures": "Képek",
     "icons": "Ikonok",

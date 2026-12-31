@@ -455,6 +455,7 @@
       "other": "obiektu w tym pliku właściwości"
     },
     "nopv": "Brak podglądu dla tego typu pliku",
+    "licence": "Licencja",
     "noVideo": "Ta przeglądarka nie może odtworzyć tego filmu.",
     "image": "Obraz {x}",
     "audio": "Dźwięk {x}",
@@ -466,6 +467,7 @@
   "pictures": {
     "button": "Obrazy",
     "hint": "Pobierz wszystkie obrazy jednego rodzaju",
+    "shown": "Pokazane tutaj: {n}",
     "missing": "Brak w tej wersji",
     "pictures": "Obrazy",
     "icons": "Ikony",

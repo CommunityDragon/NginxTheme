@@ -425,6 +425,7 @@
       "other": "此屬性檔中的物件數"
     },
     "nopv": "此檔案類型無法預覽",
+    "licence": "授權條款",
     "noVideo": "這個瀏覽器無法播放這部影片。",
     "image": "{x} 圖片",
     "audio": "{x} 音訊",
@@ -436,6 +437,7 @@
   "pictures": {
     "button": "圖片",
     "hint": "下載一類圖片",
+    "shown": "目前顯示：{n}",
     "missing": "這個版本沒有",
     "pictures": "圖片",
     "icons": "圖示",

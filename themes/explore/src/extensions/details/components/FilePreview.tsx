@@ -1,10 +1,11 @@
-// The selected file's preview: an image, audio, video, text, a .bin's count, or a way into its
-// viewer.
+// The selected file's preview: an image, audio, video, a font's letters, text, a .bin's count, or a
+// way into its viewer.
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../api";
 import { playableOf } from "../../../lib/rows";
 import type { FileActionLink } from "../state/file-actions";
 import type { Preview } from "../state/preview";
+import { FontSample } from "./FontSample";
 import { PanelIcon } from "./PanelIcon";
 
 /** FilePreview's props */
@@ -49,6 +50,9 @@ function previewContent({ kind, url, text, loaded, viewer, lang }: FilePreviewPr
   if (kind === "video") {
     // biome-ignore lint/a11y/useMediaCaption: as above
     return <video controls preload="metadata" src={url} />;
+  }
+  if (kind === "font") {
+    return <FontSample url={url} />;
   }
 
   if (text) {

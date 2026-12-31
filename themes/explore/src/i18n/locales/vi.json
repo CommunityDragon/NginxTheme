@@ -425,6 +425,7 @@
       "other": "đối tượng trong tệp thuộc tính này"
     },
     "nopv": "Không có bản xem trước cho loại tệp này",
+    "licence": "Giấy phép",
     "noVideo": "Trình duyệt này không phát được video.",
     "image": "Ảnh {x}",
     "audio": "Âm thanh {x}",
@@ -436,6 +437,7 @@
   "pictures": {
     "button": "Hình ảnh",
     "hint": "Tải xuống mọi hình ảnh của một loại",
+    "shown": "Đang hiển thị: {n}",
     "missing": "Không có trong phiên bản này",
     "pictures": "Hình ảnh",
     "icons": "Biểu tượng",

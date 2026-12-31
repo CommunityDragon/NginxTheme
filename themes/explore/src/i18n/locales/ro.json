@@ -445,6 +445,7 @@
       "other": "obiecte în acest fișier de proprietăți"
     },
     "nopv": "Nicio previzualizare pentru acest tip de fișier",
+    "licence": "Licență",
     "noVideo": "Acest browser nu poate reda videoclipul.",
     "image": "Imagine {x}",
     "audio": "Fișier audio {x}",
@@ -456,6 +457,7 @@
   "pictures": {
     "button": "Imagini",
     "hint": "Descarcă toate imaginile de un fel",
+    "shown": "Afișate aici: {n}",
     "missing": "Nu există în această versiune",
     "pictures": "Imagini",
     "icons": "Pictograme",

@@ -425,6 +425,7 @@
       "other": "此属性文件中的对象"
     },
     "nopv": "此文件类型无法预览",
+    "licence": "许可协议",
     "noVideo": "这个浏览器无法播放该视频。",
     "image": "{x} 图片",
     "audio": "{x} 音频",
@@ -436,6 +437,7 @@
   "pictures": {
     "button": "图片",
     "hint": "下载一类图片",
+    "shown": "当前显示：{n}",
     "missing": "这个版本没有",
     "pictures": "图片",
     "icons": "图标",

@@ -435,6 +435,7 @@
       "other": "bu özellik dosyasındaki nesne"
     },
     "nopv": "Bu dosya türü için önizleme yok",
+    "licence": "Lisans",
     "noVideo": "Bu tarayıcı videoyu oynatamıyor.",
     "image": "{x} görseli",
     "audio": "{x} ses dosyası",
@@ -446,6 +447,7 @@
   "pictures": {
     "button": "Görseller",
     "hint": "Bir türün tüm görsellerini indir",
+    "shown": "Burada gösterilen: {n}",
     "missing": "Bu sürümde yok",
     "pictures": "Görseller",
     "icons": "Simgeler",

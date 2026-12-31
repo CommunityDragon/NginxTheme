@@ -435,6 +435,7 @@
       "other": "objects in this property file"
     },
     "nopv": "No preview for this file type",
+    "licence": "Licence",
     "noVideo": "This browser cannot play the video.",
     "image": "{x} image",
     "audio": "{x} audio",
@@ -446,6 +447,7 @@
   "pictures": {
     "button": "Pictures",
     "hint": "Download all pictures of one kind",
+    "shown": "Shown here: {n}",
     "missing": "Not in this version",
     "pictures": "Pictures",
     "icons": "Icons",

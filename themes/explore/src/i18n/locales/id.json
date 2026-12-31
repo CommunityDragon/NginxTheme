@@ -425,6 +425,7 @@
       "other": "objek di file properti ini"
     },
     "nopv": "Tidak ada pratinjau untuk jenis file ini",
+    "licence": "Lisensi",
     "noVideo": "Browser ini tidak dapat memutar video.",
     "image": "Gambar {x}",
     "audio": "Audio {x}",
@@ -436,6 +437,7 @@
   "pictures": {
     "button": "Gambar",
     "hint": "Unduh semua gambar dari satu jenis",
+    "shown": "Ditampilkan di sini: {n}",
     "missing": "Tidak ada di versi ini",
     "pictures": "Gambar",
     "icons": "Ikon",

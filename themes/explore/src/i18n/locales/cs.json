@@ -455,6 +455,7 @@
       "other": "objektů v tomto souboru vlastností"
     },
     "nopv": "Pro tento typ souboru není k dispozici náhled",
+    "licence": "Licence",
     "noVideo": "Tento prohlížeč video nepřehraje.",
     "image": "Obrázek {x}",
     "audio": "Zvuk {x}",
@@ -466,6 +467,7 @@
   "pictures": {
     "button": "Obrázky",
     "hint": "Stáhnout všechny obrázky jednoho druhu",
+    "shown": "Zobrazeno zde: {n}",
     "missing": "V této verzi není",
     "pictures": "Obrázky",
     "icons": "Ikony",

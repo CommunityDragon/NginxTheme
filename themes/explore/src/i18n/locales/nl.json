@@ -435,6 +435,7 @@
       "other": "objecten in dit eigenschapsbestand"
     },
     "nopv": "Geen voorbeeld voor dit bestandstype",
+    "licence": "Licentie",
     "noVideo": "Deze browser kan de video niet afspelen.",
     "image": "{x}-afbeelding",
     "audio": "{x}-audio",
@@ -446,6 +447,7 @@
   "pictures": {
     "button": "Afbeeldingen",
     "hint": "Alle afbeeldingen van één soort downloaden",
+    "shown": "Hier getoond: {n}",
     "missing": "Niet in deze versie",
     "pictures": "Afbeeldingen",
     "icons": "Pictogrammen",

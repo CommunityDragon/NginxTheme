@@ -435,6 +435,7 @@
       "other": "Objekte in dieser Eigenschaftsdatei"
     },
     "nopv": "Keine Vorschau für diesen Dateityp",
+    "licence": "Lizenz",
     "noVideo": "Dieser Browser kann das Video nicht abspielen.",
     "image": "{x}-Bild",
     "audio": "{x}-Audio",
@@ -446,6 +447,7 @@
   "pictures": {
     "button": "Bilder",
     "hint": "Alle Bilder einer Art herunterladen",
+    "shown": "Hier gezeigt: {n}",
     "missing": "Nicht in dieser Version",
     "pictures": "Bilder",
     "icons": "Symbole",
