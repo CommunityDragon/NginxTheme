@@ -99,7 +99,7 @@
 }
 @media (pointer: coarse) {
   .model-view .view-frame__tools :is(.chip, .btn) {
-    height: 40px;
+    height: 44px;
   }
   .model-skins__header {
     height: 40px;
