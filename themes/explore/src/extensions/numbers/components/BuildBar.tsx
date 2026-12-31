@@ -3,9 +3,10 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { MAX_LEVEL, SLOTS } from "../state/address";
+import { SLOTS } from "../state/address";
 import { pictureOf } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
+import { LevelField } from "./LevelField";
 
 /** BuildBar's props */
 export interface BuildBarProps {
@@ -15,22 +16,9 @@ export interface BuildBarProps {
 
 /** a slider and the slots, which open the item picker */
 export const BuildBar: FunctionComponent<BuildBarProps> = ({ t, state }) => {
-  const { level } = state.build.value;
-  const done = ((level - 1) / (MAX_LEVEL - 1)) * 100;
   return (
     <div class="build-bar">
-      <label class="build-bar__level">
-        <span class="num">{t("level", { level })}</span>
-        <input
-          type="range"
-          class="position-slider"
-          min={1}
-          max={MAX_LEVEL}
-          value={level}
-          style={{ "--done": `${done}%` }}
-          onInput={(e) => state.setBuild({ level: Number(e.currentTarget.value) })}
-        />
-      </label>
+      <LevelField t={t} state={state} />
       <button
         type="button"
         class="build-bar__slots"

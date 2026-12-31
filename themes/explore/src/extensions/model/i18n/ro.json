@@ -1,7 +1,13 @@
 {
   "title": "Model 3D",
   "files": "Fișiere",
-  "download": "Descarcă .glb",
+  "download": "Descarcă",
+  "cancelTaking": "Anulează ({percent}%)",
+  "picture": "Imagine",
+  "movingPicture": "Imagine animată",
+  "videoPictures": "Imagini pentru un videoclip",
+  "transparent": "{type}, fundal transparent",
+  "model3d": "Model 3D",
   "downloadOne": "Această animație",
   "downloadAll": {
     "one": "{n} animație",
@@ -9,13 +15,12 @@
     "other": "Toate cele {n} de animații"
   },
   "downloadAllNote": "Durează mai mult și fișierul e mai mare",
-  "saving": "{done} din {total}",
   "partial": {
     "one": "{n} animație nu a putut fi încărcată și lipsește din fișier.",
     "few": "{n} animații nu au putut fi încărcate și lipsesc din fișier.",
     "other": "{n} de animații nu au putut fi încărcate și lipsesc din fișier."
   },
-  "saveFailed": "Fișierul .glb nu a putut fi creat.",
+  "saveFailed": "Fișierul nu a putut fi creat.",
   "animations": "Animații",
   "effects": "Efecte",
   "filter": "Filtrează animațiile",

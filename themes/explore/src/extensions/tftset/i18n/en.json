@@ -139,5 +139,17 @@
   "set_16": "Lore & Legends",
   "set_17": "Space Gods",
   "set_18": "Enchanted Wilds",
-  "set_19": "Prismatic Tour"
+  "set_19": "Prismatic Tour",
+  "form": "Show as",
+  "tiles": "Tiles",
+  "table": "Table",
+  "sideBySide": "Side by side",
+  "add": "Add",
+  "best": "best",
+  "name": "Name",
+  "putBeside": "{name}: show side by side",
+  "tableAbout": "Without items and traits. Damage per second is attack damage times attack speed, before armor. Effective health is how much damage it takes to defeat a champion with their armor and magic resist.",
+  "stat_damagePerSecond": "Damage per second",
+  "stat_effectiveHealth": "Effective health",
+  "stat_startingMana": "Starting mana"
 }

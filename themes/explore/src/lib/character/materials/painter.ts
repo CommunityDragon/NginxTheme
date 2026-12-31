@@ -84,7 +84,8 @@ export function createDresser(gl: WebGL2RenderingContext) {
     gl.uniform3fv(shader.uniform("eye"), view.eye);
     gl.uniform3fv(shader.uniform("right"), view.right);
     gl.uniform3fv(shader.uniform("up"), view.up);
-    gl.uniform2f(shader.uniform("canvas"), gl.canvas.width, gl.canvas.height);
+    const { left, low, high } = view.piece ?? { left: 0, low: 0, high: gl.canvas.height };
+    gl.uniform3f(shader.uniform("canvas"), left, low, high);
     gl.uniform1f(shader.uniform("seconds"), now.clock);
     // the joints' matrices are where the renderer put them
     gl.uniform1i(shader.uniform("pose"), 1);

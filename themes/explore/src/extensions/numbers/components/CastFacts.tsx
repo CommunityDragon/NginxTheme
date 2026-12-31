@@ -1,10 +1,10 @@
-// The line under an ability's name: cooldown, cost, range, charges and how long it takes, at the picked rank.
+// The line under an ability's name: cooldown, cost, range, charges, how long it takes and what it shoots, at the picked rank.
 import type { FunctionComponent } from "preact";
 import { RankList } from "../../../components/RankList";
 import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { type Ability, textLang } from "../state/files";
-import { flightsOf, isCast } from "../state/timing";
+import { flightsOf, isCast, widthOf } from "../state/timing";
 import { atRank, has, hastened, isTelling } from "../state/work-out";
 
 /** CastFacts' props */
@@ -20,6 +20,7 @@ export interface CastFactsProps {
 export const CastFacts: FunctionComponent<CastFactsProps> = ({ t, ability, rank, haste }) => {
   const { cooldown, costText, range, charges, recharge, ranks, castTime, channel } = ability;
   const speeds = flightsOf(ability).map((flight) => [...new Set(flight)].map(written).join("–"));
+  const width = widthOf(ability);
 
   const seconds = (value: number) => t("seconds", { n: written(hastened(value, haste)) });
 
@@ -60,6 +61,7 @@ export const CastFacts: FunctionComponent<CastFactsProps> = ({ t, ability, rank,
       </Fact>
     ),
     speeds.length > 0 && <Fact label={t("missileSpeed")}>{speeds.join(", ")}</Fact>,
+    width !== undefined && <Fact label={t("missileWidth")}>{written(width)}</Fact>,
   ].filter(Boolean);
 
   return facts.length > 0 ? <dl class="cast-facts">{facts}</dl> : null;

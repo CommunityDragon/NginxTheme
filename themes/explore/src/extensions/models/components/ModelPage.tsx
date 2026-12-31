@@ -2,12 +2,12 @@
 // Every box has its final size from the start, so nothing moves while the list or a model loads.
 import { Fragment, type FunctionComponent } from "preact";
 import { EmbedChip } from "../../../components/EmbedChip";
-import { Icon } from "../../../components/Icon";
 import { ListHeader } from "../../../components/ListHeader";
 import { ModelStage, type StageForms } from "../../../components/ModelStage";
 import { PartList } from "../../../components/PartList";
 import { PlayerBar } from "../../../components/PlayerBar";
 import { clipRows, PlayRows } from "../../../components/PlayRows";
+import { TakeMenu } from "../../../components/TakeMenu";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import { partNames } from "../state/clips";
@@ -51,7 +51,13 @@ export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
             title={t("parts")}
             player={player}
             namesOf={game.hasSurfaces ? (names) => partNames(names, key) : undefined}
-          />
+          >
+            {state.textures.value && (
+              <a class="owner-link" href={state.textures.value}>
+                {t("textures")}
+              </a>
+            )}
+          </PartList>
         </div>
       </div>
     </>
@@ -64,7 +70,6 @@ if (import.meta.env.MODE === "development") {
 
 function Header({ t, state }: ModelPageProps) {
   const folder = folderOf(state.version);
-  const file = state.form.value?.model.file;
   const list = state.listShown.value;
   return (
     <ListHeader
@@ -81,15 +86,34 @@ function Header({ t, state }: ModelPageProps) {
       tools={
         <>
           <EmbedChip name={state.shown.value?.thing.name ?? ""} />
-          <a class="btn primary" href={file && folder + file} aria-disabled={!file} download={file}>
-            <Icon name="download" class="sm" />
-            {t("download")}
-          </a>
+          <Downloads t={t} state={state} />
         </>
       }
     >
       <About t={t} state={state} />
     </ListHeader>
+  );
+}
+
+/** pictures of the model as it stands there, and its file */
+function Downloads({ t, state }: ModelPageProps) {
+  const { shown, form, colour, player, version, toast } = state;
+  const { name, forms = [] } = shown.value?.thing ?? {};
+  const { colours = [], model } = form.value ?? {};
+  const isFirst = colour.value === colours[0];
+  const formName = form.value && form.value !== forms[0] ? nameOf(t, form.value) : undefined;
+  return (
+    <TakeMenu
+      t={t}
+      player={player}
+      toast={toast}
+      names={[name, formName, isFirst ? undefined : colour.value?.name]}
+      models={
+        model?.file
+          ? [{ title: t("model3d"), note: ".glb", href: folderOf(version) + model.file }]
+          : []
+      }
+    />
   );
 }
 

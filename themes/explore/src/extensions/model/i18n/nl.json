@@ -1,19 +1,24 @@
 {
   "title": "3D-model",
   "files": "Bestanden",
-  "download": ".glb downloaden",
+  "download": "Downloaden",
+  "cancelTaking": "Annuleren ({percent}%)",
+  "picture": "Afbeelding",
+  "movingPicture": "Bewegende afbeelding",
+  "videoPictures": "Afbeeldingen voor een video",
+  "transparent": "{type}, doorzichtige achtergrond",
+  "model3d": "3D-model",
   "downloadOne": "Deze animatie",
   "downloadAll": {
     "one": "{n} animatie",
     "other": "Alle {n} animaties"
   },
   "downloadAllNote": "Duurt langer en geeft een groter bestand",
-  "saving": "{done} van {total}",
   "partial": {
     "one": "{n} animatie kon niet worden geladen en zit niet in het bestand.",
     "other": "{n} animaties konden niet worden geladen en zitten niet in het bestand."
   },
-  "saveFailed": "Het .glb-bestand kon niet worden gemaakt.",
+  "saveFailed": "Het bestand kon niet worden gemaakt.",
   "animations": "Animaties",
   "effects": "Effecten",
   "filter": "Animaties filteren",

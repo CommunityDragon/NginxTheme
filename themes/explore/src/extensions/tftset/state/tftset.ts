@@ -2,6 +2,7 @@
 // champion is looked for with in the shop, and what the files have about them.
 import { batch, computed, effect, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
+import { type Form, type TablePicks, tableInAddress, withOne } from "../../../lib/number-pages";
 import {
   createSearchFilter,
   createSearchWords,
@@ -67,6 +68,8 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   const oldSet = oldSetOf(version);
   const picks = signal<Picks>(picksHere());
   const stars = signal(starsInAddress());
+  /** how the list of champions shows, also while one of them does: the way back leads to the same */
+  const table = signal<TablePicks>(tableInAddress());
   const asked = signal<Roll>(rollInAddress());
   const isFailed = signal(false);
   const filter = createSearchFilter(ended);
@@ -142,13 +145,17 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     window.clearTimeout(writing);
     writing = 0;
     if (!ended.aborted) {
-      const url = addressOf(picks.peek(), { stars: stars.peek(), roll: roll.peek() });
+      const url = addressOf(picks.peek(), {
+        stars: stars.peek(),
+        roll: roll.peek(),
+        table: table.peek(),
+      });
       window.history.replaceState(window.history.state, "", withQuery(url, filter.peek()));
     }
   }
 
   /** goes to a page; the way back leads to the same place on this one */
-  function pick(picked: Picks) {
+  function pick(picked: Picks, pickedTable = table.peek()) {
     const before = picks.peek();
     if (isSamePage(before, picked)) {
       lookFor(picked.key);
@@ -162,6 +169,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     const change = () => {
       batch(() => {
         picks.value = picked;
+        table.value = pickedTable;
         asked.value = { ...asked.peek(), ...NOTHING_GONE };
         if (picked.kind !== before.kind) {
           filter.value = "";
@@ -179,6 +187,40 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     if (writing !== 0) {
       writeAddress();
     }
+  }
+
+  /** the champions as tiles, as a table or with a few side by side, each an entry of its own */
+  function pickForm(form: Form) {
+    newPage();
+    depth = pageDepth();
+    pickInTable({ form });
+    toTop();
+  }
+
+  /** another order, or others to compare */
+  function pickInTable(change: Partial<TablePicks>) {
+    table.value = { ...table.peek(), ...change };
+    writeAddress();
+  }
+
+  /** the way to a champion that a click shows here and another tab from its address */
+  function linkToChampion(key: string) {
+    const to: Picks = { kind: "champions", key };
+    return { href: addressOf(to, { stars: stars.value }), onPick: () => pick(to) };
+  }
+
+  /** from a champion to it side by side with others, those that were picked before */
+  function linkBeside(key: string) {
+    const to: Picks = { kind: "champions", key: "" };
+    const beside: TablePicks = {
+      ...table.value,
+      form: "side",
+      compare: withOne(table.value.compare, key),
+    };
+    return {
+      href: addressOf(to, { stars: stars.value, table: beside }),
+      onPick: () => pick(to, beside),
+    };
   }
 
   function pickStars(picked: number) {
@@ -246,6 +288,10 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
         filter.value = queryInAddress();
         stars.value = starsInAddress();
         asked.value = rollInAddress();
+        // the page of one says nothing about the list of all
+        if (after.kind === "champions" && after.key === "") {
+          table.value = tableInAddress();
+        }
       });
       load();
     };
@@ -254,6 +300,9 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
 
     if (isSamePage(before, after)) {
       show();
+      if (after.kind !== "shop") {
+        toWhereItWas();
+      }
     } else if (event.hasUAVisualTransition) {
       // a swipe back on a phone has moved the page already
       show();
@@ -264,6 +313,25 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   };
   window.addEventListener("popstate", onBack, { signal: ended });
 
+  /** those that are picked to stand side by side, as far as the set has them */
+  const besideEachOther = computed(() =>
+    table.value.compare.flatMap((key) => library.byKey.champions.value.get(key) ?? []),
+  );
+
+  /** the table of all champions has a title of its own, and so has a comparison */
+  function subjectOfTable() {
+    const { form } = table.value;
+    const compared = form === "side" ? besideEachOther.value : [];
+    return {
+      name: compared.map(({ name }) => name).join(" · "),
+      params: {
+        as: form,
+        ...(compared.length > 0 && { compare: compared.map(({ key }) => key).join(",") }),
+      },
+      page: "table",
+    };
+  }
+
   // the tab's title says what this is about; an old set is below a patch of League
   const ofOldSet = oldSet ? { page: "old", game: "tft" } : {};
   effect(() => {
@@ -271,6 +339,8 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     if (kind === "shop") {
       const params = { show: kind, ...(sought.value && { [PARAMETERS.champions]: key }) };
       showSubject({ ...ofOldSet, name: sought.value?.name ?? "", params, page: kind });
+    } else if (key === "" && kind === "champions" && table.value.form !== "" && !oldSet) {
+      showSubject(subjectOfTable());
     } else if (key === "") {
       showSubject(oldSet ? { ...ofOldSet, name: nameOfSet(oldSet, t), params: {} } : undefined);
     } else if (thing.value) {
@@ -295,6 +365,8 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     ),
     picks,
     stars,
+    table,
+    besideEachOther,
     status,
     filter,
     searchWords,
@@ -311,6 +383,10 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     isPicking,
     pick,
     pickStars,
+    pickForm,
+    pickInTable,
+    linkToChampion,
+    linkBeside,
     setRoll,
     openPicker,
     closePicker,

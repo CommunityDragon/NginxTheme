@@ -1,6 +1,7 @@
 // League of Legends 17.2: a champion for a lane of its own, a skin of a new rarity in a new line, an item, a rune of a
 // new tree, an augment of a new rarity, a new mode, a banner of a kind nobody knows, and a tier above all others. The
 // mode has a shop of its own, with a picture and a button that are of kinds nobody knows.
+import { FIND_AT_HOME } from "../find.ts";
 import {
   added,
   type Change,
@@ -361,7 +362,11 @@ export const LEAGUE: Game = {
     { path: "?view=numbers&unit=peak_fox", words: [MONSTER, MOUNTAIN, "711"] },
     { path: "?view=numbers", pictures: [CHAMPION.name], words: ["Roaming", "Warden"] },
     { path: "?view=numbers&champion=vexora", pictures: [CHAMPION.name], words: ["Warden"] },
+    { path: "?view=numbers&as=table&sort=-health", pictures: [CHAMPION.name], words: ["Armor"] },
+    { path: "?view=numbers&as=side&compare=vexora,ahri", pictures: [CHAMPION.name] },
     { path: "?view=numbers&show=items", pictures: [ITEM], choices: ["Snow fight"] },
+    { path: "?view=numbers&show=items&as=table", pictures: [ITEM], words: ["Gold value"] },
+    { path: "?view=numbers&show=items&as=side&compare=9917,3089", words: [ITEM] },
     { path: "?view=numbers&item=9917", pictures: [ITEM], words: ["Soul power", "Snow fight"] },
     { path: "?view=numbers&show=runes", pictures: [RUNE, "Second Wind Chime"], words: [TREE] },
     { path: "?view=numbers&rune=9990", pictures: [RUNE], words: [TREE] },
@@ -373,7 +378,11 @@ export const LEAGUE: Game = {
     { path: "?view=numbers&augment=9905", pictures: [AUGMENT], words: ["Celestial", "Snow fight"] },
     { path: "?view=skins", pictures: [SKIN], choices: ["Starforged", LINE] },
     { path: "?view=skins&rarity=starforged", pictures: [SKIN] },
-    { path: "?view=skins&skin=990001", pictures: [SKIN], words: ["Starforged", LINE] },
+    {
+      path: "?view=skins&skin=990001",
+      pictures: [SKIN],
+      words: ["Starforged", LINE, "3D model, all animations"],
+    },
     { path: "?view=skins&show=lines", pictures: [LINE] },
     { path: "?view=skins&line=990", pictures: [SKIN], words: [LINE] },
     { path: "?view=skins&show=icons&q=drill", pictures: [ICON] },
@@ -384,6 +393,7 @@ export const LEAGUE: Game = {
       pictures: [CHAMPION.name, "Lucky Drill Charm", "Paper Drake", FOLDS, CRANE],
       words: ["17.2", "Charms", "Drakes", "Fold time", "Temper", MODE],
     },
+    FIND_AT_HOME,
     { path: "?view=interface", choices: [MODE, FOLDS] },
     { path: "?view=interface&mode=paperfold", pictures: [CRANE], words: [MODE] },
     { path: "?view=interface&q=crane+paperfold", pictures: [CRANE] },

@@ -1,17 +1,22 @@
 {
   "title": "โมเดล 3D",
   "files": "ไฟล์",
-  "download": "ดาวน์โหลด .glb",
+  "download": "ดาวน์โหลด",
+  "cancelTaking": "ยกเลิก ({percent}%)",
+  "picture": "รูปภาพ",
+  "movingPicture": "ภาพเคลื่อนไหว",
+  "videoPictures": "ภาพสำหรับทำวิดีโอ",
+  "transparent": "{type} พื้นหลังโปร่งใส",
+  "model3d": "โมเดล 3D",
   "downloadOne": "แอนิเมชันนี้",
   "downloadAll": {
     "other": "แอนิเมชันทั้งหมด {n} รายการ"
   },
   "downloadAllNote": "ใช้เวลานานกว่าและไฟล์ใหญ่กว่า",
-  "saving": "{done} จาก {total}",
   "partial": {
     "other": "โหลดแอนิเมชัน {n} รายการไม่ได้ จึงไม่มีอยู่ในไฟล์"
   },
-  "saveFailed": "สร้างไฟล์ .glb ไม่ได้",
+  "saveFailed": "สร้างไฟล์ไม่ได้",
   "animations": "แอนิเมชัน",
   "effects": "เอฟเฟกต์",
   "filter": "กรองแอนิเมชัน",

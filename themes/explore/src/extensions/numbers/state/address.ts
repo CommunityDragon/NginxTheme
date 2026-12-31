@@ -1,8 +1,12 @@
 // What the page shows, and its address: ?view=numbers for all champions, &show=items for all items,
 // &champion=ahri or &item=3078 for one of them, &mode=ARAM for a game mode, and what a champion is
 // worked out with: &level=11&items=3089,3157&ap=40. With &since=14.1 the page also says what is
-// different from that patch. &show=history is what every patch changed about one of them: &of=q only
-// about an ability (or stats), and &number=q.cooldown&rank=1 is the number whose line shows.
+// different from that patch. &as=table has all champions or items in a table and &as=side a few of
+// them side by side (lib/number-pages.ts), &only=tank and &lane=TOP narrow them down.
+// &show=history is what every patch changed about one of them: &of=q only about an ability (or
+// stats), and &number=q.cooldown&rank=1 is the number whose line shows.
+
+import { addTable, NO_TABLE, type TablePicks, tableIn } from "../../../lib/number-pages.ts";
 
 /** the lists there are, and what the address calls one of each */
 export const PARAMETERS = {
@@ -30,6 +34,8 @@ export interface Picks {
   /** the older patch to compare with, "14.1", "" for none */
   since: string;
   page: Page;
+  /** how the list shows, also while one of it does: the way back leads to the same */
+  table: TablePicks;
   /** the part its history is narrowed down to: an ability's key or "stats", "" for all */
   part: string;
   /** the number whose line shows, "" for the one that changed most */
@@ -75,6 +81,7 @@ export function picksInAddress(): Picks {
     mode: params.get("mode") ?? "",
     since: PATCH.test(since) ? since : "",
     page: kind !== "units" && key !== "" && params.get("show") === HISTORY ? HISTORY : "",
+    table: tableIn(params),
     part: kind === "champions" && PART.test(part) ? part : "",
     number: params.get("number") ?? "",
     rank: Math.max(Number.parseInt(params.get("rank") ?? "", 10) || 0, 0),
@@ -87,8 +94,32 @@ export const picksFrom = (before: Picks, to: Partial<Picks>): Picks => ({
   ...WHOLE_HISTORY,
   key: "",
   page: to.key && (to.kind ?? before.kind) === before.kind ? before.page : "",
+  table:
+    (to.kind ?? before.kind) === before.kind
+      ? before.table
+      : { ...NO_TABLE, form: before.table.form },
   ...to,
 });
+
+/** the lists whose things have numbers to compare */
+const WITH_TABLE: Kind[] = ["champions", "items"];
+
+export const hasTable = (kind: Kind) => WITH_TABLE.includes(kind);
+
+/** what a list is narrowed down to by the chips over it, "" for all */
+export interface Chips {
+  /** a role of the champions or a stat of the items */
+  only: string;
+  lane: string;
+}
+
+export const NO_CHIPS: Chips = { only: "", lane: "" };
+
+/** the chips in the page's address */
+export function chipsInAddress(): Chips {
+  const params = new URLSearchParams(location.search);
+  return { only: params.get("only") ?? "", lane: params.get("lane") ?? "" };
+}
 
 const within = (value: number, least: number, most: number) =>
   Number.isFinite(value) ? Math.min(Math.max(value, least), most) : least;
@@ -113,8 +144,8 @@ export function buildInAddress(): Build {
 }
 
 /** the address of the picks on this page's folder, without the site */
-export function addressOf(picks: Partial<Picks>, build = NO_BUILD) {
-  const { kind = "champions", key, mode, since, page } = picks;
+export function addressOf(picks: Partial<Picks & Chips>, build = NO_BUILD) {
+  const { kind = "champions", key, mode, since } = picks;
   const params = new URLSearchParams({ view: "numbers" });
 
   if (key) {
@@ -125,38 +156,43 @@ export function addressOf(picks: Partial<Picks>, build = NO_BUILD) {
   if (kind === "units") {
     return `?${params}`;
   }
-  if (mode) {
-    params.set("mode", mode);
-  }
-  if (since) {
-    params.set("since", since);
-  }
-  if (key && page) {
-    params.set("show", page);
-    for (const [name, value] of Object.entries({
-      of: picks.part,
-      number: picks.number,
-      rank: picks.rank,
-    })) {
-      if (value) {
-        params.set(name, String(value));
-      }
-    }
+  addKnown(params, { mode, since });
+  if (key) {
+    addHistory(params, picks);
+  } else {
+    addList(params, picks);
   }
 
-  if (build.level !== NO_BUILD.level) {
-    params.set("level", String(build.level));
-  }
-  if (build.items.length > 0) {
-    params.set("items", build.items.join(","));
-  }
-  if (build.abilityPower > 0) {
-    params.set("ap", String(build.abilityPower));
-  }
-  if (build.attackDamage > 0) {
-    params.set("ad", String(build.attackDamage));
-  }
+  addKnown(params, {
+    level: build.level === NO_BUILD.level ? 0 : build.level,
+    items: build.items.join(","),
+    ap: build.abilityPower,
+    ad: build.attackDamage,
+  });
   return `?${params.toString().replaceAll("%2C", ",")}`;
+}
+
+/** adds what is not empty and not 0 */
+function addKnown(params: URLSearchParams, values: Record<string, string | number | undefined>) {
+  for (const [name, value] of Object.entries(values)) {
+    if (value) {
+      params.set(name, String(value));
+    }
+  }
+}
+
+function addHistory(params: URLSearchParams, { page, part, number, rank }: Partial<Picks>) {
+  if (page) {
+    addKnown(params, { show: page, of: part, number, rank });
+  }
+}
+
+function addList(params: URLSearchParams, picks: Partial<Picks & Chips>) {
+  const { kind = "champions", table = NO_TABLE, only, lane } = picks;
+  if (hasTable(kind)) {
+    addTable(params, table);
+  }
+  addKnown(params, { only, lane });
 }
 
 /** a champion that a game mode has of its own: "jade_ahri" */

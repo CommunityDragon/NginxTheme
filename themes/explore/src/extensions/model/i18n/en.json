@@ -1,19 +1,24 @@
 {
   "title": "3D model",
   "files": "Files",
-  "download": "Download .glb",
+  "download": "Download",
+  "cancelTaking": "Cancel ({percent}%)",
+  "picture": "Picture",
+  "movingPicture": "Moving picture",
+  "videoPictures": "Pictures for a video",
+  "transparent": "{type}, transparent background",
+  "model3d": "3D model",
   "downloadOne": "This animation",
   "downloadAll": {
     "one": "{n} animation",
     "other": "All {n} animations"
   },
   "downloadAllNote": "Takes longer and makes a larger file",
-  "saving": "{done} of {total}",
   "partial": {
     "one": "{n} animation could not be loaded and is not in the file.",
     "other": "{n} animations could not be loaded and are not in the file."
   },
-  "saveFailed": "The .glb file could not be made.",
+  "saveFailed": "The file could not be made.",
   "animations": "Animations",
   "effects": "Effects",
   "filter": "Filter animations",

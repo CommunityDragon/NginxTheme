@@ -14,6 +14,7 @@ import "../../styles/number-views.css";
 import "../../styles/picture-menu.css";
 import "../../styles/augment-tints.css";
 import "../../styles/filter-select.css";
+import "../../styles/number-table.css";
 import "./tftset.css";
 import { TftsetSide } from "./components/TftsetSide";
 import { TftsetView } from "./components/TftsetView";

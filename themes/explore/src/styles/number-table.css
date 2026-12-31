@@ -1,0 +1,491 @@
+/* Things with their numbers in a table (components/NumberTable), and a few side by side (components/NumberSides) */
+.tabs.choice-bar {
+  margin: 0;
+  border: 0;
+}
+/* the choice between tiles, table and side by side, and what the numbers are for */
+.number-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: 36px;
+  margin-bottom: 12px;
+}
+/* over the table */
+.number-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+/* read out, not drawn */
+.number-table .number-table__add > span,
+.number-sides__best {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.i.is-up {
+  transform: rotate(180deg);
+}
+
+/* ---- the table ----
+   The rows are grids of the same columns. The heads and the rows are two boxes that scroll sideways together
+   (lib/same-scroll.ts): the heads stay at the window's top. */
+.number-table {
+  position: relative;
+  --name: 170px;
+  --cell: 64px;
+  --row: 56px;
+  --add: 44px;
+  display: block;
+  font-size: 13.5px;
+  line-height: 18px;
+}
+.number-table :is(thead, tbody) {
+  display: block;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+}
+.number-table tbody {
+  scrollbar-width: none;
+}
+/* the bar to scroll with is under the heads, where it can be reached */
+.number-table thead {
+  position: sticky;
+  z-index: 3;
+  top: 60px;
+  background: var(--bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover-strong) transparent;
+}
+.number-table tr {
+  display: grid;
+  grid-template-columns: var(--name) var(--columns) var(--add);
+  min-width: min-content;
+}
+.number-table tbody tr {
+  align-items: center;
+  height: var(--row);
+  border-top: 1px solid var(--hover-strong);
+}
+.number-table tbody tr:hover,
+.number-table tbody tr:hover :is(.number-table__name, .number-table__add) {
+  background: linear-gradient(var(--hover), var(--hover)), var(--bg);
+}
+.number-table :is(th, td) {
+  min-width: 0;
+  padding: 0;
+  font-weight: 400;
+  text-align: right;
+}
+.number-table td {
+  padding: 0 6px;
+  color: var(--muted);
+}
+.number-table td.is-sorted {
+  color: var(--fg);
+  font-weight: 620;
+}
+.number-table td small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.number-table thead th {
+  display: flex;
+  align-items: flex-end;
+  height: 62px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.number-table thead button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 48px;
+  max-height: 100%;
+  padding: 4px 6px;
+  border-radius: 9px;
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+  line-height: 15px;
+  text-align: right;
+}
+.number-table thead button > span {
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+.number-table thead button:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.number-table thead button .i {
+  display: none;
+  flex: none;
+  width: 14px;
+  height: 12px;
+}
+.number-table .is-sorted button {
+  color: var(--fg);
+}
+.number-table .is-sorted button .i {
+  display: block;
+}
+
+/* The first and the last column stay while the numbers scroll below them. In the rows near the window
+   (lib/near-rows.ts) they hang on the table, outside of the box that scrolls: if they were sticky, each would be a layer
+   of its own, too many for a phone to scroll. So nothing between them and the table may be positioned or contained. A
+   row that moves (lib/moving-rows.ts) holds them itself, there they are sticky meanwhile. The rows further away cost
+   nothing until they are near. */
+.number-table__name,
+.number-table__add {
+  position: sticky;
+  z-index: 1;
+  background: var(--bg);
+}
+.number-table__name {
+  left: 0;
+  width: var(--name);
+}
+.number-table__add {
+  right: 0;
+  width: var(--add);
+}
+.number-table tbody tr:not([data-near]) {
+  content-visibility: auto;
+  contain-intrinsic-height: var(--row);
+}
+.number-table tbody tr:not([data-near]) > :is(.number-table__name, .number-table__add) {
+  position: static;
+}
+.number-table
+  tbody
+  tr[data-near]:not([data-moving])
+  > :is(.number-table__name, .number-table__add) {
+  position: absolute;
+}
+.number-table tbody .number-table__name + td {
+  grid-column-start: 2;
+}
+.number-table thead .number-table__name button {
+  align-items: flex-start;
+  text-align: left;
+}
+.number-table__name a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: calc(var(--row) - 1px);
+  padding: 0 6px;
+  border-radius: 10px;
+  text-align: left;
+}
+.number-table__name b {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.number-table__name a:hover b {
+  text-decoration: underline;
+}
+.number-table__picture {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--hover-strong);
+}
+.number-table__picture[style] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--ring);
+}
+.number-table__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.number-table td.number-table__add {
+  display: grid;
+  align-items: center;
+  height: calc(var(--row) - 1px);
+  padding: 0;
+}
+.number-table__add button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 4px 0 auto;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.number-table__add button:hover:not(:disabled) {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.number-table__add button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.number-table__add button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* weapons are wide and have no ground */
+.number-table.is-wide {
+  --name: 190px;
+}
+.number-table.is-wide .number-table__picture {
+  width: 72px;
+  background: none;
+}
+.is-wide :is(.number-table__picture, .number-sides__picture) img {
+  object-fit: contain;
+}
+:is(.number-table, .number-sides) + .about-text {
+  margin: 12px 2px 0;
+}
+.about-text + .about-text {
+  margin: 6px 2px 0;
+}
+
+/* what is picked in the table, at the window's end as long as the table goes on below it */
+.number-picks {
+  position: sticky;
+  z-index: 4;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  height: 56px;
+  margin-top: 12px;
+  pointer-events: none;
+}
+.number-picks p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  height: 56px;
+  margin: 0;
+  padding: 0 8px 0 18px;
+  border-radius: 28px;
+  background: var(--glass-pop);
+  box-shadow: var(--shadow), var(--edge);
+  font-weight: 550;
+  pointer-events: auto;
+}
+.number-picks span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.number-picks .btn {
+  flex: none;
+  height: 40px;
+}
+
+/* ---- a few side by side ---- */
+.number-sides {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.number-sides :is(th, td) {
+  padding: 9px 8px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+.number-sides thead th {
+  padding: 16px 8px 14px;
+}
+.number-sides tbody tr {
+  border-top: 1px solid var(--hover-strong);
+}
+.number-sides tbody th {
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-align: left;
+}
+.number-sides td {
+  color: var(--muted);
+}
+.number-sides .is-best {
+  color: var(--fg);
+  font-weight: 700;
+}
+/* the mark hangs beside the number, which stays in the middle like the others */
+.number-sides__value {
+  position: relative;
+}
+.number-sides__value .i {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 4px);
+  width: 14px;
+  height: 14px;
+  translate: 0 -50%;
+}
+.number-sides small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.number-sides__picture {
+  display: grid;
+  place-items: center;
+  height: 72px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+}
+.number-sides__picture:any-link:hover {
+  background: var(--hover);
+}
+.number-sides__picture img {
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+}
+.number-sides__picture img[style] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--ring);
+}
+.number-sides.is-wide .number-sides__picture img {
+  width: 100%;
+  height: 72px;
+  padding: 6px;
+  border-radius: 0;
+}
+.number-sides .filter-select {
+  justify-content: space-between;
+  width: 100%;
+  max-width: 190px;
+  height: 36px;
+  padding: 0 8px 0 11px;
+}
+.number-sides .filter-select > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.number-sides .filter-select.is-picked {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.number-sides .filter-select:hover {
+  box-shadow: inset 0 0 0 1px var(--mark);
+}
+
+/* for as long as the mouse or the finger is down */
+:is(.number-table, .number-sides) :is(a, button, .filter-select):active {
+  opacity: 0.65;
+}
+
+@media (max-width: 640px) {
+  .number-table {
+    --name: 136px;
+    --cell: 70px;
+  }
+  .number-table thead button {
+    padding-left: 2px;
+  }
+  .number-table__name {
+    border-right: 1px solid var(--hover-strong);
+  }
+  .number-table__name a {
+    gap: 6px;
+    padding: 0 2px 0 4px;
+  }
+  .number-table__name b {
+    font-size: 13.5px;
+    line-height: 17px;
+  }
+  .number-table__picture {
+    width: 32px;
+    height: 32px;
+  }
+  /* the picture stands over the name */
+  .number-table.is-wide {
+    --row: 64px;
+  }
+  .number-table.is-wide .number-table__name a {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+  }
+  .number-table.is-wide .number-table__picture {
+    width: 68px;
+    height: 28px;
+  }
+  /* the name of a number stands over its values */
+  .number-sides,
+  .number-sides :is(thead, tbody) {
+    display: block;
+  }
+  .number-sides tr {
+    display: grid;
+    grid-template-columns: repeat(var(--places), minmax(0, 1fr));
+  }
+  .number-sides thead td {
+    display: none;
+  }
+  .number-sides thead th {
+    padding: 0 4px 12px;
+  }
+  .number-sides tbody th {
+    grid-column: 1 / -1;
+    padding: 8px 4px 0;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .number-sides td {
+    padding: 0 4px 8px;
+    font-size: 15px;
+  }
+  .number-sides.is-wide .number-sides__picture,
+  .number-sides.is-wide .number-sides__picture img {
+    height: 52px;
+  }
+}
+@media (pointer: coarse) {
+  .number-sides .filter-select {
+    height: 44px;
+  }
+  .number-table__add button {
+    width: 44px;
+    height: 44px;
+    margin-right: 0;
+  }
+  .number-tools .chip {
+    height: 44px;
+  }
+}

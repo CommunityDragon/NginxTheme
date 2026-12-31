@@ -261,10 +261,12 @@
 #list td a:is([href="../"], [href^="../?"]):focus-visible::after {
   outline: 0;
 }
+/* what follows a :has() is a class, never a bare td, tr or th: those of every other table on the page would be looked
+   at again with each change (the tables of numbers have thousands) */
 #list tr:has(a:is([href$="/"], [href*="/?"])) td.size,
 #list tr.is-folder td.size,
 #list tr.up td:not(.link),
-#list tr:has(a:is([href="../"], [href^="../?"])) td:not(.link) {
+#list tr:has(a:is([href="../"], [href^="../?"])) :is(.size, .date) {
   visibility: hidden;
 }
 #list td.date {

@@ -6,10 +6,10 @@ import { onceByName } from "../../../lib/once-each";
 import {
   type Augment,
   type Item,
-  type Lane,
   type ListedAugment,
   type ListedItem,
-  loadLanes,
+  type ListedStats,
+  loadStats,
   locale,
   type Rune,
 } from "./files";
@@ -44,15 +44,15 @@ export function createLibrary(patch: string, ended: AbortSignal) {
   );
   const { items } = files.lists;
   const champions = signal<ChampionList>({ champions: [] });
-  const lanes = signal(new Map<string, Lane[]>());
+  const championStats = signal(new Map<string, ListedStats>());
 
   async function addChampions() {
     // together, so that the lanes' chips do not move what is below them
     const [{ champions: all, lang }, known] = await Promise.all([
       loadChampionList(patch),
-      loadLanes(patch, ended),
+      loadStats(patch, ended),
     ]);
-    lanes.value = known;
+    championStats.value = known;
     champions.value = { champions: all.filter(isOwnChampion), lang };
   }
 
@@ -60,7 +60,8 @@ export function createLibrary(patch: string, ended: AbortSignal) {
     ...files.lists,
     itemsById: computed(() => new Map(items.value.map((item) => [item.id, item]))),
     champions,
-    lanes,
+    /** what the short list knows of each of them */
+    championStats,
     byId: files.byId,
     whole: files.whole,
     restOf: files.restOf,

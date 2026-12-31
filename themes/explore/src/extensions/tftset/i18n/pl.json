@@ -147,5 +147,17 @@
   "set_16": "Fabuła i Legendy",
   "set_17": "Bogowie Kosmosu",
   "set_18": "Zaczarowane Ostępy",
-  "set_19": "Pryzmatyczne Tournee"
+  "set_19": "Pryzmatyczne Tournee",
+  "form": "Pokaż jako",
+  "tiles": "Kafelki",
+  "table": "Tabela",
+  "sideBySide": "Obok siebie",
+  "add": "Dodaj",
+  "best": "najlepsze",
+  "name": "Nazwa",
+  "putBeside": "{name}: pokaż obok siebie",
+  "tableAbout": "Bez przedmiotów i cech. Obrażenia na sekundę to obrażenia od ataku razy prędkość ataku, bez uwzględnienia pancerza. Efektywne zdrowie to obrażenia potrzebne do pokonania bohatera z jego pancerzem i odpornością na magię.",
+  "stat_damagePerSecond": "Obrażenia na sekundę",
+  "stat_effectiveHealth": "Efektywne zdrowie",
+  "stat_startingMana": "Początkowa mana"
 }

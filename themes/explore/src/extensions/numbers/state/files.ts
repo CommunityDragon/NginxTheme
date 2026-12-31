@@ -60,6 +60,8 @@ export interface Missile {
   maxSpeed?: number;
   /** units per second, every second; below zero it slows down */
   acceleration?: number;
+  /** from its middle to one side */
+  width?: number;
 }
 
 export interface Ability extends Described {
@@ -230,14 +232,22 @@ export async function loadChampion(patch: string, champion: string, signal: Abor
   }
 }
 
-/** the lanes of every champion, by its key; none for a patch without the short list */
-export async function loadLanes(patch: string, signal: AbortSignal) {
-  const url = fileOf(patch, "champions/summary", undefined, ENGLISH);
-  const file = await ifThere<{ champions: Champion[] }>(url, signal).catch(() => undefined);
+/** what the short list has of a champion */
+export type ListedStats = Pick<Champion, "stats" | "resource" | "positions">;
+
+/** the stats and the lanes of every champion, by its key; none for a patch without the short list */
+export async function loadStats(patch: string, signal: AbortSignal) {
+  const load = (language: string) =>
+    ifThere<{ champions: Champion[] }>(
+      fileOf(patch, "champions/summary", undefined, language),
+      signal,
+    ).catch(() => undefined);
+  // a few languages came later
+  const file = (await load(locale)) ?? (locale === ENGLISH ? undefined : await load(ENGLISH));
   return new Map(
-    file?.champions.map(({ alias, positions = [] }) => [
-      alias.toLowerCase(),
-      positions.map(({ position }) => position),
+    file?.champions.map((champion): [string, ListedStats] => [
+      champion.alias.toLowerCase(),
+      champion,
     ]),
   );
 }

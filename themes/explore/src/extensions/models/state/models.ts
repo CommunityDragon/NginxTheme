@@ -111,9 +111,7 @@ export function createModels(ext: PageExt) {
       return;
     }
 
-    if (!listShown().isStill) {
-      library.wantDetails(model);
-    }
+    library.wantDetails(model);
     await put(() => ({ model, unit, colour: colour.peek() }), look.peek().clip);
 
     if (form.peek()?.model === model && player.status.peek() === "ready") {
@@ -153,6 +151,27 @@ export function createModels(ext: PageExt) {
     }
   });
 
+  /** the folder with the pictures that the model wears; undefined until it is found */
+  const textures = signal<string | undefined>(undefined);
+  effect(() => {
+    const model = form.value?.model;
+    const { pictures } = (model && library.detailsOf(model)?.model) ?? {};
+    const gone = new AbortController();
+    textures.value = undefined;
+    if (pictures) {
+      import("./textures")
+        .then(({ findTextures }) =>
+          findTextures(version, { pictures, project: game.project }, gone.signal),
+        )
+        .then((address) => {
+          textures.value = gone.signal.aborted ? undefined : address;
+        })
+        // without the link the page has all else
+        .catch(() => undefined);
+    }
+    return () => gone.abort();
+  });
+
   let staged: { unit?: Unit; model?: ListedModel } = {};
   effect(() => {
     const next = { unit: list.shown.value?.thing, model: form.value?.model };
@@ -179,8 +198,10 @@ export function createModels(ext: PageExt) {
     form,
     colour,
     paints,
+    textures,
     player,
     clips,
+    toast: ext.toast,
     pickColour: (picked: Colour) => writeLook(picked, look.peek().clip),
     /** unpacks a colour that the pointer is over */
     prepareColour: ({ id }: Colour) => player.model.peek()?.prepare(id),

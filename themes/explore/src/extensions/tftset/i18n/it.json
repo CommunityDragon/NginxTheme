@@ -143,5 +143,17 @@
   "set_16": "Storia e leggende",
   "set_17": "Divinità siderali",
   "set_18": "Selva incantata",
-  "set_19": "Tour prismatico"
+  "set_19": "Tour prismatico",
+  "form": "Mostra come",
+  "tiles": "Riquadri",
+  "table": "Tabella",
+  "sideBySide": "Fianco a fianco",
+  "add": "Aggiungi",
+  "best": "migliore",
+  "name": "Nome",
+  "putBeside": "{name}: mostra fianco a fianco",
+  "tableAbout": "Senza oggetti e tratti. Il danno al secondo è l’attacco fisico moltiplicato per la velocità d’attacco, prima dell’armatura. La salute effettiva è il danno necessario per sconfiggere un campione con la sua armatura e resistenza magica.",
+  "stat_damagePerSecond": "Danno al secondo",
+  "stat_effectiveHealth": "Salute effettiva",
+  "stat_startingMana": "Mana iniziale"
 }

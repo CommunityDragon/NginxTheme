@@ -4,6 +4,7 @@ import type { Translate } from "../dict.ts";
 import { ownText, spelledOut } from "../words.ts";
 import type { Change } from "./files.ts";
 import { basisOfRule } from "./match-rules.ts";
+import { nameOf } from "./names.ts";
 import { numberName } from "./riot-names.ts";
 
 /** TFT writes +15% as a factor of 1.15 and as what that adds: "AttackSpeedMinusOne" is 0.15 */
@@ -15,16 +16,18 @@ export function labelOf(change: Change, t: Translate) {
   const name = riotName.replace(PLUS_ONE, "");
   // a name nobody knows yet is a hash
   const isUnnamed = name.startsWith("{");
+  // a number that is newer than this page brings its name
+  const given = nameOf(change.name);
   switch (kind) {
     case "stat":
-      return ownText(t, `stat_${name}`) ?? (isUnnamed ? t("unnamed") : spelledOut(name));
+      return ownText(t, `stat_${name}`) ?? (given || (isUnnamed ? t("unnamed") : spelledOut(name)));
     case "value":
     case "ratio":
       return isUnnamed ? t("unnamed") : numberName(name);
     case "effect":
       return t("effect", { n: name });
     default:
-      return ownText(t, `what_${kind}`) ?? spelledOut(kind);
+      return ownText(t, `what_${kind}`) ?? (given || spelledOut(kind));
   }
 }
 

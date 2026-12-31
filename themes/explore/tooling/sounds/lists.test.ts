@@ -13,7 +13,7 @@ const { momentsOf, narrowed, rowsByMoment } = await import(
 const { asWords, unglued, withoutNumber } = await import(
   "../../src/extensions/sounds/state/words.ts"
 );
-const { zipOf } = await import("../../src/extensions/sounds/state/zip-file.ts");
+const { zipOf } = await import("../../src/lib/zip-file.ts");
 const { recordingsOf } = await import("../../src/extensions/sounds/state/files.ts");
 const { addressIn } = await import("../../src/extensions/sounds/state/recordings.ts");
 const { hasSoundLists, soundListUrl } = await import("../../src/lib/sounds-url.ts");

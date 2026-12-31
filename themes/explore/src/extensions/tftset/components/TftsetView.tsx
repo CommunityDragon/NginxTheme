@@ -14,6 +14,7 @@ import { AugmentPage } from "./AugmentPage";
 import { AugmentsOverview } from "./AugmentsOverview";
 import { ChampionPage } from "./ChampionPage";
 import { ChampionsOverview } from "./ChampionsOverview";
+import { FormBar } from "./FormBar";
 import { ItemPage } from "./ItemPage";
 import { ItemsOverview } from "./ItemsOverview";
 import { Notice } from "./Notice";
@@ -60,6 +61,7 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
 
       <AugmentTints />
       <div key={kind === "shop" ? kind : `${kind}/${key}`} class="view-page">
+        {kind === "champions" && key === "" && <FormBar t={t} state={state} />}
         {status.value === "done" || isBlankShop ? (
           <>
             <Page t={t} state={state} />

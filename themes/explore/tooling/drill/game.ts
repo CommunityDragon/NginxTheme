@@ -25,6 +25,8 @@ export interface DrillPage {
   choices?: string[];
   /** typed into the search over all pages before anything is looked for */
   search?: string;
+  /** a picture is pasted before anything is looked for */
+  isGiven?: boolean;
 }
 
 export interface Game {

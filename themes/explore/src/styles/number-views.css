@@ -601,3 +601,15 @@
     min-height: 44px;
   }
 }
+
+/* ---- a button that copies (components/CopyButton): it says so in its place, and stays as wide ---- */
+.copy-button__words {
+  display: inline-grid;
+  justify-items: start;
+}
+.copy-button__words > span {
+  grid-area: 1 / 1;
+}
+.copy-button .is-away {
+  visibility: hidden;
+}

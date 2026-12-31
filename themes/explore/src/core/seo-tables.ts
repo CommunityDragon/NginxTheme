@@ -8,13 +8,14 @@ export const ORIGINS = {
 /** the site's name in titles and structured data */
 export const SITE_NAME = "CommunityDragon";
 /** the tools are the same for every game; the other views are about one game's data */
-export const TOOL_VIEWS = new Set(["bin", "docs", "inside", "sounds", "extensions", "ext"]);
+export const TOOL_VIEWS = new Set(["bin", "docs", "find", "inside", "sounds", "extensions", "ext"]);
 
 /** view -> [title key, title]; its description is seo.v.<view> (VIEW_DESCRIPTIONS) */
 export const VIEW_TITLES: Record<string, [string, string]> = {
   bin: ["tools.bin", "BIN viewer"],
   cdn: ["seo.cdn", "Short links (CDN)"],
   docs: ["tools.docs", "Docs"],
+  find: ["tools.find", "Find a picture"],
   inside: ["tools.inside", "Search inside files"],
   sounds: ["tools.sounds", "Voice lines"],
   changes: ["tools.changes", "What changed"],
@@ -96,6 +97,8 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "Short links to the pictures, sounds, 3D models and data of League of Legends, TFT, VALORANT, 2XKO and Legends of Runeterra. Find anything by its name and copy its link.",
   "seo.v.docs":
     "How raw game files are organised: folders, patches, hashed names and how to link to them.",
+  "seo.v.find":
+    "Find the file of an icon or a screenshot: show a picture or describe it, and see which picture of League of Legends, TFT, VALORANT, 2XKO or Legends of Runeterra it is.",
   "seo.v.inside": "Find text in every JSON, text and script file of a patch at once.",
   "seo.v.sounds":
     "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
@@ -169,6 +172,20 @@ export const SUBJECT_PAGES: Record<
       "{name} in {g}: what every patch since January 2021 changed, number by number.",
     ],
   },
+  "numbers.table": {
+    title: ["seo.championStats", "Champion stats"],
+    description: [
+      "seo.s.championStats",
+      "{g}: health, armor, attack damage and every other stat of all champions at any level in one table, and any of them side by side.",
+    ],
+  },
+  "numbers.items": {
+    title: ["seo.itemStats", "Item stats"],
+    description: [
+      "seo.s.itemStats",
+      "{g}: price, gold value and every stat of all items in one table, and any of them side by side.",
+    ],
+  },
   "agents.numbers": {
     title: ["seo.weaponStats", "Weapon stats"],
     description: [
@@ -202,6 +219,13 @@ export const SUBJECT_PAGES: Record<
     description: [
       "seo.s.balancePatch",
       "Patch {name} of {g}: every number of agents, weapons and rules that it changed, before and after.",
+    ],
+  },
+  "tftset.table": {
+    title: ["seo.championStats", "Champion stats"],
+    description: [
+      "seo.s.tftStats",
+      "{g}: health, armor, attack damage and every other stat of all champions with one, two or three stars in one table, and any of them side by side.",
     ],
   },
   "tftset.old": {

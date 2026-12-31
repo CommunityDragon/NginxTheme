@@ -139,5 +139,17 @@
   "set_16": "Öykü ve Efsaneler",
   "set_17": "Uzayın Hükümdarları",
   "set_18": "Efsunlu Orman",
-  "set_19": "Prizmatik Turne"
+  "set_19": "Prizmatik Turne",
+  "form": "Görünüm",
+  "tiles": "Kutucuklar",
+  "table": "Tablo",
+  "sideBySide": "Yan yana",
+  "add": "Ekle",
+  "best": "en iyi",
+  "name": "Ad",
+  "putBeside": "{name}: yan yana göster",
+  "tableAbout": "Eşyalar ve özellikler olmadan. Saniyedeki hasar, saldırı gücü çarpı saldırı hızıdır; zırh hesaba katılmaz. Etkin can, bir şampiyonu zırhı ve büyü direnciyle birlikte yenmek için gereken hasardır.",
+  "stat_damagePerSecond": "Saniyedeki hasar",
+  "stat_effectiveHealth": "Etkin can",
+  "stat_startingMana": "Başlangıç manası"
 }

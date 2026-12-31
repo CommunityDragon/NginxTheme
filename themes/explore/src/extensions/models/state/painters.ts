@@ -25,7 +25,7 @@ export function createModelPainter(
   const hasContours = hasSurfaces && !hasNoContours;
   const light = createLightPainter(gl, { ...options, hasSurfaces, hasContours });
   let whole: Painter<WholeModel> | undefined;
-  let now: Pick<Painter<Model>, "draw" | "clear"> | undefined;
+  let now: Pick<Painter<Model>, "draw" | "clear" | "isWaiting"> | undefined;
 
   /** the painter that a model is given to draws it from now on */
   function hand<Kind extends Model>(painter: Painter<Kind>, model: Kind): MeshBuffers {
@@ -43,6 +43,7 @@ export function createModelPainter(
     },
     draw: (body, stance) => now?.draw(body, stance),
     clear: () => now?.clear(),
+    isWaiting: () => now?.isWaiting?.() === true,
   };
 }
 

@@ -33,6 +33,7 @@ export const tftGame: Game = {
     { id: "legends", tile: FLAT, count: 800, isLong: true },
     { id: "arenas", tile: SQUARE, count: 140, isStill: true },
   ],
+  project: "tft",
   openNames,
   linksOf,
   clipsOf,

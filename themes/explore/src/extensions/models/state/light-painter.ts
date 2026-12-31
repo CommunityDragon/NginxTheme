@@ -116,6 +116,7 @@ export function createLightPainter(
   /** the longest list that was asked for, and when pictures were asked for last */
   let askedList = 0;
   let wishedAt = 0;
+  let isWaiting = false;
   onCard(pictures.card);
 
   /** what a model that has none of them never needs is not made */
@@ -305,7 +306,9 @@ export function createLightPainter(
     const now = performance.now();
     if (!isMoving || now - wishedAt >= WISHES_LAST) {
       wishedAt = now;
-      on.figure.reader.wish(pictures.wishes(isMoving));
+      const wishes = pictures.wishes(isMoving);
+      isWaiting = wishes.length > 0 || longest >= on.triangles.count();
+      on.figure.reader.wish(wishes);
     }
   }
 
@@ -366,6 +369,7 @@ export function createLightPainter(
       const on = loaded;
       const { effort } = stance;
       if (!on || !effort || on.triangles.count() === 0 || !pictures.isOpen()) {
+        isWaiting = on !== undefined;
         return;
       }
       const { model, figure, numbers, places, detail } = on;
@@ -394,6 +398,7 @@ export function createLightPainter(
       gl.activeTexture(gl.TEXTURE0);
       ask(on, longest, isMoving);
     },
+    isWaiting: () => isWaiting,
     clear,
   };
 }

@@ -90,6 +90,16 @@
   padding-left: 18px;
 }
 
+/* what a model of an older patch does not have, in the place of a file */
+.model-note {
+  --height: 168px;
+  flex: var(--ratio) 1 calc(var(--height) * var(--ratio));
+  min-width: 0;
+  margin: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
 /* ---- its chromas ---- */
 .chroma-stage {
   display: grid;

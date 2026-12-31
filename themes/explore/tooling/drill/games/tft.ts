@@ -330,6 +330,8 @@ export const TEAMFIGHT_TACTICS: Game = {
       pictures: [CHAMPION, TRAIT, "Paper Storm"],
       words: ["cranes (", ...CHANGED_WORDS],
     },
+    { path: "?view=tftset&as=table&stars=2", pictures: [CHAMPION], words: ["Effective health"] },
+    { path: "?view=tftset&as=side&compare=vexora", pictures: [CHAMPION] },
     { path: "?view=tftset&show=traits", pictures: [TRAIT] },
     { path: "?view=tftset&trait=emberchoir", pictures: [TRAIT, CHAMPION] },
     { path: "?view=tftset&show=items", pictures: [ITEM], words: ["Heirloom"] },

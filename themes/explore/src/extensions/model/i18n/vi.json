@@ -1,17 +1,22 @@
 {
   "title": "Mô hình 3D",
   "files": "Tệp",
-  "download": "Tải .glb",
+  "download": "Tải xuống",
+  "cancelTaking": "Hủy ({percent}%)",
+  "picture": "Hình ảnh",
+  "movingPicture": "Hình ảnh động",
+  "videoPictures": "Hình ảnh để làm video",
+  "transparent": "{type}, nền trong suốt",
+  "model3d": "Mô hình 3D",
   "downloadOne": "Hoạt ảnh này",
   "downloadAll": {
     "other": "Tất cả {n} hoạt ảnh"
   },
   "downloadAllNote": "Lâu hơn và tệp lớn hơn",
-  "saving": "{done} / {total}",
   "partial": {
     "other": "Không tải được {n} hoạt ảnh nên chúng không có trong tệp."
   },
-  "saveFailed": "Không tạo được tệp .glb.",
+  "saveFailed": "Không tạo được tệp.",
   "animations": "Hoạt ảnh",
   "effects": "Hiệu ứng",
   "filter": "Lọc hoạt ảnh",

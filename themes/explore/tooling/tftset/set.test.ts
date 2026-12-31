@@ -216,6 +216,21 @@ test("an address leads back to what it was made from", () => {
   assert.equal(starsInAddress(), 1);
 });
 
+test("the table of all champions keeps its stars, and a champion's page says nothing of it", () => {
+  const table = { form: "side", sort: "-health", compare: ["elise", "vi"] } as const;
+  const settings = { stars: 2, table: { ...table, compare: [...table.compare] } };
+  assert.equal(
+    addressOf({ kind: "champions", key: "" }, settings),
+    "?view=tftset&as=side&sort=-health&compare=elise,vi&stars=2",
+  );
+  assert.equal(
+    addressOf({ kind: "champions", key: "vi" }, settings),
+    "?view=tftset&champion=vi&stars=2",
+  );
+  assert.equal(addressOf({ kind: "traits", key: "" }, settings), "?view=tftset&show=traits");
+  assert.equal(addressOf({ kind: "champions", key: "" }, { stars: 2 }), "?view=tftset");
+});
+
 test("a unit has the same name on the planner in every set", () => {
   assert.deepEqual(
     ["TFT18_Ornn", "DA_18_Ornn", "DA_Ornn19"].map((id, index) => teamKey(id, [18, 18, 19][index])),

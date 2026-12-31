@@ -1,19 +1,24 @@
 {
   "title": "3D modell",
   "files": "Fájlok",
-  "download": ".glb letöltése",
+  "download": "Letöltés",
+  "cancelTaking": "Mégse ({percent}%)",
+  "picture": "Kép",
+  "movingPicture": "Mozgókép",
+  "videoPictures": "Képek videóhoz",
+  "transparent": "{type}, átlátszó háttér",
+  "model3d": "3D modell",
   "downloadOne": "Ez az animáció",
   "downloadAll": {
     "one": "{n} animáció",
     "other": "Mind a(z) {n} animáció"
   },
   "downloadAllNote": "Tovább tart, és nagyobb a fájl",
-  "saving": "{done} / {total}",
   "partial": {
     "one": "{n} animációt nem sikerült betölteni, ezért hiányzik a fájlból.",
     "other": "{n} animációt nem sikerült betölteni, ezért hiányoznak a fájlból."
   },
-  "saveFailed": "Nem sikerült elkészíteni a .glb fájlt.",
+  "saveFailed": "Nem sikerült elkészíteni a fájlt.",
   "animations": "Animációk",
   "effects": "Effektek",
   "filter": "Animációk szűrése",

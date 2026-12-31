@@ -1,4 +1,5 @@
-/* A model in 3D with its player and the lists beside it (components/ModelStage, PlayerBar, PlayRows, PartList):
+/* A model in 3D with its player, the lists beside it and its downloads (components/ModelStage, PlayerBar, PlayRows,
+   PartList, TakeMenu):
    ?view=model and ?view=models. The stage's height (--stage) is set in layout.css, where the box gets its room
    before this sheet is there; everything beside the stage takes its height from it, so nothing moves when a
    model or a list comes in */
@@ -40,10 +41,81 @@
 .view-header__tools {
   align-items: center;
 }
-/* a model without a file */
-.view-header__tools .btn[aria-disabled="true"] {
+
+/* ---- the downloads ---- */
+.take-menu {
+  position: relative;
+}
+/* a row of links scrolls on a phone and fades at its ends, which would cut the menu off: this one wraps */
+.view-header__tools:has(.take-menu) {
+  flex-wrap: wrap;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.take-menu__button {
+  font-size: 12.5px;
+}
+/* what it says before and while something is made lie on each other: it is as wide for both */
+.take-menu__button.btn {
+  display: inline-grid;
+}
+.take-menu__button > span {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.take-menu__button > .is-away {
+  visibility: hidden;
+}
+.take-menu__button:disabled {
+  cursor: default;
   opacity: 0.5;
-  pointer-events: none;
+}
+.take-menu__list {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(300px, 80vw);
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: var(--shadow), var(--edge);
+}
+.take-menu__list > :is(button, a) {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+}
+.take-menu__list > :is(button, a):hover {
+  background: var(--hover-strong);
+}
+.take-menu__list > :is(button, a):active {
+  opacity: 0.65;
+}
+.take-menu__list h3 {
+  margin: 6px 0 0;
+  padding: 12px 10px 4px;
+  border-top: 1px solid var(--hover-strong);
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.take-menu__list small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 /* ---- the stage ---- */
@@ -250,6 +322,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+.model-parts__header .owner-link {
+  font-size: 12.5px;
 }
 .model-parts__list {
   height: 152px;

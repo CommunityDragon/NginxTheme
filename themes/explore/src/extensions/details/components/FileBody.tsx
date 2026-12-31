@@ -19,8 +19,8 @@ export interface FileBodyProps {
   modified: string;
   /** another extension's action for it */
   action?: FileActionLink;
-  /** another one, under the buttons */
-  extra?: FileActionLink;
+  /** others, under the buttons */
+  extras: FileActionLink[];
   /** its preview box (FilePreview) */
   preview: ComponentChildren;
   /** its link block (LinkBlock) */
@@ -37,11 +37,15 @@ export const FileBody: FunctionComponent<FileBodyProps> = (props) => {
       <h3>{breakableName(props.name)}</h3>
       <div class="sub num">{props.summary}</div>
       <FileActions url={props.url} action={props.action} />
-      {props.extra && (
-        <a class="details-extra" href={props.extra.href}>
-          <PanelIcon name={props.extra.icon} />
-          {props.extra.label}
-        </a>
+      {props.extras.length > 0 && (
+        <div class="details-extras">
+          {props.extras.map(({ href, icon, label }) => (
+            <a key={href} class="details-extra" href={href}>
+              <PanelIcon name={icon} />
+              {label}
+            </a>
+          ))}
+        </div>
       )}
       {props.link}
       <h4>{t("details.details")}</h4>

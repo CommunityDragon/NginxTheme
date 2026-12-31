@@ -1,10 +1,11 @@
-// What a champion is like, beside its numbers: where it is played and how, as the client has it.
+// What a champion is like, beside its numbers: where it is played and how, as the client has it, and its size.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { nameList } from "../../../lib/name-list";
 import { inOrder, wordFor } from "../../../lib/words";
 import { type Champion, textLang } from "../state/files";
+import { statName } from "../state/names";
 
 /** Profile's props */
 export interface ProfileProps {
@@ -15,7 +16,7 @@ export interface ProfileProps {
 /** nothing for a patch whose files do not have it */
 export const Profile: FunctionComponent<ProfileProps> = ({ t, champion }) => {
   const { positions = [], attackType, attack, damageType, tags = [], difficulty, since } = champion;
-  const { strengths = {} } = champion;
+  const { strengths = {}, stats } = champion;
   const strong = inOrder(STRENGTHS, Object.keys(strengths));
   if (!attackType && strong.length === 0) {
     return null;
@@ -45,6 +46,13 @@ export const Profile: FunctionComponent<ProfileProps> = ({ t, champion }) => {
             {strengths[id] && <Marks count={strengths[id]} />}
           </Fact>
         ))}
+        {Object.keys(stats)
+          .filter((id) => SIZE.test(id))
+          .map((id) => (
+            <Fact key={id} name={statName(id, t)}>
+              {written(stats[id])}
+            </Fact>
+          ))}
         <Fact name={t("inGameSince")}>{since}</Fact>
       </dl>
     </section>
@@ -54,6 +62,9 @@ export const Profile: FunctionComponent<ProfileProps> = ({ t, champion }) => {
 if (import.meta.env.MODE === "development") {
   Profile.displayName = "Profile";
 }
+
+/** how big it is on the map, and from how far it attacks by itself: the panel of stats has none of them */
+const SIZE = /(?:Radius|Height|^acquisitionRange)$/;
 
 const STRENGTHS = ["damage", "durability", "crowdControl", "mobility", "utility"];
 

@@ -88,6 +88,9 @@ export interface Game {
   linksOf: (version: string, unit: Unit, form: Form) => UnitLink[];
   /** the animations of a model as the player lists them */
   clipsOf: (model: ListedModel, unit: Unit, t: Translate) => ClipList;
+  /** what its makers call it in the folders of its files: "shootergame". None for a game whose models have the plain
+   *  places of their pictures (textures.ts) */
+  project?: string;
   /** its models have surfaces and come in colours (painter.ts); others are drawn as League's champions are */
   hasSurfaces?: boolean;
   /** what is painted has no dark line around it, as 2XKO's fighters have */

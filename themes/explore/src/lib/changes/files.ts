@@ -49,6 +49,8 @@ export interface Change {
   per?: "star" | "units";
   /** those counts: 2, 4 and 6 */
   units?: number[];
+  /** what the number is called, for one whose `what` does not say it well */
+  name?: Text;
   from: Value;
   to: Value;
 }

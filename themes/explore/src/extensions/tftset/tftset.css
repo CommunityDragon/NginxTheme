@@ -51,6 +51,10 @@
 .tftset .star-switch {
   margin: 0 0 14px;
 }
+/* over the table of all champions */
+.tftset .number-bar .star-switch {
+  margin: 0;
+}
 .star-switch button {
   min-width: 52px;
   letter-spacing: 1px;
@@ -446,8 +450,12 @@
   color: var(--muted);
   font-size: 12.5px;
 }
-.odds-table .is-above :is(th, td) {
-  opacity: 0.6;
+.odds-table .is-above th {
+  color: var(--muted);
+  font-weight: 400;
+}
+.odds-table .is-above .is-best {
+  background: color-mix(in srgb, var(--cost) 70%, transparent);
 }
 
 /* ---- the rounds: fights step back behind the special ones ---- */
@@ -741,7 +749,11 @@
   font-size: 12.5px;
   line-height: 20px;
 }
-.level-bars .is-above {
+.level-bars .is-above b {
+  color: var(--muted);
+  font-weight: 400;
+}
+.level-bars .is-above i {
   opacity: 0.5;
 }
 

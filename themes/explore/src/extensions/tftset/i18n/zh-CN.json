@@ -135,5 +135,17 @@
   "set_16": "英雄联盟传奇",
   "set_17": "星神",
   "set_18": "自然之力",
-  "set_19": "棱彩音乐盛典"
+  "set_19": "棱彩音乐盛典",
+  "form": "显示方式",
+  "tiles": "图标",
+  "table": "表格",
+  "sideBySide": "并排对比",
+  "add": "添加",
+  "best": "最佳",
+  "name": "名称",
+  "putBeside": "{name}：并排显示",
+  "tableAbout": "不含装备和羁绊。每秒伤害为攻击力乘以攻击速度，未计算护甲减伤。有效生命值是算上护甲和魔法抗性后，击败该英雄所需的伤害。",
+  "stat_damagePerSecond": "每秒伤害",
+  "stat_effectiveHealth": "有效生命值",
+  "stat_startingMana": "初始法力值"
 }

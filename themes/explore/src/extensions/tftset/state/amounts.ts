@@ -55,14 +55,21 @@ export const givenBy = ({ stats }: Item, t: Translate) =>
 
 const isNumber = (value: number | null): value is number => value !== null;
 
+/** the number of a star, or that of the highest one before it */
+export function starOf(list: (number | null)[] | null, stars: number) {
+  const numbers = (list ?? []).filter(isNumber);
+  return numbers.at(Math.min(stars, numbers.length) - 1);
+}
+
 /** the number of a star, and those of all of them beside it when they differ */
 function perStar(list: (number | null)[] | null, stars: number) {
   const numbers = (list ?? []).filter(isNumber);
-  if (numbers.length === 0) {
+  const value = starOf(list, stars);
+  if (value === undefined) {
     return undefined;
   }
   return {
-    value: written(numbers[Math.min(stars, numbers.length) - 1]),
+    value: written(value),
     aside: new Set(numbers).size > 1 ? numbers.map(written).join("/") : undefined,
   };
 }

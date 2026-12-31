@@ -157,13 +157,17 @@
    head stays beside it as a sort button with no column of its own. A tablet keeps both columns */
 @media (max-width: 640px) {
   #list tr {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) var(--value-width, auto);
   }
   #list thead tr {
-    grid-template-columns: minmax(0, 1fr) auto 80px;
+    grid-template-columns: minmax(0, 1fr) auto var(--value-width, 80px);
   }
   #list th:nth-child(2) {
-    order: 1;
+    order: var(--size-head, 1);
+  }
+  #list:has(th.on:last-child) {
+    --value-width: 104px;
+    --size-head: 0;
   }
   #list td.date,
   #list:has(th.on:last-child) td.size {
@@ -171,15 +175,6 @@
   }
   #list:has(th.on:last-child) td.date {
     display: block;
-  }
-  #list:has(th.on:last-child) tbody tr {
-    grid-template-columns: minmax(0, 1fr) 104px;
-  }
-  #list:has(th.on:last-child) thead tr {
-    grid-template-columns: minmax(0, 1fr) auto 104px;
-  }
-  #list:has(th.on:last-child) th:nth-child(2) {
-    order: 0;
   }
   /* a folder of folders alone has no size to show (html.has-only-folders, set by CD.enhanceListing): its dates take the column */
   .has-only-folders #list td.date {

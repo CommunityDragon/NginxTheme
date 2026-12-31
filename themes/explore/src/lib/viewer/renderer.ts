@@ -61,6 +61,15 @@ export interface Frame {
   /** the spot on the ground: where (x, z), how wide, and its colour (red, green, blue, strength); none
    *  under a place with a ground of its own */
   ground: { place: number[]; tint: number[] } | undefined;
+  /** what it is drawn on in place of the canvas */
+  sheet?: Sheet;
+}
+
+/** something to draw on that nobody sees */
+export interface Sheet {
+  framebuffer: WebGLFramebuffer;
+  width: number;
+  height: number;
 }
 
 /** draws the effects: the ones on the ground before the model, all others after it */
@@ -91,6 +100,8 @@ export interface Painter<Model> {
     body: MeshBuffers,
     stance: Pick<Stance, "parts" | "effort">,
   ): (part: MeshPart) => MeshPart;
+  /** the last picture would be sharper with something that is still on its way */
+  isWaiting?(): boolean;
   /** takes everything off the card */
   clear(): void;
 }
@@ -109,6 +120,8 @@ export interface Renderer<Model> {
   /** whether the processor still draws the last picture. The next ones would only wait, and with them all that asks the
    *  card for something */
   isBusy(): boolean;
+  /** the last picture would be sharper with something that is still on its way */
+  isWaiting(): boolean;
   /** the canvas's width by its height, after giving it so many pixels for a CSS pixel */
   resize(density: number): number;
   dispose(): void;
@@ -178,13 +191,15 @@ export function createRenderer<Model extends Figure>(
       }
     },
     draw(frame) {
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      const { width, height } = frame.sheet ?? canvas;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, frame.sheet?.framebuffer ?? null);
+      gl.viewport(0, 0, width, height);
       gl.clearColor(0, 0, 0, 0);
       gl.enable(gl.DEPTH_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       const { effects, isModelShown, isGrounded, parts, matrices, view } = frame;
-      const effort = { ...frame.effort, high: canvas.height };
+      const effort = { ...frame.effort, high: view.piece?.high ?? height };
       const placeOf = (model && body.placesFor?.(model, { parts, effort })) ?? asItIs;
       const picture = { model, parts, matrices, view, effort, placeOf };
       if (isModelShown) {
@@ -213,6 +228,7 @@ export function createRenderer<Model extends Figure>(
       drawing !== null &&
       !gl.isContextLost() &&
       gl.getSyncParameter(drawing, gl.SYNC_STATUS) !== gl.SIGNALED,
+    isWaiting: () => body.isWaiting?.() === true,
     resize: (density) => fitCanvas(canvas, density),
     dispose() {
       gl.getExtension("WEBGL_lose_context")?.loseContext();

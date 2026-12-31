@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import type { PaletteState } from "../state/use-palette";
 import { ResultsBody } from "./ResultsBody";
+import { WordsLink } from "./WordsLink";
 
 /** Results's props */
 export interface ResultsProps {
@@ -13,6 +14,7 @@ export interface ResultsProps {
 export const Results: FunctionComponent<ResultsProps> = ({ palette }) => (
   <div ref={palette.list} class="search-results">
     <ResultsBody palette={palette} />
+    <WordsLink palette={palette} />
   </div>
 );
 

@@ -15,6 +15,10 @@ export type Stats = Record<string, Stat>;
 /** how many times the growth per level a champion has got at a level: it speeds up */
 const growthAt = (level: number) => (level - 1) * (0.7025 + 0.0175 * (level - 1));
 
+/** a stat of a champion at a level, without items */
+export const grownTo = ({ stats }: Pick<Champion, "stats">, stat: string, level: number) =>
+  (stats[stat] ?? 0) + (stats[`${stat}PerLevel`] ?? 0) * growthAt(level);
+
 /** stats that are a share: two of 30% leave 49% of what they take away */
 const SHARES = new Set([
   "armorPenetrationPercent",
@@ -53,11 +57,11 @@ const raisedBy = (items: Item[], name: string) =>
   1 + items.reduce((share, { values }) => share + (values?.[name]?.[0] ?? 0), 0);
 
 /** the stats of a champion with a build */
-export function statsOf(champion: Champion, build: Build, items: Item[]): Stats {
+export function statsOf(champion: Pick<Champion, "stats">, build: Build, items: Item[]): Stats {
   const own = champion.stats;
   const worn = sumOf(items);
   const growth = growthAt(build.level);
-  const grown = (stat: string) => (own[stat] ?? 0) + (own[`${stat}PerLevel`] ?? 0) * growth;
+  const grown = (stat: string) => grownTo(champion, stat, build.level);
   const add = (base: number, bonus = 0): Stat => ({ base, bonus, total: base + bonus });
 
   const power = (worn.abilityPower ?? 0) + build.abilityPower;

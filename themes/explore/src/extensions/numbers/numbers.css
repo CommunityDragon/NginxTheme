@@ -91,7 +91,7 @@
   background: var(--glass-pop);
   box-shadow: var(--edge), var(--shadow-sm);
 }
-.build-bar__level {
+.level-field {
   flex: 1;
   display: flex;
   align-items: center;
@@ -99,7 +99,7 @@
   min-width: 0;
   font-weight: 600;
 }
-.build-bar__level > span {
+.level-field > span {
   flex: none;
   min-width: 62px;
 }
@@ -113,6 +113,10 @@
 }
 .build-bar__slots:hover {
   background: var(--hover);
+}
+/* over the table of all champions */
+.number-bar .level-field {
+  max-width: 320px;
 }
 /* read out, not drawn */
 .build-bar__label {
@@ -358,8 +362,13 @@
     gap: 4px;
     padding: 6px 12px 10px;
   }
-  .build-bar__level {
+  .level-field {
     flex: 1 1 100%;
+  }
+  /* as high as the choice beside it, over the table */
+  .number-bar .level-field {
+    max-width: none;
+    height: 44px;
   }
   .ability-card {
     scroll-margin-top: 188px;

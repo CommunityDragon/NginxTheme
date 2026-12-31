@@ -107,7 +107,7 @@
   "find_patches": "エージェント、アビリティー、武器を探す",
   "all_weapons": "すべての武器",
   "sideBySide": "並べて比較",
-  "sortBy": "並べ替え",
+  "best": "最良",
   "addWeapon": "追加",
   "compare": "{name}：並べて比較に表示",
   "tableAbout": "ダメージは至近距離の1発分で、散弾はすべて命中した場合です。",

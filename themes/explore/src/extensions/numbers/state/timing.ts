@@ -32,6 +32,12 @@ export function flightsOf({ missiles = [] }: Ability): [number, number][] {
   return [...flights.values()];
 }
 
+/** from side to side; nothing when it shoots things of different widths, as some of them only carry a sound */
+export function widthOf({ missiles = [] }: Ability) {
+  const [half, ...others] = new Set(missiles.flatMap(({ width }) => width || []));
+  return half === undefined || others.length > 0 ? undefined : half * 2;
+}
+
 /** what the files say; an ability that shoots several things at other speeds has no single one */
 export function timingOf(ability: Ability): Timing {
   const { castTime, channel } = ability;

@@ -90,6 +90,14 @@ test("the shop, levels and rounds of a match", () => {
   assert.equal(written(odds, odds.to), "15 / 20 / 32 / 30 / 3%");
 });
 
+test("a number this page does not know yet is called what the file calls it", () => {
+  const name = { en: "Leash range", zh: "拴系距离" };
+  assert.deepEqual(lines(change("stat.leashRange", [900], { name }), change("leash", [900])), [
+    "Leash range||900",
+    "Leash||900",
+  ]);
+});
+
 test("the rounds of a stage are said in the page's words", () => {
   const words = (key: string) =>
     ({ round_players: "Spieler", round_carousel: "Karussell" })[key] ?? key;

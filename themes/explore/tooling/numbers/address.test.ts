@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   addressOf,
+  buildInAddress,
+  chipsInAddress,
   picksFrom,
   picksInAddress,
 } from "../../src/extensions/numbers/state/address.ts";
@@ -23,6 +25,9 @@ test("the address says what a history shows, and nothing it does not have to", (
     "?view=numbers&show=items",
     "?view=numbers&show=units",
     "?view=numbers&unit=peak_fox",
+    "?view=numbers&as=table&sort=-health",
+    "?view=numbers&since=15.1&as=side&sort=armor&compare=ahri,syndra",
+    "?view=numbers&show=items&mode=ARAM&as=table&sort=worth",
   ]) {
     assert.equal(addressOf(picksOf(address)), address);
   }
@@ -47,6 +52,28 @@ test("the next champion shows its history too, with all of it", () => {
   );
   assert.equal(picksFrom(ahri, { kind: "items", key: "3078" }).page, "");
   assert.equal(addressOf(picksFrom(ahri, { kind: "units" })), "?view=numbers&show=units");
+});
+
+test("the table keeps its level and what narrows it down", () => {
+  const address = "?view=numbers&as=table&only=tank&lane=TOP&level=11";
+  const picks = picksOf(address);
+  assert.equal(addressOf({ ...picks, ...chipsInAddress() }, buildInAddress()), address);
+});
+
+test("a champion's own address has nothing of the table, and the way back leads to it again", () => {
+  const table = picksOf("?view=numbers&as=table&sort=-armor&compare=ahri");
+  const ashe = picksFrom(table, { key: "ashe" });
+  assert.equal(addressOf(ashe), "?view=numbers&champion=ashe");
+  assert.equal(addressOf(picksFrom(ashe, {})), "?view=numbers&as=table&sort=-armor&compare=ahri");
+});
+
+test("the items show as a table too, in an order of their own, and what has no numbers as tiles", () => {
+  const champions = picksOf("?view=numbers&as=table&sort=-armor&compare=ahri");
+  assert.equal(
+    addressOf(picksFrom(champions, { kind: "items" })),
+    "?view=numbers&show=items&as=table",
+  );
+  assert.equal(addressOf(picksFrom(champions, { kind: "runes" })), "?view=numbers&show=runes");
 });
 
 test("a folder that was written again does not say when its patch came out", () => {

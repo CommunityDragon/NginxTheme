@@ -62,6 +62,15 @@ if (CD.pageType === "dir" && !CD.view) {
   );
 }
 
+// ---- a page that was over another one -----------------------------------------------------------
+// It came without a load, and its entries of the browser's history say in which one (lib/view-pages.ts).
+// Back or Forward to one of them after another load: only the server can bring it then.
+addEventListener("popstate", ({ state }) => {
+  if (state?.pageOver && state.pageOver !== performance.timeOrigin) {
+    location.reload();
+  }
+});
+
 // ---- extensions ---------------------------------------------------------------------------------
 const pageRoute = route(CD);
 start(CD, pageRoute, toast);

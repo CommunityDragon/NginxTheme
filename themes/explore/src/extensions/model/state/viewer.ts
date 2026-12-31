@@ -1,16 +1,15 @@
 // The viewer of a League character: the stage with its player (champion.ts), and beside it the skins and the .glb that
-// the browser makes of what shows.
+// the browser makes of what shows (save.ts, which is loaded for the first one).
 import { signal } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import { loadSkins, type SkinList } from "../../../lib/champion-skins";
 import type { EffectEntry } from "../../../lib/effects/library.ts";
 import { startDownloads } from "../../../lib/scene/downloads.ts";
-import { offerGlb } from "../../../lib/scene/glb-file.ts";
+import type { Made, Order } from "../../../lib/snapshot/snapshot.ts";
 import { showSubject } from "../../../lib/view-subject";
 import { createChampion } from "./champion.ts";
 import type { Model } from "./model.ts";
 import { fetchFiles } from "./pictures.ts";
-import { makeGlb } from "./save.ts";
 
 export type Viewer = ReturnType<typeof createViewer>;
 
@@ -18,13 +17,11 @@ export function createViewer(ext: PageExt) {
   const champion = createChampion(ext);
   const { root, character, skin, effects, ...player } = champion;
   const skins = signal<SkinList | undefined>(undefined);
-  /** a download being put together: how many of its animations are in */
-  const saving = signal<{ done: number; total: number } | undefined>(undefined);
 
   // ---- saving ----
 
-  /** saves the parts as they show now, with the animation that plays or with all of them */
-  async function save(which: "one" | "all") {
+  /** a .glb of the parts as they show now, with the animation that plays or with all of them */
+  async function makeModel(which: "one" | "all", { stopped, onProgress }: Order): Promise<Made> {
     const shown = player.model.value as Model;
     const clip = player.clip.value;
     const current = clip ? [clip] : [];
@@ -32,43 +29,26 @@ export function createViewer(ext: PageExt) {
     const name = [character || "model", `skin${skin.value}`, shown.look.name]
       .filter(Boolean)
       .join("_");
-    const suffix = which === "one" && clip ? `_${clip.name}` : "";
-    const stopped = player.stopped();
-    const onProgress = (done: number) => {
-      saving.value = { done, total: wanted.length };
-    };
-
-    onProgress(0);
     const parts = player.partsNow();
     const worn = new Set(parts.flatMap((part) => shown.textures.get(part) ?? []));
-    try {
-      const files = await fetchFiles(
-        [...worn],
-        root,
-        startDownloads(stopped, () => {}),
-      );
-      const { file, missing } = await makeGlb({
-        name,
-        model: shown,
-        parts,
-        clips: wanted,
-        motionOf: player.motionOf,
-        onProgress,
-        signal: stopped,
-      });
-      files.drop();
-      offerGlb(file, name + suffix);
-      if (missing > 0) {
-        ext.toast(ext.t("partial", { n: missing }));
-      }
-    } catch (error) {
-      if (!stopped.aborted) {
-        console.error(error);
-        ext.toast(ext.t("saveFailed"));
-      }
-    } finally {
-      saving.value = undefined;
+
+    const { makeGlb } = await import("./save.ts");
+    const downloads = startDownloads(stopped, () => {});
+    const files = await fetchFiles([...worn], root, downloads);
+    const { file, missing } = await makeGlb({
+      name,
+      model: shown,
+      parts,
+      clips: wanted,
+      motionOf: player.motionOf,
+      onProgress: (done) => onProgress(done / wanted.length),
+      signal: stopped,
+    });
+    files.drop();
+    if (missing > 0) {
+      ext.toast(ext.t("partial", { n: missing }));
     }
+    return { file, ending: ".glb" };
   }
 
   // ---- the start ----
@@ -84,8 +64,8 @@ export function createViewer(ext: PageExt) {
   return {
     ...champion,
     skins,
-    saving,
-    save,
+    makeModel,
+    toast: ext.toast,
     /** plays one of the skin's effects over and over, or stops it */
     pickEffect(entry: EffectEntry) {
       player.playing.value = true;

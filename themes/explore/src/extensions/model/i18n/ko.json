@@ -1,17 +1,22 @@
 {
   "title": "3D 모델",
   "files": "파일",
-  "download": ".glb 다운로드",
+  "download": "다운로드",
+  "cancelTaking": "취소 ({percent}%)",
+  "picture": "이미지",
+  "movingPicture": "움직이는 이미지",
+  "videoPictures": "영상용 이미지",
+  "transparent": "{type}, 투명 배경",
+  "model3d": "3D 모델",
   "downloadOne": "이 애니메이션",
   "downloadAll": {
     "other": "애니메이션 {n}개 모두"
   },
   "downloadAllNote": "더 오래 걸리고 파일이 커집니다",
-  "saving": "{done} / {total}",
   "partial": {
     "other": "애니메이션 {n}개를 불러오지 못해 파일에 없습니다."
   },
-  "saveFailed": ".glb 파일을 만들지 못했습니다.",
+  "saveFailed": "파일을 만들지 못했습니다.",
   "animations": "애니메이션",
   "effects": "효과",
   "filter": "애니메이션 필터링",

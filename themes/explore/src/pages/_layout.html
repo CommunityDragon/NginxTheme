@@ -114,10 +114,11 @@
   <div class="wrap hero-row">
     <div class=brand>
       <img class=logo-color src=%img:logo-h% width=70 height=63 alt=CommunityDragon loading=lazy><img class=logo-white src=%img:logo-hw% width=70 height=63 alt=CommunityDragon>
-      <div><div id=heroH1 role=heading aria-level=1 class=brand__title data-vbin="BIN viewer" data-vcdn="Short links" data-vdocs=Docs data-vinside="Search inside files" data-vsounds="Voice lines" data-vsounds_val="Sounds" data-vsounds_tft="Sounds" data-vnumbers="Champions and items" data-vskins="League skins" data-vtftset="TFT champions and traits" data-vcollection="TFT collection" data-vinterface="Game interface" data-vmodels="TFT 3D models" data-vmodels_val="VALORANT 3D models" data-vmodels_2xko="2XKO 3D models" data-vmodels_lor="Runeterra 3D models" data-vcards="Runeterra cards" data-vfighters="2XKO fighters" data-vagents="VALORANT agents and skins" data-vchanges="What changed" data-vcompare="Compare patches" data-vmodel="3D viewer" data-vmap="3D maps" data-vmap_val="VALORANT 3D maps" data-vmap_2xko="2XKO 3D stages" data-vextensions=Extensions data-vext=Extension data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
+      <div><div id=heroH1 role=heading aria-level=1 class=brand__title data-vbin="BIN viewer" data-vcdn="Short links" data-vdocs=Docs data-vfind="Find a picture" data-vinside="Search inside files" data-vsounds="Voice lines" data-vsounds_val="Sounds" data-vsounds_tft="Sounds" data-vnumbers="Champions and items" data-vskins="League skins" data-vtftset="TFT champions and traits" data-vcollection="TFT collection" data-vinterface="Game interface" data-vmodels="TFT 3D models" data-vmodels_val="VALORANT 3D models" data-vmodels_2xko="2XKO 3D models" data-vmodels_lor="Runeterra 3D models" data-vcards="Runeterra cards" data-vfighters="2XKO fighters" data-vagents="VALORANT agents and skins" data-vchanges="What changed" data-vcompare="Compare patches" data-vmodel="3D viewer" data-vmap="3D maps" data-vmap_val="VALORANT 3D maps" data-vmap_2xko="2XKO 3D stages" data-vextensions=Extensions data-vext=Extension data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
         data-vbin="Read League's .bin property files without installing anything."
         data-vcdn="Find anything by its name and copy a short link to its pictures, sounds, 3D model or data."
         data-vdocs="How RAW is organised, and how to link to it."
+        data-vfind="Show a picture or describe it, and see which file it is."
         data-vinside="Find text in every JSON, text and script file of a patch at once."
         data-vsounds="Every champion's voice lines and effects, the announcers and the music, to play and download."
         data-vnumbers="Real numbers of every ability, item and rune, at any level."
@@ -191,6 +192,7 @@
     <a class=tool href="/val/latest/?view=models"><span class=tool__icon><svg class=i><use href=#i-cube /></svg></span><span><b data-i=tools.models_val>VALORANT 3D models</b><span data-i=views.models_val>Turn VALORANT's weapon skins, knives, gun buddies and agents around, in all of their colours.</span></span></a>
     <a class=tool href="/val/latest/?view=map"><span class=tool__icon><svg class=i><use href=#i-map /></svg></span><span><b data-i=tools.map_val>VALORANT 3D maps</b><span data-i=views.map_val>Fly over VALORANT's maps, or walk through them from callout to callout.</span></span></a>
     <a class=tool href="/lol/latest/?view=changes"><span class=tool__icon><svg class=i><use href=#i-changes /></svg></span><span><b data-i=tools.changes>What changed</b><span data-i=tools.changesDesc>See what a League patch did to champions, items and files.</span></span></a>
+    <a class=tool href="/?view=find"><span class=tool__icon><svg class=i><use href=#i-scan /></svg></span><span><b data-i=tools.find>Find a picture</b><span data-i=tools.findDesc>Paste or drop a picture, or describe it, and get its file.</span></span></a>
     <a class=tool href="/lol/latest/?view=inside"><span class=tool__icon><svg class=i><use href=#i-search /></svg></span><span><b data-i=tools.inside>Search inside files</b><span data-i=tools.insideDesc>Find text in every JSON file of a patch at once.</span></span></a>
     <a class=tool href="/lol/latest/?view=cdn"><span class=tool__icon><svg class=i><use href=#i-link /></svg></span><span><b data-i=tools.cdn>Short links</b><span data-i=tools.cdnDesc>Find anything by its name and copy a link to its picture, sound or data.</span></span></a>
     <a class=tool href="/lol/latest/?view=docs"><span class=tool__icon><svg class=i><use href=#i-book /></svg></span><span><b data-i=tools.docs>Docs</b><span data-i=tools.docsDesc>How folders, patches and hashed names work.</span></span></a>
@@ -223,7 +225,7 @@
   %/global%
   <div class=pathbar>
     <nav class=crumbs id=crumbs aria-label=Path data-ia="aria-label:list.path"></nav>
-    <div class="pathbar__actions js-only"><button class=toolbar-button id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=toolbar-button id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a><a class=toolbar-button id=zipA hidden aria-label="Download folder" title="Download folder" data-ia="aria-label:details.folderZip;title:details.folderZip"><svg class="i sm"><use href=#i-download /></svg><span>ZIP</span></a></div>
+    <div class="pathbar__actions js-only"><button class=toolbar-button id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=toolbar-button id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a><a class=toolbar-button id=zipA hidden title="Download folder" data-ia="title:details.folderZip"><svg class="i sm"><use href=#i-download /></svg><span>ZIP</span></a></div>
   </div>
   <script>CD.fillCrumbs()</script>
   <section class=view-root id=vwroot></section>
@@ -277,6 +279,7 @@
       <a href="/val/latest/?view=models" data-i=tools.models_val>VALORANT 3D models</a>
       <a href="/val/latest/?view=map" data-i=tools.map_val>VALORANT 3D maps</a>
       <a href="/lol/latest/?view=changes" data-i=tools.changes>What changed</a>
+      <a href="/?view=find" data-i=tools.find>Find a picture</a>
       <a href="/lol/latest/?view=inside" data-i=tools.inside>Search inside files</a>
       <a href="/lol/latest/?view=cdn" data-i=tools.cdn>Short links</a>
       <a href=%global%https://www.communitydragon.org/docs%/global%%cn%https://www.communitydragon.cn/docs%/cn% data-i=tools.docs>Docs</a>
