@@ -1,17 +1,22 @@
 {
   "title": "3Dモデル",
   "files": "ファイル",
-  "download": ".glb をダウンロード",
+  "download": "ダウンロード",
+  "cancelTaking": "キャンセル ({percent}%)",
+  "picture": "画像",
+  "movingPicture": "動く画像",
+  "videoPictures": "動画用の連番画像",
+  "transparent": "{type}、背景透過",
+  "model3d": "3Dモデル",
   "downloadOne": "このアニメーション",
   "downloadAll": {
     "other": "{n} 件のアニメーションすべて"
   },
   "downloadAllNote": "時間がかかり、ファイルも大きくなります",
-  "saving": "{done} / {total}",
   "partial": {
     "other": "{n} 件のアニメーションを読み込めず、ファイルに入っていません。"
   },
-  "saveFailed": ".glb ファイルを作成できませんでした。",
+  "saveFailed": "ファイルを作成できませんでした。",
   "animations": "アニメーション",
   "effects": "エフェクト",
   "filter": "アニメーションを絞り込み",

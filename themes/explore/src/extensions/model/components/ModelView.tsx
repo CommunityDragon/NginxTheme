@@ -5,12 +5,13 @@ import { EmbedChip } from "../../../components/EmbedChip";
 import { ModelStage, type StageForms } from "../../../components/ModelStage";
 import { PartList } from "../../../components/PartList";
 import { PlayerBar } from "../../../components/PlayerBar";
+import { TakeMenu } from "../../../components/TakeMenu";
+import type { ModelFile } from "../../../components/TakeRows";
 import { findSkin } from "../../../lib/champion-skins";
 import { labelOf } from "../../../lib/character/clips";
 import type { Translate } from "../../../lib/dict";
 import { langAttributeOf } from "../../../lib/localized";
 import type { Viewer } from "../state/viewer";
-import { DownloadMenu } from "./DownloadMenu";
 import { PlayLists } from "./PlayLists";
 import { Skins } from "./Skins";
 
@@ -42,7 +43,7 @@ export const ModelView: FunctionComponent<ModelViewProps> = ({ t, viewer, files 
             {t("files")}
           </a>
           <EmbedChip name={skin?.name || `${labelOf(viewer.character)} ${name}`} />
-          <DownloadMenu t={t} viewer={viewer} />
+          <Downloads t={t} viewer={viewer} name={name} />
         </div>
       </div>
       <div class="model-view__body">
@@ -72,6 +73,35 @@ export const ModelView: FunctionComponent<ModelViewProps> = ({ t, viewer, files 
 
 if (import.meta.env.MODE === "development") {
   ModelView.displayName = "ModelView";
+}
+
+/** pictures of the model as it stands there, and the model itself with one of its animations or all */
+function Downloads({ t, viewer, name }: Pick<ModelViewProps, "t" | "viewer"> & { name: string }) {
+  const { look, looks, clips } = viewer.model.value ?? {};
+  const clip = viewer.clip.value?.label;
+  const count = clips?.clips.length ?? 0;
+  const form = look && look !== looks?.[0] ? labelOf(look.name) : undefined;
+
+  const one: ModelFile = {
+    title: t(count > 0 ? "downloadOne" : "model3d"),
+    note: clip ?? ".glb",
+    clip,
+    make: (order) => viewer.makeModel("one", order),
+  };
+  const all: ModelFile = {
+    title: t("downloadAll", { n: count }),
+    note: t("downloadAllNote"),
+    make: (order) => viewer.makeModel("all", order),
+  };
+  return (
+    <TakeMenu
+      t={t}
+      player={viewer}
+      toast={viewer.toast}
+      names={[name, form]}
+      models={count > 0 ? [one, all] : [one]}
+    />
+  );
 }
 
 /** the models of a skin that has several, such as Elementalist Lux */

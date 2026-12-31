@@ -1,5 +1,5 @@
-/* the viewer of League's characters: its header, the skins under the stage and the download. The stage and the
-   lists beside it are in styles/model-views.css */
+/* the viewer of League's characters: its header and the skins under the stage. The stage, the lists beside it and the
+   downloads are in styles/model-views.css */
 .model-view__title {
   margin: 0;
   font-size: 15px;
@@ -71,50 +71,6 @@
   box-shadow:
     0 0 0 2px var(--glass-in),
     0 0 0 4px var(--g);
-}
-
-/* ---- the download ---- */
-.model-download {
-  position: relative;
-}
-.model-download__button {
-  min-width: 156px;
-  font-size: 12.5px;
-}
-.model-download__button:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-.model-download__menu {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 6px);
-  right: 0;
-  width: max-content;
-  min-width: 100%;
-  max-width: min(300px, 80vw);
-  padding: 6px;
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: var(--shadow), var(--edge);
-}
-.model-download__menu button {
-  display: block;
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 550;
-  text-align: left;
-}
-.model-download__menu button:hover {
-  background: var(--hover-strong);
-}
-.model-download__menu small {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
 }
 
 /* a phone: one column, with the skins right under the player */

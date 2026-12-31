@@ -1,17 +1,22 @@
 {
   "title": "3D 模型",
   "files": "文件",
-  "download": "下载 .glb",
+  "download": "下载",
+  "cancelTaking": "取消（{percent}%）",
+  "picture": "图片",
+  "movingPicture": "动态图片",
+  "videoPictures": "视频用的图片",
+  "transparent": "{type}，透明背景",
+  "model3d": "3D 模型",
   "downloadOne": "当前动画",
   "downloadAll": {
     "other": "全部 {n} 个动画"
   },
   "downloadAllNote": "耗时更长，文件也更大",
-  "saving": "{done} / {total}",
   "partial": {
     "other": "有 {n} 个动画未能加载，文件中不包含它们。"
   },
-  "saveFailed": "无法生成 .glb 文件。",
+  "saveFailed": "无法生成文件。",
   "animations": "动画",
   "effects": "特效",
   "filter": "筛选动画",
