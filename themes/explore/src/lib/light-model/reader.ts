@@ -48,8 +48,8 @@ export interface LightSource {
   /** where the light files of the model are */
   folder: string;
   saved: SavedFile | undefined;
-  /** the name of the animation it begins with */
-  clip: string | undefined;
+  /** the name of the animation it begins with, of all that it has */
+  startOf(names: string[]): string | undefined;
   /** undefined for a page that cannot draw */
   card: Promise<LightCard | undefined>;
   /** how much of what the model needs to stand has arrived, 0 to 1 */
@@ -59,7 +59,7 @@ export interface LightSource {
 /** Gives the model once it can stand: with its shortest list, the small levels of its pictures and its first motion.
  *  Undefined when it has no light files, or none that this page can read. Stops when `stopped` does */
 export function readLight(
-  { worker, card, onProgress, ...first }: LightSource,
+  { worker, card, startOf, onProgress, ...first }: LightSource,
   stopped: AbortSignal,
 ): Promise<LightReader | undefined> {
   const { promise, resolve } = later<LightReader | undefined>();
@@ -75,8 +75,9 @@ export function readLight(
   const tails = later<void>();
 
   async function open(model: OpenLightModel) {
-    const start = model.clips.findIndex(({ name }) => name === first.clip);
-    const motion = start < 0 ? undefined : waitFor(start);
+    const names = model.clips.map(({ name }) => name);
+    const start = names.indexOf(startOf(names) ?? "");
+    const motion = start < 0 ? undefined : askClip(start);
     const own = await card;
     if (own) {
       ask({ type: "tails", ...own });
@@ -86,9 +87,10 @@ export function readLight(
     resolve(readerOf(model));
   }
 
-  function waitFor(clip: number) {
+  function askClip(clip: number) {
     const waiting = later<LightTracks | undefined>();
     tracks.set(clip, waiting);
+    ask({ type: "clip", clip });
     return waiting.promise;
   }
 
@@ -104,7 +106,7 @@ export function readLight(
           next.onTails(small);
         } else {
           received = 0;
-          ask({ type: "open", ...first, clip: undefined });
+          ask({ type: "open", ...first });
           ask({ type: "tails", ...own });
         }
       },
@@ -112,12 +114,7 @@ export function readLight(
       wish: (wishes) => ask({ type: "wish", wishes, received }),
       askShape: (list) => ask({ type: "shape", list }),
       async tracksOf(clip) {
-        let waiting = tracks.get(clip)?.promise;
-        if (!waiting) {
-          ask({ type: "clip", clip });
-          waiting = waitFor(clip);
-        }
-        const found = await waiting;
+        const found = await (tracks.get(clip)?.promise ?? askClip(clip));
         // whoever asked keeps it, and one that failed may be asked for again
         tracks.delete(clip);
         return found;

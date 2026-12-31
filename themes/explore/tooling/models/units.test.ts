@@ -15,7 +15,9 @@ const { wordsIn } = await import("../../src/extensions/models/state/names.ts");
 const { unitsOf } = await import("../../src/extensions/models/state/units.ts");
 const { entriesOf, groupsOf } = await import("../../src/extensions/models/state/lists.ts");
 
-const { clipsOf } = await import("../../src/extensions/models/state/clips.ts");
+const { clipsByName, clipsOf, startIn } = await import(
+  "../../src/extensions/models/state/clips.ts"
+);
 
 /** of one of the game's lists; League's client has no key, no rarity and no stars for it */
 const owned = (key: string, itemId: number, name: string, more = {}): OwnedThing => ({
@@ -104,6 +106,24 @@ test("a champion has its name, its cost and what it turns into", () => {
       ["", "elise19", "elise19_override"],
       ["Spider", "elisespider19"],
     ],
+  );
+});
+
+test("the light list says itself which models look the same", () => {
+  const light = (key: string, look: string) =>
+    model("champion", key, `/Set_19/Champions/Elise/DA_${key}`, { champion: "elise", look });
+  const [elise, ...others] = unitsOf(
+    [
+      light("elise19", "elise19"),
+      light("elise19_override", "elise19"),
+      light("elisespider19", "elisespider19"),
+    ],
+    NAMES,
+  );
+  assert.equal(others.length, 0);
+  assert.deepEqual(
+    elise.forms.map(({ keys }) => keys),
+    [["elise19", "elise19_override"], ["elisespider19"]],
   );
 });
 
@@ -322,6 +342,22 @@ test("a legend starts with an idle animation, whatever it is called", () => {
 
   assert.equal(labelsOf([played("Wave"), played("Bow")], "x", "").idle, "Bow");
   assert.equal(labelsOf([], "x", "").idle, undefined);
+});
+
+test("a model begins to play before more than the names in its file is known", () => {
+  const light = model("champion", "elise19", "/x/DA_Elise19", { idle: "AS_EliseWait" });
+  const names = ["AS_EliseIdle", "AS_EliseRun", "AS_EliseWait"];
+  const early = clipsByName(light, names, clipsOf);
+  assert.equal(startIn(early, undefined)?.name, "AS_EliseWait");
+  assert.equal(startIn(early, "AS_EliseRun")?.name, "AS_EliseRun");
+  assert.equal(startIn(early, "AS_AhriRun")?.name, "AS_EliseWait");
+
+  // a game that shows only what it has a role for can still play what an address asks for
+  const byRole = ({ animations = [], ...rest }: ListedModel) =>
+    clipsOf({ ...rest, animations: animations.filter(({ role }) => role) });
+  const { clips, idle } = clipsByName(light, names, byRole);
+  assert.equal(idle?.name, "AS_EliseWait");
+  assert.deepEqual(clips.map(({ name }) => name).sort(), names);
 });
 
 test("what all animations of a model start with is left out, and no two have the same label", () => {

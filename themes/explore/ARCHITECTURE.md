@@ -757,8 +757,8 @@ version. The pages with lists read those files through `src/lib/file-library.ts`
 
 `?view=models` on a version of Teamfight Tactics, VALORANT, 2XKO or Legends of Runeterra lists its 3D
 models, `&show=` picks another of the game's lists, and `&model=elise19` shows one. A program on the server
-makes a `.glb` of each, with a list of all in `cdragon/models/models.json`; the page reads both and plays
-them in the viewer above. The lists, the filter and the addresses are the ones of the other pages with lists
+makes a `.glb` of each, with a list of all in `cdragon/models/models.json` and its light one in
+`cdragon/light-lists/models.json`; the page reads them and plays the models in the viewer above. The lists, the filter and the addresses are the ones of the other pages with lists
 (`src/lib/list-state.ts`). Under `src/extensions/models/state/`:
 
 | Files                            | What they do                                                                           |
@@ -768,8 +768,9 @@ them in the viewer above. The lists, the filter and the addresses are the ones o
 | `runeterra`                      | the same for its guardians and boards                                                  |
 | `units`, `names`                 | TFT: which models are one unit, and what it is called                                  |
 | `address`                        | the lists and the shareable address                                                    |
-| `files`                          | what `models.json` holds, and what the page makes of it                                |
+| `files`                          | what the lists of the models hold, and what the page makes of it                       |
 | `library`, `lists`               | loads a version's models with the files that have their names; the lists of the page   |
+| `details`                        | what the light list leaves out about the model on the stage: its animations            |
 | `models`                         | the state the components read                                                          |
 | `figure`, `motion`, `clips`      | a `.glb` as the player wants it: mesh and joints, an animation, the clips' names       |
 | `light`                          | a model from its light files, as the player wants it ([Light models](#light-models))   |
@@ -793,6 +794,11 @@ them in the viewer above. The lists, the filter and the addresses are the ones o
 - **Flat things.** Runeterra's boards have a front and nothing behind it. A pose with `isFlat`
   (`lib/viewer/camera`) looks at them from far away, so that there is hardly any perspective, lets them fill the
   stage, and tilts them without turning them round.
+- **The model does not wait for its animations' names.** The light list has what tells the models apart, `look` for the
+  one that a model looks like, and `idle` for the animation that it starts with. What its animations are called and
+  played for comes from the short links while the model loads (`details`), or from the whole list where they do not
+  answer. Until then the model plays by the names in its own file (`clipsByName`), and the box beside it is empty: a
+  list of those names would change under the pointer.
 - **Colours.** All colours of a model are in its one `.glb` (`KHR_materials_variants`), so another one is
   there at once. `outfit` unpacks the pictures of a colour when the pointer comes near it, and keeps those of
   the last three. The address has it as `&colour=`.

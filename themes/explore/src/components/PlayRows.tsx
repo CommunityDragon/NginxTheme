@@ -2,6 +2,7 @@
 // styles/model-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
+import type { Clip } from "../lib/character/clips";
 import type { ModelPlayer } from "../lib/viewer/player";
 import { Icon } from "./Icon";
 
@@ -60,14 +61,18 @@ if (import.meta.env.MODE === "development") {
   PlayRows.displayName = "PlayRows";
 }
 
-/** the animations of the model that shows */
-export const clipRows = ({ model, clip, waiting, play }: ModelPlayer): PlayRow[] =>
-  (model.value?.clips.clips ?? []).map((item) => ({
+/** The animations of the model that shows. A page that knows more about them than the model's files has its own `clips`,
+ *  with the same names */
+export const clipRows = (
+  { model, clip, waiting, play }: ModelPlayer,
+  clips: Clip[] = model.value?.clips.clips ?? [],
+): PlayRow[] =>
+  clips.map((item) => ({
     name: item.name,
     label: item.label,
     hint: item.hint,
-    isCurrent: clip.value === item,
-    isWaiting: waiting.value === item,
+    isCurrent: clip.value?.name === item.name,
+    isWaiting: waiting.value?.name === item.name,
     onPick: () => play(item),
   }));
 

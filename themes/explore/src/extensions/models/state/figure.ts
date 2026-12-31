@@ -39,6 +39,9 @@ export interface Model extends StagedFigure {
   loadMotion(name: string): Promise<Motion>;
 }
 
+/** what the animations with these names are on the page */
+export type ClipsOf = (names: string[]) => ClipList;
+
 /** a model from its .glb, with all of it in the page's memory */
 export interface WholeModel extends Model {
   file: GlbFile;
@@ -48,8 +51,8 @@ export interface WholeModel extends Model {
   outfit?: Outfit;
 }
 
-/** the model in a .glb with the clips it is listed with */
-export async function openModel(bytes: ArrayBuffer, clips: ClipList): Promise<WholeModel> {
+/** the model in a .glb */
+export async function openModel(bytes: ArrayBuffer, clipsOf: ClipsOf): Promise<WholeModel> {
   const { pictures, ...figure } = readFigure(bytes);
   const images = await imagesOf(figure.file, new Set(pictures.values()));
   const textures = new Map<MeshPart, Texture>();
@@ -59,7 +62,7 @@ export async function openModel(bytes: ArrayBuffer, clips: ClipList): Promise<Wh
   return {
     ...figure,
     textures,
-    clips: figure.skeleton ? clips : NO_CLIPS,
+    clips: figure.skeleton ? clipsOf(namesIn(figure)) : NO_CLIPS,
     // it has one colour, which it has on
     wear: async () => {},
     prepare: async () => {},
@@ -71,7 +74,7 @@ export async function openModel(bytes: ArrayBuffer, clips: ClipList): Promise<Wh
 /** the same for a model with surfaces and colours; it comes in `colour` */
 export async function openDressed(
   bytes: ArrayBuffer,
-  clips: ClipList,
+  clipsOf: ClipsOf,
   colour: string,
 ): Promise<WholeModel> {
   const { pictures: _, ...figure } = readFigure(bytes, NO_JOINTS);
@@ -83,13 +86,16 @@ export async function openDressed(
     outfit,
     isWhole: true,
     textures: new Map(),
-    clips,
+    clips: clipsOf(namesIn(figure)),
     wear,
     prepare,
     paintsOf: (colours) => paintsOf({ ...figure, colours }),
     loadMotion: loaderOf(figure),
   };
 }
+
+const namesIn = ({ file }: Pick<WholeModel, "file">) =>
+  (file.json.animations ?? []).flatMap(({ name }) => name ?? []);
 
 const loaderOf =
   ({ file, skeleton }: Pick<WholeModel, "file" | "skeleton">): Model["loadMotion"] =>

@@ -185,14 +185,20 @@ test("a board is seen from its front, and both lead back to the page about them"
 
 test("only what has a file in the list has a link to its model", async () => {
   const { fetch: browserFetch } = globalThis;
-  let count = 0;
-  globalThis.fetch = (async () => {
-    count += 1;
-    return Response.json({ models: MODELS });
+  const asked: string[] = [];
+  globalThis.fetch = (async (url: string) => {
+    asked.push(url);
+    // a version from before the light lists
+    return url.includes("/light-lists/")
+      ? new Response("", { status: 404 })
+      : Response.json({ models: MODELS });
   }) as typeof fetch;
   assert.equal(await listedModel("lor/latest", "id-glade"), "board_glade");
   assert.equal(await listedModel("lor/latest", "id-lab-b"), undefined);
   assert.equal(await listedModel("lor/latest", "id-none"), undefined);
-  assert.equal(count, 1);
+  assert.deepEqual(asked, [
+    "/lor/latest/cdragon/light-lists/models.json",
+    "/lor/latest/cdragon/models/models.json",
+  ]);
   globalThis.fetch = browserFetch;
 });

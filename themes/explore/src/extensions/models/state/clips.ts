@@ -39,6 +39,26 @@ export function clipListOf(clips: Clip[], start: string | undefined): ClipList {
   return { clips, idle: start ? named(start) : clips[0], named };
 }
 
+/** The clips of a model of the light list, as far as its own file knows them: by their names. `listOf` is the game's
+ *  way, which finds the first one by its name too, and may leave out what has no role */
+export function clipsByName(
+  model: ListedModel,
+  names: string[],
+  listOf: (model: ListedModel) => ClipList,
+): ClipList {
+  const roleOf = (name: string) => (name === model.idle ? "idle" : undefined);
+  const animations = names.map((name) => ({ name, seconds: 0, role: roleOf(name) }));
+  const { clips, idle } = listOf({ ...model, animations });
+  const listed = new Set(clips.map(({ name }) => name));
+  const others = names.filter((name) => !listed.has(name)).map((name) => clipOf(name, name));
+  const all = [...clips, ...others];
+  return { clips: all, idle, named: (name) => all.find((clip) => clip.name === name) };
+}
+
+/** what a model begins with: the clip that somebody asks for, or standing about */
+export const startIn = ({ clips, idle }: ClipList, asked: string | undefined) =>
+  clips.find(({ name }) => name === asked) ?? idle;
+
 const byLabel = (one: Clip, other: Clip) =>
   one.label.localeCompare(other.label, "en", { numeric: true });
 
@@ -58,7 +78,7 @@ export const clipOf = (name: string, label: string): Clip => ({
 });
 
 /** the parts of the names of a unit and its mesh, the longest first */
-function prefixesOf({ key, mesh = "", package: place }: ListedModel) {
+function prefixesOf({ key, mesh = "", package: place = "" }: ListedModel) {
   const own = [key, mesh, place].flatMap(partsOf).map((part) => part.toLowerCase());
   return [...new Set([...own.filter((part) => part.length > 2), ...PREFIXES])].sort(
     (a, b) => b.length - a.length,

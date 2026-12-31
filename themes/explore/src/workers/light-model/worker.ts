@@ -53,7 +53,7 @@ addEventListener("message", ({ data }: MessageEvent<LightRequest>) => {
     listCount = 1;
     loaded = 0;
     opening = openModel(data);
-    opening.then((file) => sendClip(file, startOf(file))).catch(fail);
+    opening.catch(fail);
   } else if (data.type === "tails") {
     opening?.then((file) => sendTails(file, data)).catch(fail);
   } else if (data.type === "shape") {
@@ -209,9 +209,6 @@ function askShapes({ folder, model }: OpenFile, last: number) {
   }
   listCount = Math.max(listCount, last + 1);
 }
-
-/** the animation that it begins with */
-const startOf = ({ model, clip }: OpenFile) => model.clips.findIndex(({ name }) => name === clip);
 
 async function sendClip({ folder, model }: OpenFile, clip: number) {
   const { clips } = model.files;

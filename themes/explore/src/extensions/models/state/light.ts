@@ -1,6 +1,6 @@
 // A model in its light form as the player shows it (lib/light-model): the page draws this, and the .glb is what one
 // saves. A model without light files is opened from the .glb (figure.ts).
-import { type ClipList, NO_CLIPS } from "../../../lib/character/clips.ts";
+import { NO_CLIPS } from "../../../lib/character/clips.ts";
 import { bareLook } from "../../../lib/character/skin.ts";
 import type { Joint, Skeleton } from "../../../lib/character/skl.ts";
 import type { MeshPart } from "../../../lib/character/skn.ts";
@@ -12,7 +12,8 @@ import {
 import { type LightCard, type LightReader, readLight } from "../../../lib/light-model/reader.ts";
 import type { CountedDownloads } from "../../../lib/scene/downloads.ts";
 import { FROM_THE_PLAYER } from "./arena.ts";
-import type { Model } from "./figure.ts";
+import { startIn } from "./clips.ts";
+import type { ClipsOf, Model } from "./figure.ts";
 
 /** a model that is drawn from its light files */
 export interface LightFigure extends Model {
@@ -26,8 +27,8 @@ export interface LightRequest {
   /** where the model's light files are */
   folder: string;
   saved: SavedFile | undefined;
-  clips: ClipList;
-  /** the animation and the colour it begins with */
+  clipsOf: ClipsOf;
+  /** the animation and the colour that somebody asks for */
   clip: string | undefined;
   colour: string;
   /** what the card takes, as soon as that is known */
@@ -37,7 +38,7 @@ export interface LightRequest {
 
 /** undefined for a model that has none */
 export async function openLight(
-  { folder, saved, clips, clip, colour, card, hasSurfaces }: LightRequest,
+  { folder, saved, clipsOf, clip, colour, card, hasSurfaces }: LightRequest,
   downloads: CountedDownloads,
 ): Promise<LightFigure | undefined> {
   let tell: ((share: number) => void) | undefined;
@@ -47,7 +48,7 @@ export async function openLight(
     }),
     folder,
     saved,
-    clip,
+    startOf: (names: string[]) => startIn(clipsOf(names), clip)?.name,
     card,
     onProgress(share: number) {
       // only a model that has light files has a share in what is loaded
@@ -62,12 +63,12 @@ export async function openLight(
     source.worker.terminate();
     return undefined;
   }
-  return figureOf(reader, { clips, colour, hasSurfaces });
+  return figureOf(reader, { clipsOf, colour, hasSurfaces });
 }
 
 function figureOf(
   reader: LightReader,
-  { clips, colour, hasSurfaces }: Pick<LightRequest, "clips" | "colour" | "hasSurfaces">,
+  { clipsOf, colour, hasSurfaces }: Pick<LightRequest, "clipsOf" | "colour" | "hasSurfaces">,
 ): LightFigure {
   const { model } = reader;
   const { rest } = model;
@@ -90,7 +91,7 @@ function figureOf(
     solid: new Set(),
     dresses: new Map(),
     states: [],
-    clips: skeleton ? clips : NO_CLIPS,
+    clips: skeleton ? clipsOf(model.clips.map(({ name }) => name)) : NO_CLIPS,
     outlook: skeleton || hasSurfaces ? undefined : FROM_THE_PLAYER,
     isWhole: hasSurfaces,
     boundsIn(name, isStanding) {

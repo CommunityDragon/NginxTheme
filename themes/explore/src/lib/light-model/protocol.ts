@@ -176,9 +176,8 @@ export interface SavedFile {
 
 export type LightRequest =
   /** The first message, and once more when a graphics card has lost everything: all but the pictures comes at once.
-   *  `saved` is the .glb that one saves, when its pictures may be used; `clip` is the name of the animation it
-   *  begins with */
-  | { type: "open"; folder: string; saved: SavedFile | undefined; clip: string | undefined }
+   *  `saved` is the .glb that one saves, when its pictures may be used */
+  | { type: "open"; folder: string; saved: SavedFile | undefined }
   /** the small levels of all pictures. `layers` is how many pictures of one size the card takes together */
   | { type: "tails"; blocks: BlockKind; layers: number }
   /** a list, with all shorter ones before it */
@@ -187,6 +186,7 @@ export type LightRequest =
    *  `received` is how many have arrived so far */
   | { type: "wish"; wishes: Uint32Array; received: number }
   | { type: "spent"; buffer: ArrayBuffer }
+  /** an animation by its number */
   | { type: "clip"; clip: number };
 
 export type LightReply =
