@@ -24,11 +24,12 @@ const withVersion = (file: unknown, version: string) =>
  * not exist. */
 const OTHER_SCRIPTS = /<script src="https:[^>]*><\/script>/g;
 
-/** "/val/99.1/cdragon/light-lists/skins/en_us.json" */
-const LIGHT_LIST = /\/light-lists\/(\w+)\//;
+/** "/val/99.1/cdragon/light-lists/skins/en_us.json", and "/val/99.1/cdragon/light-lists/models.json" */
+const LIGHT_LIST = /\/light-lists\/(\w+)[/.]/;
 
 /** where the whole list is that a light one was made of */
-const wholeOf = (path: string) => path.replace("/light-lists/", "/");
+const wholeOf = (path: string) =>
+  path.replace("/light-lists/models.", "/models/models.").replace("/light-lists/", "/");
 
 const isPage = (headers: Record<string, string>) =>
   headers["content-type"]?.startsWith("text/html");

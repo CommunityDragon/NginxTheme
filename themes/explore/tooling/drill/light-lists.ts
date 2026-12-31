@@ -38,7 +38,23 @@ function cut(value: unknown, fields: Fields): unknown {
 }
 
 type ListFile = Record<string, unknown>;
+type Thing = Record<string, unknown>;
+
+/** several models can be of one thing, and have its id */
+const nameOf = ({ key, id }: Thing) => key ?? id;
 
 /** `whole` has the invented things, `light` is the site's own. It is the whole list too where there is no light one */
-export const lightOf = (whole: ListFile, light: ListFile, kind: string): ListFile =>
-  light.light ? { ...whole, light: true, [kind]: cut(whole[kind], fieldsIn(light[kind])) } : whole;
+export function lightOf(whole: ListFile, light: ListFile, kind: string): ListFile {
+  if (!light.light) {
+    return whole;
+  }
+  const known = light[kind] as Thing[];
+  const byName = new Map(known.map((thing) => [nameOf(thing), thing]));
+  const things = cut(whole[kind], fieldsIn(known)) as Thing[];
+  // what only the light list says: that a model looks like another one
+  return {
+    ...whole,
+    light: true,
+    [kind]: things.map((thing) => ({ ...byName.get(nameOf(thing)), ...thing })),
+  };
+}
