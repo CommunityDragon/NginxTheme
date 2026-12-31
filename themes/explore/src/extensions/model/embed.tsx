@@ -15,5 +15,6 @@ export const open: OpenEmbed = (host) => {
     name: signal(labelOf(champion.character)),
     clips: () => champion.model.value?.clips.clips ?? [],
     retry: champion.retry,
+    missing: () => host.t("missing"),
   });
 };

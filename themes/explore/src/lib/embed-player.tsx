@@ -17,9 +17,11 @@ interface Alone {
   /** in the order of the view's list */
   clips(): Clip[];
   retry(): void;
+  /** why there is no model */
+  missing(): string;
 }
 
-export function embedPlayer({ t, player, name, clips, retry }: Alone): EmbedView {
+export function embedPlayer({ t, player, name, clips, retry, missing }: Alone): EmbedView {
   /** where the camera was on the last canvas: the next one begins there */
   let left: Spot | undefined;
 
@@ -59,7 +61,7 @@ export function embedPlayer({ t, player, name, clips, retry }: Alone): EmbedView
 
   return {
     name,
-    status: computed(() => statusOf(t, player)),
+    status: computed(() => statusOf(t, player, missing)),
     Stage,
     retry,
     turnBy: player.turnBy,
@@ -74,13 +76,16 @@ export function embedPlayer({ t, player, name, clips, retry }: Alone): EmbedView
   };
 }
 
-function statusOf(t: Translate, player: ModelPlayer): EmbedStatus {
+function statusOf(t: Translate, player: ModelPlayer, missing: () => string): EmbedStatus {
   const { value: now } = player.status;
   if (!player.canDraw.value) {
     return { kind: "noWebgl", text: "" };
   }
-  if (now === "missing" || now === "failed") {
-    return { kind: "trouble", text: t(now), canRetry: now === "failed" };
+  if (now === "missing") {
+    return { kind: "trouble", text: missing(), canRetry: false };
+  }
+  if (now === "failed") {
+    return { kind: "trouble", text: t(now), canRetry: true };
   }
   const { value: progress } = player.progress;
   return now === "ready"

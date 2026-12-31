@@ -100,6 +100,8 @@ export function createAlone(host: EmbedHost) {
     name,
     clips: (): Clip[] => player.model.value?.clips.clips ?? [],
     retry: () => load(player.clip.peek()?.name),
+    // without a name nobody knows the key
+    missing: () => t(name.value ? "missing" : "notHere"),
   };
 }
 
