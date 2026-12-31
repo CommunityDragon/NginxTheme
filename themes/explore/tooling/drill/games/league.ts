@@ -1,6 +1,7 @@
 // League of Legends 17.2: a champion for a lane of its own, a skin of a new rarity in a new line, an item, a rune of a
 // new tree, an augment of a new rarity, a new mode, a banner of a kind nobody knows, and a tier above all others. The
 // mode has a shop of its own, with a picture and a button that are of kinds nobody knows.
+import { FIND_AT_HOME } from "../find.ts";
 import {
   added,
   type Change,
@@ -392,6 +393,7 @@ export const LEAGUE: Game = {
       pictures: [CHAMPION.name, "Lucky Drill Charm", "Paper Drake", FOLDS, CRANE],
       words: ["17.2", "Charms", "Drakes", "Fold time", "Temper", MODE],
     },
+    FIND_AT_HOME,
     { path: "?view=interface", choices: [MODE, FOLDS] },
     { path: "?view=interface&mode=paperfold", pictures: [CRANE], words: [MODE] },
     { path: "?view=interface&q=crane+paperfold", pictures: [CRANE] },

@@ -53,22 +53,22 @@ importing each other. How to write a function and space it:
 
 ### `src/`
 
-| Folder                 | What it holds                                                                                                                                                                                                                                                                                                                          |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                                                                                  |
-| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                                                                          |
-| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                                                                       |
-| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                                                                             |
-| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                                                               |
-| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `embed`, `emblem`, `grid`, `inside`, `interface`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
-| `src/embed/`           | the page in a frame on somebody else's page (`?view=model&embed=1`), a bundle of its own without core ([Embedded views](#embedded-views-srcembed))                                                                                                                                                                                     |
-| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `EmbedChip`, `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                                   |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/`, `lib/effects/` and `lib/snapshot/` (what the 3D viewers share) and `lib/search/` (the search engine)                           |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                            |
-| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                                         |
-| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                                                          |
-| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                                                      |
-| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                                                                       |
+| Folder                 | What it holds                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                                                                                          |
+| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                                                                                  |
+| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                                                                               |
+| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                                                                                     |
+| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                                                                       |
+| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `embed`, `emblem`, `find`, `grid`, `inside`, `interface`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
+| `src/embed/`           | the page in a frame on somebody else's page (`?view=model&embed=1`), a bundle of its own without core ([Embedded views](#embedded-views-srcembed))                                                                                                                                                                                             |
+| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `EmbedChip`, `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                                           |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/`, `lib/effects/` and `lib/snapshot/` (what the 3D viewers share) and `lib/search/` (the search engine)                                   |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                    |
+| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                                                 |
+| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                                                                  |
+| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                                                              |
+| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                                                                               |
 
 Two that the names don't give away: the home's next-patch block is part of `land` (class `np`,
 styles in `extensions/land/home.css`), and `patch` is the crumb's patch picker.
@@ -939,6 +939,42 @@ screen. Its tests are in `tooling/interface/`.
 - **What is not drawn** are particles, animations and the values of a match. A text without words in the files stays
   empty. The page says so below the screen.
 - **Links to it** stand in the menu of tools and in the search box, on versions with `hasInterface()`.
+
+### Finding a picture (`find`)
+
+`?view=find` finds which file a picture is. Somebody gives a picture or describes one, and `/find` on the same site
+answers with the pictures of ours that are most like it, of the newest version of each game. It stands in the folder of
+a game, and on the home page for all of them. `&q=<words>`, `&like=<game>/<version>/<path>` and `&game=<id>` (or `all`)
+are what is asked. A given picture is in no address, no storage and no log: only in the tab's memory. Its tests are in
+`tooling/find/`, and the fire drill has an invented `/find` (`tooling/drill/find.ts`).
+
+| Files                                | What they do                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `lib/find-url.ts`                    | the page's address, for the pages that lead to it                                          |
+| `lib/given-file.ts`                  | the picture in a paste or a drop                                                           |
+| `extensions/find/state/finder`       | what is asked, the answer, and the browser's history of both                               |
+| `extensions/find/state/address`      | reads and writes the address                                                               |
+| `extensions/find/state/service`      | asks `/find`, and says why there is no answer. `SAME_FILE` is from where on it is the file |
+| `extensions/find/state/answers`      | one question at a time: a late answer is dropped, a busy service is asked again            |
+| `extensions/find/state/library`      | the last answers, so that Back asks nothing                                                |
+| `extensions/find/state/given`        | the given pictures of this tab, each with its frame                                        |
+| `extensions/find/state/open-picture` | opens a file upright and not larger than the page needs                                    |
+| `extensions/find/state/frame`        | where the frame is, and how it is moved                                                    |
+| `extensions/find/state/gestures`     | mouse, fingers and keys on the picture                                                     |
+| `extensions/find/state/shrink`       | cuts out what is in the frame and makes it small enough to send                            |
+| `extensions/find/state/over-page`    | the page over another one                                                                  |
+
+- **Little is sent.** What is in the frame goes out with its longest side at most 512 pixels, never larger than it was:
+  a small one as PNG with what is see-through, others as WebP or JPEG. It is asked again when the frame rests.
+- **Only a given picture can be "the file".** Words and pictures of ours only find what is like them, so no answer to
+  those stands first.
+- **From the search over all pages** a picture goes to this page by a service (`FIND_PICTURE` in `lib/events.ts`), so
+  that no extension that a visitor added hears of it. A new page could not be given the picture. So this one opens over
+  the page that is there, which stays as it is and comes back with Back. An entry of the history made that way says in
+  which load it was made (`pageOver`); after another load, `core/main.ts` loads the address instead.
+- **Links to it** are "Similar pictures" next to a file (`fileActions`), on `ArtPage` and on a picture of the interface,
+  and one row below the results of the search.
+- **When nobody answers** the page says so, and nothing else on the site needs it.
 
 ### The map viewer (`map`)
 

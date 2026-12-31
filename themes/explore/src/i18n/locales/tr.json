@@ -302,6 +302,8 @@
     "soundsDesc": "Her şampiyonun repliklerini ve seslerini dinle ve indir.",
     "changes": "Neler değişti",
     "changesDesc": "Bir League yamasının şampiyonlarda, eşyalarda ve dosyalarda neyi değiştirdiğini gör.",
+    "find": "Resim bul",
+    "findDesc": "Bir resmi yapıştır, bırak ya da anlat, dosyasını bul.",
     "numbers": "Şampiyonlar ve eşyalar",
     "numbersDesc": "Her yetenek, eşya ve rünün oyun içi değerleri, istediğin seviyede.",
     "tftset": "TFT şampiyonları ve özellikleri",
@@ -372,6 +374,7 @@
     "bin": "League'in .bin özellik dosyalarını hiçbir şey kurmadan oku.",
     "cdn": "Her şeyi adıyla bul; resimlerinin, seslerinin, 3D modelinin veya verilerinin kısa bağlantısını kopyala.",
     "docs": "RAW klasörlerinin düzeni ve bunlara nasıl bağlantı verileceği.",
+    "find": "Bir resim göster ya da anlat ve hangi dosya olduğunu gör.",
     "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
     "sounds": "Her şampiyonun replikleri ve efektleri, sunucular ve müzik, dinlemek ve indirmek için.",
     "sounds_val": "Replikleri, silah kaplaması, yetenek ve harita seslerini ve müzikleri dinle, indir.",
@@ -467,7 +470,8 @@
     "small": "Küçük",
     "minimaps": "Mini haritalar",
     "collectible": "Koleksiyonluk",
-    "others": "Seviye atlamış veya yaratılmış"
+    "others": "Seviye atlamış veya yaratılmış",
+    "similar": "Benzer resimler"
   },
   "grid": {
     "view": "Görünüm",
@@ -575,6 +579,8 @@
   },
   "palette": {
     "label": "Dosyalarda ara",
+    "find": "Resimle ara",
+    "findWords": "“{q}” gibi görünen resimler",
     "placeholder": "Dosya ve klasörlerde ara",
     "placeholderNames": "Dosya, şampiyon, eşya ara",
     "placeholderCards": "Dosya, kart, yadigâr ara",
@@ -727,6 +733,7 @@
       "bin": "League'in .bin özellik dosyalarını tarayıcıda oku ve kullandıkları varlıklara atla.",
       "cdn": "League of Legends, TFT, VALORANT, 2XKO ve Legends of Runeterra'nın resimlerine, seslerine, 3D modellerine ve verilerine kısa bağlantılar. Her şeyi adıyla bul ve bağlantısını kopyala.",
       "docs": "Ham oyun dosyalarının düzeni: klasörler, yamalar, hash'li adlar ve bunlara nasıl bağlantı verileceği.",
+      "find": "Bir simgenin ya da ekran görüntüsünün dosyasını bul: bir resim göster ya da anlat ve League of Legends, TFT, VALORANT, 2XKO ya da Legends of Runeterra’daki hangi resim olduğunu gör.",
       "inside": "Bir yamanın bütün JSON, metin ve betik dosyalarında aynı anda metin ara.",
       "sounds": "League of Legends’taki her şampiyonun repliklerini ve ses efektlerini dinle ve indir.",
       "changes": "Her yamanın neyi değiştirdiğini gör: şampiyon ve eşyaların önceki ve sonraki değerleri, yeni olan her şey ve farklı dosyalar.",

@@ -33,7 +33,7 @@ export function keepInView(
 
 /** what the key handler needs from the palette */
 export interface KeyContext {
-  /** the dialog: Tab cycles through its field and visible buttons */
+  /** the dialog: Tab cycles through its field, the visible buttons and the links outside the list */
   root: RefObject<HTMLDivElement>;
   /** the search field */
   input: RefObject<HTMLInputElement>;
@@ -107,10 +107,10 @@ function pressTab(e: KeyboardEvent, inField: boolean, context: KeyContext) {
   context.keep(nextFocus);
 }
 
-/** the field and the visible buttons, in order: the next one from `from` (direction 1) or the
+/** the field, the visible buttons and the links that are no rows, in order: the next one from `from` (direction 1) or the
  *  previous one (-1), wrapping around */
 function nextFocusable(root: HTMLDivElement | null, from: HTMLElement, direction: number) {
-  const focusables = [...(root?.querySelectorAll<HTMLElement>("input,button") ?? [])].filter(
+  const focusables = [...(root?.querySelectorAll<HTMLElement>("input,button,a") ?? [])].filter(
     (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
   );
   const count = focusables.length;

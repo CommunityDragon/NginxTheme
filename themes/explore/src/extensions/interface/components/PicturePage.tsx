@@ -1,10 +1,12 @@
 // One picture: large, with its size, the ways to take it along, the sheet it is from and the screens that show it.
 import type { FunctionComponent } from "preact";
+import { t as siteText } from "../../../api";
 import { CopyButton } from "../../../components/CopyButton";
 import { ListHeader } from "../../../components/ListHeader";
 import { StatGrid } from "../../../components/StatGrid";
 import { ThingId } from "../../../components/ThingId";
 import { TileShelf } from "../../../components/TileShelf";
+import { similarUrl } from "../../../lib/find-url";
 import { interfaceFile } from "../../../lib/interface-url";
 import type { Listed, Picture } from "../state/files";
 import type { InterfaceState } from "../state/interface";
@@ -78,6 +80,7 @@ function Facts({ state, picture }: PictureProps) {
   const { id, frames, box, sheet } = picture;
   const { width, height } = frameSize(picture);
   const url = fileUrl({ state, picture });
+  const similar = similarUrl(url);
   const stats = [{ id: "size", name: t("size"), value: sizeOf(width, height) }];
   if (frames) {
     stats.push(
@@ -96,6 +99,11 @@ function Facts({ state, picture }: PictureProps) {
           {t("save")}
         </a>
         <CopyButton text={new URL(url, location.href).href} label={t("copyAddress")} />
+        {similar && (
+          <a class="btn" href={similar}>
+            {siteText("pictures.similar")}
+          </a>
+        )}
       </div>
       <dl class="picture-page__sheet">
         <dt>{t("sheet")}</dt>

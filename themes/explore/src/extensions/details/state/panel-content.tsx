@@ -101,7 +101,7 @@ export function panelContent({
         size={CD.formatSize(row.size)}
         modified={CD.formatDate(row.date, 1)}
         action={action}
-        extra={actions.extraForFile(row.name)}
+        extras={actions.extrasForFile(row.name)}
         preview={
           <FilePreview
             kind={kind}

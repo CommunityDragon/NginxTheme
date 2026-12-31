@@ -167,11 +167,14 @@ export interface FileAction {
   en: string;
   /** sprite icon id (parts/sprite.svg, without "i-") */
   icon: string;
-  /** link: {name} is the file name, {1}, {2}… the match's groups; each URL-encoded */
+  /** link: {name} is the file name, {1}, {2}… the match's groups; {patch} is the patch's folder
+   *  ("lol/latest") and {folder} the file's own ("lol/latest/game/"); each URL-encoded. One with
+   *  {patch} is only there within a patch */
   href: string;
   /** also in the panel of a folder that holds such a file, for the first one */
   folder?: true;
-  /** a quieter link under the file's two buttons: something to do besides opening it */
+  /** a quieter link under the file's two buttons: something to do besides opening it. All that
+   *  match are there */
   isExtra?: true;
 }
 
@@ -212,6 +215,7 @@ export type StackPlace =
   | "nav.actions"
   | "footer.actions"
   | "notice.actions"
+  | "page"
   | "overlay";
 
 export type OwnedPlace =

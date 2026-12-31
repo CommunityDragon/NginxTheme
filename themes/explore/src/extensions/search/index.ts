@@ -5,13 +5,25 @@
 // the first open. Turned off, it closes at once: the page unlocks and the worker stops.
 import "../../styles/augment-tints.css";
 import "./search.css";
-import { defineExtension } from "../../api";
+import { defineExtension, FIND_PICTURE } from "../../api";
+import { findUrl } from "../../lib/find-url";
+import { pageUrl } from "../../lib/page-url";
 import type manifest from "./manifest";
 import { disconnect, warmSearch } from "./state/link";
 import { mountSearch, unmountSearch } from "./state/mount";
 
-export default defineExtension<typeof manifest>(({ route, page, signal }) => {
+export default defineExtension<typeof manifest>(({ route, page, signal, use }) => {
   warmSearch(route);
+
+  /** when its page could not be loaded here, the visitor can still give the picture there */
+  const showPicture = async (picture: File) => {
+    const [show] = await use(FIND_PICTURE);
+    if (show) {
+      show(picture);
+    } else {
+      location.assign(pageUrl(findUrl(route.patch || route.home)));
+    }
+  };
 
   // the overlay box goes with the signal, the palette's tree and the worker here
   signal.addEventListener(
@@ -30,6 +42,7 @@ export default defineExtension<typeof manifest>(({ route, page, signal }) => {
     mountSearch(host, {
       ...route,
       from,
+      onPicture: showPicture,
       fromKeyboard: !(e instanceof MouseEvent) || e.detail === 0,
     });
   };

@@ -8,6 +8,7 @@
 //   /val/latest/?view=cdn&agent=wushu, &show=agent, &q=jett      cdn        src/extensions/cdn (all five games)
 //   /lol/?view=docs                                              docs       src/extensions/docs
 //   /lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/  champion
+//   /lol/latest/?view=find&q=red+potion, &like=…, and on /        find       src/extensions/find
 //   /lol/latest/?view=inside&q=ahri                              inside     src/extensions/inside
 //   /lol/latest/?view=sounds&champion=ahri                       sounds     src/extensions/sounds
 //   /lol/16.24/?view=changes, &champion=ahri, &files=game        changes    src/extensions/changes

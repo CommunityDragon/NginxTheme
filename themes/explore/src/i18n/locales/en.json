@@ -302,6 +302,8 @@
     "soundsDesc": "Play and download every champion's voice lines and sounds.",
     "changes": "What changed",
     "changesDesc": "See what a League patch did to champions, items and files.",
+    "find": "Find a picture",
+    "findDesc": "Paste or drop a picture, or describe it, and get its file.",
     "numbers": "Champions and items",
     "numbersDesc": "Real numbers of every ability, item and rune, at any level.",
     "tftset": "TFT champions and traits",
@@ -372,6 +374,7 @@
     "bin": "Read League's .bin property files without installing anything.",
     "cdn": "Find anything by its name and copy a short link to its pictures, sounds, 3D model or data.",
     "docs": "How RAW is organised, and how to link to it.",
+    "find": "Show a picture or describe it, and see which file it is.",
     "inside": "Find text in every JSON, text and script file of a patch at once.",
     "sounds": "Every champion's voice lines and effects, the announcers and the music, to play and download.",
     "sounds_val": "Play and download voices, music and the sounds of weapon skins, abilities and maps.",
@@ -467,7 +470,8 @@
     "small": "Small",
     "minimaps": "Minimaps",
     "collectible": "Collectible",
-    "others": "Levelled up or created"
+    "others": "Levelled up or created",
+    "similar": "Similar pictures"
   },
   "grid": {
     "view": "View",
@@ -575,6 +579,8 @@
   },
   "palette": {
     "label": "Search files",
+    "find": "Search with a picture",
+    "findWords": "Pictures that look like “{q}”",
     "placeholder": "Search files and folders",
     "placeholderNames": "Search files, champions, items",
     "placeholderCards": "Search files, cards, relics",
@@ -727,6 +733,7 @@
       "bin": "Read League's .bin property files in the browser and jump to the assets they use.",
       "cdn": "Short links to the pictures, sounds, 3D models and data of League of Legends, TFT, VALORANT, 2XKO and Legends of Runeterra. Find anything by its name and copy its link.",
       "docs": "How raw game files are organised: folders, patches, hashed names and how to link to them.",
+      "find": "Find the file of an icon or a screenshot: show a picture or describe it, and see which picture of League of Legends, TFT, VALORANT, 2XKO or Legends of Runeterra it is.",
       "inside": "Find text in every JSON, text and script file of a patch at once.",
       "sounds": "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
       "changes": "See what each patch changed: numbers of champions and items before and after, everything that is new, and the files that are different.",

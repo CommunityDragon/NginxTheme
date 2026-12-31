@@ -318,6 +318,8 @@
     "soundsDesc": "Přehrávejte a stahujte hlášky a zvuky každého šampiona.",
     "changes": "Co se změnilo",
     "changesDesc": "Podívejte se, co patch League změnil na šampionech, předmětech a souborech.",
+    "find": "Najít obrázek",
+    "findDesc": "Vlož obrázek, přetáhni ho, nebo ho popiš, a najdeš jeho soubor.",
     "numbers": "Šampioni a předměty",
     "numbersDesc": "Skutečné hodnoty každé schopnosti, předmětu a runy na jakékoli úrovni.",
     "tftset": "Šampioni a vlastnosti TFT",
@@ -390,6 +392,7 @@
     "bin": "Čti soubory vlastností .bin z LoL bez instalace.",
     "cdn": "Najdi cokoli podle jména a zkopíruj krátký odkaz na obrázky, zvuky, 3D model nebo data.",
     "docs": "Jak je RAW uspořádaný a jak na něj odkazovat.",
+    "find": "Ukaž obrázek nebo ho popiš a zjisti, který soubor to je.",
     "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche najednou.",
     "sounds": "Hlášky a efekty každého šampiona, hlasatelé a hudba k poslechu a stažení.",
     "sounds_val": "Přehraj si a stáhni hlášky, zvuky skinů zbraní, schopností a map i hudbu.",
@@ -487,7 +490,8 @@
     "small": "Malé",
     "minimaps": "Minimapy",
     "collectible": "Sběratelské",
-    "others": "Vylepšené nebo vytvořené"
+    "others": "Vylepšené nebo vytvořené",
+    "similar": "Podobné obrázky"
   },
   "grid": {
     "view": "Zobrazení",
@@ -601,6 +605,8 @@
   },
   "palette": {
     "label": "Hledat soubory",
+    "find": "Hledat podle obrázku",
+    "findWords": "Obrázky, které vypadají jako „{q}“",
     "placeholder": "Hledat soubory a složky",
     "placeholderNames": "Hledat soubory, šampiony, předměty",
     "placeholderCards": "Hledat soubory, karty, relikvie",
@@ -761,6 +767,7 @@
       "bin": "Čti soubory vlastností .bin z League v prohlížeči a přecházej na assety, které používají.",
       "cdn": "Krátké odkazy na obrázky, zvuky, 3D modely a data z her League of Legends, TFT, VALORANT, 2XKO a Legends of Runeterra. Najdi cokoli podle jména a zkopíruj odkaz.",
       "docs": "Jak jsou uspořádané surové herní soubory: složky, patche, hashované názvy a jak na ně odkazovat.",
+      "find": "Najdi soubor ikony nebo snímku obrazovky: ukaž obrázek nebo ho popiš a zjisti, který obrázek z League of Legends, TFT, VALORANT, 2XKO nebo Legends of Runeterra to je.",
       "inside": "Najdi text ve všech souborech JSON, textech a skriptech jednoho patche najednou.",
       "sounds": "Poslechněte si a stáhněte hlášky a zvukové efekty každého šampiona z League of Legends.",
       "changes": "Podívejte se, co změnil každý patch: hodnoty šampionů a předmětů předtím a potom, všechno nové a soubory, které se liší.",
