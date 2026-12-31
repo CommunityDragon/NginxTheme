@@ -139,5 +139,17 @@
   "set_16": "Lore & Legends",
   "set_17": "Space Gods",
   "set_18": "Enchanted Wilds",
-  "set_19": "Prismatic Tour"
+  "set_19": "Prismatic Tour",
+  "form": "Tonen als",
+  "tiles": "Tegels",
+  "table": "Tabel",
+  "sideBySide": "Naast elkaar",
+  "add": "Toevoegen",
+  "best": "beste",
+  "name": "Naam",
+  "putBeside": "{name}: naast elkaar tonen",
+  "tableAbout": "Zonder items en traits. Schade per seconde is attack damage keer attack speed, vóór armor. Effectieve health is hoeveel schade er nodig is om een champion met zijn armor en magic resist te verslaan.",
+  "stat_damagePerSecond": "Schade per seconde",
+  "stat_effectiveHealth": "Effectieve health",
+  "stat_startingMana": "Startmana"
 }

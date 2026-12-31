@@ -143,5 +143,17 @@
   "set_16": "Povești și legende",
   "set_17": "Zei spațiali",
   "set_18": "Enchanted Wilds",
-  "set_19": "Prismatic Tour"
+  "set_19": "Prismatic Tour",
+  "form": "Arată ca",
+  "tiles": "Plăcuțe",
+  "table": "Tabel",
+  "sideBySide": "Una lângă alta",
+  "add": "Adaugă",
+  "best": "cel mai bun",
+  "name": "Nume",
+  "putBeside": "{name}: arată una lângă alta",
+  "tableAbout": "Fără obiecte și caracteristici. Daunele pe secundă sunt daunele din atac înmulțite cu viteza de atac, înainte de armură. Viața efectivă arată câte daune sunt necesare pentru a învinge un campion cu armura și rezistența lui la magie.",
+  "stat_damagePerSecond": "Daune pe secundă",
+  "stat_effectiveHealth": "Viață efectivă",
+  "stat_startingMana": "Mană inițială"
 }

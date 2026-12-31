@@ -143,5 +143,17 @@
   "set_16": "Lore & Legends",
   "set_17": "Space Gods",
   "set_18": "Enchanted Wilds",
-  "set_19": "Prismatic Tour"
+  "set_19": "Prismatic Tour",
+  "form": "Afficher en",
+  "tiles": "Vignettes",
+  "table": "Tableau",
+  "sideBySide": "Côte à côte",
+  "add": "Ajouter",
+  "best": "meilleur",
+  "name": "Nom",
+  "putBeside": "{name} : afficher côte à côte",
+  "tableAbout": "Sans objets ni types. Les dégâts par seconde sont les dégâts d’attaque multipliés par la vitesse d’attaque, avant l’armure. Les PV effectifs sont les dégâts nécessaires pour vaincre un champion avec son armure et sa résistance magique.",
+  "stat_damagePerSecond": "Dégâts par seconde",
+  "stat_effectiveHealth": "PV effectifs",
+  "stat_startingMana": "Mana initial"
 }

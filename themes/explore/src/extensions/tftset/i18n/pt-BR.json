@@ -143,5 +143,17 @@
   "set_16": "Lore & Legends",
   "set_17": "Divindades Espaciais",
   "set_18": "Selvas Encantadas",
-  "set_19": "Turnê Prismática"
+  "set_19": "Turnê Prismática",
+  "form": "Mostrar como",
+  "tiles": "Blocos",
+  "table": "Tabela",
+  "sideBySide": "Lado a lado",
+  "add": "Adicionar",
+  "best": "melhor",
+  "name": "Nome",
+  "putBeside": "{name}: mostrar lado a lado",
+  "tableAbout": "Sem itens e características. O dano por segundo é o Dano de Ataque vezes a Velocidade de Ataque, antes da Armadura. A Vida efetiva é o dano necessário para derrotar um campeão com a Armadura e a Resistência Mágica dele.",
+  "stat_damagePerSecond": "Dano por segundo",
+  "stat_effectiveHealth": "Vida efetiva",
+  "stat_startingMana": "Mana inicial"
 }

@@ -135,5 +135,17 @@
   "set_16": "Truyền Thuyết & Huyền Thoại",
   "set_17": "Thần Không Gian",
   "set_18": "Đại Ngàn Kỳ Bí",
-  "set_19": "Nhạc Hội Muôn Màu"
+  "set_19": "Nhạc Hội Muôn Màu",
+  "form": "Hiển thị dạng",
+  "tiles": "Ô",
+  "table": "Bảng",
+  "sideBySide": "So sánh",
+  "add": "Thêm",
+  "best": "tốt nhất",
+  "name": "Tên",
+  "putBeside": "{name}: hiện để so sánh",
+  "tableAbout": "Không tính trang bị và Tộc/Hệ. Sát thương mỗi giây là Sức mạnh Công kích nhân Tốc độ đánh, chưa trừ Giáp. Máu hiệu dụng là lượng sát thương cần để hạ một tướng khi tính cả Giáp và Kháng phép.",
+  "stat_damagePerSecond": "Sát thương mỗi giây",
+  "stat_effectiveHealth": "Máu hiệu dụng",
+  "stat_startingMana": "Năng Lượng ban đầu"
 }

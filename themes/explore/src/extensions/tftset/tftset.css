@@ -51,6 +51,10 @@
 .tftset .star-switch {
   margin: 0 0 14px;
 }
+/* over the table of all champions */
+.tftset .number-bar .star-switch {
+  margin: 0;
+}
 .star-switch button {
   min-width: 52px;
   letter-spacing: 1px;

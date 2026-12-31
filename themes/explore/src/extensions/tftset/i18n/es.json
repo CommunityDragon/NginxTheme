@@ -143,5 +143,17 @@
   "set_16": "Legado y leyenda",
   "set_17": "Deidades siderales",
   "set_18": "Foresta encantada",
-  "set_19": "Gira prismática"
+  "set_19": "Gira prismática",
+  "form": "Mostrar como",
+  "tiles": "Mosaico",
+  "table": "Tabla",
+  "sideBySide": "Lado a lado",
+  "add": "Añadir",
+  "best": "el mejor",
+  "name": "Nombre",
+  "putBeside": "{name}: ver lado a lado",
+  "tableAbout": "Sin objetos ni atributos. El daño por segundo es el daño de ataque por la velocidad de ataque, sin contar la armadura del rival. La vida efectiva es el daño necesario para derrotar a un campeón con su armadura y resistencia mágica.",
+  "stat_damagePerSecond": "Daño por segundo",
+  "stat_effectiveHealth": "Vida efectiva",
+  "stat_startingMana": "Maná inicial"
 }

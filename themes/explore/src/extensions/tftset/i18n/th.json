@@ -135,5 +135,17 @@
   "set_16": "Lore & Legends",
   "set_17": "Space Gods",
   "set_18": "Enchanted Wilds",
-  "set_19": "Prismatic Tour"
+  "set_19": "Prismatic Tour",
+  "form": "แสดงเป็น",
+  "tiles": "ไทล์",
+  "table": "ตาราง",
+  "sideBySide": "เทียบกัน",
+  "add": "เพิ่ม",
+  "best": "ดีที่สุด",
+  "name": "ชื่อ",
+  "putBeside": "{name}: แสดงเทียบกัน",
+  "tableAbout": "ไม่รวมไอเทมและคุณสมบัติ ความเสียหายต่อวินาทีคือพลังโจมตีคูณความเร็วโจมตี ก่อนหักเกราะ พลังชีวิตสุทธิคือความเสียหายที่ต้องใช้ในการกำจัดแชมเปี้ยน เมื่อรวมเกราะและต้านทานเวทแล้ว",
+  "stat_damagePerSecond": "ความเสียหายต่อวินาที",
+  "stat_effectiveHealth": "พลังชีวิตสุทธิ",
+  "stat_startingMana": "มานาเริ่มต้น"
 }

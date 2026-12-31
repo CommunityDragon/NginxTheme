@@ -135,5 +135,17 @@
   "set_16": "Lore & Legends",
   "set_17": "Space Gods",
   "set_18": "Enchanted Wilds",
-  "set_19": "Prismatic Tour"
+  "set_19": "Prismatic Tour",
+  "form": "Tampilkan sebagai",
+  "tiles": "Kotak",
+  "table": "Tabel",
+  "sideBySide": "Berdampingan",
+  "add": "Tambah",
+  "best": "terbaik",
+  "name": "Nama",
+  "putBeside": "{name}: tampilkan berdampingan",
+  "tableAbout": "Tanpa item dan trait. Damage per detik adalah Attack Damage dikali Attack Speed, sebelum dikurangi Armor. Health efektif adalah damage yang dibutuhkan untuk mengalahkan champion dengan Armor dan Magic Resist miliknya.",
+  "stat_damagePerSecond": "Damage per detik",
+  "stat_effectiveHealth": "Health efektif",
+  "stat_startingMana": "Mana awal"
 }

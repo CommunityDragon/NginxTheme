@@ -139,5 +139,17 @@
   "set_16": "Történetek és legendák",
   "set_17": "Űristenek",
   "set_18": "Elvarázsolt vadon",
-  "set_19": "Spektrum-turné"
+  "set_19": "Spektrum-turné",
+  "form": "Megjelenítés",
+  "tiles": "Csempék",
+  "table": "Táblázat",
+  "sideBySide": "Egymás mellett",
+  "add": "Hozzáadás",
+  "best": "legjobb",
+  "name": "Név",
+  "putBeside": "{name}: megjelenítés egymás mellett",
+  "tableAbout": "Tárgyak és adottságok nélkül. A másodpercenkénti sebzés a sebzés és a támadási sebesség szorzata, a páncél levonása előtt. A tényleges életerő az a sebzés, amellyel a hős a páncéljával és a varázsellenállásával együtt legyőzhető.",
+  "stat_damagePerSecond": "Sebzés másodpercenként",
+  "stat_effectiveHealth": "Tényleges életerő",
+  "stat_startingMana": "Kezdő mana"
 }
