@@ -454,6 +454,7 @@
       "other": "objektů v tomto souboru vlastností"
     },
     "nopv": "Pro tento typ souboru není k dispozici náhled",
+    "noVideo": "Tento prohlížeč video nepřehraje.",
     "image": "Obrázek {x}",
     "audio": "Zvuk {x}",
     "video": "Video {x}",

@@ -444,6 +444,7 @@
       "other": "oggetti in questo file di proprietà"
     },
     "nopv": "Nessuna anteprima per questo tipo di file",
+    "noVideo": "Questo browser non può riprodurre il video.",
     "image": "Immagine {x}",
     "audio": "Audio {x}",
     "video": "Video {x}",

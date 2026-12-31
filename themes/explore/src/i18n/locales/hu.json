@@ -434,6 +434,7 @@
       "other": "objektum ebben a tulajdonságfájlban"
     },
     "nopv": "Ehhez a fájltípushoz nincs előnézet",
+    "noVideo": "Ez a böngésző nem tudja lejátszani a videót.",
     "image": "{x}-kép",
     "audio": "{x}-hangfájl",
     "video": "{x}-videó",

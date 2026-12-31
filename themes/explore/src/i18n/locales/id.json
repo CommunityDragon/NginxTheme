@@ -424,6 +424,7 @@
       "other": "objek di file properti ini"
     },
     "nopv": "Tidak ada pratinjau untuk jenis file ini",
+    "noVideo": "Browser ini tidak dapat memutar video.",
     "image": "Gambar {x}",
     "audio": "Audio {x}",
     "video": "Video {x}",

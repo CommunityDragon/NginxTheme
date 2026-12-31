@@ -434,6 +434,7 @@
       "other": "objects in this property file"
     },
     "nopv": "No preview for this file type",
+    "noVideo": "This browser cannot play the video.",
     "image": "{x} image",
     "audio": "{x} audio",
     "video": "{x} video",

@@ -434,6 +434,7 @@
       "other": "bu özellik dosyasındaki nesne"
     },
     "nopv": "Bu dosya türü için önizleme yok",
+    "noVideo": "Bu tarayıcı videoyu oynatamıyor.",
     "image": "{x} görseli",
     "audio": "{x} ses dosyası",
     "video": "{x} videosu",

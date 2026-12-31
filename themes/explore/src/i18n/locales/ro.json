@@ -444,6 +444,7 @@
       "other": "obiecte în acest fișier de proprietăți"
     },
     "nopv": "Nicio previzualizare pentru acest tip de fișier",
+    "noVideo": "Acest browser nu poate reda videoclipul.",
     "image": "Imagine {x}",
     "audio": "Fișier audio {x}",
     "video": "Fișier video {x}",

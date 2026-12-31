@@ -434,6 +434,7 @@
       "other": "objecten in dit eigenschapsbestand"
     },
     "nopv": "Geen voorbeeld voor dit bestandstype",
+    "noVideo": "Deze browser kan de video niet afspelen.",
     "image": "{x}-afbeelding",
     "audio": "{x}-audio",
     "video": "{x}-video",

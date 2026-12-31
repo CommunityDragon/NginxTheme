@@ -434,6 +434,7 @@
       "other": "Objekte in dieser Eigenschaftsdatei"
     },
     "nopv": "Keine Vorschau für diesen Dateityp",
+    "noVideo": "Dieser Browser kann das Video nicht abspielen.",
     "image": "{x}-Bild",
     "audio": "{x}-Audio",
     "video": "{x}-Video",

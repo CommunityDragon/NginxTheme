@@ -454,6 +454,7 @@
       "other": "obiektu w tym pliku właściwości"
     },
     "nopv": "Brak podglądu dla tego typu pliku",
+    "noVideo": "Ta przeglądarka nie może odtworzyć tego filmu.",
     "image": "Obraz {x}",
     "audio": "Dźwięk {x}",
     "video": "Wideo {x}",

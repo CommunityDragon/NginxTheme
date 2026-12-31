@@ -444,6 +444,7 @@
       "other": "objetos en este archivo de propiedades"
     },
     "nopv": "No hay vista previa para este tipo de archivo",
+    "noVideo": "Este navegador no puede reproducir el vídeo.",
     "image": "Imagen {x}",
     "audio": "Audio {x}",
     "video": "Vídeo {x}",

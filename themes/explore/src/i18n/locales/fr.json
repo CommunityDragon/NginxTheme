@@ -444,6 +444,7 @@
       "other": "objets dans ce fichier de propriétés"
     },
     "nopv": "Pas d’aperçu pour ce type de fichier",
+    "noVideo": "Ce navigateur ne peut pas lire la vidéo.",
     "image": "Image {x}",
     "audio": "Audio {x}",
     "video": "Vidéo {x}",
