@@ -19,6 +19,7 @@ import type { Lists } from "./files";
 import { createLibrary, skinWith } from "./library";
 import { entriesOf, filesOf, type Group, groupsOf } from "./lists";
 import { hasKind } from "./patches";
+import { createSkinAssets } from "./skin-assets";
 
 export type SkinsState = ReturnType<typeof createSkins>;
 
@@ -78,5 +79,6 @@ export function createSkins(version: string, t: Translate, ended: AbortSignal) {
     kinds: KINDS.filter(isThere),
     comingPatch: createComingPatch(window.CD, version, ended),
     playing,
+    assetsOf: createSkinAssets(version, list.shown, ended),
   };
 }

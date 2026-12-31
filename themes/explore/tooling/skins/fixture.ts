@@ -38,6 +38,7 @@ export const smallPatch = (version = "lol/latest") =>
           since: "9.18",
           lines: ["91"],
           chromas: [part("103016")],
+          own: ["voice", "sounds", "recall", "animations"],
         }),
         skin("103086", "Risen Legend Ahri", {
           ...AHRI,
@@ -47,7 +48,7 @@ export const smallPatch = (version = "lol/latest") =>
         }),
         skin("62000", "Wukong", { ...WUKONG, isBase: true }),
         skin("62001", "Volcanic Wukong", WUKONG),
-        skin("62010", "Zoo Wukong", { ...WUKONG, since: "16.24" }),
+        skin("62010", "Zoo Wukong", { ...WUKONG, since: "16.24", own: ["sounds"] }),
         skin("62011", "Arcade Wukong", { ...WUKONG, rarity: "epic", since: "16.24", lines: ["7"] }),
         skin("62012", "Bee Wukong", { ...WUKONG, rarity: "epic", since: "16.24" }),
       ] as Some<"skins">,

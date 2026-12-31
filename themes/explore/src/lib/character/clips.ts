@@ -250,7 +250,7 @@ function addPart(body: Clip, part: Clip, weights: number[]) {
 }
 
 /** "{1efabc75}": a name nobody has found yet */
-const isHash = (name: string) => name.startsWith("{");
+export const isHash = (name: string) => name.startsWith("{");
 
 function readClip(key: string, data: GraphClip, character: string): Clip | undefined {
   const path = data.mAnimationResourceData?.mAnimationFilePath;
@@ -312,7 +312,7 @@ const clipEffect = (event: GraphEvent): ClipEffect => ({
 });
 
 /** ".../lux_skin07_transform_water.anm" as "transform_water": without the character and the skin */
-function nameOfFile(file: string, character: string) {
+export function nameOfFile(file: string, character: string) {
   const stem =
     file
       .split("/")

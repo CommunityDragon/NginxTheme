@@ -77,6 +77,8 @@ export interface ListedSkin extends Collected, Pick<Art, "splash" | "centered" |
   lines: string[];
   chromas: { id: string }[];
   tiers: { id: string }[];
+  /** what it has of its own: "voice", "recall". Patches before 8.2 do not say it */
+  own?: string[];
 }
 
 export interface Skin extends ListedSkin, Art {

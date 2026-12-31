@@ -5,8 +5,17 @@ import type { Library } from "../../src/extensions/skins/state/library.ts";
 import { libraryOf } from "../list-library.ts";
 import { smallPatch } from "./fixture.ts";
 
-const { choicesOf, emotesOf, entriesOf, foundIn, groupsOf, skinsOf, skinsOfLine, thingsOfSet } =
-  await import("../../src/extensions/skins/state/lists.ts");
+const {
+  choicesOf,
+  emotesOf,
+  entriesOf,
+  foundIn,
+  groupsOf,
+  ownAmong,
+  skinsOf,
+  skinsOfLine,
+  thingsOfSet,
+} = await import("../../src/extensions/skins/state/lists.ts");
 
 const patch = smallPatch();
 type Kind = Parameters<typeof entriesOf>[1];
@@ -88,6 +97,19 @@ test("a filter offers what the others leave, and none for skins without a rarity
   assert.deepEqual(ids("patch"), ["16.24", "16.1", "9.18", "older"]);
   assert.deepEqual(ids("patch", { of: ["monkeyking"] }), ["16.24", "older"]);
   assert.deepEqual(found("skins", { filters: { rarity: ["none"], patch: ["16.24"] } }), ["62010"]);
+});
+
+test("skins are found by what they have of their own, those that do not say it are not", () => {
+  assert.deepEqual(found("skins", { filters: { own: ["recall"] } }), ["103015"]);
+  assert.deepEqual(found("skins", { filters: { own: ["sounds"] } }), ["62010", "103015"]);
+  assert.deepEqual(found("skins", { filters: { own: ["sounds"], of: ["ahri"] } }), ["103015"]);
+  assert.deepEqual(headings("skins", { filters: { own: ["sounds"] } }), ["16.24", "2019"]);
+});
+
+test("only what some skin of the patch has of its own is offered", () => {
+  const kinds = ["voice", "recall", "effects"];
+  assert.deepEqual(ownAmong(entriesOf(patch, "skins"), kinds), ["voice", "recall"]);
+  assert.deepEqual(ownAmong(entriesOf(patch, "icons"), kinds), []);
 });
 
 test("a rarity and a prize that came later are after the others, and before what has none", () => {
