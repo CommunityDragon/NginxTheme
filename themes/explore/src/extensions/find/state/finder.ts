@@ -16,6 +16,7 @@ import { type Frame, WHOLE } from "./frame";
 import { GAMES } from "./games";
 import { createGivenPictures, numberInHistory, stateWith } from "./given";
 import { type Asking, createLibrary, forGiven, forLike, forWords } from "./library";
+import { isPlace, placesOf } from "./pictures";
 import { type FoundPicture, SAME_FILE } from "./service";
 
 /** how long typing and moving the frame pause before it asks */
@@ -220,16 +221,19 @@ export function createFinder({ folder, examples, toStart, ended }: FinderOptions
   /** the file that a given picture is, when the best one is that much like it */
   const same = computed(() => {
     const best = found.value.at(0);
-    const isIt = question.value.kind === "given" && best !== undefined && best.match >= SAME_FILE;
-    return isIt ? best : undefined;
+    return question.value.kind === "given" && isSameFile(best) ? best : undefined;
+  });
+  /** what is known about the picture of ours that was asked about */
+  const asked = computed(() => {
+    const { value } = question;
+    return value.kind === "like"
+      ? found.value.find((one) => isAt(one, value.like) || isSameFile(one))
+      : undefined;
   });
   /** the others */
   const alike = computed(() => {
-    const asked = question.value;
-    if (asked.kind === "like") {
-      return found.value.filter((one) => !isAt(one, asked.like));
-    }
-    return same.value ? found.value.slice(1) : found.value;
+    const itself = same.value ?? asked.value;
+    return itself ? found.value.filter((one) => one !== itself) : found.value;
   });
 
   return {
@@ -241,6 +245,7 @@ export function createFinder({ folder, examples, toStart, ended }: FinderOptions
     picture,
     frame: computed(() => picture.value?.frame ?? WHOLE),
     same,
+    asked,
     alike,
     examples: createExamples(examples, library, ended),
     /** the address of another question, for a link */
@@ -264,8 +269,8 @@ export function createFinder({ folder, examples, toStart, ended }: FinderOptions
 
 const wordsOf = (question: Question) => (question.kind === "words" ? question.words : "");
 
+const isSameFile = (picture?: FoundPicture) => (picture?.match ?? 0) >= SAME_FILE;
+
 /** whether it is the picture at that place ("lol/latest/game/x.png"), of whichever version */
-function isAt({ game, path, same = [] }: FoundPicture, like: string) {
-  const [likeGame, , ...folders] = like.split("/");
-  return likeGame === game && [path, ...same].includes(folders.join("/"));
-}
+const isAt = (picture: FoundPicture, like: string) =>
+  placesOf(picture).some((place) => isPlace(place, like));

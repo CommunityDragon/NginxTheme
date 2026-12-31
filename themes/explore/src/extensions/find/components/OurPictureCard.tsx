@@ -5,14 +5,16 @@ import type { Translate } from "../../../lib/dict";
 import { splitPath } from "../../../lib/file-url";
 import { breakAfter } from "../../../lib/markup";
 import { gameName } from "../state/games";
-import { fileOf, folderOf, smallOf } from "../state/pictures";
-import type { FoundPicture, OurPicture } from "../state/service";
+import { fileOf, folderOf, nameOf, type Place, smallOf } from "../state/pictures";
+import type { OurPicture } from "../state/service";
 
 /** OurPictureCard's props */
 export interface OurPictureCardProps {
   /** the extension's strings */
   t: Translate;
-  picture: OurPicture & Partial<FoundPicture>;
+  picture: OurPicture & Partial<Place>;
+  /** where the same picture is too, also in another size */
+  others?: Place[];
   /** classes of the card */
   look?: string;
   /** over its name */
@@ -23,8 +25,8 @@ export interface OurPictureCardProps {
 
 /** it has its size from the start; the other places of the picture are folded */
 export const OurPictureCard: FunctionComponent<OurPictureCardProps> = (props) => {
-  const { t, picture, look = "", label, children } = props;
-  const { width, height, same = [] } = picture;
+  const { t, picture, others = [], look = "", label, children } = props;
+  const { width, height } = picture;
   const { folder, name } = splitPath(picture.path);
   return (
     <section class={`numbers-card find-card ${look}`}>
@@ -40,7 +42,7 @@ export const OurPictureCard: FunctionComponent<OurPictureCardProps> = (props) =>
         <h3>{name}</h3>
         <p>
           {gameName(picture.game)}
-          {width && height && <span class="num"> · {`${width} × ${height}`}</span>}
+          {width && height && <span class="num"> · {sizeOf({ width, height })}</span>}
         </p>
         <p class="find-card__folder">{breakAfter(folder, /\//g)}</p>
       </div>
@@ -54,15 +56,16 @@ export const OurPictureCard: FunctionComponent<OurPictureCardProps> = (props) =>
         </a>
         {children}
       </div>
-      {same.length > 0 && (
+      {others.length > 0 && (
         <details class="find-card__same">
-          <summary>{t("same", { n: same.length })}</summary>
+          <summary>{t("same", { n: others.length })}</summary>
           <ul>
-            {same.map((path) => (
-              <li key={path}>
-                <a class="owner-link" href={folderOf({ ...picture, path })}>
-                  {breakAfter(path, /\//g)}
+            {others.map((place) => (
+              <li key={nameOf(place)}>
+                <a class="owner-link" href={folderOf(place)}>
+                  {breakAfter(place.path, /\//g)}
                 </a>
+                <span class="num"> · {sizeOf(place)}</span>
               </li>
             ))}
           </ul>
@@ -71,6 +74,8 @@ export const OurPictureCard: FunctionComponent<OurPictureCardProps> = (props) =>
     </section>
   );
 };
+
+const sizeOf = ({ width, height }: Pick<Place, "width" | "height">) => `${width} × ${height}`;
 
 if (import.meta.env.MODE === "development") {
   OurPictureCard.displayName = "OurPictureCard";

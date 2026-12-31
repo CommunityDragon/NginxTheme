@@ -10,13 +10,18 @@ export interface OurPicture {
   path: string;
 }
 
-export interface FoundPicture extends OurPicture {
+interface PictureWithPlaces extends OurPicture {
   width: number;
   height: number;
-  /** how much it is like what was asked, 0 to 1 */
-  match: number;
-  /** other places of the same picture */
+  /** where the same file is too */
   same?: string[];
+}
+
+export interface FoundPicture extends PictureWithPlaces {
+  /** how much it is like what was asked, 0 to 1; none for the picture that was asked about */
+  match?: number;
+  /** the picture in other sizes and formats */
+  copies?: PictureWithPlaces[];
 }
 
 /** why there is no answer: too many are asking, the picture cannot be read, it is not one of ours (any more), or
@@ -47,7 +52,7 @@ const BUSY = 503;
 /** what is asked, as the service writes it */
 export type Query = { words: string } | { like: string } | { picture: Blob };
 
-/** `game` is "" for all */
+/** `game` is "" for all. When one of ours is asked about, it stands first */
 export async function find(query: Query, game: string, signal: AbortSignal) {
   const isPicture = "picture" in query;
   const response = await fetchWatched(addressOf(query, game), {
@@ -61,8 +66,9 @@ export async function find(query: Query, game: string, signal: AbortSignal) {
   if (!response.ok) {
     throw new FindError(troubleOf(response.status, isPicture));
   }
-  const { found } = (await response.json()) as { found?: unknown };
-  return Array.isArray(found) ? (found as FoundPicture[]) : [];
+  const answer = (await response.json()) as { asked?: FoundPicture; found?: unknown };
+  const found = Array.isArray(answer.found) ? (answer.found as FoundPicture[]) : [];
+  return answer.asked ? [answer.asked, ...found] : found;
 }
 
 function addressOf(query: Query, game: string) {

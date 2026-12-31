@@ -47,18 +47,22 @@ export function answerFind(asked: URLSearchParams, size: number, games: Game[]) 
   }
 
   const among = games.filter(({ id }) => id === (asked.get("game") ?? id));
-  const found = among.flatMap(({ id, version }) =>
-    [LANTERN, KITE, CRANE].map((name, place) => ({
-      game: id,
-      version,
+  const found = among.flatMap(({ id, version }) => {
+    const base = { game: id, version, width: 128, height: 96 };
+    return [LANTERN, KITE, CRANE].map((name, place) => ({
+      ...base,
       path: `${FOLDER}/${name}`,
-      width: 128,
-      height: 96,
       match: isShown && place === 0 ? 0.97 : 0.6,
-      ...(place === 0 && { same: [`${FOLDER}/copies/${name}`] }),
-    })),
-  );
-  const answer = { found: words === NOTHING ? [] : found };
+      ...(place === 0 && {
+        same: [`${FOLDER}/copies/${name}`],
+        copies: [{ ...base, path: `${FOLDER}/small/${name}`, width: 64, height: 48 }],
+      }),
+    }));
+  });
+  const [{ match: _, ...itself }, ...others] = found;
+  const answer = asked.has("like")
+    ? { asked: itself, found: others }
+    : { found: words === NOTHING ? [] : found };
   return { status: 200, headers: JSON_TYPE, body: Buffer.from(JSON.stringify(answer)) };
 }
 

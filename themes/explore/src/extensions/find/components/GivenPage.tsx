@@ -3,7 +3,7 @@ import type { FunctionComponent } from "preact";
 import { t as siteText } from "../../../api";
 import { InnerLink } from "../../../components/InnerLink";
 import type { Question } from "../state/address";
-import { nameOf } from "../state/pictures";
+import { nameOf, placesOf } from "../state/pictures";
 import type { FindProps } from "./FindView";
 import { LookAlikes } from "./LookAlikes";
 import { OurPictureCard } from "./OurPictureCard";
@@ -44,7 +44,7 @@ function Best({ t, finder }: FindProps) {
   if (same) {
     const question: Question = { kind: "like", like: nameOf(same) };
     return (
-      <OurPictureCard t={t} picture={same} label={t("isIt")}>
+      <OurPictureCard t={t} picture={same} others={placesOf(same).slice(1)} label={t("isIt")}>
         <InnerLink class="btn" href={finder.linkTo(question)} onPick={() => finder.open(question)}>
           {siteText("pictures.similar")}
         </InnerLink>

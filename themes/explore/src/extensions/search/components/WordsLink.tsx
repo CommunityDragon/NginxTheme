@@ -9,10 +9,10 @@ export interface WordsLinkProps {
   palette: PaletteState;
 }
 
-/** a row after the results, once these are there */
+/** a row after the results, or under the word that these are on their way */
 export const WordsLink: FunctionComponent<WordsLinkProps> = ({ palette }) => {
-  const isAnswered = palette.body === "list" || palette.body === "none";
-  return isAnswered && palette.findWordsUrl ? (
+  const hasBody = palette.body !== null && palette.body !== "error";
+  return hasBody && palette.findWordsUrl ? (
     <a class="search-words-link" href={palette.findWordsUrl}>
       <PaletteIcon name="picture" />
       <span>{palette.tr("palette.findWords", { q: palette.query.trim() })}</span>

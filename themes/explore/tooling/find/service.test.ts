@@ -54,6 +54,15 @@ test("a page of the site is not an answer", async () => {
   assert.equal(await troubleWith(200, { words: "x" }, "text/html"), "away");
 });
 
+test("a picture of ours stands before those like it", async () => {
+  answerWith(200, '{"asked":{"path":"x"},"found":[{"path":"y"}]}');
+  const found = await find({ like: "lol/latest/x" }, "", signal);
+  assert.deepEqual(
+    found.map(({ path }) => path),
+    ["x", "y"],
+  );
+});
+
 test("an answer without pictures", async () => {
   answerWith(200, '{"found":null}');
   assert.deepEqual(await find({ words: "x" }, "", signal), []);
