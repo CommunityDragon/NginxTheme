@@ -855,7 +855,7 @@ screen. Its tests are in `tooling/interface/`.
 | Files                                 | What they do                                                                           |
 | ------------------------------------- | -------------------------------------------------------------------------------------- |
 | `lib/interface-url.ts`                | which versions have files, and where they lie                                          |
-| `lib/mode-names`                      | what players call a game mode that the page has no word for                             |
+| `lib/mode-names`                      | what players call a game mode that the page has no word for                            |
 | `extensions/interface/state/library`  | loads the two lists, each when a page needs it                                         |
 | `extensions/interface/state/lists`    | the headings, the filters, and what fits them                                          |
 | `extensions/interface/state/plan`     | where the parts of a screen stand on a wide monitor, and in which order they are drawn |
