@@ -55,6 +55,9 @@
 .tftset .number-bar .star-switch {
   margin: 0;
 }
+.number-bar.is-early .star-switch {
+  visibility: hidden;
+}
 .star-switch button {
   min-width: 52px;
   letter-spacing: 1px;
@@ -860,8 +863,58 @@
     width: 40px;
     height: 40px;
   }
+  .fourth-star__way {
+    min-height: 44px;
+  }
   .line-up__planner {
     width: 44px;
     height: 44px;
+  }
+}
+
+/* ---- what takes a champion to its fourth star ---- */
+.fourth-star {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.number-bar ~ .fourth-star {
+  margin: 0 0 10px;
+}
+.fourth-star > [role="img"] {
+  letter-spacing: 1px;
+}
+.fourth-star__way {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--fg);
+}
+.fourth-star__way:hover b {
+  text-decoration: underline;
+}
+.fourth-star__way b {
+  font-weight: 550;
+}
+/* four numbers and the picked one are wider than half a phone, and than a quarter of a small window */
+@media (max-width: 1000px) {
+  .numbers-card:has(> .fourth-star) .stat-grid small {
+    display: block;
+    margin-left: 0;
+    line-height: 17px;
+  }
+}
+@media (max-width: 380px) {
+  .numbers-card:has(> .fourth-star) .stat-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .numbers-card:has(> .fourth-star) .stat-grid small {
+    font-size: 11.5px;
   }
 }

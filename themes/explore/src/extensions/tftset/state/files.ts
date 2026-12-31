@@ -30,7 +30,7 @@ interface Thing {
 /** what the game leaves empty is null */
 export interface ChampionStats {
   /** one for each star */
-  health: number[] | null;
+  health: (number | null)[] | null;
   attackDamage: (number | null)[];
   attackSpeed: number | null;
   armor: number | null;
@@ -61,6 +61,24 @@ export interface Unlock {
   doubleUp?: Unlock;
 }
 
+/** what takes a champion to the fourth star: a level of a trait, an item or an augment, with the game's words */
+export interface WayToFour {
+  /** its key, in one of the three */
+  trait?: string;
+  item?: string;
+  augment?: string;
+  /** how many of the trait it takes */
+  units?: number;
+  description: string;
+}
+
+/** only for champions that something of their set takes there; what the files do not say is null */
+export interface FourthStar {
+  how: WayToFour[];
+  stats: { health: number | null; attackDamage: number | null };
+  ability: { description: string | null; markup: string | null; values: Record<string, number[]> };
+}
+
 export interface Champion extends Thing {
   /** its place in the shop's odds, from 1 to 5 */
   cost: number;
@@ -75,6 +93,7 @@ export interface Champion extends Thing {
   portrait: string;
   stats: ChampionStats;
   ability: { name: string; icon: string } & Described;
+  fourthStar?: FourthStar;
 }
 
 /** what a trait does with a number of its champions */
