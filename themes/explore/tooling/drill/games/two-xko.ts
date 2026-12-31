@@ -1,5 +1,5 @@
-// 2XKO 1.4.0: a fighter with a move of a new kind on a button nobody has, a fuse, a skin of a new rarity, something for
-// the avatar that goes where nothing went before, and new sounds.
+// 2XKO 1.4.0: a fighter with a move of a new kind on a button nobody has and two attacks for it, a fuse, a skin of a new
+// rarity, something for the avatar that goes where nothing went before, and new sounds.
 import {
   added,
   CHANGED_WORDS,
@@ -36,6 +36,8 @@ const LISTS: Change[] = [
         name: MOVE,
         kind: "stance",
         input: "down+F1",
+        notation: "2F1",
+        frames: ["atk_fld_paper", "atk_fld_paper_crumple"],
       };
       const fighter = {
         ...real,
@@ -46,6 +48,15 @@ const LISTS: Change[] = [
         moves: [move, ...real.moves],
       };
       return { ...rest, fighters: [...fighters, fighter] };
+    },
+  },
+  {
+    path: new RegExp(`${CDRAGON}/frames/vexora\\.json$`),
+    change: ({ attacks, ...rest }) => {
+      const [real] = attacks.filter(({ hits }: { hits: unknown[] }) => hits.length > 0);
+      const paper = { ...real, id: "atk_fld_paper", move: "paper_fold", notation: "2F1" };
+      const crumple = { ...paper, id: "atk_fld_paper_crumple", startup: 41 };
+      return { ...rest, fighter: "vexora", attacks: [paper, crumple, ...attacks] };
     },
   },
   added(file("fuses"), "fuses", [["autocombo", { id: "lantern", name: FUSE, isPlayable: true }]]),
@@ -150,7 +161,7 @@ export const TWO_XKO: Game = {
     {
       path: "?view=fighters&fighter=vexora",
       pictures: [FIGHTER],
-      words: [MOVE, "Stance", "F1", ...CHANGED_WORDS],
+      words: [MOVE, "Stance", "F1", "Frame data", `${MOVE} · Crumple`, ...CHANGED_WORDS],
     },
     { path: "?view=fighters&show=skins", pictures: [SKIN] },
     { path: "?view=fighters&skin=vexorapaper", pictures: [SKIN], words: ["Prismatic"] },

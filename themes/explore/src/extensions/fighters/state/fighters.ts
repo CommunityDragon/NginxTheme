@@ -15,6 +15,7 @@ import {
   type ThingKind,
 } from "./address";
 import type { Lists } from "./files";
+import { createFrames } from "./frames";
 import { createLibrary } from "./library";
 import { areAlike, entriesOf, filesOf, foundIn, type Group, groupsOf } from "./lists";
 
@@ -63,6 +64,7 @@ export function createFighters(version: string, ended: AbortSignal) {
     ...library,
     ...list,
     ...createVersionChoice(version, hasFighters, list.writeAddress, ended),
+    ...createFrames(version, ended),
     playing,
     play,
   };

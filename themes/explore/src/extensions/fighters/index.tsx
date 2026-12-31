@@ -11,6 +11,7 @@ import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
 import "../../styles/side-views.css";
 import "../../styles/number-views.css";
+import "../../styles/number-table.css";
 import "../../styles/picture-menu.css";
 import "../../styles/filter-select.css";
 import "../../styles/list-views.css";

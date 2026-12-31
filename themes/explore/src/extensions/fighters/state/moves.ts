@@ -5,7 +5,7 @@ import type { Fighter, Move, MoveVideo } from "./files.ts";
 const OTHERS = "others";
 /** the headings of the moves; the last one is for those of which the files do not say the kind, and a kind that
  *  is new has its own before it */
-const MOVE_GROUPS = ["normals", "specials", "supers", "ultimate", "assists"];
+export const MOVE_GROUPS = ["normals", "specials", "supers", "ultimate", "assists"];
 
 const GROUP_OF: Record<string, string> = {
   normal: "normals",
@@ -16,7 +16,7 @@ const GROUP_OF: Record<string, string> = {
   superAssist: "assists",
 };
 
-const groupOf = ({ kind }: Move) => (kind ? (GROUP_OF[kind] ?? kind) : OTHERS);
+export const groupOf = ({ kind }: Move) => (kind ? (GROUP_OF[kind] ?? kind) : OTHERS);
 
 /** the moves under their headings, without the headings that have none */
 export function moveGroups({ moves }: Fighter) {

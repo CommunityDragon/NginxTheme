@@ -47,7 +47,10 @@ function showColumn({ head, body }: Boxes) {
   }
   const { left, right } = cell.getBoundingClientRect();
   const tooFarLeft = first.getBoundingClientRect().right - left;
-  const tooFarRight = right - last.getBoundingClientRect().left;
+  // a table without a column that stays at the right ends with its box
+  const end = getComputedStyle(last).position === "sticky" ? last : null;
+  const tooFarRight =
+    right - (end?.getBoundingClientRect().left ?? body.current.getBoundingClientRect().right);
   if (tooFarLeft > 0) {
     body.current.scrollLeft -= tooFarLeft;
   } else if (tooFarRight > 0) {

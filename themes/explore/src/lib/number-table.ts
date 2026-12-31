@@ -22,6 +22,8 @@ export interface NumberColumn<Thing> {
   /** what the address calls it */
   id: string;
   name: string;
+  /** how many have room in it, for one with values that are longer than its name */
+  letters?: number;
   /** what it costs, and how long something takes */
   isLessBetter?: boolean;
   /** as exact as it is written: two that look the same are the same. null for a thing without it */
