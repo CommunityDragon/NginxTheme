@@ -57,5 +57,7 @@ in the [root README](../../README.md#deploy).
 ## Read next
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): where things live, where new code goes, the import rules, class
-  names, and what runs when.
+  names, and what runs when. The larger views have a section each, such as the 3D viewers, the map and
+  [the interface of the game](ARCHITECTURE.md#the-interface-of-the-game-interface), whose screens are
+  drawn live.
 - [src/extensions/README.md](src/extensions/README.md): how to write an extension or add a game.

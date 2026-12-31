@@ -116,7 +116,7 @@ press and prefetches on hover.
 | `land`                                                                                                                                            | home and each game's root (its place)                                                                                                    |
 | `store`                                                                                                                                           | its two views; or idle on any page, when the visitor added an extension (`when.saved`)                                                   |
 | `nf`                                                                                                                                              | the 404 page (its place)                                                                                                                 |
-| `bin`, `cdn`, `collection`, `docs`, `inside`, `sounds`, `changes`, `numbers`, `compare`, `champion`, `emblem`, `map`, `model`, `runes`, `tftplan` | their view                                                                                                                               |
+| `bin`, `cdn`, `collection`, `docs`, `inside`, `interface`, `sounds`, `changes`, `numbers`, `compare`, `champion`, `emblem`, `map`, `model`, `runes`, `tftplan` | their view                                                                                                                               |
 
 ## What it gets: `ext`
 
@@ -189,8 +189,8 @@ rule throws in development and is logged in production.
 | `side.panel`     | owned | `#sidex`                | the side column's extras: where you are, recent folders | folder pages, 1241px and up, idle | side                                                                |
 | `side`           | stack | `#side`                 | blocks in the side column                               | folder pages, 1241px and up, idle | pins, store                                                         |
 | `view.root`      | owned | `#vwroot`               | a view that draws the whole area                        | (its view)                        | champion, compare, emblem, map, model, runes, tftplan               |
-| `view.center`    | stack | `#center`               | a view's main column, under the path bar                | (its view)                        | bin, cdn, changes, collection, docs, inside, numbers, sounds, store |
-| `view.side`      | stack | `#side`                 | a view's side column                                    | (its view)                        | bin, cdn, changes, collection, docs, inside, numbers, sounds, store |
+| `view.center`    | stack | `#center`               | a view's main column, under the path bar                | (its view)                        | bin, cdn, changes, collection, docs, inside, interface, numbers, sounds, store |
+| `view.side`      | stack | `#side`                 | a view's side column                                    | (its view)                        | bin, cdn, changes, collection, docs, inside, interface, numbers, sounds, store |
 | `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar                                 |                                   | bin, store                                                          |
 | `details`        | owned | `#details`              | the details panel                                       | folder pages without a view       | details, bin                                                        |
 | `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | store                                                               |
