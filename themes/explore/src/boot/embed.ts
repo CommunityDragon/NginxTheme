@@ -25,7 +25,7 @@ export function startEmbed() {
   const { background } = readEmbedWords(searchParams);
   const page = fullPageOf(location.origin + location.pathname + location.search);
   html.className = "js dark embed";
-  html.style.cssText = `height:100%;background:${background ? background.replace(/^(?!t)/, "#") : "radial-gradient(80% 60% at 50% 42%,#2b2d35,#17181c)"}`;
+  html.style.cssText = `height:100%;background:${background ? background.replace(/^(?!t)/, "#") : "radial-gradient(80% 60% at 50% 42%,#2b2d35,#17181c)"};--logo:url(${__EMBED__.logo})`;
   if (background === "transparent") {
     // a browser puts a sheet under a page whose scheme is not that of the frame (lib/embed-address)
     html.style.colorScheme = "light";

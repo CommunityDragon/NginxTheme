@@ -33,7 +33,7 @@ import { loadVirtual, VIRTUAL } from "./virtual";
 export default function theme(): Plugin[] {
   /** read again at the start of every build */
   const state: State = { watch: false, manifests: new Map(), games: [] };
-  let embed: ReturnType<typeof buildEmbed>;
+  let embed: Awaited<ReturnType<typeof buildEmbed>>;
   const main: Plugin = {
     name: "cd-theme",
     config: (_config, env) => {
@@ -43,9 +43,8 @@ export default function theme(): Plugin[] {
       state.manifests = await readManifests(SOURCE_DIR);
       state.games = gameList(SOURCE_DIR, state.manifests);
       watchManifests(this, state);
-      embed = buildEmbed(state);
-      // generateBundle waits for it, and says what went wrong
-      embed.catch(() => undefined);
+      // one after the other: both at once take twice the memory
+      embed = await buildEmbed(state);
     },
     resolveId: (id) => (VIRTUAL.has(id) ? `\0${id}` : null),
     transform(code, id) {
@@ -89,7 +88,7 @@ export default function theme(): Plugin[] {
       const boot = await buildBoot(state, {
         i18n,
         imageUrls,
-        embed: emitEmbed(this, await embed, bundle),
+        embed: { ...emitEmbed(this, embed, bundle), logo: imageUrls["logo-white"] },
       });
       for (const input of boot.inputs) {
         this.addWatchFile(input);

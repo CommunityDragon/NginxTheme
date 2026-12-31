@@ -16,9 +16,9 @@ declare const __EXT__: {
   wholePageViews: string[];
   folderActions: (import("../api/types").FolderAction & { owner: string })[];
 };
-/** tooling/plugin/embed.ts: the script and the styles of a frame on somebody else's page (src/embed), and the views
- *  that can be shown in one */
-declare const __EMBED__: { script: string; styles: string; views: string[] };
+/** tooling/plugin/embed.ts: the script, the styles and the logo of a frame on somebody else's page (src/embed), and
+ *  the views that can be shown in one */
+declare const __EMBED__: { script: string; styles: string; logo: string; views: string[] };
 // From each game's manifest, in order: hero art positions (art-<game>), accent colours, the main
 // game's id, a regex matching a game's root segment, whether a game root has path views, the view a
 // folder (under <root>/<channel>/, with its closing "/") opens ("" for none), and whether a cd.ver

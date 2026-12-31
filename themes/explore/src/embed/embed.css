@@ -71,7 +71,10 @@ button {
   position: absolute;
   top: 8px;
   right: 8px;
-  padding: 3px 9px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 7px;
   border-radius: 8px;
   color: #fff;
   background: var(--sheet);
@@ -80,6 +83,13 @@ button {
   text-decoration: none;
   opacity: 0.62;
   transition: opacity 0.15s;
+}
+/* the boot script knows where it is: the browser has begun to load it for the usual page */
+.embed-page__link::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--logo) center / contain no-repeat;
 }
 .embed-page__link::after {
   content: "";
@@ -233,6 +243,11 @@ button {
 @media (pointer: coarse) {
   .embed-page {
     --button: 44px;
+  }
+}
+@media (width < 480px) {
+  .embed-page__link {
+    font-size: 10.5px;
   }
 }
 @media (width < 340px) {

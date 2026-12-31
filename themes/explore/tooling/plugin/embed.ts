@@ -15,6 +15,7 @@ import { extensionStrings } from "./strings";
 export interface EmbedFiles {
   script: string;
   styles: string;
+  logo: string;
   views: string[];
 }
 
@@ -56,8 +57,12 @@ export const buildEmbed = (state: State) =>
   }) as Promise<RollupOutput>;
 
 /** puts its files beside the site's. Both have the same workers, under the same names */
-export function emitEmbed(ctx: PluginContext, { output }: RollupOutput, bundle: OutputBundle) {
-  const files: EmbedFiles = { script: "", styles: "", views: embeddable() };
+export function emitEmbed(
+  ctx: PluginContext,
+  { output }: RollupOutput,
+  bundle: OutputBundle,
+): Omit<EmbedFiles, "logo"> {
+  const files = { script: "", styles: "", views: embeddable() };
   for (const file of output) {
     const source = file.type === "chunk" ? file.code : file.source;
     if (file.type === "chunk") {
