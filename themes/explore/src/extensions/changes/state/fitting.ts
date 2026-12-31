@@ -1,8 +1,10 @@
 // What of a patch the filter leaves: things and entries with the word in a name, in whatever language
 // there is one, or in the name of who they belong to.
+
+import type { Entry, Text, Thing } from "../../../lib/changes/files";
 import { folded } from "../../../lib/fold.ts";
 import { nearestName, spelled } from "../../../lib/nearest-name.ts";
-import type { Entry, PatchChanges, Text, Thing } from "./files";
+import type { PatchChanges } from "./files";
 
 const wordsOf = ({ own = "", en = "", zh: chinese = "" }: Text = {}) => `${own} ${en} ${chinese}`;
 

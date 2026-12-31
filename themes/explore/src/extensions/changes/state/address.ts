@@ -3,8 +3,9 @@
 // they did to anything else, &build=2026-12-18 one build of the test server, &files=game/assets a folder of
 // changed files, and &texts=all the new, changed and removed texts: &texts=items&fate=changed&find=boots are
 // those of items that changed and have "boots" in them, &generated=1 adds those the game puts together.
+
+import { folderOf, isGuestIn } from "../../../lib/changes-url.ts";
 import { isOtherGame } from "./other-games.ts";
-import { folderOf, isGuestIn } from "./places.ts";
 import { TEXT_GROUPS } from "./text-keys.ts";
 import { TEXT_FATES, type TextFilters } from "./texts.ts";
 import { thingIn } from "./thing.ts";

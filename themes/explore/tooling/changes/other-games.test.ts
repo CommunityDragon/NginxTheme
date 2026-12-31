@@ -1,11 +1,13 @@
 // Versions, titles, pages and pictures of VALORANT, 2XKO and Runeterra, and the pages of League's collectibles
-// (src/extensions/changes/state/other-games.ts).
+// (src/extensions/changes/state/other-games.ts, src/lib/changes/names.ts, signs.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { known } from "../list-library.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en", disabledExtensions: {} } } });
-const { isTopKind, oneOf, pageOf, pictureOf, signClass, titleOf, versionName } = await import(
+const { versionName } = await import("../../src/lib/changes/names.ts");
+const { signClass } = await import("../../src/lib/changes/signs.ts");
+const { isTopKind, oneOf, pageOf, pictureOf, titleOf } = await import(
   "../../src/extensions/changes/state/other-games.ts"
 );
 

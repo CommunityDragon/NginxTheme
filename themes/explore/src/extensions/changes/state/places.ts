@@ -6,15 +6,8 @@ import {
   collectionPageUrl,
   hasCollection,
 } from "../../../lib/tft-collection.ts";
-import { oldSetOf, tftFolder } from "../../../lib/tft-old-sets.ts";
+import { oldSetOf } from "../../../lib/tft-old-sets.ts";
 import { hasOldSet, hasSet, setPageUrl } from "../../../lib/tft-set.ts";
-
-/** the folder of a version: "lol/16.24", "tft/19.2", and "lol/12.4" for Teamfight Tactics too */
-export const folderOf = (game: string, version: string) =>
-  game === "tft" ? tftFolder(version) : `${game}/${version}`;
-
-/** whether the folder is another game's, so that the address has to say which game the page is about */
-export const isGuestIn = (folder: string, game: string) => !folder.startsWith(`${game}/`);
 
 /** the game a page is about: its folder's, or the one the address asks for if that was a part of it */
 export function gameIn(folder: string) {

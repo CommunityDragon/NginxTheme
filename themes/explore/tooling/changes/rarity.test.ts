@@ -1,9 +1,9 @@
-// What a rarity is called on a page that is not English (src/extensions/changes/state/names.ts).
+// What a rarity is called on a page that is not English (src/lib/changes/names.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 Object.assign(globalThis, { window: { CD: { lang: "de" } } });
-const { rarityName } = await import("../../src/extensions/changes/state/names.ts");
+const { rarityName } = await import("../../src/lib/changes/names.ts");
 
 const t = ((key: string) => (key === "rarity_epic" ? "Episch" : key)) as never;
 

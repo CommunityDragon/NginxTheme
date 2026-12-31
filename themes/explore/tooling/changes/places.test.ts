@@ -1,5 +1,5 @@
 // Where the changes of Teamfight Tactics are up to the patch in which it left League's client, and which page
-// of a set a thing leads to (src/extensions/changes/state/places.ts).
+// of a set a thing leads to (src/lib/changes-url.ts, src/extensions/changes/state/places.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { forgetful } from "../no-lookups.ts";
@@ -8,14 +8,14 @@ Object.assign(globalThis, {
   window: { CD: { lang: "vi", disabledExtensions: {}, ...forgetful } },
   location: { search: "" },
 });
-const { folderOf, gameIn, isGuestIn, setPageOf } = await import(
-  "../../src/extensions/changes/state/places.ts"
-);
+const { folderOf, isGuestIn } = await import("../../src/lib/changes-url.ts");
+const { gameIn, setPageOf } = await import("../../src/extensions/changes/state/places.ts");
 const { addressOf, pageAt, picksInAddress } = await import(
   "../../src/extensions/changes/state/address.ts"
 );
-const { localeOfNames } = await import("../../src/extensions/changes/state/own-names.ts");
-const { pageOf, signClass } = await import("../../src/extensions/changes/state/other-games.ts");
+const { localeOfNames } = await import("../../src/lib/changes/own-names.ts");
+const { signClass } = await import("../../src/lib/changes/signs.ts");
+const { pageOf } = await import("../../src/extensions/changes/state/other-games.ts");
 
 test("a patch of League's client is in League's folder, for both games", () => {
   assert.equal(folderOf("lol", "12.4"), "lol/12.4");

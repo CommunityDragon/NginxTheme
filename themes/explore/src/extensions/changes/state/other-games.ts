@@ -14,17 +14,6 @@ import { setPageOf } from "./places.ts";
  *  server, and no lists of texts and files */
 export const isOtherGame = (game: string) => /^(?:val|2xko|lor)$/.test(game);
 
-/** what of a folder's name the game itself writes: VALORANT's 9.10 is in 09.10.00.2953141 */
-const WRITTEN: Record<string, RegExp> = { val: /^0?(\d+\.\d+)/ };
-
-/** "13.11" of 13.11.00.6022148, and "11.00 (3635925)" when `all` has another build of it */
-export function versionName(game: string, version: string, all: string[] = []) {
-  const short = (one: string) => WRITTEN[game]?.exec(one)?.[1] ?? one;
-  const name = short(version);
-  const hasTwin = all.some((other) => other !== version && short(other) === name);
-  return hasTwin ? `${name} (${version.split(".").at(-1)})` : name;
-}
-
 /** what stands over the numbers: what people look for first */
 const ON_TOP: Record<string, RegExp> = {
   val: /^(?:agents|weapons|maps|modes|skins)$/,
@@ -118,19 +107,3 @@ export function pictureOf(folder: string, thing: { picture?: string; pictureOf?:
   const [game] = folder.split("/");
   return `/${thing.pictureOf ? `${game}/${thing.pictureOf}` : folder}/${thing.picture}`;
 }
-
-const WHITE = [
-  /^shootergame\/content\/(?:characters|currencies|gamemodes)\//,
-  /^shootergame\/content\/ui\/(?:ingame\/hud\/abilities|textures\/icons\/gamemodes)\//,
-  /^shootergame\/content\/ui\/(?:shared\/icons\/modes|screens\/shared\/icons\/armor)\//,
-  /^lion\/.*\/icons\/fuses\//,
-  // the emblems lie between the signs of the traits, and are items in full colour
-  /^tft\/.*(?:traiticon(?!s\/iconitem\/)|uniquetrait)/,
-  /^game\/assets\/ux\/traiticons\//,
-  /^cdragon\/interface\//,
-  /\/augments\/icons\/[^/]*_small\.png$/,
-];
-
-/** the class of a picture the game drew in white for its dark screens, which gets something dark behind it */
-export const signClass = (picture = "") =>
-  WHITE.some((place) => place.test(picture)) ? "changes-sign" : undefined;

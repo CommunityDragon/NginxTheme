@@ -72,7 +72,7 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
     why: "localStorage cd.feed (the digest, its patch lists and the export stats): stored in users' browsers",
   },
   {
-    file: "src/extensions/changes/state/files.ts",
+    file: "src/lib/changes/files.ts",
     names: ["zh", "by"],
     why: "fields of /changes/lol/*.json, which the server writes: Chinese, and the stat a number is multiplied by",
   },

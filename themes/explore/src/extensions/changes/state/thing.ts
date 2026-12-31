@@ -1,9 +1,9 @@
 // One thing of a game whose changes show through all patches, other than a champion of League or TFT: an
 // item, a rune, a trait, an agent, a card. Its place in the address is that of its file on the server:
 // items/3153.
-import { type Entry, placeOf } from "./files.ts";
+import { type Entry, placeOf } from "../../../lib/changes/files.ts";
+import { folderOf } from "../../../lib/changes-url.ts";
 import { changesWithNames } from "./own-names.ts";
-import { folderOf } from "./places.ts";
 
 /** what the page says over the changes of a thing */
 export interface Subject {

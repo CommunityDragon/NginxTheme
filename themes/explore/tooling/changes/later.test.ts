@@ -1,16 +1,14 @@
-// What a patch can change that nobody has seen yet (src/extensions/changes/state/value-shapes.ts, names.ts, values.ts,
+// What a patch can change that nobody has seen yet (src/lib/changes/value-shapes.ts, names.ts, values.ts,
 // match-rules.ts): it shows by the shape of its value, under the makers' name.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Change, Value } from "../../src/extensions/changes/state/files.ts";
+import type { Change, Value } from "../../src/lib/changes/files.ts";
 import { known } from "../list-library.ts";
 
-const { isSentence, isText, isThings } = await import(
-  "../../src/extensions/changes/state/value-shapes.ts"
-);
-const { modeName } = await import("../../src/extensions/changes/state/names.ts");
-const { labelOf } = await import("../../src/extensions/changes/state/values.ts");
-const { roundsOf } = await import("../../src/extensions/changes/state/match-rules.ts");
+const { isSentence, isText, isThings } = await import("../../src/lib/changes/value-shapes.ts");
+const { modeName } = await import("../../src/lib/changes/names.ts");
+const { labelOf } = await import("../../src/lib/changes/values.ts");
+const { roundsOf } = await import("../../src/lib/changes/match-rules.ts");
 
 const t = known("what_battleCry", "stat_echoArmor", "mode_snow_fight", "round_duel");
 const change = (what: string, to: Value, from: Value = null): Change => ({ what, from, to });

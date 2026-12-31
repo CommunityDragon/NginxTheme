@@ -2,12 +2,13 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import { TitleSelect } from "../../../components/TitleSelect";
+import { nameOf, patchName } from "../../../lib/changes/names";
 import type { Translate } from "../../../lib/dict";
 import { pageUrl } from "../../../lib/page-url";
 import { pageAt } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchChanges } from "../state/files";
-import { buildDay, buildName, nameOf, patchName } from "../state/names";
+import { buildDay, buildName } from "../state/names";
 
 /** PatchHeader's props */
 export interface PatchHeaderProps {

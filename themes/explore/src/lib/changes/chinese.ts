@@ -1,7 +1,7 @@
 // Chinese for the names Riot gives its numbers. The game files have them in English only, mostly out of the same
 // few hundred words: a new name made of those needs nothing here. A name with a word that is not known stays
 // English as a whole, so nothing is half of each.
-import { spelledOut } from "../../../lib/words.ts";
+import { spelledOut } from "../words.ts";
 
 /** words, and phrases that are more than their words, in small letters. "" leaves the word out */
 const WORDS: Record<string, string> = {

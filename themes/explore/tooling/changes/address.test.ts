@@ -6,7 +6,7 @@ Object.assign(globalThis, { window: { CD: { lang: "en", disabledExtensions: {} }
 const { addressOf, EVERY_TEXT, picksInAddress, wordInAddress } = await import(
   "../../src/extensions/changes/state/address.ts"
 );
-const { placeOf } = await import("../../src/extensions/changes/state/files.ts");
+const { placeOf } = await import("../../src/lib/changes/files.ts");
 
 /** opens an address and writes it again from what was read */
 function again(search: string, game = "lol") {

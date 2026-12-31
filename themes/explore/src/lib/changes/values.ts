@@ -1,15 +1,10 @@
 // What a changed number is called, and what it goes with.
-import { LEVELS, numbersOf } from "../../../lib/changed-numbers.ts";
-import type { Translate } from "../../../lib/dict";
-import { ownText, spelledOut } from "../../../lib/words.ts";
-import type { Change, Entry } from "./files";
+import { LEVELS, numbersOf } from "../changed-numbers.ts";
+import type { Translate } from "../dict.ts";
+import { ownText, spelledOut } from "../words.ts";
+import type { Change } from "./files.ts";
 import { basisOfRule } from "./match-rules.ts";
-import { nameOf } from "./names.ts";
 import { numberName } from "./riot-names.ts";
-
-/** what a card is called; Riot's name in the files is better than none: monsters have no other */
-export const entryName = ({ name, key = "" }: Pick<Entry, "name" | "key">) =>
-  nameOf(name) || spelledOut(key);
 
 /** TFT writes +15% as a factor of 1.15 and as what that adds: "AttackSpeedMinusOne" is 0.15 */
 const PLUS_ONE = /MinusOne$/;

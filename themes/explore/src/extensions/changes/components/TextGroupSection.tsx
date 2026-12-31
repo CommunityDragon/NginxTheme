@@ -1,9 +1,10 @@
 // The texts about champions, items, runes …: a card with what each belongs to on the left.
 import type { FunctionComponent } from "preact";
 import { useMemo, useState } from "preact/hooks";
+import { modeName } from "../../../lib/changes/names";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
-import { modeName, modeOfItem } from "../state/names";
+import { modeOfItem } from "../state/names";
 import { firstRows, type TextCard, type TextPart, type TextSection } from "../state/text-sections";
 import { ChangedText } from "./ChangedText";
 import { groupTitle } from "./TextFilterBar";

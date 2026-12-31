@@ -1,9 +1,10 @@
 // The names and sentences of a patch's changes in the page's language
-// (src/extensions/changes/state/words.ts).
+// (src/lib/changes/words.ts, src/extensions/changes/state/words.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PatchChanges } from "../../src/extensions/changes/state/files.ts";
-import { historyWithWords, withWords } from "../../src/extensions/changes/state/words.ts";
+import { withWords } from "../../src/extensions/changes/state/words.ts";
+import { historyWithWords } from "../../src/lib/changes/words.ts";
 
 const parts = [
   {

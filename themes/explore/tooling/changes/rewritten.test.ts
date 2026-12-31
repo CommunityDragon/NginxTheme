@@ -1,7 +1,7 @@
-// When a changed text shows both its versions (src/extensions/changes/state/rewritten.ts).
+// When a changed text shows both its versions (src/lib/changes/rewritten.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isRewritten } from "../../src/extensions/changes/state/rewritten.ts";
+import { isRewritten } from "../../src/lib/changes/rewritten.ts";
 
 test("a few other words are marked in the sentence", () => {
   assert.ok(!isRewritten("Deal 3 damage to a unit.", "Deal 4 damage to a unit."));

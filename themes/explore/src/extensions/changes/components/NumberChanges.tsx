@@ -1,14 +1,14 @@
 // The numbers and texts a patch changed: a card per champion, item, rune …
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
+import { type Entry, placeOf } from "../../../lib/changes/files";
 import type { Translate } from "../../../lib/dict";
 import { folded } from "../../../lib/fold";
 import type { Changes } from "../state/changes";
-import { type Entry, type PatchChanges, placeOf } from "../state/files";
+import type { PatchChanges } from "../state/files";
 import { isEntryFitting } from "../state/fitting";
-import { modeOfItem } from "../state/names";
+import { entryName, modeOfItem } from "../state/names";
 import { isOtherGame, pageOf, titleOf } from "../state/other-games";
-import { entryName } from "../state/values";
 import { EntryCard } from "./EntryCard";
 import { NothingFits } from "./NothingFits";
 import { ThingEntry } from "./ThingEntry";

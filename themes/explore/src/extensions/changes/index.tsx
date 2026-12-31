@@ -4,7 +4,9 @@
 // The setup makes the state (state/changes.ts, signals) and renders its two parts: the patches and the
 // champions in #side (view.side), and what changed in #center (view.center).
 import { defineExtension } from "../../api";
+import { loadChangeWords } from "../../lib/changes/change-words";
 import { connectCopyButtons } from "../../lib/clipboard";
+import { withShared } from "../../lib/dict";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/change-rows.css";
 import "../../styles/game-views.css";
@@ -18,8 +20,15 @@ import { ChangesView } from "./components/ChangesView";
 import type manifest from "./manifest";
 import { createChanges } from "./state/changes";
 
-export default defineExtension<typeof manifest>((ext) => {
-  const { page, route, signal, t } = ext;
+/** asked for along with the extension's own texts, so that neither waits for the other */
+const changeWords = loadChangeWords();
+
+export default defineExtension<typeof manifest>(async (ext) => {
+  const { page, route, signal } = ext;
+  const t = withShared(ext.t, await changeWords);
+  if (signal.aborted) {
+    return;
+  }
   const changes = createChanges(route.patch || route.home, t, signal);
   page.render("view.side", <ChangesSide t={t} changes={changes} />);
   const center = page.render("view.center", <ChangesView t={t} changes={changes} />, {

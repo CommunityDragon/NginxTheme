@@ -1,11 +1,11 @@
-// Which languages the changes of a game are asked in (src/extensions/changes/state/own-names.ts), and what the
+// Which languages the changes of a game are asked in (src/lib/changes/own-names.ts), and what the
 // filter finds in them (state/fitting.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { PatchChanges } from "../../src/extensions/changes/state/files.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "de", disabledExtensions: {} } } });
-const { localeOfNames } = await import("../../src/extensions/changes/state/own-names.ts");
+const { localeOfNames } = await import("../../src/lib/changes/own-names.ts");
 const { goneThings, isAnythingFitting } = await import(
   "../../src/extensions/changes/state/fitting.ts"
 );

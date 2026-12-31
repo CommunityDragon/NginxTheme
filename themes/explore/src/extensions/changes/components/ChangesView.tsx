@@ -1,12 +1,12 @@
 // The view's main column: what a patch changed, or what patches did to one champion, item, agent …
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
+import { folderOf } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
 import { historyOf } from "../state/address";
 import type { Changes } from "../state/changes";
 import { isAnythingFitting } from "../state/fitting";
 import { isOtherGame } from "../state/other-games";
-import { folderOf } from "../state/places";
 import { FileChanges } from "./FileChanges";
 import { GoneThings } from "./GoneThings";
 import { History } from "./History";

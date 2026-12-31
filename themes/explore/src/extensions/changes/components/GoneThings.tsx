@@ -1,11 +1,11 @@
 // What a version of VALORANT, 2XKO or Runeterra does not have any more, as the version before showed it.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
+import { folderOf } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
 import type { PatchChanges } from "../state/files";
 import { goneThings } from "../state/fitting";
 import { titleOf } from "../state/other-games";
-import { folderOf } from "../state/places";
 import { ThingTile } from "./ThingTile";
 
 /** GoneThings's props */

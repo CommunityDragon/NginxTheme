@@ -1,8 +1,8 @@
-// Which lines of a changed text are shown beside each other (src/extensions/changes/state/sentence-pairs.ts).
+// Which lines of a changed text are shown beside each other (src/lib/changes/sentence-pairs.ts).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { withRawApart } from "../../src/extensions/changes/state/raw-values.ts";
-import { sentencePairs } from "../../src/extensions/changes/state/sentence-pairs.ts";
+import { withRawApart } from "../../src/lib/changes/raw-values.ts";
+import { sentencePairs } from "../../src/lib/changes/sentence-pairs.ts";
 
 test("a line is beside the one that took its place, also when it was written anew", () => {
   const before = [

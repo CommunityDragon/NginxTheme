@@ -1,8 +1,8 @@
 // A sentence that changed: its different words marked, or both versions when it was written anew.
 import type { FunctionComponent } from "preact";
-import { TextDiff } from "../../../components/TextDiff";
-import type { Translate } from "../../../lib/dict";
-import { isRewritten } from "../state/rewritten";
+import { isRewritten } from "../lib/changes/rewritten";
+import type { Translate } from "../lib/dict";
+import { TextDiff } from "./TextDiff";
 
 /** ChangedSentence's props */
 export interface ChangedSentenceProps {

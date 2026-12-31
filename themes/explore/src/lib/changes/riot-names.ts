@@ -1,6 +1,6 @@
 // What Riot calls a number, for the page: its English name spelled out, and in Chinese where that has the words
 // (chinese.ts). Only a Chinese page loads those.
-import { spelledOut } from "../../../lib/words.ts";
+import { spelledOut } from "../words.ts";
 
 let inChinese: ((name: string) => string | undefined) | undefined;
 

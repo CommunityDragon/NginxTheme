@@ -50,6 +50,14 @@ export async function loadStrings(
   };
 }
 
+/** a view's own texts, and for a key that it lacks those of a dictionary it shares with others */
+export const withShared =
+  (own: Translate, shared: Translate): Translate =>
+  (key, values, count) => {
+    const text = own(key, values, count);
+    return text === key ? shared(key, values, count) : text;
+  };
+
 async function loadLocale(load: (() => Promise<unknown>) | undefined): Promise<NestedStrings> {
   if (!load) {
     return {};

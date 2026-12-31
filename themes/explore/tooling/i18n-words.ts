@@ -25,7 +25,13 @@ const normalized = (text: string) =>
     .toLowerCase();
 const labels = new Map<string, { file: string; key: string; text: string; ours: string }[]>();
 const extensions = readdirSync(join(src, "extensions")).map((id) => `extensions/${id}/i18n`);
-for (const file of ["i18n/locales", "embed/i18n", "lib/character/words", ...extensions]) {
+for (const file of [
+  "i18n/locales",
+  "embed/i18n",
+  "lib/changes/i18n",
+  "lib/character/words",
+  ...extensions,
+]) {
   const path = (lang: string) => join(src, file, `${lang}.json`);
   if (!existsSync(path("en")) || !existsSync(path(tag))) {
     continue;

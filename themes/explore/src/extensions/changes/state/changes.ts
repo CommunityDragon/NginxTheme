@@ -1,6 +1,11 @@
 // The page's state as signals: the patches to pick from, and what the picked patch or champion's
 // history has.
 import { batch, computed, effect, signal } from "@preact/signals";
+import { type Moment, thingHistory } from "../../../lib/changes/files";
+import { patchName, versionName } from "../../../lib/changes/names";
+import { momentsWithNames } from "../../../lib/changes/own-names";
+import { loadRiotNames } from "../../../lib/changes/riot-names";
+import { isGuestIn } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
 import { loadAllChanged } from "../../../lib/match-numbers";
 import { onceEach } from "../../../lib/once-each";
@@ -20,23 +25,13 @@ import {
   wordInAddress,
 } from "./address";
 import { type ChampionList, loadChampions } from "./champions";
-import {
-  type BuildInfo,
-  buildList,
-  type Moment,
-  type PatchChanges,
-  type PatchInfo,
-  patchList,
-} from "./files";
-import { buildName, patchName } from "./names";
-import { versionName } from "./other-games";
-import { changesWithNames, historyWithNames } from "./own-names";
-import { gameIn, isGuestIn } from "./places";
-import { loadRiotNames } from "./riot-names";
+import { type BuildInfo, buildList, type PatchChanges, type PatchInfo, patchList } from "./files";
+import { buildName, entryName } from "./names";
+import { changesWithNames } from "./own-names";
+import { gameIn } from "./places";
 import { createTextList } from "./text-list";
 import type { TextFilters } from "./texts";
 import { type Subject, subjectAt } from "./thing";
-import { entryName } from "./values";
 
 /** `none`: nobody compared this patch */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -132,7 +127,11 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
 
     try {
       if (asked) {
-        const moments = await historyWithNames(game, channel, asked, stopped);
+        const moments = await momentsWithNames(
+          { game, version: channel, place: asked },
+          thingHistory(game, asked, stopped),
+          stopped,
+        );
         // the name of a champion is in their list
         const found = thing && (await subjectAt(game, moments[0].patch, thing, stopped));
         stopped.throwIfAborted();

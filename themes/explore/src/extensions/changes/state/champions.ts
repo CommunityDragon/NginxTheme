@@ -1,12 +1,13 @@
 // The champions to pick from, with their names in the page's language: League's from the client's own
 // list, those of Teamfight Tactics from the list next to its changes.
 import { isOwnChampion, loadChampionList } from "../../../lib/champion-list";
+import { nameLang, nameOf } from "../../../lib/changes/names";
+import { localeOfNames } from "../../../lib/changes/own-names";
+import { folderOf } from "../../../lib/changes-url";
 import { folded } from "../../../lib/fold";
 import { smallPicture } from "../../../lib/small-picture";
 import { namesOfPatch, tftChampions } from "./files";
-import { nameLang, nameOf } from "./names";
-import { localeOfNames } from "./own-names";
-import { folderOf, setPageOf } from "./places";
+import { setPageOf } from "./places";
 
 /** a champion to pick */
 export interface Champion {

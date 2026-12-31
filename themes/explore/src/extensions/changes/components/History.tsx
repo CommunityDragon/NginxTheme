@@ -1,16 +1,17 @@
 // Everything patches did to one champion, or to another thing, the newest first.
 import type { FunctionComponent } from "preact";
+import { ChangedParts } from "../../../components/ChangedParts";
 import { ThingHeader } from "../../../components/ThingHeader";
+import { nameLang, patchName } from "../../../lib/changes/names";
+import { signClass } from "../../../lib/changes/signs";
+import { folderOf } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
 import { championNumbersUrl, hasNumbers, thingNumbersUrl } from "../../../lib/numbers-url";
 import { smallPicture } from "../../../lib/small-picture";
 import { pageAt } from "../state/address";
 import type { Changes } from "../state/changes";
-import { modeOfItem, nameLang, patchName } from "../state/names";
-import { pageOf, pictureOf, signClass, titleOf } from "../state/other-games";
-import { folderOf } from "../state/places";
-import { entryName } from "../state/values";
-import { PartList } from "./EntryCard";
+import { entryName, modeOfItem } from "../state/names";
+import { pageOf, pictureOf, titleOf } from "../state/other-games";
 import { Notice } from "./Notice";
 
 /** History's props */
@@ -39,7 +40,7 @@ export const History: FunctionComponent<HistoryProps> = ({ t, changes }) => {
                   {t("wholePatch")}
                 </a>
               </header>
-              <PartList t={t} folder={folderOf(changes.game, patch)} parts={parts} />
+              <ChangedParts t={t} folder={folderOf(changes.game, patch)} parts={parts} />
             </article>
           ))}
         </div>

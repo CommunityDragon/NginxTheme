@@ -1,12 +1,13 @@
 // Something new or gone of VALORANT, 2XKO or Runeterra: a skin as a large card, the rest as small tiles
 // with whose it is. A click opens its page, or its picture when it has none.
 import type { FunctionComponent } from "preact";
+import type { Thing } from "../../../lib/changes/files";
+import { nameLang, nameOf } from "../../../lib/changes/names";
+import { signClass } from "../../../lib/changes/signs";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import { wordFor } from "../../../lib/words";
-import type { Thing } from "../state/files";
-import { nameLang, nameOf } from "../state/names";
-import { pageOf, pictureOf, signClass } from "../state/other-games";
+import { pageOf, pictureOf } from "../state/other-games";
 
 /** ThingTile's props */
 export interface ThingTileProps {

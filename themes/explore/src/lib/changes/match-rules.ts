@@ -1,8 +1,8 @@
 // What a patch of TFT changed for everybody in a match: the shop, levels and rounds. Most of it is one
 // number, or one for each cost of a champion or for each stage.
-import type { Translate } from "../../../lib/dict";
-import { wordFor } from "../../../lib/words.ts";
-import type { Change, Text } from "./files";
+import type { Translate } from "../dict.ts";
+import { wordFor } from "../words.ts";
+import type { Change, Text } from "./files.ts";
 
 const ROUNDS = /^rounds\./;
 

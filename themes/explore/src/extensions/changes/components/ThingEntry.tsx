@@ -1,12 +1,13 @@
 // Something of VALORANT, 2XKO or Runeterra that changed, with everything that did, ability by ability.
 import type { FunctionComponent } from "preact";
+import { ChangedParts } from "../../../components/ChangedParts";
+import { type Entry, placeOf } from "../../../lib/changes/files";
+import { nameLang, nameOf } from "../../../lib/changes/names";
+import { signClass } from "../../../lib/changes/signs";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import { addressOf } from "../state/address";
-import { type Entry, placeOf } from "../state/files";
-import { nameLang, nameOf } from "../state/names";
-import { pageOf, pictureOf, signClass } from "../state/other-games";
-import { PartList } from "./EntryCard";
+import { pageOf, pictureOf } from "../state/other-games";
 
 /** ThingEntry's props */
 export interface ThingEntryProps {
@@ -45,7 +46,7 @@ export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind
           {t("allPatches")}
         </a>
       </header>
-      <PartList t={t} folder={folder} parts={entry.parts} />
+      <ChangedParts t={t} folder={folder} parts={entry.parts} />
     </article>
   );
 };

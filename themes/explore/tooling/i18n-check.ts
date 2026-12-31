@@ -3,7 +3,8 @@
 //
 // Dictionaries: src/i18n/locales/<tag>.json (the main one, nested, with the games' i18n/<tag>.json
 // merged in as the build does) and an extension's own src/extensions/<id>/i18n/<tag>.json (bin,
-// cdn, docs: flat), and the words of the animations' names (src/lib/character/words). English is the
+// cdn, docs: flat), the words that say what changed (src/lib/changes/i18n), and those of the
+// animations' names (src/lib/character/words). English is the
 // source; for every other locale it reports
 //   missing      keys English has and the locale lacks (or leaves empty)
 //   extra        keys the locale has and English lacks (the build drops them)
@@ -103,6 +104,12 @@ export async function check() {
       name: "frame",
       dir: join(SOURCE_DIR, "embed/i18n"),
       english: flatten(readJson(join(SOURCE_DIR, "embed/i18n/en.json"))),
+    },
+    // what changed on a thing, for its page and for those of the patches
+    {
+      name: "change words",
+      dir: join(SOURCE_DIR, "lib/changes/i18n"),
+      english: flatten(readJson(join(SOURCE_DIR, "lib/changes/i18n/en.json"))),
     },
   ];
   // the words that the names of animations are made of, which no code has by their keys

@@ -171,8 +171,8 @@ export function scanSource(
   return { drift, unknown, unused };
 }
 
-/** an extension's own dictionary: its keys are plain words, used as literals inside its folder, or in the shared
- *  components it hands its texts to */
+/** a dictionary of its own, of an extension or of a folder in lib: its keys are plain words, used as literals inside
+ *  that folder, or in the shared components it hands its texts to, or that read its files */
 export function unusedInExtension(
   name: string,
   { dir, sourceDir }: { dir: string; sourceDir: string },
@@ -182,9 +182,14 @@ export function unusedInExtension(
   const own = walk(join(dir, ".."))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
+  const reads = `"../${relative(sourceDir, join(dir, ".."))}/`;
   const shared = walk(join(sourceDir, "components"))
-    .filter((file) => own.includes(`../components/${basename(file, ".tsx")}"`))
-    .map((file) => readFileSync(file, "utf8"));
+    .map((file) => ({ file, code: readFileSync(file, "utf8") }))
+    .filter(
+      ({ file, code }) =>
+        own.includes(`../components/${basename(file, ".tsx")}"`) || code.includes(reads),
+    )
+    .map(({ code }) => code);
   const code = [own, ...shared].join("\n");
   // template prefixes (`p_${k}`, `p.${k}`), object keys (square: [...]) and `${k}D` description pairs count
   const templatePrefixes = [...code.matchAll(/[`{]\s*([\w.]+)\$\{|[^\w$.]([\w.]+)\$\{/g)].map(

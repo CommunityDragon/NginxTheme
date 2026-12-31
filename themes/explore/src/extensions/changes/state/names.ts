@@ -1,33 +1,13 @@
-// Names and texts in the page's language, as far as the server has them: English and Chinese.
+// What the page calls a card, a build of the test server and a copy of an item. The names of what changed are in
+// lib/changes/names.ts.
+import type { Entry } from "../../../lib/changes/files.ts";
+import { nameOf } from "../../../lib/changes/names.ts";
 import type { Translate } from "../../../lib/dict";
-import { modeName as nameOfMode } from "../../../lib/mode-names.ts";
-import { wordFor } from "../../../lib/words.ts";
-import type { Text } from "./files";
+import { spelledOut } from "../../../lib/words.ts";
 
-const isChinese = window.CD.lang.startsWith("zh");
-
-/** the text in the page's language, English where there is no other */
-export const nameOf = (text?: Text) =>
-  text?.own || (isChinese && text?.zh) || text?.en || text?.zh || "";
-
-/** its lang attribute when it is not the page's language */
-export const nameLang = (text?: Text) => {
-  if (text?.own) {
-    return undefined;
-  }
-  const lang = (isChinese && text?.zh) || !text?.en ? "zh-CN" : "en";
-  return window.CD.lang.startsWith(lang.slice(0, 2)) ? undefined : lang;
-};
-
-/** a rarity: the files' word in the page's language, else the page's own for the English one */
-export const rarityName = (rarity: Text, t: Translate) =>
-  nameLang(rarity)
-    ? wordFor(t, "rarity", (rarity.en ?? "").toLowerCase(), nameOf(rarity))
-    : nameOf(rarity);
-
-/** "Patch 16.24", or that it is the next one */
-export const patchName = (patch: string, t: Translate) =>
-  patch === "pbe" ? t("nextPatch") : t("patch", { patch });
+/** what a card is called; Riot's name in the files is better than none: monsters have no other */
+export const entryName = ({ name, key = "" }: Pick<Entry, "name" | "key">) =>
+  nameOf(name) || spelledOut(key);
 
 const DAY_OF_BUILD = /^(\d{4}-\d\d-\d\d)(?:-(\d+))?$/;
 
@@ -47,10 +27,6 @@ export function buildDay(build: string) {
 
 /** "Build of 18 December" */
 export const buildName = (build: string, t: Translate) => t("build", { date: buildDay(build) });
-
-/** a mode's name; some modes are only a hash */
-export const modeName = (mode: string, t: Translate) =>
-  mode.startsWith("{") ? t("unnamed") : nameOfMode(t, mode);
 
 /** modes have copies of items under their id with a prefix: 3153 is 223153 in Arena */
 const ITEM_COPIES: Record<string, string> = {

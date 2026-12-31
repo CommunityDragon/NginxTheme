@@ -1,16 +1,18 @@
 // What a patch added: its skins as large cards, everything else as small tiles, a card per kind.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
+import type { Thing } from "../../../lib/changes/files";
+import { modeName, nameLang, nameOf } from "../../../lib/changes/names";
+import { signClass } from "../../../lib/changes/signs";
 import type { Translate } from "../../../lib/dict";
 import { nameList } from "../../../lib/name-list";
 import { skinPageOf } from "../../../lib/skins";
 import { smallPicture } from "../../../lib/small-picture";
 import { costColor } from "../../../lib/tft-costs";
 import { wordFor } from "../../../lib/words";
-import type { PatchChanges, Thing } from "../state/files";
+import type { PatchChanges } from "../state/files";
 import { isThingFitting } from "../state/fitting";
-import { modeName, nameLang, nameOf } from "../state/names";
-import { isOtherGame, isTopKind, pageOf, signClass, titleOf } from "../state/other-games";
+import { isOtherGame, isTopKind, pageOf, titleOf } from "../state/other-games";
 import { CutoutCard, ThingTile } from "./ThingTile";
 
 /** NewThings's props */

@@ -1,5 +1,5 @@
 // Whether a text was written anew: marking each word that differs would then be a puzzle.
-import { wordDiff } from "../../../lib/word-diff.ts";
+import { wordDiff } from "../word-diff.ts";
 
 /** a text that shares less of its letters than this with the one before it is a new one */
 const SHARED = 0.6;
