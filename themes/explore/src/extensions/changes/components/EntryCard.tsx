@@ -105,6 +105,7 @@ function PartRows({ t, changes }: { t: Translate; changes: Change[] }) {
 const BUTTON = /^[A-Z]$/;
 /** a part with one of these has a name that says enough */
 const SILENT = /^(?:|[A-Z]|base|attack|ability|passive|primary|secondary)$/;
+
 /** places that have no name of their own: the stats of a champion, and the mouse buttons of a weapon */
 const NAMELESS: Record<string, string> = {
   base: "slot_base",

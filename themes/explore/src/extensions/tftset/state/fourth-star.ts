@@ -63,10 +63,10 @@ function joinedText(three: string, fourth: string) {
   if (!isSame) {
     return undefined;
   }
-  let at = 0;
+
   let isWhole = true;
   const text = three.replace(NUMBER, (_, attributes: string, number: string) => {
-    const list = joined(number, numbers[at++]);
+    const list = joined(number, numbers.shift() ?? "");
     isWhole &&= list !== undefined;
     return `<number${attributes}>${list}</number>`;
   });
@@ -79,12 +79,14 @@ export function withFourStars(champion: Champion, stars: number): Champion {
   if (!fourth) {
     return champion;
   }
+
   const { stats, ability } = champion;
   const { markup } = fourth.ability;
   const values = Object.entries(ability.values).map(([name, list]) => {
     const [number] = fourth.ability.values[name] ?? [];
     return [name, number === undefined ? list : withFourth(list, number)];
   });
+
   return {
     ...champion,
     stats: {

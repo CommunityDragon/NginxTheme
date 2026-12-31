@@ -36,6 +36,7 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
   const stars = Math.min(state.stars.value, most);
   const { ability, stats } = withFourStars(champion, stars);
   const traits = champion.traits.flatMap((key) => state.byKey.traits.value.get(key) ?? []);
+
   return (
     <>
       <PageHeader t={t} state={state} subtitle={<Who t={t} state={state} champion={champion} />}>
