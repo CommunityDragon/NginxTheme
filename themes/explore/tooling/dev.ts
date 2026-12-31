@@ -3,6 +3,7 @@
 //   UPSTREAM=http://127.0.0.1:8080 npm run dev  (a local nginx/fancyindex instead of the live site)
 //   PORT=5180 npm run dev
 //   TILES=/path/to/tiles npm run dev  (tiles of maps and light models from a folder, local-tiles.ts)
+//   VAL_SOUNDS=/path/to/cdragon/sounds serves local effects on /val/latest/.
 // It runs `vite build --watch --mode development` into dist/, serves /.theme/* from dist/, and for
 // every other URL fetches the page from UPSTREAM. Listing pages get their <h1>..</table> part cut
 // out and wrapped in our dist/nginx-before.html + dist/nginx-after.html, exactly as nginx would.
@@ -46,7 +47,7 @@ const ON_EXPLORE_ONLY = new RegExp(
     .join("|")})(/|$)|(inside|sounds|changes|zip|thumb)/)`,
 );
 const PORT = Number(process.env.PORT || 5173);
-const { TILES } = process.env;
+const { TILES, VAL_SOUNDS } = process.env;
 const CONTENT_TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -72,6 +73,7 @@ interface UpstreamPage {
   status: number;
   type: string;
   location: string | null;
+  range: string | null;
   body: Buffer;
   /** a big file's bytes, which are handed on as they come and never kept */
   stream?: ReadableStream;
@@ -113,6 +115,7 @@ async function upstream(url: string, range?: string): Promise<UpstreamPage> {
     status: response.status,
     type: response.headers.get("content-type") || "",
     location: response.headers.get("location"),
+    range: response.headers.get("content-range"),
   };
   if (Number(response.headers.get("content-length")) > BIG_FILE) {
     return { ...head, body: Buffer.alloc(0), stream: response.body as ReadableStream };
@@ -133,9 +136,12 @@ const packedOf = (body: Buffer) => {
   return small;
 };
 
-function send(response: ServerResponse, { status, type, body, stream }: UpstreamPage) {
+function send(response: ServerResponse, { status, type, body, stream, range }: UpstreamPage) {
   const head = { "content-type": type || "application/octet-stream" };
-  if (type.includes("json") && !stream) {
+  // Chrome checks the range when playing a recording, even when it asked for the whole file.
+  if (range) {
+    response.setHeader("content-range", range);
+  } else if (type.includes("json") && !stream) {
     return response.writeHead(status, { ...head, "content-encoding": "gzip" }).end(packedOf(body));
   }
   response.writeHead(status, head);
@@ -165,6 +171,18 @@ async function answer(request: IncomingMessage, response: ServerResponse) {
   const base = isChinese ? CN.base : "";
   const folder = isChinese ? CN.folder : "";
   try {
+    const sound = /^\/val\/latest\/cdragon\/sounds\/(effects\w*\.json)$/.exec(url)?.[1];
+    if (VAL_SOUNDS && sound) {
+      const file = join(VAL_SOUNDS, sound);
+      if (!existsSync(file)) {
+        return response.writeHead(404).end();
+      }
+      response.writeHead(200, {
+        "content-type": CONTENT_TYPES[".json"],
+        "cache-control": "no-store",
+      });
+      return response.end(readFileSync(file));
+    }
     if (url.startsWith("/.theme/")) {
       const filePath = normalize(join(dist, decodeURIComponent(url.slice(8).split("?")[0])));
       if (!filePath.startsWith(dist) || !existsSync(filePath) || statSync(filePath).isDirectory()) {
