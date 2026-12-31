@@ -183,7 +183,7 @@
   top: calc(50% - 8px);
   width: 16px;
   height: 16px;
-  background: var(--faint);
+  background: var(--mark);
   -webkit-mask: var(--ic, var(--i-file)) center / contain no-repeat;
   mask: var(--ic, var(--i-file)) center / contain no-repeat;
 }

@@ -69,6 +69,7 @@ export const StarMap: FunctionComponent<StarMapProps> = ({ state, champion, onPi
           type="button"
           class={star.star ? "star-node is-power" : "star-node"}
           style={{ left: share(x), top: share(y) }}
+          aria-label={star.name}
           aria-pressed={star.node === picked}
           onClick={() => onPick(star.node)}
         >

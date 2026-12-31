@@ -155,7 +155,7 @@ function addEarlierSeasons(versionPatches: string[], season: number) {
   const earlierSeasons = document.createElement("section");
   earlierSeasons.id = "home-earlier-seasons";
   earlierSeasons.innerHTML =
-    `<h3>${t("Earlier seasons")}</h3><ol class="season-timeline">` +
+    `<h2>${t("Earlier seasons")}</h2><ol class="season-timeline">` +
     [...bySeason]
       .map(([earlierSeason, patches]) => seasonEntryHtml(earlierSeason, patches))
       .join("") +

@@ -165,7 +165,7 @@ img.file-icon {
 }
 i.file-icon {
   position: relative;
-  --icon-color: var(--faint);
+  --icon-color: var(--mark);
 }
 i.file-icon::before,
 i.file-icon--folder::after {

@@ -604,7 +604,7 @@ html:not(.dark) .tabs button.on {
   flex: none;
   width: 15px;
   height: 15px;
-  background: var(--faint);
+  background: var(--mark);
 }
 .popular-index__links .mask-icon.folder-icon {
   background: var(--accent);

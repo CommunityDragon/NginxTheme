@@ -316,7 +316,7 @@
   width: 5px;
   height: 5px;
   margin: -3px 0 0 9px;
-  border: solid var(--faint);
+  border: solid var(--mark);
   border-width: 0 1.5px 1.5px 0;
   rotate: 45deg;
 }

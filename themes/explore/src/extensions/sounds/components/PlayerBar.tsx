@@ -79,20 +79,15 @@ function SaveOption({
     title: t("download"),
     "aria-label": t("download"),
   };
-  if (track && (typeof url !== "string" || others.length > 0)) {
+  if (!track || typeof url !== "string" || others.length > 0) {
     return (
-      <button type="button" {...look} onClick={() => onSave?.(track)}>
+      <button type="button" {...look} disabled={!track} onClick={() => track && onSave?.(track)}>
         <Icon name="download" />
       </button>
     );
   }
   return (
-    <a
-      {...look}
-      href={url as string | undefined}
-      aria-disabled={!track}
-      download={file?.name ?? ""}
-    >
+    <a {...look} href={url} download={file?.name ?? ""}>
       <Icon name="download" />
     </a>
   );

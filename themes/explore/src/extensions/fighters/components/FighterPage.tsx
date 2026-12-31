@@ -98,7 +98,7 @@ function Augments({ t, state, fighter: { augments } }: FighterPageProps) {
         {augments.map(({ id, name, description }) => (
           <article key={id} class="numbers-card move-card">
             <header>
-              <h5 lang={langOf(state, name)}>{name}</h5>
+              <h4 lang={langOf(state, name)}>{name}</h4>
             </header>
             <p class="about-text" lang={langOf(state, description)}>
               {description}

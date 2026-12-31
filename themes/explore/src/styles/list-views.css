@@ -347,6 +347,8 @@ a.name-row:hover {
 
 /* what a thing belongs to, in the line under its name */
 .owner-link {
+  /* a taller target, in the same line */
+  padding-block: 4px;
   color: var(--fg);
   font-weight: 550;
 }

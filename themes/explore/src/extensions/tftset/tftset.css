@@ -425,7 +425,7 @@
 }
 .odds-table td .is-best {
   background: var(--cost);
-  color: #17171a;
+  color: #000;
   font-weight: 680;
 }
 .odds-table td .is-none {
@@ -440,7 +440,7 @@
   box-shadow:
     0 0 0 2px var(--glass-in),
     0 0 0 4px var(--fg);
-  color: #17171a;
+  color: #000;
 }
 .odds-table__line th {
   color: var(--muted);

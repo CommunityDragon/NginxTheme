@@ -4,8 +4,10 @@
 :root {
   --bg: #f3f3f3;
   --fg: #181818;
-  --muted: #5e5e5e;
-  --faint: #949494;
+  --muted: #545454;
+  /* small print: still 4.5:1 on every ground a page has. --mark is for icons, dots and lines, never for text */
+  --faint: #696969;
+  --mark: #949494;
   --surface: #e8e8e8;
   --elevated: #fff;
   --accent: #3d3fbf;
@@ -30,8 +32,9 @@
 .dark {
   --bg: #000;
   --fg: #ededed;
-  --muted: #8e8e8e;
-  --faint: #585858;
+  --muted: #a1a1a1;
+  --faint: #8c8c8c;
+  --mark: #585858;
   --surface: #141414;
   --elevated: #0f0f0f;
   --accent: #9a9cff;

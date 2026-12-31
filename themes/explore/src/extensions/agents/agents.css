@@ -311,7 +311,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--faint);
+  background: var(--mark);
   box-shadow: 0 0 0 4px var(--bg);
 }
 .timeline__act.is-now::after {

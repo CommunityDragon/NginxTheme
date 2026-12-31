@@ -46,7 +46,7 @@
   color: inherit;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--faint);
+  text-decoration-color: var(--mark);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
@@ -268,6 +268,8 @@
 }
 .gift-links a,
 .star-item__before button {
+  padding-block: 2px;
+  margin-block: -2px;
   color: var(--fg);
   font-weight: 550;
   text-align: left;

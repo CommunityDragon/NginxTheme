@@ -268,7 +268,7 @@
   height: 6px;
   margin-left: -3px;
   top: 21px;
-  background: var(--faint);
+  background: var(--mark);
   box-shadow: 0 0 0 4px var(--bg);
 }
 .home-feed .update-feed__item.update-feed__item--day > span:last-child {

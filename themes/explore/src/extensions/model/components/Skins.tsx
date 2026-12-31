@@ -48,7 +48,7 @@ function ChromaRow({ t, viewer, skin }: SkinsProps & { skin: SkinOption }) {
   ];
   return (
     <div class="model-skins__chromas" role="group" aria-label={t("chromas")}>
-      {swatches.map(({ number, name, colors: [first = "var(--faint)", second = first] }) => (
+      {swatches.map(({ number, name, colors: [first = "var(--mark)", second = first] }) => (
         <button
           key={number}
           type="button"

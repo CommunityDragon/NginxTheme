@@ -39,7 +39,7 @@ export const MoveCard: FunctionComponent<MoveCardProps> = ({ t, state, fighter, 
       ref={card}
     >
       <header>
-        <h5 lang={langOf(state, name)}>{name}</h5>
+        <h4 lang={langOf(state, name)}>{name}</h4>
         {input && <Keys t={t} input={input} notation={notation} />}
         {video && (
           <button

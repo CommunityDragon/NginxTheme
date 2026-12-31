@@ -146,7 +146,8 @@ html:not(.is-dark-theme) #hero {
   --bg: #000;
   --fg: #ededed;
   --muted: #a1a1a1;
-  --faint: #585858;
+  --faint: #8c8c8c;
+  --mark: #585858;
   --surface: #141414;
   --hover: rgba(255, 255, 255, 0.055);
   --hover-strong: rgba(255, 255, 255, 0.09);

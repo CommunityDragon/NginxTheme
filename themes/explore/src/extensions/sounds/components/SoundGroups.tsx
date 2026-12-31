@@ -123,18 +123,20 @@ interface TakeButtonProps {
 function TakeButton({ t, player, track, isCounted }: TakeButtonProps) {
   const isCurrent = useComputed(() => player.track.value?.key === track.key).value;
   const isPlaying = useComputed(() => isCurrent && player.isPlaying.value).value;
+  const label = labelOf(track, isCounted);
+  const said = isCounted ? [track.title, label] : [track.title, track.take, label];
   return (
     <button
       type="button"
       class={`sound-event__take${isCurrent ? " is-current" : ""}`}
       aria-pressed={isPlaying}
-      aria-label={`${t(isPlaying ? "pause" : "play")}: ${track.title}, ${track.take}`}
+      aria-label={`${t(isPlaying ? "pause" : "play")}: ${said.join(", ")}`}
       onClick={() => player.toggle(track)}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d={isPlaying ? "M4 3h3v10H4zM9 3h3v10H9z" : "M5 3l8 5-8 5z"} />
       </svg>
-      <span class="num">{labelOf(track, isCounted)}</span>
+      <span class="num">{label}</span>
     </button>
   );
 }

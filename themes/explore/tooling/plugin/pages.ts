@@ -127,7 +127,7 @@ function withHeading(page: string, source: string) {
   const html = page.includes("<h1")
     ? page
     : page.replace(
-        /<div id=heroH1 ([^>]*>[\s\S]*?)<\/div><p id=heroP/,
+        /<div id=heroH1 role=heading aria-level=1 ([^>]*>[\s\S]*?)<\/div><p id=heroP/,
         "<h1 id=heroH1 $1</h1><p id=heroP",
       );
   if (html.split("<h1").length !== 2) {

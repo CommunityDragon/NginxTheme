@@ -113,7 +113,7 @@
   <div class="wrap hero-row">
     <div class=brand>
       <img class=logo-color src=%img:logo-h% width=70 height=63 alt=CommunityDragon loading=lazy><img class=logo-white src=%img:logo-hw% width=70 height=63 alt=CommunityDragon>
-      <div><div id=heroH1 class=brand__title data-vbin="BIN viewer" data-vcdn="Short links" data-vdocs=Docs data-vinside="Search inside files" data-vsounds="Voice lines" data-vnumbers="Champions and items" data-vskins="League skins" data-vtftset="TFT champions and traits" data-vcollection="TFT collection" data-vinterface="Game interface" data-vmodels="TFT 3D models" data-vmodels_val="VALORANT 3D models" data-vmodels_2xko="2XKO 3D models" data-vmodels_lor="Runeterra 3D models" data-vcards="Runeterra cards" data-vfighters="2XKO fighters" data-vagents="VALORANT agents and skins" data-vchanges="What changed" data-vcompare="Compare patches" data-vmodel="3D viewer" data-vmap="3D maps" data-vmap_val="VALORANT 3D maps" data-vmap_2xko="2XKO 3D stages" data-vextensions=Extensions data-vext=Extension data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
+      <div><div id=heroH1 role=heading aria-level=1 class=brand__title data-vbin="BIN viewer" data-vcdn="Short links" data-vdocs=Docs data-vinside="Search inside files" data-vsounds="Voice lines" data-vnumbers="Champions and items" data-vskins="League skins" data-vtftset="TFT champions and traits" data-vcollection="TFT collection" data-vinterface="Game interface" data-vmodels="TFT 3D models" data-vmodels_val="VALORANT 3D models" data-vmodels_2xko="2XKO 3D models" data-vmodels_lor="Runeterra 3D models" data-vcards="Runeterra cards" data-vfighters="2XKO fighters" data-vagents="VALORANT agents and skins" data-vchanges="What changed" data-vcompare="Compare patches" data-vmodel="3D viewer" data-vmap="3D maps" data-vmap_val="VALORANT 3D maps" data-vmap_2xko="2XKO 3D stages" data-vextensions=Extensions data-vext=Extension data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
         data-vbin="Read League's .bin property files without installing anything."
         data-vcdn="Find anything by its name and copy a short link to its pictures, sounds, 3D model or data."
         data-vdocs="How RAW is organised, and how to link to it."
@@ -161,9 +161,9 @@
 
 <div id=page>
 <div class="wrap home-only">
-  <nav class=gamerow aria-label=Games data-ia="aria-label:games.label">
+  <div role=group class=gamerow aria-label=Games data-ia="aria-label:games.label">
     %games:home%<a class=live href=/{g}/ style="--gc:{color}"><img class=ga src=%img:tile-{g}% width=480 height=270 alt="" loading=lazy><img class=gi src=%img:badge-{g}% width=34 height=34 alt="" loading=lazy><span><b><span class=fn data-i=games.{g}>{name}</span><span class=sn data-i=games.{g}Short>{short}</span></b><small><i class=ld></i>{#versions}<span class=vs><span class=lv><span data-ver={g}/latest></span><span class=vw> <span class=lc data-i=games.liveTile>live</span></span></span><span class=vf data-i=games.live>Live</span><span class=pb><span data-ver={g}/pbe></span><span class=vw> <span data-i=games.onPbe>on PBE</span></span></span></span>{/versions}{^versions}<span data-i=games.live>Live</span>{/versions}</small></span></a>%/games%
-  </nav>
+  </div>
   <!-- tile art and badges show (.ok) once loaded; .fd fades them in, only after a network fetch (a
        cached image has no transfer), so a repeat visit paints them at once -->
   <script>CD.fillVersions();document.querySelectorAll(".gamerow img").forEach(i=>{const o=()=>{const r=performance.getEntriesByName(i.currentSrc)[0];i.classList.add("ok");if(r&&r.transferSize)i.classList.add("fd")};i.complete&&i.naturalWidth?o():i.addEventListener("load",o,{once:true})})</script>
@@ -253,10 +253,10 @@
       <div class=site-footer__buttons><a class=btn href=https://kook.vip/q4dute>加入 KOOK 社区</a></div>
       %/cn%
     </div>
-    <nav class="site-footer__column fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
+    <div role=group class="site-footer__column fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
       %games%<a href=/{g}/latest/><img class=gi src=%img:badge-{g}% width=20 height=20 alt="" loading=lazy><span data-i=games.{g}>{name}</span></a>%/games%
-    </nav>
-    <nav class=site-footer__column aria-label=Tools data-ia="aria-label:footer.tools"><b data-i=footer.tools>Tools</b>
+    </div>
+    <div role=group class=site-footer__column aria-label=Tools data-ia="aria-label:footer.tools"><b data-i=footer.tools>Tools</b>
       <a href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin" data-i=tools.bin>BIN viewer</a>
       <a href="/lol/latest/game/data/characters/ahri/?view=model" data-i=tools.model>3D viewer</a>
       <a href="/lol/latest/game/data/maps/mapgeometry/map11/?view=map" data-i=tools.map>3D maps</a>
@@ -280,15 +280,15 @@
       <a href="/lol/latest/?view=cdn" data-i=tools.cdn>Short links</a>
       <a href=%global%https://www.communitydragon.org/docs%/global%%cn%https://www.communitydragon.cn/docs%/cn% data-i=tools.docs>Docs</a>
       <a href=https://github.com/CommunityDragon/Data data-i=tools.hashes>Hashes</a>
-    </nav>
-    <nav class=site-footer__column aria-label=Community data-ia="aria-label:footer.community"><b data-i=footer.community>Community</b>
+    </div>
+    <div role=group class=site-footer__column aria-label=Community data-ia="aria-label:footer.community"><b data-i=footer.community>Community</b>
       <a href=https://github.com/communitydragon>GitHub</a>
       %global%
       <a href=https://discord.gg/rZQwuek>Discord</a>
       <a href=https://blog.communitydragon.org data-i=navbar.linksMenu.blog.title>Blog</a>
       %/global%
       %cn%<a href=https://kook.vip/q4dute>KOOK</a>%/cn%
-    </nav>
+    </div>
   </div>
   <div class="wrap site-footer__legal"><p data-i=footer.legal>CommunityDragon was created under Riot Games' <a href=https://www.riotgames.com/en/legal data-p=link data-i=footer.legalLink>"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>%cn%<p><a href=https://beian.miit.gov.cn/ rel=noopener>沪ICP备2022028336号-3</a></p>%/cn%</div>
 </footer>

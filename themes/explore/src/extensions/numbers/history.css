@@ -149,7 +149,7 @@
   position: absolute;
   inset: 0 auto;
   width: 1px;
-  background: var(--faint);
+  background: var(--mark);
   pointer-events: none;
 }
 .step-line__read {
@@ -172,7 +172,7 @@
 .step-line__start {
   position: absolute;
   inset: 0 auto;
-  border-left: 1px dashed var(--faint);
+  border-left: 1px dashed var(--mark);
   pointer-events: none;
 }
 .step-line__start b {
