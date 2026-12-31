@@ -1,8 +1,8 @@
-// A button that copies something and says so in its place.
+// A button that copies something and says so in its place. Its styles are in styles/list-views.css.
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../../../api";
-import { Icon } from "../../../components/Icon";
+import { t } from "../api";
+import { Icon } from "./Icon";
 
 /** CopyButton's props */
 export interface CopyButtonProps {

@@ -25,12 +25,23 @@ export interface PaletteProps {
 export const Palette: FunctionComponent<PaletteProps> = ({ options, closing, onClose }) => {
   const palette = usePalette(options, onClose);
   return (
-    <div class={closing ? "search-palette is-closing" : "search-palette"}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: a picture can be let go anywhere on it; the field's button is there for everybody
+    <div
+      class={closing ? "search-palette is-closing" : "search-palette"}
+      onPaste={palette.picture.onPaste}
+      onDragOver={palette.picture.onDragOver}
+      onDragLeave={palette.picture.onDragLeave}
+      onDrop={palette.picture.onDrop}
+    >
       {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: a pointer shortcut; Esc and the Cancel button close it for keyboards */}
       <div class="search-palette__scrim" onClick={onClose} />
       <div
         ref={palette.root}
-        class="search-palette__dialog"
+        class={
+          palette.picture.isDragged
+            ? "search-palette__dialog is-dragged-over"
+            : "search-palette__dialog"
+        }
         role="dialog"
         aria-modal="true"
         aria-label={palette.tr("palette.label")}

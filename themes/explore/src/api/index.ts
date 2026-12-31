@@ -9,6 +9,7 @@ export { patchRoot, type Route } from "../core/route";
 
 export {
   defineService,
+  FIND_PICTURE,
   LIST_ROWS,
   NAV_OPEN_HOOK,
   NOT_FOUND_CLOSEST,

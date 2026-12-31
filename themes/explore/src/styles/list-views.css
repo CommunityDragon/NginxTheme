@@ -209,6 +209,18 @@
   font-size: 11px;
 }
 
+/* ---- a button that says in its place that something is copied, and stays as wide (components/CopyButton) ---- */
+.copy-button {
+  position: relative;
+}
+.copy-button .is-away {
+  visibility: hidden;
+}
+.copy-button__said {
+  position: absolute;
+  left: 38px;
+}
+
 /* ---- how a picture is drawn, in a tile, a row or on its page ---- */
 /* all of it */
 :is(.is-whole, .is-sign) > img {
@@ -396,6 +408,38 @@ a.name-row:hover {
   height: 100%;
   object-fit: cover;
   background: center / cover;
+}
+/* in the picture's upper corner */
+.art-page:has(> .art-page__similar) > .art-page__picture,
+.art-page__similar {
+  grid-area: 1 / 1;
+}
+.art-page__similar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: end;
+  gap: 7px;
+  height: 34px;
+  margin: 10px;
+  padding: 0 13px;
+  border-radius: 11px;
+  background: rgb(0 0 0 / 62%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 550;
+}
+.art-page__similar:hover {
+  background: rgb(0 0 0 / 82%);
+}
+.art-page__similar:active {
+  background: #000;
+}
+@media (pointer: coarse) {
+  .art-page__similar {
+    height: 44px;
+  }
 }
 .art-page__picture.is-round {
   background: var(--glass-in);
@@ -597,6 +641,16 @@ a.name-row:hover {
   .art-page.is-small .art-page__picture {
     justify-self: center;
     width: 220px;
+  }
+  /* in the corner of the small one, without covering it */
+  .art-page.is-small .art-page__similar {
+    justify-content: center;
+    width: 44px;
+    margin-right: calc(50% - 100px);
+    padding: 0;
+  }
+  .art-page.is-small .art-page__similar span {
+    display: none;
   }
 }
 @media (max-width: 640px) {

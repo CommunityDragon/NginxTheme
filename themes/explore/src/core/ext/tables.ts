@@ -81,6 +81,8 @@ export const PLACES: { [P in StackPlace]: PlaceSpec<"stack"> } & {
     kind: "owned",
     start: [{ when: { page: "nf", exists: "#nfPath" } }],
   },
+  // a page over the one that is there, which its extension puts away for as long
+  page: { at: "#sc", kind: "stack", first: true },
   overlay: { at: "body", kind: "stack" },
 };
 

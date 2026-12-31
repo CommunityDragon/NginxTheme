@@ -3,6 +3,7 @@
 //   UPSTREAM=http://127.0.0.1:8080 npm run dev  (a local nginx/fancyindex instead of the live site)
 //   PORT=5180 npm run dev
 //   TILES=/path/to/tiles npm run dev  (tiles of maps and light models from a folder, local-tiles.ts)
+//   FIND=http://localhost:5190 npm run dev  (the search for pictures, /find, of another server than the live one)
 // It runs `vite build --watch --mode development` into dist/, serves /.theme/* from dist/, and for
 // every other URL fetches the page from UPSTREAM. Listing pages get their <h1>..</table> part cut
 // out and wrapped in our dist/nginx-before.html + dist/nginx-after.html, exactly as nginx would.
@@ -45,6 +46,7 @@ const ON_EXPLORE_ONLY = new RegExp(
     .map((game) => game.id)
     .join("|")})(/|$)|(inside|sounds|changes|zip|thumb)/)`,
 );
+const FIND = (process.env.FIND || GAMES_UPSTREAM).replace(/\/$/, "");
 const PORT = Number(process.env.PORT || 5173);
 const { TILES } = process.env;
 const CONTENT_TYPES: Record<string, string> = {
@@ -145,6 +147,23 @@ function send(response: ServerResponse, { status, type, body, stream }: Upstream
   return pipeline(Readable.fromWeb(stream), response);
 }
 
+/** a question to the search for pictures: the only one that brings something along, a picture */
+async function askFind(request: IncomingMessage, response: ServerResponse) {
+  const parts: Buffer[] = [];
+  for await (const part of request) {
+    parts.push(part);
+  }
+  const answered = await fetch(FIND + request.url, {
+    method: request.method,
+    headers: { "user-agent": "cdragon-theme-dev" },
+    body: request.method === "POST" ? Buffer.concat(parts) : undefined,
+    redirect: "manual",
+  });
+  response
+    .writeHead(answered.status, { "content-type": answered.headers.get("content-type") || "" })
+    .end(Buffer.from(await answered.arrayBuffer()));
+}
+
 const page = (response: ServerResponse, status: number, file: string) => {
   const body = readFileSync(join(dist, file), "utf8");
   response
@@ -220,9 +239,14 @@ async function answer(request: IncomingMessage, response: ServerResponse) {
 }
 
 createServer((request, response) => {
-  if (!TILES || !serveTiles(TILES, request, response)) {
-    answer(request, response);
+  if (TILES && serveTiles(TILES, request, response)) {
+    return;
   }
+  if (request.url?.startsWith("/find?")) {
+    askFind(request, response).catch((error) => response.writeHead(502).end(String(error)));
+    return;
+  }
+  answer(request, response);
 }).listen(PORT, () =>
   console.log(`cdragon theme dev: http://localhost:${PORT}/lol/latest/  (upstream ${UPSTREAM})`),
 );

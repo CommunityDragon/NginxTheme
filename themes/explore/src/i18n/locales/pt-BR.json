@@ -308,6 +308,8 @@
     "soundsDesc": "Ouça e baixe as falas e os sons de cada campeão.",
     "changes": "O que mudou",
     "changesDesc": "Veja o que uma atualização de League fez com campeões, itens e arquivos.",
+    "find": "Encontrar uma imagem",
+    "findDesc": "Cole, solte ou descreva uma imagem e encontre o arquivo dela.",
     "numbers": "Campeões e itens",
     "numbersDesc": "Os números reais de cada habilidade, item e runa, em qualquer nível.",
     "tftset": "Campeões e características do TFT",
@@ -377,6 +379,7 @@
     "bin": "Leia os arquivos de propriedades .bin do League sem instalar nada.",
     "cdn": "Encontre qualquer coisa pelo nome e copie um link curto para as imagens, os sons, o modelo 3D ou os dados.",
     "docs": "Como o RAW é organizado e como criar links para ele.",
+    "find": "Mostre uma imagem ou descreva-a e veja qual arquivo é.",
     "inside": "Encontre um texto em todos os arquivos JSON, de texto e de script de um patch de uma vez.",
     "sounds": "As falas e os efeitos de cada campeão, os narradores e a música, para ouvir e baixar.",
     "sounds_val": "As falas de cada agente, os narradores e os mapas, para ouvir e baixar.",
@@ -470,7 +473,8 @@
     "small": "Pequenas",
     "minimaps": "Minimapas",
     "collectible": "Colecionáveis",
-    "others": "Que subiram de nível ou foram criadas"
+    "others": "Que subiram de nível ou foram criadas",
+    "similar": "Imagens parecidas"
   },
   "grid": {
     "view": "Exibição",
@@ -581,6 +585,8 @@
   },
   "palette": {
     "label": "Buscar arquivos",
+    "find": "Buscar com uma imagem",
+    "findWords": "Imagens que se parecem com “{q}”",
     "placeholder": "Buscar arquivos e pastas",
     "placeholderNames": "Buscar arquivos, campeões, itens",
     "placeholderCards": "Buscar arquivos, cartas, relíquias",
@@ -735,6 +741,7 @@
       "bin": "Leia os arquivos de propriedades .bin do League no navegador e vá direto para os recursos que eles usam.",
       "cdn": "Links curtos para as imagens, sons, modelos 3D e dados de League of Legends, TFT, VALORANT, 2XKO e Legends of Runeterra. Encontre qualquer coisa pelo nome e copie o link.",
       "docs": "Como os arquivos brutos do jogo são organizados: pastas, patches, nomes com hash e como criar links para eles.",
+      "find": "Encontre o arquivo de um ícone ou de uma captura de tela: mostre uma imagem ou descreva-a e veja qual imagem de League of Legends, TFT, VALORANT, 2XKO ou Legends of Runeterra é.",
       "inside": "Encontre um texto em todos os arquivos JSON, de texto e de script de um patch de uma vez.",
       "sounds": "Ouça e baixe as falas e os efeitos sonoros de cada campeão de League of Legends.",
       "changes": "Veja o que cada atualização mudou: valores de campeões e itens antes e depois, tudo o que é novo e os arquivos diferentes.",

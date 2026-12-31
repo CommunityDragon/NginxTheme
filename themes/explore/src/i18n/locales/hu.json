@@ -300,6 +300,8 @@
     "soundsDesc": "Hallgasd meg és töltsd le minden hős szövegeit és hangjait.",
     "changes": "Mi változott",
     "changesDesc": "Nézd meg, mit változtatott egy League-frissítés a hősökön, tárgyakon és fájlokon.",
+    "find": "Kép keresése",
+    "findDesc": "Illessz be vagy írj le egy képet, és megtalálod a fájlját.",
     "numbers": "Hősök és tárgyak",
     "numbersDesc": "Minden képesség, tárgy és rúna valódi számai, bármilyen szinten.",
     "tftset": "TFT-hősök és adottságok",
@@ -368,6 +370,7 @@
     "bin": "A League .bin tulajdonságfájljainak olvasása, telepítés nélkül.",
     "cdn": "Keress meg bármit a neve alapján, és másold a képei, hangjai, 3D-modellje vagy adatai rövid linkjét.",
     "docs": "Hogyan épül fel a RAW, és hogyan linkelhetsz rá.",
+    "find": "Mutass egy képet vagy írd le, és kiderül, melyik fájl az.",
     "inside": "Keress szöveget egy patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
     "sounds": "Minden hős szövegei és effektjei, a bemondók és a zene, meghallgatásra és letöltésre.",
     "sounds_val": "Minden ügynök szövegei, a bemondók és a pályák, meghallgatásra és letöltésre.",
@@ -460,7 +463,8 @@
     "small": "Kicsi",
     "minimaps": "Minitérképek",
     "collectible": "Gyűjthető",
-    "others": "Szintet lépett vagy létrehozott"
+    "others": "Szintet lépett vagy létrehozott",
+    "similar": "Hasonló képek"
   },
   "grid": {
     "view": "Nézet",
@@ -568,6 +572,8 @@
   },
   "palette": {
     "label": "Fájlok keresése",
+    "find": "Keresés képpel",
+    "findWords": "Képek, amelyek így néznek ki: „{q}”",
     "placeholder": "Fájlok és mappák keresése",
     "placeholderNames": "Fájlok, hősök, tárgyak keresése",
     "placeholderCards": "Fájlok, kártyák, ereklyék keresése",
@@ -718,6 +724,7 @@
       "bin": "A League .bin tulajdonságfájljainak olvasása a böngészőben, ugrással a bennük használt fájlokra.",
       "cdn": "Rövid linkek a League of Legends, a TFT, a VALORANT, a 2XKO és a Legends of Runeterra képeihez, hangjaihoz, 3D-modelljeihez és adataihoz. Keress meg bármit a neve alapján, és másold a linkjét.",
       "docs": "Hogyan épülnek fel a nyers játékfájlok: mappák, frissítések, hash-elt nevek, és hogyan linkelhetsz rájuk.",
+      "find": "Találd meg egy ikon vagy képernyőkép fájlját: mutass egy képet vagy írd le, és kiderül, melyik kép az a League of Legends, a TFT, a VALORANT, a 2XKO vagy a Legends of Runeterra képei közül.",
       "inside": "Keress szöveget egy patch összes JSON-, szöveg- és szkriptfájljában egyszerre.",
       "sounds": "Hallgasd meg és töltsd le a League of Legends összes hősének szövegeit és hangeffektjeit.",
       "changes": "Nézd meg, mit változtattak az egyes frissítések: hősök és tárgyak értékei előtte és utána, minden újdonság és az eltérő fájlok.",

@@ -1,4 +1,4 @@
-// The field, the phone's Cancel button and the loading bar under them.
+// The field, the way to the search with a picture, the phone's Cancel button and the loading bar under them.
 import type { FunctionComponent } from "preact";
 import type { PaletteState } from "../state/use-palette";
 import { PaletteIcon } from "./PaletteIcon";
@@ -37,6 +37,16 @@ export const SearchBar: FunctionComponent<SearchBarProps> = ({ palette, onClose 
         enterKeyHint="go"
         onInput={(e) => palette.onType(e.currentTarget.value)}
       />
+      {palette.findUrl ? (
+        <a
+          class="search-bar__picture"
+          href={palette.findUrl}
+          aria-label={translate("palette.find")}
+          title={translate("palette.find")}
+        >
+          <PaletteIcon name="picture" />
+        </a>
+      ) : null}
       <button class="search-bar__close" type="button" onClick={onClose}>
         {translate("palette.cancel")}
       </button>

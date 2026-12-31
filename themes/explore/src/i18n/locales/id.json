@@ -292,6 +292,8 @@
     "soundsDesc": "Putar dan unduh voice line dan suara setiap champion.",
     "changes": "Apa yang berubah",
     "changesDesc": "Lihat apa yang diubah patch League pada champion, item, dan file.",
+    "find": "Cari gambar",
+    "findDesc": "Tempel, lepas, atau jelaskan gambar, dan temukan filenya.",
     "numbers": "Champion dan item",
     "numbersDesc": "Angka asli setiap skill, item, dan rune, di level berapa pun.",
     "tftset": "Champion dan trait TFT",
@@ -359,6 +361,7 @@
     "bin": "Baca file properti .bin League tanpa perlu menginstal apa pun.",
     "cdn": "Cari apa saja dengan namanya dan salin tautan pendek ke gambar, suara, model 3D, atau datanya.",
     "docs": "Cara RAW disusun dan cara membuat tautan ke file-nya.",
+    "find": "Tunjukkan gambar atau jelaskan, lalu lihat file yang mana itu.",
     "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch sekaligus.",
     "sounds": "Voice line dan efek setiap champion, announcer, dan musik, untuk diputar dan diunduh.",
     "sounds_val": "Voice line setiap agen, announcer, dan peta, untuk diputar dan diunduh.",
@@ -450,7 +453,8 @@
     "small": "Kecil",
     "minimaps": "Peta mini",
     "collectible": "Dapat dikoleksi",
-    "others": "Naik level atau dibuat"
+    "others": "Naik level atau dibuat",
+    "similar": "Gambar serupa"
   },
   "grid": {
     "view": "Tampilan",
@@ -555,6 +559,8 @@
   },
   "palette": {
     "label": "Cari file",
+    "find": "Cari dengan gambar",
+    "findWords": "Gambar yang mirip “{q}”",
     "placeholder": "Cari file dan folder",
     "placeholderNames": "Cari file, champion, item",
     "placeholderCards": "Cari file, kartu, relik",
@@ -701,6 +707,7 @@
       "bin": "Baca file properti .bin League di browser dan langsung buka aset yang dipakainya.",
       "cdn": "Tautan pendek ke gambar, suara, model 3D, dan data League of Legends, TFT, VALORANT, 2XKO, dan Legends of Runeterra. Cari apa saja dengan namanya dan salin tautannya.",
       "docs": "Cara file mentah game disusun: folder, patch, nama hash, dan cara menautkannya.",
+      "find": "Temukan file dari ikon atau tangkapan layar: tunjukkan gambar atau jelaskan, lalu lihat gambar mana dari League of Legends, TFT, VALORANT, 2XKO, atau Legends of Runeterra itu.",
       "inside": "Temukan teks di semua file JSON, teks, dan skrip sebuah patch sekaligus.",
       "sounds": "Dengarkan dan unduh voice line serta efek suara setiap champion League of Legends.",
       "changes": "Lihat apa yang diubah setiap patch: angka champion dan item sebelum dan sesudahnya, semua yang baru, dan file yang berbeda.",

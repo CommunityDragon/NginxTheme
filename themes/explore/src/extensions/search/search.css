@@ -576,6 +576,30 @@
   font-size: 15px;
   white-space: nowrap;
 }
+/* the search with a picture */
+.search-bar__picture {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: -10px;
+  border-radius: 12px;
+  color: var(--muted, #5c5c66);
+  transition: background-color 0.15s ease-out;
+}
+.search-palette__dialog .search-bar__picture svg {
+  width: 20px;
+  height: 20px;
+}
+.search-bar__picture:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.05));
+  color: var(--fg, #18181b);
+}
+.search-bar__picture:active,
+.search-words-link:active {
+  background: var(--hover-strong, rgba(0, 0, 0, 0.075));
+}
 .search-bar__progress {
   position: absolute;
   left: 0;
@@ -617,6 +641,11 @@
   .search-bar__close {
     display: block;
   }
+  .search-bar__picture {
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+  }
 }
 @media (max-width: 640px), (max-height: 480px) {
   .search-bar {
@@ -635,6 +664,42 @@
   .search-bar__progress i {
     transition: none;
   }
+}
+/* the row under the results that leads to the pictures */
+.search-words-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 6px 12px 6px 22px;
+  border-radius: 12px;
+  color: var(--muted, #5c5c66);
+  font-size: 13.5px;
+}
+.search-words-link:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.05));
+  color: var(--fg, #18181b);
+}
+.search-words-link span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* both are seen at once when nothing has the name */
+.search-results__message:has(+ .search-words-link) {
+  min-height: calc(100% - 50px);
+}
+/* a picture is dragged over the palette, which takes it */
+.search-palette__dialog.is-dragged-over::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent, #3d3fbf);
+  border-radius: inherit;
+  background: var(--accent-soft, rgba(61, 63, 191, 0.1));
+  pointer-events: none;
 }
 /* the line that leads to the Extensions page */
 .search-page-link {

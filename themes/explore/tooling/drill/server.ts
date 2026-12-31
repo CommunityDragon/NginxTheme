@@ -2,6 +2,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { setTimeout } from "node:timers/promises";
+import { answerFind, inventedPicture, isInvented } from "./find.ts";
 import type { Game } from "./game.ts";
 import { lightOf } from "./light-lists.ts";
 
@@ -47,6 +48,15 @@ async function fetchPatiently(url: string, options: RequestInit) {
     }
     await setTimeout(BETWEEN_TRIES_MS);
   }
+}
+
+/** how many bytes come with it */
+async function sizeOf(request: IncomingMessage) {
+  let size = 0;
+  for await (const part of request) {
+    size += part.length;
+  }
+  return size;
 }
 
 export async function startServer(site: string, games: Game[], port = 0) {
@@ -128,11 +138,22 @@ export async function startServer(site: string, games: Game[], port = 0) {
     return isChanged(path) ? changeOnce : undefined;
   }
 
+  async function answerFor(path: string, search: string, request: IncomingMessage) {
+    const make = changeFor(path);
+    return make ? make(path, search) : ask(path, search, request.headers.range);
+  }
+
   async function serve(request: IncomingMessage, response: ServerResponse) {
     const { pathname, search } = new URL(request.url ?? "/", site);
     const path = decodeURI(pathname);
-    const make = changeFor(path);
-    const answer = make ? await make(path, search) : await ask(path, search, request.headers.range);
+    if (path === "/find") {
+      const sent = await sizeOf(request);
+      const { status, headers, body } = answerFind(new URLSearchParams(search), sent, games);
+      response.writeHead(status, headers).end(body);
+      return;
+    }
+
+    const answer = isInvented(path) ? inventedPicture : await answerFor(path, search, request);
     // the same page comes in two widths, and most files are on all pages
     const isKept = answer.status === 200 && !isPage(answer.headers);
     const headers = isKept ? { ...answer.headers, "cache-control": "max-age=600" } : answer.headers;

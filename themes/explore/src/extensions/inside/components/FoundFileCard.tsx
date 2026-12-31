@@ -2,8 +2,9 @@
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
+import { inFolderUrl } from "../../../lib/file-url";
 import { breakAfter } from "../../../lib/markup";
-import { folderLink, lineLink } from "../state/links";
+import { lineLink } from "../state/links";
 import type { FoundFile } from "../state/service";
 
 /** FoundFileCard's props */
@@ -23,7 +24,7 @@ export const FoundFileCard: FunctionComponent<FoundFileCardProps> = ({ t, patch,
     <article class="inside-file">
       <h3>
         <Icon name={/\.json$/.test(file.path) ? "json" : "bin"} class="sm" />
-        <a href={folderLink(patch, file)} title={t("folder")}>
+        <a href={inFolderUrl(patch, file.path)} title={t("folder")}>
           <span class="inside-file__folder">{breakAfter(file.path.slice(0, nameAt), /\//g)}</span>
           <span class="inside-file__name">{file.path.slice(nameAt)}</span>
         </a>

@@ -118,18 +118,6 @@
   color: var(--muted);
 }
 
-/* it says in its place that something is copied, and stays as wide */
-.copy-button {
-  position: relative;
-}
-.copy-button .is-away {
-  visibility: hidden;
-}
-.copy-button__said {
-  position: absolute;
-  left: 38px;
-}
-
 /* a film strip that plays; a press stops it */
 .film {
   position: relative;

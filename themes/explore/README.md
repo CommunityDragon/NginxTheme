@@ -18,6 +18,7 @@ npm run i18n:check # every missing, extra or drifted string (--strict: exit 1 if
 
 - `PORT=5180 npm run dev` changes the port.
 - `UPSTREAM=http://127.0.0.1:8080 npm run dev` uses a local nginx in place of the live site.
+- `FIND=http://localhost:5190 npm run dev` asks another server than the live site for pictures (`/find`).
 - There is no hot reload, because production has none: reload after a rebuild.
 
 ### Before a commit
