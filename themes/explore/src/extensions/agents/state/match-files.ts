@@ -1,5 +1,5 @@
-// The files about a match that are no lists of things: its rules, and what every version changed. The page of a
-// thing waits for them, so that nothing on it moves, but it is there without them.
+// The files that are no lists of things: the rules of a match, the missions, and what every version changed. The
+// page of a thing waits for them, so that nothing on it moves, but it is there without them.
 import { computed, effect, type ReadonlySignal } from "@preact/signals";
 import { lookupKey } from "../../../lib/file-library.ts";
 import type { ListPicks } from "../../../lib/list-pages.ts";
@@ -8,10 +8,11 @@ import { inTextLanguage, loadAllChanged, NEWEST } from "../../../lib/match-numbe
 import { createOneFile, type OneFile } from "../../../lib/one-file.ts";
 import { askService } from "../../../lib/service.ts";
 import type { Kind } from "./address.ts";
+import type { Mission } from "./missions.ts";
 import type { PatchNumbers, Rules, ThingHistory } from "./number-files.ts";
 
 /** the pages that are nothing without their file; the others leave out what is missing */
-const ALONE: Kind[] = ["rules", "patches"];
+const ALONE: Kind[] = ["rules", "patches", "missions"];
 
 /** loads what the page needs that `picks` says, until the view has `ended` */
 export function createMatchFiles(
@@ -22,6 +23,10 @@ export function createMatchFiles(
   const files = `/${version}/cdragon`;
   const rules = createOneFile(() => askService<Rules>(`${files}/rules.json`, ended), ended);
   const patches = createOneFile(() => loadAllChanged<PatchNumbers>(ended), ended);
+  const missions = createOneFile(
+    () => inTextLanguage<{ missions: Mission[] }>(`${files}/missions`, "", ended),
+    ended,
+  );
   const histories = new Map<string, OneFile<ThingHistory>>();
 
   function historyOf(place: string) {
@@ -47,6 +52,9 @@ export function createMatchFiles(
     if (kind === "patches") {
       return version === NEWEST ? [patches] : [];
     }
+    if (kind === "missions" || (kind === "seasons" && key !== "")) {
+      return [missions];
+    }
     const isWithRules =
       kind === "rules" || kind === "numbers" || (kind === "weapons" && key !== "");
     return [isWithRules ? rules : undefined, history.value].filter((file) => file !== undefined);
@@ -66,6 +74,7 @@ export function createMatchFiles(
   return {
     rules: rules.content,
     patches: patches.content,
+    missions: missions.content,
     history,
     /** of what the page needs */
     matchStatus: computed((): ListStatus => {

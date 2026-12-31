@@ -4,7 +4,7 @@
 // for, and with a skin, &colour=ak_oni_v1 the picked one. The filters of the skins stand beside it:
 // &of=ak&line=theme_oni,theme_oni2&q=kumo.
 //
-// Three pages are about the numbers of a match: &show=numbers has all weapons in a table (&sort=-fireRate) or a few
+// &show=missions has the missions of every week. Three more pages are about the numbers of a match: &show=numbers has all weapons in a table (&sort=-fireRate) or a few
 // side by side (&as=side&compare=ak,carbine), &show=rules the rules, and &show=patches what every version changed,
 // one of which is &patch=13.06.00.5590001.
 import { VALORANT_KINDS } from "../../../lib/kind-words.ts";
@@ -15,8 +15,8 @@ export const PARAMETERS = VALORANT_KINDS;
 
 export type ThingKind = keyof typeof PARAMETERS;
 
-/** the pages about the numbers of a match, which stand among the lists */
-const SHEETS = ["numbers", "rules", "patches"] as const;
+/** the pages that are no lists of things, which stand among the lists */
+const SHEETS = ["numbers", "rules", "patches", "missions"] as const;
 
 export type Sheet = (typeof SHEETS)[number];
 
@@ -32,6 +32,7 @@ export const TABS = {
     "ranks",
     "seasons",
     "events",
+    "missions",
     "shields",
     "currencies",
     "patches",

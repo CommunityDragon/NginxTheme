@@ -1,4 +1,4 @@
-// An act: when it was, its battle pass and events, and the borders of its rank. A season itself has its acts.
+// An act: when it was, its battle pass, events and weekly missions, and the borders of its rank. A season itself has its acts.
 import type { FunctionComponent } from "preact";
 import { TileShelf } from "../../../components/TileShelf";
 import type { Translate } from "../../../lib/dict";
@@ -6,10 +6,12 @@ import { pictureOf } from "../../../lib/version-pictures";
 import type { AgentsState } from "../state/agents";
 import { daysText } from "../state/dates";
 import type { Listed, RankBorder, Season } from "../state/files";
+import { weeksOf } from "../state/missions";
 import { eventsIn, isNow, isPlanned, isPlayed, passesOf } from "../state/seasons";
 import { LinkRows } from "./LinkRows";
 import { PageHeader } from "./PageHeader";
 import { layoutOf } from "./things";
+import { WeekCards } from "./WeekCards";
 
 /** SeasonPage's props */
 export interface SeasonPageProps {
@@ -52,6 +54,14 @@ export const SeasonPage: FunctionComponent<SeasonPageProps> = ({ t, state, seaso
         things={eventsIn(season, events.value).map((thing): Listed => ({ kind: "events", thing }))}
         layout={layoutOf(state, "events")}
       />
+      {isPlayed(season) && (
+        <WeekCards
+          t={t}
+          state={state}
+          title={t("missions")}
+          weeks={weeksOf(state.missions.value?.missions ?? [], season)}
+        />
+      )}
       {isPlayed(season) && <Borders t={t} state={state} borders={borders} />}
     </>
   );

@@ -1233,7 +1233,9 @@ and so on. A line of a list has its recordings by language.
 
 `?view=agents` has three pages about numbers beside its lists: `&show=numbers` (all weapons in a table, or a few
 side by side), `&show=rules`, and `&show=patches` with `&patch=13.06` for what one version changed. The pages of
-a weapon and of an agent have their own numbers and history. Its tests are in `tooling/agents/`.
+a weapon and of an agent have their own numbers and history. Its tests are in `tooling/agents/`. A fourth page of
+this kind, `&show=missions`, has the weekly missions of today's act (`state/missions.ts`), and the page of an act
+those of its weeks.
 
 - The numbers of a version are in its own `cdragon/weapons`, `agents` and `rules.json`. The history is only in
   `val/latest/cdragon/history/`: `lib/match-numbers.ts` reads it, for the page of changes (`changes`) too. On

@@ -26,6 +26,7 @@ const FESTIVAL = "Fire Drill Festival";
 const PASS = "Fire Drill Pass";
 const REWARD = "Paper Banner";
 const MAP = "Paper Harbour";
+const MISSION = "Carry lanterns";
 
 const file = filesOf("val", VERSION);
 const CDRAGON = `/val/${VERSION}/cdragon`;
@@ -76,6 +77,18 @@ const LISTS: Change[] = [
       },
     ],
   ]),
+  {
+    path: file("missions"),
+    change: ({ missions, ...rest }) => {
+      const now = new Date().toISOString();
+      const [last] = (missions as Thing[])
+        .filter(({ type, start }) => type === "weekly" && String(start) <= now)
+        .sort((a, b) => String(b.start).localeCompare(String(a.start)));
+      const goals = [{ id: "lanternobjective", uuid: "", amount: 7 }];
+      const mission = { ...last, id: "carrylanterns", name: MISSION, goals };
+      return { ...rest, missions: [...missions, mission] };
+    },
+  },
   {
     path: file("passes"),
     change: ({ passes, ...rest }) => {
@@ -247,6 +260,7 @@ export const VALORANT: Game = {
     { path: "?view=agents&show=seasons", words: [ACT] },
     { path: "?view=agents&season=season_episodev28-1_act1", words: [ACT] },
     { path: "?view=agents&show=rules", words: [MODE] },
+    { path: "?view=agents&show=missions", words: [MISSION] },
     // the newest version has the changes of all
     { path: "/val/latest/?view=agents&show=patches", words: ["14.01", WEAPON] },
     { path: `/val/latest/?view=agents&patch=${VERSION}`, words: [WEAPON, "Arc", "Lanterns", MODE] },

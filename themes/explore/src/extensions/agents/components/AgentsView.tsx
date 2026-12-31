@@ -18,6 +18,7 @@ import { CollectiblePage } from "./CollectiblePage";
 import { EventPage } from "./EventPage";
 import { FilterBar } from "./FilterBar";
 import { IdAnswer } from "./IdAnswer";
+import { MissionsPage } from "./MissionsPage";
 import { Notice } from "./Notice";
 import { Overview } from "./Overview";
 import { PassPage } from "./PassPage";
@@ -78,7 +79,7 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** those where the text finds nothing, or that have it in another place */
-const WITHOUT_BAR: Kind[] = ["rules", "numbers"];
+const WITHOUT_BAR: Kind[] = ["rules", "numbers", "missions"];
 
 function List({ t, state }: AgentsViewProps) {
   return (
@@ -110,6 +111,8 @@ function Things({ t, state }: AgentsViewProps) {
       return <RulesPage t={t} state={state} />;
     case "patches":
       return <PatchList t={t} state={state} />;
+    case "missions":
+      return <MissionsPage t={t} state={state} />;
     default:
       return <Overview t={t} state={state} />;
   }

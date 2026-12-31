@@ -32,6 +32,7 @@ const IN_SHEETS: Record<Sheet, ThingKind[]> = {
   numbers: ["weapons"],
   rules: ["modes", "shields"],
   patches: [],
+  missions: ["seasons"],
 };
 
 /** the kinds that a list has things of */

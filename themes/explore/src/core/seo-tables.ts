@@ -177,6 +177,13 @@ export const SUBJECT_PAGES: Record<
       "{g}: the money for wins, losses and kills, the times of the spike, the shields, and what each mode does differently.",
     ],
   },
+  "agents.missions": {
+    title: ["seo.weeklyMissions", "Weekly missions"],
+    description: [
+      "seo.s.weeklyMissions",
+      "{g}: the missions of this week, the next ones and those before, and how much XP they give.",
+    ],
+  },
   "agents.patches": {
     title: ["seo.balance", "Balance changes"],
     description: [

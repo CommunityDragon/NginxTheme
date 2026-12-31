@@ -76,6 +76,7 @@ test("the pages about numbers are under the names on top, and keep what is picke
   assert.equal(tabOf("numbers"), "skins");
   assert.equal(tabOf("rules"), "world");
   assert.equal(tabOf("patches"), "world");
+  assert.equal(tabOf("missions"), "world");
   const search = "?view=agents&show=numbers&sort=-fireRate&as=side&compare=ak,carbine";
   const place = placeAt(search);
   assert.deepEqual(place.filters, {
