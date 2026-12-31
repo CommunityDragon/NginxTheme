@@ -201,6 +201,11 @@ export async function loadRuneterraNames(sources: NameSources): Promise<Names> {
 
   function saidIn(line: Line, list: ListedSounds): Said {
     const { with: other, side, detail, cards = [] } = line;
+    // the comics and the tutorials are the only ones that the game has the words of
+    const text = line.text?.[cardsLocale()] ?? line.text?.en_us;
+    if (text) {
+      return { moment: line.moment ?? "other", title: text, lang };
+    }
     if (!list.cards) {
       const words = list.kind === "unnamed" ? line.id : asWords(withoutNumber(line.id));
       return { moment: line.moment ?? "any", title: words.replace(/^Vo /, "") };
@@ -226,14 +231,11 @@ export async function loadRuneterraNames(sources: NameSources): Promise<Names> {
     };
   }
 
-  /** an effect that is heard at a moment needs no other name */
-  function heardIn(line: Line): Said {
+  /** what a card is heard with at a moment needs no other name */
+  function heardIn(line: Line, list: ListedSounds): Said {
+    const isGeneral = list.cards !== undefined && line.moment !== undefined;
     const words = translated(asWords(line.id.replace(MAKERS_START, "")));
-    return {
-      moment: line.moment ?? "any",
-      title: line.moment ? t("general") : words,
-      isGeneral: line.moment !== undefined,
-    };
+    return { moment: line.moment ?? "any", title: isGeneral ? t("general") : words, isGeneral };
   }
 
   return {
@@ -246,7 +248,7 @@ export async function loadRuneterraNames(sources: NameSources): Promise<Names> {
       return card && { name: card.name, picture: faceOf(card.picture) };
     },
     read: (line: Line, kind: SoundKind, list: ListedSounds) =>
-      kind === "voice" ? saidIn(line, list) : heardIn(line),
+      kind === "voice" ? saidIn(line, list) : heardIn(line, list),
     async everyName() {
       const url = `/${version}/cdragon/sounds/names.json`;
       type ByLanguage = Record<string, string[]>;

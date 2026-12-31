@@ -68,7 +68,7 @@ const FILES = {
     names: { "19PL007": { en_us: ["Paper Golem"], de_de: ["Papiergolem"] } },
   },
 };
-const LATER = ["lor_lanternlit", "detail_dusk"];
+const LATER = ["lor_lanternlit", "detail_dusk", "detail_vexora"];
 
 test("a list is called as its card, its first look or what it is", async () => {
   const { names } = await namesFrom("lor/latest", LISTS, FILES);
@@ -138,6 +138,8 @@ test("a line says whom it is about, on which side and when", async () => {
       { moment: "meet", with: "19PL007", speaks: "first", reply: "answer" },
       "conversation: Paper Golem @19PL007",
     ],
+    [{ moment: "comic", detail: "vexora" }, "comic: Vexora"],
+    [{ moment: "comic", detail: "vexora", text: { en_us: "Light it!" } }, "comic: Light it!"],
     [{}, "other: {general}"],
   ];
   for (const [line, expected] of cases) {
@@ -147,6 +149,8 @@ test("a line says whom it is about, on which side and when", async () => {
   assert.equal(names.titleOf?.("lanternlit"), undefined);
   assert.equal(say(1, { id: "sfx_un_s08_papergolem_fold" }, "effects"), "any: Papergolem fold");
   assert.equal(say(1, { moment: "death" }, "effects"), "death: {general}");
+  // in a list of nobody's the name is all that tells them apart
+  assert.equal(say(5, { id: "vexora_death", moment: "death" }, "effects"), "death: Vexora death");
 });
 
 test("a line belongs to the forms that say it, or to the skin", async () => {
