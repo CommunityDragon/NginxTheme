@@ -4,7 +4,7 @@ import { createServer, type RequestListener } from "node:http";
 import type { AddressInfo } from "node:net";
 import { type TestContext, test } from "node:test";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { fetchWatched } from "../../src/lib/fetch-watched.ts";
+import { fetchWatched, isSilence } from "../../src/lib/fetch-watched.ts";
 import { createBuffers } from "../../src/workers/tiles/buffers.ts";
 import { fetchLoad } from "../../src/workers/tiles/loads.ts";
 
@@ -68,6 +68,7 @@ test("no answer for half a minute is a failure like a lost connection", async (t
   assert.equal(hasLeft, false);
   await wait(t, 1);
   assert.ok((await answer) instanceof TypeError);
+  assert.ok(isSilence(await answer));
 });
 
 test("an answer that stops halfway fails too, and one that is read slowly does not", async (t) => {
@@ -88,6 +89,14 @@ test("an answer that stops halfway fails too, and one that is read slowly does n
   await nextTurn();
   await wait(t, 6);
   assert.ok((await rest) instanceof TypeError);
+});
+
+test("a lost connection is no silence", async (t) => {
+  const url = await start(t, (request) => request.destroy());
+  await assert.rejects(
+    fetchWatched(url),
+    (error) => error instanceof TypeError && !isSilence(error),
+  );
 });
 
 test("who leaves gets the reason back", async (t) => {

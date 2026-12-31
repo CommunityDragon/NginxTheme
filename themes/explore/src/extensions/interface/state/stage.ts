@@ -173,6 +173,7 @@ export function createStage(
     }
   }
 
+  const toStart = () => show(screen.start.peek(), true);
   const { zoomBy } = watchPanZoom(
     stage,
     {
@@ -198,6 +199,7 @@ export function createStage(
           screen.pick(found?.part.id ?? "");
         }
       },
+      onReset: toStart,
     },
     ended,
   );
@@ -219,7 +221,7 @@ export function createStage(
     size,
     larger: () => zoomBy(ZOOM_STEP),
     smaller: () => zoomBy(1 / ZOOM_STEP),
-    toStart: () => show(screen.start.peek(), true),
+    toStart,
     toWhole: () => show(undefined),
   };
 }

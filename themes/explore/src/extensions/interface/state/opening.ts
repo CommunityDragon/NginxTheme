@@ -22,6 +22,14 @@ export interface Looking {
   states: ReadonlyMap<string, string>;
 }
 
+/** as the files have it */
+export const UNTOUCHED: Looking = {
+  isAll: false,
+  scenes: new Map(),
+  parts: new Map(),
+  states: new Map(),
+};
+
 const START = "default";
 
 /** the state that a button has in the files */
@@ -140,3 +148,7 @@ export function shownIn(plan: Plan, opened: ReadonlySet<string>, looking: Lookin
     (placed) => isDrawn(placed) && open.has(placed.scene.id) && isPartOn(placed, looking),
   );
 }
+
+/** nothing of the screen shows until the game needs it, not even with the scenes that the page opens */
+export const isBlank = (plan: Plan, opened: ReadonlySet<string>) =>
+  shownIn(plan, opened, UNTOUCHED).length === 0;

@@ -5,7 +5,7 @@ import type { Part, Scene, ScreenFile } from "../../src/extensions/interface/sta
 import "../list-library.ts";
 
 const { boxOf, overlapOf, planOf } = await import("../../src/extensions/interface/state/plan.ts");
-const { isSceneOn, openedIn, shownIn, stateUnder } = await import(
+const { isBlank, isSceneOn, openedIn, shownIn, stateUnder, UNTOUCHED } = await import(
   "../../src/extensions/interface/state/opening.ts"
 );
 const { broken, cellsOf, firstOf, onCanvas } = await import(
@@ -32,10 +32,11 @@ const scene = (id: string, elements: Part[], more: Partial<Scene> = {}): Scene =
 });
 const fileOf = (...scenes: Scene[]): ScreenFile => ({ size: [1600, 1200], scenes });
 
-const AS_FILED = { isAll: false, scenes: new Map(), parts: new Map(), states: new Map() };
 const idsOf = (file: ScreenFile, looking = {}) => {
   const plan = planOf(file);
-  return shownIn(plan, openedIn(plan), { ...AS_FILED, ...looking }).map((placed) => placed.part.id);
+  return shownIn(plan, openedIn(plan), { ...UNTOUCHED, ...looking }).map(
+    (placed) => placed.part.id,
+  );
 };
 
 test("on a wide monitor a part keeps to its edge", () => {
@@ -106,8 +107,8 @@ test("a screen that opens on a key is open, with its scenes that have room besid
 
   // one that was opened by hand closes with what it opens with
   const [shop, list] = plan.scenes;
-  const closed = { ...AS_FILED, scenes: new Map([["shop", false]]) };
-  assert.ok(isSceneOn(plan, list, opened, AS_FILED));
+  const closed = { ...UNTOUCHED, scenes: new Map([["shop", false]]) };
+  assert.ok(isSceneOn(plan, list, opened, UNTOUCHED));
   assert.ok(!isSceneOn(plan, list, opened, closed));
   assert.ok(!isSceneOn(plan, shop, opened, closed));
 });
@@ -211,4 +212,13 @@ test("the camera fits what shows, zooms around a point and never loses the scree
 
   const far = kept({ ...camera, x: 9999 }, box, size);
   assert.equal(box.x * far.scale + far.x, 100);
+});
+
+test("a screen of which nothing shows until the game needs it is known", () => {
+  const isBlankIn = (file: ScreenFile) => {
+    const plan = planOf(file);
+    return isBlank(plan, openedIn(plan));
+  };
+  assert.ok(isBlankIn(fileOf(scene("banner", [part("dragon", { hidden: true })]))));
+  assert.ok(!isBlankIn(fileOf(scene("shop", [part("gold")], { hidden: true }))));
 });

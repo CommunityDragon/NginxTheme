@@ -4,6 +4,9 @@
 const TICK_MS = 5000;
 /** half a minute, counted in ticks so that the time a phone sleeps does not count */
 const SILENT_TICKS = 6;
+/** for a picture, which the browser asks for by itself */
+export const SILENCE_MS = TICK_MS * SILENT_TICKS;
+const SILENCE = "no answer";
 
 /** what `answer` brings, unless nothing comes for that long: then `giveUp`, and fail as fetch does without a
  *  connection */
@@ -14,7 +17,7 @@ export async function unlessSilent<T>(answer: Promise<T>, giveUp: () => void): P
     clock = setInterval(() => {
       ticks += 1;
       if (ticks === SILENT_TICKS) {
-        fail(new TypeError("no answer"));
+        fail(new TypeError(SILENCE));
         giveUp();
       }
     }, TICK_MS);
@@ -26,6 +29,10 @@ export async function unlessSilent<T>(answer: Promise<T>, giveUp: () => void): P
     clearInterval(clock);
   }
 }
+
+/** the server was given up, and did not say no */
+export const isSilence = (error: unknown) =>
+  error instanceof TypeError && error.message === SILENCE;
 
 /** the same bytes; only the time that somebody waits for them counts */
 function watched(body: ReadableStream<Uint8Array>) {
