@@ -187,5 +187,19 @@
   "stat_experienceGiven": "经验",
   "stat_attackSpeedRatio": "攻击速度系数",
   "maps": "地图",
-  "miniIcon": "小地图"
+  "miniIcon": "小地图",
+  "form": "显示方式",
+  "tiles": "图标",
+  "table": "表格",
+  "sideBySide": "并排对比",
+  "add": "添加",
+  "best": "最佳",
+  "putBeside": "{name}：并排显示",
+  "tableAbout": "不含装备和符文。每秒伤害为攻击力乘以攻击速度，未计算护甲减伤。只有法力值或能量会随时间回复的英雄才显示法力值。",
+  "n_price": "价格",
+  "n_worth": "属性价值",
+  "n_efficiency": "性价比",
+  "worthAbout": "属性价值是用基础装备购买同样属性所需的金币：{items}。装备的特效不计算在内。≥：该装备还有基础装备不提供的属性。",
+  "stat_damagePerSecond": "每秒伤害",
+  "stat_slowResist": "减速抗性"
 }

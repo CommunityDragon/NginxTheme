@@ -56,7 +56,9 @@ interface SideCell {
 export function NumberSides<Thing extends TableThing>(props: NumberSidesProps<Thing>) {
   const { words, columns, things, compared, most, onPick, linkTo, look = "" } = props;
   const places = Array.from({ length: most }, (_, place) => place);
-  const rows = [...columns.map((column) => rowOf(column, compared)), ...(props.more ?? [])];
+  // what none of them has says nothing
+  const told = columns.filter(({ read }) => compared.some((thing) => read(thing) !== null));
+  const rows = [...told.map((column) => rowOf(column, compared)), ...(props.more ?? [])];
   const hasPictures = things.some(({ picture }) => picture !== undefined);
 
   function put(place: number, key: string) {

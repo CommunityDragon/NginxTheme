@@ -378,14 +378,17 @@
 @media (max-width: 640px) {
   .number-table {
     --name: 128px;
-    --cell: 66px;
+    --cell: 70px;
+  }
+  .number-table thead button {
+    padding-left: 2px;
   }
   .number-table__name {
     border-right: 1px solid var(--hover-strong);
   }
   .number-table__name a {
     gap: 8px;
-    padding: 0 4px 0 2px;
+    padding: 0 4px;
   }
   .number-table__name b {
     font-size: 13.5px;

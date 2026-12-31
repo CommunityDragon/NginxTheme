@@ -55,6 +55,40 @@ export function listed(state: NumbersState) {
 /** what is typed in the filter, as the names are compared */
 export const wordOf = (state: NumbersState) => folded(state.filter.value.trim());
 
+/** the champions that the filter and the chips leave */
+export function foundChampions(state: NumbersState) {
+  const word = wordOf(state);
+  const { only, lane } = state.chips.value;
+  const stats = state.championStats.value;
+  return state.champions.value.champions.filter(
+    ({ key, words, roles }) =>
+      (words.includes(word) || matchesWord(state, key, word)) &&
+      (only === "" || roles.includes(only)) &&
+      (lane === "" || stats.get(key)?.positions?.some(({ position }) => position === lane)),
+  );
+}
+
+/** the stats of an item that a chip stands for: percent and flat move speed are one */
+const hasStat = (item: ListedItem, stat: string) =>
+  item.stats[stat] !== undefined || item.stats[`${stat}Percent`] !== undefined;
+
+/** whether what is typed in the filter is in a thing's name, its few words or its id */
+export function isFound(
+  state: NumbersState,
+  { name, summary = "", id }: ListedItem | Rune | ListedAugment,
+) {
+  const word = wordOf(state);
+  return folded(`${name} ${summary} ${id}`).includes(word) || matchesWord(state, id, word);
+}
+
+/** the items of the shop that the filter and the chips leave */
+export function foundItems(state: NumbersState) {
+  const { only } = state.chips.value;
+  return listed(state).items.filter(
+    (item) => isFound(state, item) && (only === "" || hasStat(item, only)),
+  );
+}
+
 /** a name of the list that is nearly what was typed, "" for none */
 export const nearestIn = (state: NumbersState) =>
   nearestName(

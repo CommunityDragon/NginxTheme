@@ -187,5 +187,19 @@
   "stat_experienceGiven": "Experiență",
   "stat_attackSpeedRatio": "Raport viteză de atac",
   "maps": "Hărți",
-  "miniIcon": "Minihartă"
+  "miniIcon": "Minihartă",
+  "form": "Arată ca",
+  "tiles": "Plăcuțe",
+  "table": "Tabel",
+  "sideBySide": "Una lângă alta",
+  "add": "Adaugă",
+  "best": "cel mai bun",
+  "putBeside": "{name}: arată una lângă alta",
+  "tableAbout": "Fără obiecte și rune. Daunele pe secundă sunt daunele din atac înmulțite cu viteza de atac, înainte de armură. Mana apare doar la campionii a căror mană sau energie se reface în timp.",
+  "n_price": "Preț",
+  "n_worth": "Valoare în aur",
+  "n_efficiency": "Eficiența aurului",
+  "worthAbout": "Valoarea în aur este cât costă aceleași statistici ca obiecte de bază: {items}. Efectele obiectului nu sunt incluse. ≥: obiectul are și o statistică pe care nu o vinde niciun obiect de bază.",
+  "stat_damagePerSecond": "Daune pe secundă",
+  "stat_slowResist": "Rezistență la încetinire"
 }

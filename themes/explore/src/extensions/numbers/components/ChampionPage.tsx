@@ -14,6 +14,7 @@ import { useAbilityInAddress } from "../state/scrolling";
 import { statsOf } from "../state/stats";
 import type { Setup } from "../state/wearer";
 import { AbilityCard } from "./AbilityCard";
+import { BesideLink } from "./BesideLink";
 import { BuildBar } from "./BuildBar";
 import { HistoryPage } from "./HistoryPage";
 import { ItemPicker } from "./ItemPicker";
@@ -98,6 +99,7 @@ function Links({ t, state }: ChampionPageProps) {
   const { key: alias, page } = state.picks.value;
   return (
     <>
+      {!isCopy(alias) && <BesideLink t={t} state={state} />}
       <a class="chip" href={`/${state.patch}/game/data/characters/${alias}/?view=model`}>
         {t("in3d")}
       </a>

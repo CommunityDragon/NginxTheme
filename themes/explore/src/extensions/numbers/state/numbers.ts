@@ -2,6 +2,7 @@
 // files have about both.
 import { batch, computed, effect, signal } from "@preact/signals";
 import { lookupKey } from "../../../lib/file-library";
+import type { Form, TablePicks } from "../../../lib/number-pages";
 import {
   createSearchFilter,
   createSearchWords,
@@ -15,7 +16,12 @@ import {
   addressOf,
   type Build,
   buildInAddress,
+  type Chips,
+  chipsInAddress,
+  hasTable,
   type Kind,
+  NO_BUILD,
+  NO_CHIPS,
   PARAMETERS,
   type Page,
   type Picks,
@@ -23,12 +29,12 @@ import {
   picksInAddress,
   SLOTS,
 } from "./address";
+import { createBeside } from "./beside";
 import {
   type Augment,
   type Champion,
   type Item,
   isMissing,
-  type Lane,
   type ListedAugment,
   type ListedItem,
   loadChampion,
@@ -54,7 +60,7 @@ const hasLists = (kind: Kind) => kind !== "champions" && kind !== "units";
 /** champions, items, runes and augments of a patch ("lol/latest") */
 export function createNumbers(patch: string, ended: AbortSignal) {
   const library = createLibrary(patch, ended);
-  const { champions, lanes, items, augments, byId, whole, restOf, want } = library;
+  const { champions, items, augments, byId, whole, restOf, want } = library;
   const picks = signal<Picks>(picksInAddress());
   const units = createUnits(patch, ended);
   startUnitDrawer(picks.value);
@@ -65,10 +71,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   // Units already have their words in the file the page shows.
   const text = computed(() => (picks.value.kind === "units" ? "" : filter.value));
   const searchWords = createSearchWords({ version: patch, locale, text }, ended);
-  /** a role or a stat the overview is narrowed down to, "" for all */
-  const only = signal("");
-  /** the lane the champions are narrowed down to, "" for all */
-  const lane = signal<Lane | "">("");
+  /** what the overview is narrowed down to */
+  const chips = signal<Chips>(chipsInAddress());
   /** ranks picked by hand, by the ability's key */
   const ranks = signal<Record<string, number>>({});
   /** what no build says, by the formulas' name for it: "target's health", "Q stacks" */
@@ -144,10 +148,17 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     return newest.data ? versionShown(all, "latest") : versionBefore(all, newest.patch);
   });
 
+  /** what of the build goes into the address: a champion has all of it, the table of all of them the level */
+  function buildFor({ kind, key, table }: Picks) {
+    if (kind !== "champions" || (key === "" && table.form === "")) {
+      return NO_BUILD;
+    }
+    return key === "" ? { ...NO_BUILD, level: build.value.level } : build.value;
+  }
+
   /** the page's address says what shows, without a new entry */
   function writeAddress() {
-    const isChampion = picks.value.kind === "champions" && picks.value.key !== "";
-    const url = addressOf(picks.value, isChampion ? build.value : undefined);
+    const url = addressOf({ ...picks.value, ...chips.value }, buildFor(picks.value));
     window.history.replaceState(window.history.state, "", withQuery(url, filter.peek()));
   }
 
@@ -166,8 +177,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       given.value = {};
       if (picks.value.kind !== before.kind) {
         filter.value = "";
-        only.value = "";
-        lane.value = "";
+        chips.value = NO_CHIPS;
         units.kind.value = "";
         units.map.value = "";
       }
@@ -178,6 +188,30 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       toTop();
     }
     load();
+  }
+
+  /** the way to a page that a click shows here and another tab from its address */
+  function linkTo(change: Partial<Picks>) {
+    const to = picksFrom(picks.value, change);
+    return { href: addressOf(to, buildFor(to)), onPick: () => pick(change) };
+  }
+
+  /** the overview as tiles, as a table or with a few side by side, each an entry of its own */
+  function pickForm(form: Form) {
+    newPage();
+    pickInTable({ form });
+    toTop();
+  }
+
+  /** another order, or others to compare */
+  function pickInTable(change: Partial<TablePicks>) {
+    picks.value = { ...picks.value, table: { ...picks.value.table, ...change } };
+    writeAddress();
+  }
+
+  function pickChip(change: Partial<Chips>) {
+    chips.value = { ...chips.value, ...change };
+    writeAddress();
   }
 
   /** the same page for another mode */
@@ -280,6 +314,34 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     }
   }
 
+  /** those that are picked to stand side by side, as far as the patch has them */
+  const besideEachOther = computed(() => {
+    const { kind, table } = picks.value;
+    const all =
+      kind === "items"
+        ? items.value.map(({ id, name }) => ({ key: String(id), name }))
+        : champions.value.champions;
+    return table.compare.flatMap((one) => all.find(({ key }) => key === one) ?? []);
+  });
+
+  /** the table of all has a title of its own, and so has a comparison */
+  function subjectOfList({ kind, table }: Picks) {
+    if (table.form === "" || !hasTable(kind)) {
+      return undefined;
+    }
+    const isOfItems = kind === "items";
+    const compared = table.form === "side" ? besideEachOther.value : [];
+    return {
+      name: compared.map(({ name }) => name).join(" · "),
+      params: {
+        ...(isOfItems && { show: kind }),
+        as: table.form,
+        ...(compared.length > 0 && { compare: compared.map(({ key }) => key).join(",") }),
+      },
+      page: isOfItems ? "items" : "table",
+    };
+  }
+
   const onBack = () => {
     if (isPicking.value) {
       isPicking.value = false;
@@ -287,11 +349,15 @@ export function createNumbers(patch: string, ended: AbortSignal) {
       return;
     }
     const before = picks.value;
-    const after = picksInAddress();
+    const said = picksInAddress();
+    // the page of one says nothing about the list of all
+    const isOfOne = said.key !== "" && said.kind === before.kind;
+    const after = isOfOne ? { ...said, table: before.table } : said;
     const show = () =>
       batch(() => {
         picks.value = after;
         filter.value = queryInAddress();
+        chips.value = chipsInAddress();
         build.value = buildInAddress();
       });
     const isSame = after.kind === before.kind && after.key === before.key;
@@ -327,7 +393,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     const name = (kind === "champions" ? listed : outline.value)?.name ?? history.name.value;
     const params = { [PARAMETERS[kind]]: key };
     if (key === "") {
-      showSubject(undefined);
+      showSubject(subjectOfList(picks.value));
     } else if (name && page !== "") {
       showSubject({ name, params: { ...params, show: page }, page });
     } else if (name) {
@@ -340,6 +406,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     units,
     words,
     ...older,
+    ...createBeside(patch, ended),
     history,
     story,
     foundIn,
@@ -353,9 +420,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     status,
     filter,
     searchWords,
-    only,
-    lane,
-    lanes,
+    chips,
     ranks,
     given,
     modes,
@@ -365,6 +430,11 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     pick,
     pickPage,
     pickOfHistory,
+    besideEachOther,
+    linkTo,
+    pickForm,
+    pickInTable,
+    pickChip,
     pickMode,
     pickSince,
     setBuild,

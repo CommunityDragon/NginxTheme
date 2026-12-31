@@ -187,5 +187,19 @@
   "stat_experienceGiven": "Deneyim",
   "stat_attackSpeedRatio": "Saldırı hızı oranı",
   "maps": "Haritalar",
-  "miniIcon": "Mini harita"
+  "miniIcon": "Mini harita",
+  "form": "Görünüm",
+  "tiles": "Kutucuklar",
+  "table": "Tablo",
+  "sideBySide": "Yan yana",
+  "add": "Ekle",
+  "best": "en iyi",
+  "putBeside": "{name}: yan yana göster",
+  "tableAbout": "Eşyalar ve rünler olmadan. Saniyedeki hasar, saldırı gücü çarpı saldırı hızıdır; zırh hesaba katılmaz. Mana yalnızca manası veya enerjisi zamanla yenilenen şampiyonlarda gösterilir.",
+  "n_price": "Fiyat",
+  "n_worth": "Altın değeri",
+  "n_efficiency": "Altın verimliliği",
+  "worthAbout": "Altın değeri, aynı özelliklerin temel eşya olarak fiyatıdır: {items}. Eşyanın etkileri dahil değildir. ≥: Eşyada hiçbir temel eşyanın vermediği bir özellik de var.",
+  "stat_damagePerSecond": "Saniyedeki hasar",
+  "stat_slowResist": "Yavaşlatma direnci"
 }

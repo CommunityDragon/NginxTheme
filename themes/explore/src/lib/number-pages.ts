@@ -27,6 +27,9 @@ export function tableIn(params: URLSearchParams): TablePicks {
   };
 }
 
+/** what the page's address says */
+export const tableInAddress = () => tableIn(new URLSearchParams(location.search));
+
 /** adds it to an address; the tiles need nothing */
 export function addTable(params: URLSearchParams, { form, sort, compare }: TablePicks) {
   if (form === "") {
@@ -44,3 +47,12 @@ export function addTable(params: URLSearchParams, { form, sort, compare }: Table
 /** puts one beside the others, or takes it away again */
 export const toggled = (compare: string[], key: string) =>
   compare.includes(key) ? compare.filter((one) => one !== key) : [...compare, key];
+
+/** as many as a wide page has room for beside each other */
+export const MOST_BESIDE = 4;
+
+/** the others with one more; the last of them makes room for it */
+export const withOne = (compare: string[], key: string) => [
+  ...compare.filter((one) => one !== key).slice(0, MOST_BESIDE - 1),
+  key,
+];

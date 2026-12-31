@@ -1,7 +1,7 @@
 // The table of things with their numbers, a few of them side by side, and the address of both.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addTable, NO_TABLE, tableIn, toggled } from "../../src/lib/number-pages.ts";
+import { addTable, NO_TABLE, tableIn, toggled, withOne } from "../../src/lib/number-pages.ts";
 import {
   BY_NAME,
   behindBest,
@@ -136,4 +136,10 @@ test("the address says how the list shows, and nothing for the tiles", () => {
 test("a second press takes one away again", () => {
   assert.deepEqual(toggled(["ahri"], "vi"), ["ahri", "vi"]);
   assert.deepEqual(toggled(["ahri", "vi"], "ahri"), ["vi"]);
+});
+
+test("one more beside a full page takes the last one's place", () => {
+  assert.deepEqual(withOne(["a", "b"], "c"), ["a", "b", "c"]);
+  assert.deepEqual(withOne(["a", "b"], "a"), ["b", "a"]);
+  assert.deepEqual(withOne(["a", "b", "c", "d"], "e"), ["a", "b", "c", "e"]);
 });
