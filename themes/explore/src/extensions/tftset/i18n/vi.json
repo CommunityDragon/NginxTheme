@@ -17,7 +17,7 @@
   "notHere": "Mùa này không có mục đó.",
   "noMatch": "Không có gì phù hợp. Hãy thử ít chữ hơn.",
   "onlyInGame": "Trò chơi chỉ điền con số này trong trận.",
-  "allNumbers": "Mọi con số",
+  "allNumbers": "Tất cả chỉ số",
   "file": "Tệp chứa các số liệu này",
   "gold": {
     "other": "{n} vàng"
@@ -109,7 +109,7 @@
   "round_monsters": "Quái",
   "round_carousel": "Đi Chợ",
   "round_augment": "Nâng cấp",
-  "round_encounter": "Kỳ Ngộ",
+  "round_encounter": "Vòng Kỳ Ngộ",
   "sets": "Mùa",
   "set": "Mùa {n}",
   "patches": "Phiên bản",
@@ -131,7 +131,7 @@
   "set_12": "Hỗn Loạn Huyền Diệu",
   "set_13": "Bước Vào Arcane",
   "set_14": "Thành Phố Công Nghệ",
-  "set_15": "KO Đại Chiến Anh Hùng",
+  "set_15": "K.O. Đại Chiến Anh Hùng",
   "set_16": "Truyền Thuyết & Huyền Thoại",
   "set_17": "Thần Không Gian",
   "set_18": "Đại Ngàn Kỳ Bí",
