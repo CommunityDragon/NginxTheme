@@ -1,0 +1,23 @@
+{
+  "about": "Illeszd be ezt a sort az oldalad HTML-kódjába. Azt mutatja, amit most látsz.",
+  "preview": "Előnézet",
+  "showPreview": "Előnézet megjelenítése",
+  "size": "Méret",
+  "wide": "Széles",
+  "square": "Négyzet",
+  "portrait": "Álló",
+  "width": "Szélesség",
+  "height": "Magasság",
+  "fits": "Olyan széles, amennyi hely van.",
+  "limited": "Soha nem szélesebb, mint {width} képpont.",
+  "controls": "Gombok a nézet fölött",
+  "turning": "Lassan magától forog",
+  "background": "Háttér",
+  "own": "Mint itt",
+  "transparent": "Átlátszó",
+  "colour": "Szín",
+  "language": "Nyelv",
+  "visitors": "A látogató nyelve",
+  "copy": "Másolás",
+  "close": "Bezárás"
+}

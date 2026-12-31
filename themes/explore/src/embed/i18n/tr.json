@@ -1,0 +1,15 @@
+{
+  "open": "CommunityDragon'da aç",
+  "previous": "Önceki animasyon",
+  "next": "Sonraki animasyon",
+  "play": "Oynat",
+  "pause": "Duraklat",
+  "zoomIn": "Yakınlaştır",
+  "zoomOut": "Uzaklaştır",
+  "fullscreen": "Tam ekran",
+  "wheel": "Önce tıkla, sonra kaydırarak yakınlaştır.",
+  "fingers": "Hareket ettirmek için iki parmak kullan.",
+  "noWebgl": "Tarayıcın burada 3D gösteremiyor (WebGL 2 gerekli).",
+  "failed": "Bu yüklenemedi.",
+  "retry": "Yeniden dene"
+}

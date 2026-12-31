@@ -1,0 +1,15 @@
+{
+  "open": "CommunityDragon에서 열기",
+  "previous": "이전 애니메이션",
+  "next": "다음 애니메이션",
+  "play": "재생",
+  "pause": "일시정지",
+  "zoomIn": "확대",
+  "zoomOut": "축소",
+  "fullscreen": "전체 화면",
+  "wheel": "먼저 클릭한 다음 스크롤하면 확대됩니다.",
+  "fingers": "두 손가락으로 움직이세요.",
+  "noWebgl": "이 브라우저에서는 여기서 3D를 표시할 수 없습니다(WebGL 2 필요).",
+  "failed": "불러오지 못했습니다.",
+  "retry": "다시 시도"
+}

@@ -1,0 +1,23 @@
+{
+  "about": "Collez cette ligne dans le HTML de votre page. Elle montre ce que vous voyez maintenant.",
+  "preview": "Aperçu",
+  "showPreview": "Afficher l'aperçu",
+  "size": "Taille",
+  "wide": "Large",
+  "square": "Carré",
+  "portrait": "Portrait",
+  "width": "Largeur",
+  "height": "Hauteur",
+  "fits": "Aussi large que la place disponible.",
+  "limited": "Jamais plus large que {width} pixels.",
+  "controls": "Boutons sur la vue",
+  "turning": "Tourne lentement tout seul",
+  "background": "Arrière-plan",
+  "own": "Comme ici",
+  "transparent": "Transparent",
+  "colour": "Couleur",
+  "language": "Langue",
+  "visitors": "La langue du visiteur",
+  "copy": "Copier",
+  "close": "Fermer"
+}

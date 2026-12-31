@@ -2,9 +2,11 @@
 // behind their buttons. A map is drawn from its tiles (tiled.ts), or whole where it has none (whole.ts). It draws
 // only when something changed (clock.ts).
 import { batch, computed, signal } from "@preact/signals";
-import { type PageExt, patchRoot } from "../../../api";
+import type { StageOptions, ViewHost } from "../../../lib/embed-view.ts";
+import { pageAddress } from "../../../lib/page-address.ts";
 import { viewFrom } from "../../../lib/scene/view.ts";
 import { FLOOR, machineFor, TILE_GUARD } from "../../../lib/tiles/machines.ts";
+import { isLikePhone, isLikeSmallPhone } from "../../../lib/viewer/device.ts";
 import { createGuard, tabStore, watchStage } from "../../../lib/viewer/guard.ts";
 import { askedIn, type Picks, picksHash, readPicks } from "./address.ts";
 import { createClock } from "./clock.ts";
@@ -14,7 +16,6 @@ import { createFlight, type Flight } from "./flight.ts";
 import { type Instead, whatElse } from "./instead.ts";
 import type { Layers } from "./layers.ts";
 import { firstMapIn, loadMaps, type MapList, wordsOf } from "./names.ts";
-import { isOnPhone } from "./pictures.ts";
 import { createPin, type Mark } from "./pin.ts";
 import { loadPlaces, type Place, rankOfPlace } from "./places.ts";
 import { finishedFile } from "./saved.ts";
@@ -33,17 +34,21 @@ interface PlaceName extends Named {
   place: Place;
 }
 
-export function createMapViewer(ext: PageExt) {
+export function createMapViewer(
+  ext: ViewHost,
+  { address = pageAddress, isClear = false, isAlone = false }: StageOptions = {},
+) {
   const patch = ext.route.patch || ext.route.home;
-  const root = patchRoot(ext.CD);
-  const asked = askedIn(ext.route.prefix, location.search);
+  const root = `/${patch}/`;
+  const { search, hash } = address.now();
+  const asked = askedIn(ext.route.prefix, search);
   /** the map of the address without its hash. The list says which one that is where only a folder is named */
   let opened = asked.map;
-  const first = readPicks(location.hash);
-  const isPhone = matchMedia("(pointer: coarse)").matches;
+  const first = readPicks(hash);
+  const isPhone = isLikePhone();
   /** what remembers over a crash how much was on the stage, for each way of drawing */
   const guard = createGuard(tabStore(), TILE_GUARD);
-  const keeper = createKeeper(tabStore(), isOnPhone());
+  const keeper = createKeeper(tabStore(), isLikeSmallPhone());
 
   const status = signal<Status>("loading");
   /** how far the map's shape is, 0 to 1 */
@@ -114,13 +119,22 @@ export function createMapViewer(ext: PageExt) {
   /** the maps that have tiles in this patch, once one has none */
   let tiled: Promise<Set<string>> | undefined;
   ext.signal.addEventListener("abort", () => load.abort(), { once: true });
-  const listed = loadMaps(patch, ext.t("howlingAbyss")).then((maps) => {
-    opened ??= firstMapIn(maps, asked.folder);
-    batch(() => {
-      list.value = maps;
-      id.value ||= opened ?? "";
-    });
-  }, console.error);
+  let listed: Promise<void> | undefined;
+
+  function wantList() {
+    listed ??= loadMaps(patch, ext.t("howlingAbyss")).then((maps) => {
+      opened ??= firstMapIn(maps, asked.folder);
+      batch(() => {
+        list.value = maps;
+        id.value ||= opened ?? "";
+      });
+    }, console.error);
+    return listed;
+  }
+
+  if (!isAlone) {
+    wantList();
+  }
 
   const host: Host = {
     onProgress(share) {
@@ -145,7 +159,10 @@ export function createMapViewer(ext: PageExt) {
       status.value = map.value?.isEmpty ? "empty" : "ready";
       writeAddress();
       redraw();
-      fetchPlaces();
+      // a stage that is alone needs them only for what lies over it
+      if (!isAlone || hasNames.value || mark.value) {
+        fetchPlaces();
+      }
     },
     onTrouble(trouble) {
       if (trouble === "untiled") {
@@ -214,7 +231,7 @@ export function createMapViewer(ext: PageExt) {
     if (id.value) {
       begin();
     } else {
-      listed.then(begin);
+      wantList().then(begin);
     }
   }
 
@@ -230,7 +247,7 @@ export function createMapViewer(ext: PageExt) {
     }
     const { start } = map.value.choices;
     const { layer, pit } = layers.value;
-    const hash = picksHash({
+    const picked = picksHash({
       map: id.value === opened ? undefined : id.value,
       layers: {
         layer: layer === start.layer ? undefined : layer,
@@ -242,7 +259,8 @@ export function createMapViewer(ext: PageExt) {
       isPlain: wantsEffects.value === false,
       hasNames: hasNames.value,
     });
-    history.replaceState(history.state, "", hash || location.pathname + location.search);
+    const { pathname, search } = address.now();
+    address.write(picked || pathname + search);
   }
 
   /** hands the visitor what shows now as a .glb that this page makes */
@@ -305,7 +323,7 @@ export function createMapViewer(ext: PageExt) {
       ? createTiledWay(canvas, {
           root,
           machineFor: ({ isSoftware }) => machineWith(isSoftware, guard.level() === 0),
-          isSmooth: !isPhone && guard.level() === 0,
+          look: { isSmooth: !isPhone && guard.level() === 0, isClear },
           extras,
           host,
         })
@@ -313,7 +331,7 @@ export function createMapViewer(ext: PageExt) {
           root,
           async sizeOf(wanted) {
             // the list has the size of its shape, which the progress counts with
-            await listed;
+            await wantList();
             const all = list.value?.groups.flatMap(({ maps }) => maps) ?? [];
             return all.find((candidate) => candidate.id === wanted)?.size ?? 0;
           },
@@ -363,6 +381,9 @@ export function createMapViewer(ext: PageExt) {
       watch.disconnect();
       clock.stop();
       load.abort();
+      // the next canvas begins where this one ends
+      picks = again();
+      map.value = undefined;
       extras.clear();
       way?.dispose();
       way = undefined;
@@ -420,10 +441,12 @@ export function createMapViewer(ext: PageExt) {
       mark.value = place;
       flight?.flyTo(place);
       // on a phone the list is under the stage
-      stage?.parentElement?.scrollIntoView({
-        block: "nearest",
-        behavior: isCalm ? "auto" : "smooth",
-      });
+      if (!isAlone) {
+        stage?.parentElement?.scrollIntoView({
+          block: "nearest",
+          behavior: isCalm ? "auto" : "smooth",
+        });
+      }
     },
     async pick(wanted: string) {
       batch(() => {
@@ -472,6 +495,7 @@ export function createMapViewer(ext: PageExt) {
     retry: () => open(again(), true),
     reset: () => flight?.reset(),
     zoomBy: (factor: number) => flight?.zoomBy(factor),
+    turnBy: (angle: number) => status.value === "ready" && flight?.turnBy(angle) === true,
   };
 }
 

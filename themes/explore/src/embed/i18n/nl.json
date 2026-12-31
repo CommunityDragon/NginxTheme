@@ -1,0 +1,15 @@
+{
+  "open": "Openen op CommunityDragon",
+  "previous": "Vorige animatie",
+  "next": "Volgende animatie",
+  "play": "Afspelen",
+  "pause": "Pauze",
+  "zoomIn": "Inzoomen",
+  "zoomOut": "Uitzoomen",
+  "fullscreen": "Volledig scherm",
+  "wheel": "Klik eerst en scrol dan om te zoomen.",
+  "fingers": "Gebruik twee vingers om te bewegen.",
+  "noWebgl": "Je browser kan hier geen 3D tonen (daar is WebGL 2 voor nodig).",
+  "failed": "Dit kon niet worden geladen.",
+  "retry": "Opnieuw proberen"
+}

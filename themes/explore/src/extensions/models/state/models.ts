@@ -4,29 +4,18 @@ import { computed, effect, signal, untracked } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import type { Clip, ClipList } from "../../../lib/character/clips";
 import { lookupKey } from "../../../lib/file-library";
-import { later } from "../../../lib/later";
-import type { LightCard } from "../../../lib/light-model/reader";
 import { createListState } from "../../../lib/list-state";
 import { hasModels, isMap, mapPageUrl } from "../../../lib/models-url";
 import { createVersionChoice } from "../../../lib/version-choice";
-import { createModelPlayer } from "../../../lib/viewer/player";
 import { createModelAddress, type Filters, type Kind, lookIn, PARAMETERS, partOf } from "./address";
 import { clipsByName } from "./clips";
-import { type Model, openDressed, openModel } from "./figure";
 import type { Colour, Form, ListedModel, Lists, Unit } from "./files";
 import { gameOf, type ModelList } from "./games";
-import { createLibrary, folderOf, lightFolderOf } from "./library";
-import { type LightRequest, openLight } from "./light";
+import { createLibrary } from "./library";
 import { entriesOf, type Group, groupsOf } from "./lists";
-import { createModelPainter } from "./painters";
+import { createModelStage } from "./stage";
 
 export type ModelsState = ReturnType<typeof createModels>;
-
-/** a model on the stage, with what it is in the list */
-interface StagedModel extends Model {
-  listed: ListedModel;
-  unit: Unit;
-}
 
 export function createModels(ext: PageExt) {
   const version = ext.route.patch || "tft/latest";
@@ -90,27 +79,11 @@ export function createModels(ext: PageExt) {
 
   // ---- the stage ----
 
-  const isPhone = matchMedia("(pointer: coarse)").matches;
-  /** what the graphics card takes, as soon as there is one; nothing on a page that cannot draw */
-  const card = later<LightCard | undefined>();
-  const player = createModelPlayer<StagedModel>({
-    ended: ext.signal,
-    loadMotion: ({ name }, model) => model.loadMotion(name),
+  const { player, open: put } = createModelStage(ext, {
+    version,
+    game,
     onPlay: writeClip,
-    onFailed: ({ label }) => ext.toast(ext.t("clipFailed", { name: label })),
-    createPainter: (gl, isLeast) =>
-      createModelPainter(gl, {
-        game,
-        isPhone,
-        isLeast,
-        onCard: card.resolve,
-        onArrived: () => player.refresh(),
-      }),
-  });
-  effect(() => {
-    if (!player.canDraw.value) {
-      card.resolve(undefined);
-    }
+    clipsOf,
   });
 
   /** The animations of a model with these names in its file, which is all there is until its details have come: the
@@ -141,27 +114,7 @@ export function createModels(ext: PageExt) {
     if (!listShown().isStill) {
       library.wantDetails(model);
     }
-    const { file, bytes: size = 0 } = model;
-    const clipName = look.peek().clip || undefined;
-    await player.open(async (downloads): Promise<StagedModel | undefined> => {
-      if (!file) {
-        return undefined;
-      }
-      const asked = {
-        folder: lightFolderOf(version, model.key),
-        // a phone shows nothing finer than its blocks
-        saved: isPhone ? undefined : { path: `../../models/${file}`, size },
-        clipsOf: (names: string[]) => clipsOf(model, unit, names),
-        clip: clipName,
-        colour: colour.peek()?.id ?? "",
-        card: card.promise,
-        hasSurfaces: game.hasSurfaces ?? false,
-      };
-      const opened =
-        (await openLight(asked, downloads)) ??
-        (await openWhole(await downloads.bytes(folderOf(version) + file, size), asked));
-      return { ...opened, ...game.poseOf?.(model), listed: model, unit };
-    }, clipName);
+    await put(() => ({ model, unit, colour: colour.peek() }), look.peek().clip);
 
     if (form.peek()?.model === model && player.status.peek() === "ready") {
       writeClip();
@@ -240,7 +193,3 @@ export function createModels(ext: PageExt) {
     retry: open,
   };
 }
-
-/** a model without light files, from its .glb */
-const openWhole = (bytes: ArrayBuffer, { clipsOf, colour, hasSurfaces }: LightRequest) =>
-  hasSurfaces ? openDressed(bytes, clipsOf, colour) : openModel(bytes, clipsOf);

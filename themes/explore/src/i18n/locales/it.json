@@ -290,6 +290,7 @@
     }
   },
   "tools": {
+    "embed": "Incorpora",
     "bin": "BIN viewer",
     "binDesc": "Leggi i file di proprietà .bin e vai agli asset che usano.",
     "cdn": "Link brevi",

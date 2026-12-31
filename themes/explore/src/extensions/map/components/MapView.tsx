@@ -1,5 +1,6 @@
 // The viewer of League's maps: the stage with its bar, and beside it its maps and the places on the one that shows.
 import type { FunctionComponent } from "preact";
+import { EmbedChip } from "../../../components/EmbedChip";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import type { MapViewer } from "../state/viewer";
@@ -27,6 +28,7 @@ export const MapView: FunctionComponent<MapViewProps> = ({ t, viewer, files }) =
         <a class="chip" href={files}>
           {t("files")}
         </a>
+        <EmbedChip name={viewer.name.value} />
       </>
     }
   >

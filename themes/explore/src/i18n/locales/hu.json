@@ -282,6 +282,7 @@
     }
   },
   "tools": {
+    "embed": "Beágyazás",
     "bin": "BIN-megjelenítő",
     "binDesc": ".bin tulajdonságfájlok olvasása és ugrás a bennük használt fájlokhoz.",
     "cdn": "Rövid linkek",

@@ -64,10 +64,21 @@ interface Loaded {
 
 export type TileRenderer = NonNullable<ReturnType<typeof createTileRenderer>>;
 
-/** undefined for a browser without WebGL 2; `isSmooth` asks for smooth edges */
-export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean) {
+/** what the canvas of a map is like */
+export interface CanvasLook {
+  /** edges are drawn smooth */
+  isSmooth: boolean;
+  /** what the page has behind the canvas shows where there is nothing of the map */
+  isClear?: boolean;
+}
+
+/** undefined for a browser without WebGL 2 */
+export function createTileRenderer(
+  canvas: HTMLCanvasElement,
+  { isSmooth, isClear = false }: CanvasLook,
+) {
   const context = openCard(canvas, {
-    alpha: false,
+    alpha: isClear,
     antialias: isSmooth,
     powerPreference: "high-performance",
   });
@@ -271,7 +282,9 @@ export function createTileRenderer(canvas: HTMLCanvasElement, isSmooth: boolean)
         drawLook(LOOKS.indexOf("solid"), plan, matrix);
         drawLook(LOOKS.indexOf("cut"), plan, matrix);
       }
-      drawSky(matrix, sky);
+      if (!isClear) {
+        drawSky(matrix, sky);
+      }
 
       if (map && plan) {
         // what one sees through does not hide what is behind it

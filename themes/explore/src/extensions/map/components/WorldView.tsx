@@ -1,6 +1,7 @@
 // The viewer of VALORANT's maps and 2XKO's stages: the stage with its bar, and beside it the maps and the
 // places on the one that shows.
 import type { FunctionComponent } from "preact";
+import { EmbedChip } from "../../../components/EmbedChip";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import type { WorldViewer } from "../state/world/viewer";
@@ -34,6 +35,7 @@ export const WorldView: FunctionComponent<WorldViewProps> = ({ t, viewer }) => {
             {t("download")}
           </a>
           <PageChip t={t} viewer={viewer} />
+          <EmbedChip name={viewer.name.value} />
         </>
       }
     >

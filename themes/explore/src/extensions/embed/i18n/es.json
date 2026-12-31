@@ -1,0 +1,23 @@
+{
+  "about": "Pega esta línea en el HTML de tu página. Muestra lo que ves ahora.",
+  "preview": "Vista previa",
+  "showPreview": "Mostrar la vista previa",
+  "size": "Tamaño",
+  "wide": "Ancho",
+  "square": "Cuadrado",
+  "portrait": "Vertical",
+  "width": "Anchura",
+  "height": "Altura",
+  "fits": "Tan ancho como el espacio que tenga.",
+  "limited": "Nunca más ancho de {width} píxeles.",
+  "controls": "Botones sobre la vista",
+  "turning": "Gira despacio por sí solo",
+  "background": "Fondo",
+  "own": "Como aquí",
+  "transparent": "Transparente",
+  "colour": "Color",
+  "language": "Idioma",
+  "visitors": "El idioma del visitante",
+  "copy": "Copiar",
+  "close": "Cerrar"
+}

@@ -1,0 +1,23 @@
+{
+  "about": "Lipește acest rând în HTML-ul paginii tale. Arată ce vezi acum.",
+  "preview": "Previzualizare",
+  "showPreview": "Arată previzualizarea",
+  "size": "Dimensiune",
+  "wide": "Lat",
+  "square": "Pătrat",
+  "portrait": "Portret",
+  "width": "Lățime",
+  "height": "Înălțime",
+  "fits": "Cât de lat este spațiul în care stă.",
+  "limited": "Niciodată mai lat de {width} pixeli.",
+  "controls": "Butoane peste imagine",
+  "turning": "Se rotește încet singur",
+  "background": "Fundal",
+  "own": "Ca aici",
+  "transparent": "Transparent",
+  "colour": "Culoare",
+  "language": "Limbă",
+  "visitors": "Limba vizitatorului",
+  "copy": "Copiază",
+  "close": "Închide"
+}

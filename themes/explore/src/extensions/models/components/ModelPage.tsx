@@ -1,6 +1,7 @@
 // A unit in 3D: the stage with its player, its animations and its parts beside it, and the file to save.
 // Every box has its final size from the start, so nothing moves while the list or a model loads.
 import { Fragment, type FunctionComponent } from "preact";
+import { EmbedChip } from "../../../components/EmbedChip";
 import { Icon } from "../../../components/Icon";
 import { ListHeader } from "../../../components/ListHeader";
 import { ModelStage, type StageForms } from "../../../components/ModelStage";
@@ -78,10 +79,13 @@ function Header({ t, state }: ModelPageProps) {
       isLong={list.isLong ?? false}
       file={{ href: `${folder}models.json`, title: t("file") }}
       tools={
-        <a class="btn primary" href={file && folder + file} aria-disabled={!file} download={file}>
-          <Icon name="download" class="sm" />
-          {t("download")}
-        </a>
+        <>
+          <EmbedChip name={state.shown.value?.thing.name ?? ""} />
+          <a class="btn primary" href={file && folder + file} aria-disabled={!file} download={file}>
+            <Icon name="download" class="sm" />
+            {t("download")}
+          </a>
+        </>
       }
     >
       <About t={t} state={state} />

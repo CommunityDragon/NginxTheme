@@ -26,12 +26,10 @@ import { defineExtension } from "../../api";
 import { MapView } from "./components/MapView";
 import type manifest from "./manifest";
 import { createMapViewer } from "./state/viewer";
+import { WITH_WORLDS } from "./state/world/with-worlds";
 import "../../styles/game-views.css";
 import "../../styles/toggle-switch.css";
 import "./map.css";
-
-/** the games whose maps are finished files */
-const WITH_WORLDS = /^(?:val|2xko)\//;
 
 export default defineExtension<typeof manifest>(async (ext) => {
   if (WITH_WORLDS.test(ext.route.patch)) {

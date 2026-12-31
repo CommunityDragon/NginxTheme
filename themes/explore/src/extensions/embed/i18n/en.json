@@ -1,0 +1,23 @@
+{
+  "about": "Paste this line into the HTML of your page. It shows what you see now.",
+  "preview": "Preview",
+  "showPreview": "Show the preview",
+  "size": "Size",
+  "wide": "Wide",
+  "square": "Square",
+  "portrait": "Portrait",
+  "width": "Width",
+  "height": "Height",
+  "fits": "As wide as the space it is in.",
+  "limited": "Never wider than {width} pixels.",
+  "controls": "Buttons over the view",
+  "turning": "Turns slowly by itself",
+  "background": "Background",
+  "own": "As here",
+  "transparent": "Transparent",
+  "colour": "Colour",
+  "language": "Language",
+  "visitors": "The visitor's language",
+  "copy": "Copy",
+  "close": "Close"
+}

@@ -173,12 +173,16 @@ export function scanSource(
 
 /** an extension's own dictionary: its keys are plain words, used as literals inside its folder, or in the shared
  *  components it hands its texts to */
-export function unusedInExtension(name: string, dir: string, dictionary: FlatDictionary) {
+export function unusedInExtension(
+  name: string,
+  { dir, sourceDir }: { dir: string; sourceDir: string },
+  dictionary: FlatDictionary,
+) {
   const unused: string[] = [];
   const own = walk(join(dir, ".."))
     .map((file) => readFileSync(file, "utf8"))
     .join("\n");
-  const shared = walk(join(dir, "../../../components"))
+  const shared = walk(join(sourceDir, "components"))
     .filter((file) => own.includes(`../components/${basename(file, ".tsx")}"`))
     .map((file) => readFileSync(file, "utf8"));
   const code = [own, ...shared].join("\n");

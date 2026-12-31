@@ -1,0 +1,23 @@
+{
+  "about": "Wklej ten wiersz do kodu HTML swojej strony. Pokazuje to, co teraz widzisz.",
+  "preview": "Podgląd",
+  "showPreview": "Pokaż podgląd",
+  "size": "Rozmiar",
+  "wide": "Szeroki",
+  "square": "Kwadrat",
+  "portrait": "Pionowy",
+  "width": "Szerokość",
+  "height": "Wysokość",
+  "fits": "Tak szeroki, ile jest miejsca.",
+  "limited": "Nigdy szerszy niż {width} pikseli.",
+  "controls": "Przyciski nad widokiem",
+  "turning": "Powoli sam się obraca",
+  "background": "Tło",
+  "own": "Jak tutaj",
+  "transparent": "Przezroczyste",
+  "colour": "Kolor",
+  "language": "Język",
+  "visitors": "Język odwiedzającego",
+  "copy": "Kopiuj",
+  "close": "Zamknij"
+}

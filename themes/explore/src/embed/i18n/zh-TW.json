@@ -1,0 +1,15 @@
+{
+  "open": "在 CommunityDragon 開啟",
+  "previous": "上一個動畫",
+  "next": "下一個動畫",
+  "play": "播放",
+  "pause": "暫停",
+  "zoomIn": "放大",
+  "zoomOut": "縮小",
+  "fullscreen": "全螢幕",
+  "wheel": "先點一下，再捲動縮放。",
+  "fingers": "用兩根手指移動。",
+  "noWebgl": "你的瀏覽器無法在這裡顯示 3D(需要 WebGL 2)。",
+  "failed": "無法載入。",
+  "retry": "重試"
+}

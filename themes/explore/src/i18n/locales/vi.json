@@ -274,6 +274,7 @@
     }
   },
   "tools": {
+    "embed": "Nhúng",
     "bin": "Trình xem BIN",
     "binDesc": "Đọc tệp thuộc tính .bin và chuyển đến tài nguyên mà chúng dùng.",
     "cdn": "Liên kết ngắn",

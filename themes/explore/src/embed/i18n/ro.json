@@ -1,0 +1,15 @@
+{
+  "open": "Deschide pe CommunityDragon",
+  "previous": "Animația anterioară",
+  "next": "Animația următoare",
+  "play": "Redă",
+  "pause": "Pauză",
+  "zoomIn": "Mărește",
+  "zoomOut": "Micșorează",
+  "fullscreen": "Ecran complet",
+  "wheel": "Mai întâi dă clic, apoi derulează pentru zoom.",
+  "fingers": "Folosește două degete pentru a muta.",
+  "noWebgl": "Browserul tău nu poate afișa 3D aici (este nevoie de WebGL 2).",
+  "failed": "Nu s-a putut încărca.",
+  "retry": "Încearcă din nou"
+}

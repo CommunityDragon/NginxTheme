@@ -1,5 +1,6 @@
 // Decides when the map is drawn: when something changed, and over and over while its figures move. Those
 // get fewer pictures a second than the camera, and stand still on a computer that is too slow for it.
+import { askFrame, dropFrame } from "../../../lib/viewer/frames.ts";
 
 /** the figures get a new picture after so many ms: the game's animations have 30 a second */
 const PACE = 1000 / 30 - 4;
@@ -31,7 +32,7 @@ export function createClock({ draw, isLively = never, ease = never }: Work) {
 
   function schedule() {
     if (next === 0) {
-      next = requestAnimationFrame(tick);
+      next = askFrame(tick);
     }
   }
 
@@ -74,7 +75,7 @@ export function createClock({ draw, isLively = never, ease = never }: Work) {
       schedule();
     },
     stop() {
-      cancelAnimationFrame(next);
+      dropFrame(next);
       next = 0;
       last = 0;
     },

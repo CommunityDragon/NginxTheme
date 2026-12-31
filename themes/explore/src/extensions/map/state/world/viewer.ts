@@ -3,13 +3,15 @@
 // (lib/tiles/tiles.ts): it stands after the first few of them, and a picture is drawn only when something
 // changed (../clock.ts).
 import { batch, computed, signal } from "@preact/signals";
-import type { PageExt } from "../../../../api";
+import type { StageOptions, ViewHost } from "../../../../lib/embed-view.ts";
+import { pageAddress } from "../../../../lib/page-address.ts";
 import { type Shot, viewFrom } from "../../../../lib/scene/view.ts";
 import { FLOOR, machineFor, TILE_GUARD } from "../../../../lib/tiles/machines.ts";
 import { createTileRenderer, type TileRenderer } from "../../../../lib/tiles/renderer.ts";
 import { createTiles, type Tiles } from "../../../../lib/tiles/tiles.ts";
 import { newPage, pageDepth } from "../../../../lib/view-pages.ts";
 import { showSubject } from "../../../../lib/view-subject.ts";
+import { isLikePhone } from "../../../../lib/viewer/device.ts";
 import { createGuard, tabStore, watchStage } from "../../../../lib/viewer/guard.ts";
 import { createClock } from "../clock.ts";
 import { type Picked, readAddress, type Stay, writeAddress } from "./address.ts";
@@ -31,6 +33,8 @@ export type WorldViewer = ReturnType<typeof createWorldViewer>;
 const HIGH_UP = 30;
 /** the address follows the camera once that has been still for so many ms */
 const ADDRESS_AFTER = 250;
+/** how a press on a name changes the distance (lookAt) */
+const NEARER = 0.45;
 
 /** the parts of the stage */
 export interface StageParts {
@@ -41,9 +45,13 @@ export interface StageParts {
   pad: HTMLElement;
 }
 
-export function createWorldViewer(ext: PageExt, game: WorldGame) {
+export function createWorldViewer(
+  ext: ViewHost,
+  game: WorldGame,
+  { address = pageAddress, isClear = false, isAlone = false }: StageOptions = {},
+) {
   const version = ext.route.patch || ext.route.home;
-  const isPhone = matchMedia("(pointer: coarse)").matches;
+  const isPhone = isLikePhone();
   const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const guard = createGuard(tabStore(), TILE_GUARD);
 
@@ -51,7 +59,8 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
   /** how far the map is, 0 to 1 */
   const progress = signal(0);
   const list = signal<WorldList | undefined>(undefined);
-  const id = signal(readAddress(location).map || game.first);
+  const asked = () => readAddress(address.now());
+  const id = signal(asked().map || game.first);
   const isWalking = signal(false);
   const hasNames = signal(true);
   const canDraw = signal(true);
@@ -139,6 +148,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
       onFailed(isMissing) {
         status.value = isMissing ? "none" : "failed";
       },
+      isOnlySeen: isAlone,
       onWalk({ levels }) {
         const { value: shown } = entry;
         if (shown) {
@@ -165,8 +175,8 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
   const stay = (): Stay => (isWalking.value ? { eyes: walk?.eyes() } : { spot: overview?.spot() });
 
   /** the map that every visitor sees first has a name in the address once somebody picked it */
-  function saveAddress(map = readAddress(location).map) {
-    history.replaceState(history.state, "", writeAddress({ map, ...stay() }));
+  function saveAddress(map = asked().map) {
+    address.write(writeAddress({ map, ...stay() }));
   }
 
   let saving = 0;
@@ -183,7 +193,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     "popstate",
     () => {
       clearTimeout(saving);
-      const picked = readAddress(location);
+      const picked = asked();
       const { value: shown } = entry;
       if ((picked.map || usual()) !== id.value || status.value !== "ready" || !shown) {
         open(picked);
@@ -237,6 +247,19 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     focusSoon("pad");
   }
 
+  /** goes nearer to a callout, seen from where the camera is */
+  function lookAt(callout: Callout) {
+    const { value: shown } = entry;
+    if (!shown || !overview || !lastShot || status.value !== "ready") {
+      return;
+    }
+    startGlide();
+    const { turn, tilt, distance } = lastShot;
+    const target = footOf(callout, callouts.value);
+    overview.open(shown.world, { target, turn, tilt, distance: distance * NEARER });
+    clock.redraw();
+  }
+
   function comeDown(world: ListedWorld, from: Overview<ListedWorld>) {
     const spot = from.spot();
     const { x, z, turn } = spot
@@ -281,6 +304,8 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
   const heightOf = ({ camera }: ListedWorld) => camera.target[1];
 
   let parts: StageParts | undefined;
+  /** where the camera was on the last canvas: the next one begins there */
+  let left: Stay | undefined;
   let renderer: TileRenderer | undefined;
   let tiles: Tiles | undefined;
   let overview: Overview<ListedWorld> | undefined;
@@ -336,7 +361,8 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     overview = game.openOverview(view, { redraw, signal: gone });
     walk = createWalk(pad, { stick, redraw, onRest: saveSoon, onLeave: leave, signal: gone });
     const start = () => {
-      renderer = createTileRenderer(canvas, !isPhone && guard.level() === 0);
+      const isSmooth = !isPhone && guard.level() === 0;
+      renderer = createTileRenderer(canvas, { isSmooth, isClear });
       tiles = renderer && startTiles(renderer);
       canDraw.value = renderer !== undefined;
       if (guard.isTooMuch()) {
@@ -346,9 +372,10 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
       }
       // what was on the card is gone with it
       open({
-        map: readAddress(location).map,
-        ...(status.value === "ready" ? stay() : readAddress(location)),
+        map: asked().map,
+        ...(status.value === "ready" ? (left ?? stay()) : asked()),
       });
+      left = undefined;
     };
     start();
 
@@ -360,6 +387,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
       watch.disconnect();
       clock.stop();
       clearTimeout(saving);
+      left = stay();
       tiles?.clear();
       renderer?.dispose();
       tiles = undefined;
@@ -387,6 +415,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     labels,
     attach,
     walkTo,
+    lookAt,
     leave,
     pick(wanted: string) {
       if (wanted === id.value && status.value === "ready") {
@@ -394,7 +423,7 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
       }
       clearTimeout(saving);
       newPage();
-      history.replaceState(history.state, "", writeAddress({ map: wanted }));
+      address.write(writeAddress({ map: wanted }));
       open({ map: wanted });
       showStage();
     },
@@ -405,11 +434,14 @@ export function createWorldViewer(ext: PageExt, game: WorldGame) {
     },
     /** the names over the map are there, or there are others */
     placeNames: () => clock.redraw(),
-    retry: () => open(readAddress(location)),
+    retry: () => open(asked()),
     reset() {
       overview?.reset();
       clock.redraw();
     },
     zoomBy: (factor: number) => overview?.zoomBy(factor),
+    /** circles the map by so many radians; false where it goes no further that way, and for who walks */
+    turnBy: (angle: number) =>
+      status.value === "ready" && !isWalking.value && overview?.turnBy(angle) === true,
   };
 }

@@ -25,6 +25,7 @@ const ACT = "V28 // ACT I";
 const FESTIVAL = "Fire Drill Festival";
 const PASS = "Fire Drill Pass";
 const REWARD = "Paper Banner";
+const MAP = "Paper Harbour";
 
 const file = filesOf("val", VERSION);
 const CDRAGON = `/val/${VERSION}/cdragon`;
@@ -102,6 +103,11 @@ const LISTS: Change[] = [
     ["agent_tokens", { kind: "banner", key: "banner_paper", name: REWARD }],
   ]),
 ];
+
+/** a map to look at in 3D, which is the file of another one */
+const WORLDS = added(new RegExp(`^${CDRAGON}/models/maps\\.json$`), "models", [
+  ["ascent", { key: "paperharbour", id: "paperharbour", name: MAP }],
+]);
 
 const RULES: Change = {
   path: new RegExp(`^${CDRAGON}/rules\\.json$`),
@@ -208,8 +214,9 @@ export const VALORANT: Game = {
     [/halberd(?=\.json)/, "ak"],
     [/vexora|banner_paper/, "wushu"],
     [/paperparade/, "training"],
+    [/paperharbour/, "ascent"],
   ],
-  changes: [...LISTS, RULES, HISTORY, ...MOVING, ...PATCH],
+  changes: [...LISTS, WORLDS, RULES, HISTORY, ...MOVING, ...PATCH],
   raw: [
     "vexora",
     "warden",
@@ -246,6 +253,8 @@ export const VALORANT: Game = {
     { path: "?view=models&show=agents", pictures: [AGENT], words: [ROLE.name] },
     { path: "?view=models&of=halberd", pictures: [SKIN] },
     { path: "?view=models&model=halberd_cinder", words: [SKIN] },
+    { path: "?view=models&model=halberd_cinder&embed=1", words: [SKIN] },
+    { path: "?view=map&map=paperharbour&embed=1", words: [MAP, "Zoom in"] },
     { path: "?view=sounds&list=vexora", pictures: [AGENT], words: ["Lanternlit"] },
     { path: "?view=sounds&list=paperparade", words: ["Paperparade"] },
     {

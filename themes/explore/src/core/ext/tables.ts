@@ -108,4 +108,6 @@ export const TRIGGERS: Record<TriggerName, TriggerSpec> = {
   "list.view": { at: "[data-view]" },
   /** the patch crumb, which opens the patch popover */
   "patch.menu": { at: ".crumbs .patch" },
+  /** the Embed buttons of the 3D views (components/EmbedChip.tsx) */
+  "embed.button": { at: "[data-embed]", hover: "prefetch" },
 };

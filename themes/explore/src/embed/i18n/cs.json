@@ -1,0 +1,15 @@
+{
+  "open": "Otevřít na CommunityDragon",
+  "previous": "Předchozí animace",
+  "next": "Další animace",
+  "play": "Přehrát",
+  "pause": "Pozastavit",
+  "zoomIn": "Přiblížit",
+  "zoomOut": "Oddálit",
+  "fullscreen": "Celá obrazovka",
+  "wheel": "Nejdřív klikni, pak můžeš kolečkem přibližovat.",
+  "fingers": "Pohybuj dvěma prsty.",
+  "noWebgl": "Váš prohlížeč tu nedokáže zobrazit 3D (je potřeba WebGL 2).",
+  "failed": "Tohle se nepodařilo načíst.",
+  "retry": "Zkusit znovu"
+}

@@ -1,0 +1,15 @@
+{
+  "open": "Buka di CommunityDragon",
+  "previous": "Animasi sebelumnya",
+  "next": "Animasi berikutnya",
+  "play": "Putar",
+  "pause": "Jeda",
+  "zoomIn": "Perbesar",
+  "zoomOut": "Perkecil",
+  "fullscreen": "Layar penuh",
+  "wheel": "Klik dulu, lalu gulir untuk memperbesar.",
+  "fingers": "Gunakan dua jari untuk menggeser.",
+  "noWebgl": "Browser Anda tidak dapat menampilkan 3D di sini (perlu WebGL 2).",
+  "failed": "Ini tidak dapat dimuat.",
+  "retry": "Coba lagi"
+}

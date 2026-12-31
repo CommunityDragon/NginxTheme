@@ -5,10 +5,11 @@ import { type Downloads, isMissing, startDownloads } from "../../../lib/scene/do
 import { offerGlb } from "../../../lib/scene/glb-file.ts";
 import { viewFrom } from "../../../lib/scene/view.ts";
 import type { Allowance } from "../../../lib/tiles/machines.ts";
+import { isLikeSmallPhone } from "../../../lib/viewer/device.ts";
 import type { Extras } from "./extras.ts";
 import { grassIn, type LoadedMap, loadMap } from "./files.ts";
 import { type Layers, whatShows, writtenIn } from "./layers.ts";
-import { isOnPhone, loadPictures } from "./pictures.ts";
+import { loadPictures } from "./pictures.ts";
 import { createMapRenderer } from "./renderer.ts";
 import { makeMapGlb } from "./save.ts";
 import type { Host, MapScene, Way } from "./way.ts";
@@ -47,7 +48,7 @@ export function createWholeWay(canvas: HTMLCanvasElement, options: Options): Way
   const renderer = card;
   extras.attach(renderer.context, options.allowanceFor(isSoftware(renderer.context)));
   /** a phone has no room for a second copy of what is on the graphics card: it gets that again when needed */
-  const isSlim = isOnPhone();
+  const isSlim = isLikeSmallPhone();
   let map: LoadedMap | undefined;
   let downloads: Downloads | undefined;
   /** the map's pictures, for a file of it */

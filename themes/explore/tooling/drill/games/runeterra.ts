@@ -158,6 +158,7 @@ export const RUNETERRA: Game = {
     { path: "?view=cards&guardian=drill-poro", pictures: [GUARDIAN], words: ["Fabled"] },
     { path: "?view=models", pictures: [GUARDIAN] },
     { path: "?view=models&model=guardian_paper", words: [GUARDIAN] },
+    { path: "?view=models&model=guardian_paper&embed=1", words: [GUARDIAN, "Next animation"] },
     {
       path: "?view=changes",
       pictures: [CHAMPION, "Paper Charm", "Paper Shrine"],

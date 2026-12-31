@@ -149,6 +149,7 @@ export const TWO_XKO: Game = {
     { path: "?view=fighters&clothes=wings_paper", pictures: [WINGS], words: ["Prismatic"] },
     { path: "?view=models", pictures: [FIGHTER] },
     { path: "?view=models&model=vexorapaper", words: [SKIN] },
+    { path: "?view=models&model=vexorapaper&embed=1", words: [SKIN, "Next animation"] },
     { path: "?view=sounds&list=vexora", pictures: [FIGHTER], words: ["Lanternlit"] },
     { path: "?view=sounds&list=paperrain", words: ["Paperrain"] },
     {

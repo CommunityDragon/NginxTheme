@@ -1,0 +1,23 @@
+{
+  "about": "Dán dòng này vào HTML của trang bạn. Nó hiển thị đúng những gì bạn đang thấy.",
+  "preview": "Xem trước",
+  "showPreview": "Hiện bản xem trước",
+  "size": "Kích thước",
+  "wide": "Ngang",
+  "square": "Vuông",
+  "portrait": "Dọc",
+  "width": "Chiều rộng",
+  "height": "Chiều cao",
+  "fits": "Rộng bằng chỗ đặt nó.",
+  "limited": "Không bao giờ rộng hơn {width} pixel.",
+  "controls": "Nút trên khung hình",
+  "turning": "Tự xoay chậm",
+  "background": "Nền",
+  "own": "Như ở đây",
+  "transparent": "Trong suốt",
+  "colour": "Màu",
+  "language": "Ngôn ngữ",
+  "visitors": "Ngôn ngữ của khách",
+  "copy": "Sao chép",
+  "close": "Đóng"
+}

@@ -248,6 +248,19 @@ const PATCH = versionAdded("lol", VERSION, {
   ],
 });
 
+const MAPS_FOLDER = "game/data/maps/mapgeometry";
+const MAPS: Change[] = [
+  {
+    path: new RegExp(`^/json/lol/17\\.2/${MAPS_FOLDER}/$`),
+    change: (folders: Thing[]) => [...folders, { name: "map77", type: "directory" }],
+  },
+  {
+    path: client("maps"),
+    change: (maps: Thing[]) => [...maps, twinOf(maps, 11, { id: 77, name: MOUNTAIN })],
+  },
+  added(file("maps"), "maps", [["map11", { id: 77, key: "map77" }]]),
+];
+
 const REST: Change[] = [
   {
     path: client("champion-summary"),
@@ -320,6 +333,7 @@ export const LEAGUE: Game = {
     [/screens\/paperfold\/foldshop\.json/, `screens/${SHOP_ID}.json`],
     [new RegExp(CRANE_ID), COIN_ID],
     [/vexora/i, "ahri"],
+    [/map77/, "map11"],
     [/(?<!\d)9917(?=\.json)/, "3089"],
     [/(?<!\d)9990(?=\.json)/, "8369"],
     [/(?<!\d)9905(?=\.json)/, "1322"],
@@ -327,7 +341,7 @@ export const LEAGUE: Game = {
     [/(?<!\d)990000(?=\D)/, "103000"],
     [/(?<!\d)990(?=\.json|\.png)/, "103"],
   ],
-  changes: [...NUMBERS, ...COLLECTED, ...INTERFACE, ...PATCH, ...REST],
+  changes: [...NUMBERS, ...COLLECTED, ...INTERFACE, ...PATCH, ...MAPS, ...REST],
   raw: [
     "vexora",
     "soulPower",
@@ -390,6 +404,12 @@ export const LEAGUE: Game = {
     { path: `${CLIENT}/champions/`, pictures: [CHAMPION.name] },
     { path: `${CLIENT}/champions/#990`, pictures: [CHAMPION.name], words: ["storm warden"] },
     { path: `${CLIENT}/?view=runes#9900/9990`, pictures: [TREE, RUNE] },
+    // alone in a frame on another page, whose controls come when the thing is there
+    {
+      path: "game/data/characters/vexora/?view=model&embed=1#skin=1",
+      words: [CHAMPION.name, "Next animation"],
+    },
+    { path: `${MAPS_FOLDER}/map77/?view=map&embed=1`, words: [MOUNTAIN, "Zoom in"] },
     { path: "", search: "frost fox", pictures: [MONSTER] },
     { path: "", search: "vexora", pictures: [CHAMPION.name, SKIN] },
     { path: "", search: "lucky drill", pictures: ["Lucky Drill Charm"] },
