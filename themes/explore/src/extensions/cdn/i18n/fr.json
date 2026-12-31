@@ -143,7 +143,7 @@
     "large": "Grande",
     "level": "Niveau",
     "locked": "Verrouillé",
-    "minimap": "Mini-carte",
+    "minimap": "Minicarte",
     "model": "Modèle 3D",
     "models": "Tous les modèles 3D",
     "models_maps": "Toutes les cartes 3D",
@@ -168,6 +168,6 @@
     "up": "Rang gagné",
     "wide": "Large",
     "words": "Mots du jeu",
-    "minimap-icon": "Mini-carte"
+    "minimap-icon": "Minicarte"
   }
 }
