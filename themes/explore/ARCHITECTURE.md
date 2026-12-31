@@ -62,8 +62,8 @@ importing each other. How to write a function and space it:
 | `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                                                               |
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `embed`, `emblem`, `grid`, `inside`, `interface`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/embed/`           | the page in a frame on somebody else's page (`?view=model&embed=1`), a bundle of its own without core ([Embedded views](#embedded-views-srcembed))                                                                                                                                                                                     |
-| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `EmbedChip`, `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                                   |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)                                            |
+| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `EmbedChip`, `Icon`, `JsonBlock`, `SkinStrip`, `ThingChanges`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                   |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share), `lib/search/` (the search engine) and `lib/changes/`                            |
 | `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                            |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                                         |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                                                          |
@@ -770,6 +770,30 @@ version. The pages with lists read those files through `src/lib/file-library.ts`
   of `fetch`. After half a minute without a byte it fails like a lost connection, and the page can offer to try again.
 - **Words.** A file can say what the ids in it are called, `"words"` (`src/lib/words.ts`): its order and its names come
   before those that a page knows. Only the order of League's rarities says nothing, as the game has none for them.
+
+### What patches changed (`lib/changes`)
+
+A program on the server compares every patch with the one before it, in all games: `/changes/<game>/<patch>.json` has
+what a patch did, and `/changes/<game>/history/<kind>/<key>.json` what all of them did to one thing. The page
+`?view=changes` (the extension `changes`) shows both, and the page of a thing ends with its own history.
+
+- **One way to draw a change.** `components/ChangedParts` draws the parts of a thing that changed, `ChangeRow` one
+  number or text and `ChangedSentence` its words. What they say is in `src/lib/changes/`: the shape of the files
+  (`files`), names, values and signs. Their words are a dictionary of their own (`lib/changes/i18n/`,
+  `loadChangeWords()`), the styles are in `styles/change-rows.css`. The extension has only what its own page needs.
+- **On the page of a thing** `<ThingChanges game folder place />` is the last part. `place` is where the history is,
+  `placeOf(kind, thing)`, and `state/history-place.ts` says it for games whose files name things in another way. A
+  new kind of thing needs this one line on its page. The sheet has to be imported in the extension's `index.tsx`.
+- **Nothing waits for it.** The history is asked for 700 px before the end of the page comes into the window. Most
+  things have none, so a 404 is normal and the page says nothing. What draws a history, `ChangeHistory` with the words
+  and the names, only loads for a thing that has one.
+- **How much of it** is in `lib/changes/moments`: the patches up to the version of the page, on `pbe` those of the test
+  server too, and at first the newest ones with ten changes together. A button shows the rest.
+- What a version changed about the numbers of a weapon or an agent of VALORANT is another history
+  ([The numbers of a VALORANT match](#the-numbers-of-a-valorant-match-agents)). An agent's page has both: its
+  "Changed descriptions" are the texts.
+
+Its tests are in `tooling/changes/`.
 
 ### The 3D models of the other games (`models`)
 
