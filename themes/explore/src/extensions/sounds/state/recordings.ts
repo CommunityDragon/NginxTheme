@@ -1,5 +1,6 @@
 // How a recording of a list is played and saved. Most are files of their own; the others are a place in a zip
 // file, of which only those bytes are asked for.
+import { fetchWatched } from "../../../lib/fetch-watched.ts";
 import { fileUrl } from "../../../lib/version-pictures.ts";
 import type { Line, Recording } from "./files.ts";
 import type { Part } from "./player.ts";
@@ -37,7 +38,7 @@ export function createRecordings(version: string, ended: AbortSignal) {
     const url = fileUrl(version, fileWith(line, recording));
     const isPlace = start !== undefined;
     const headers = isPlace ? { Range: `bytes=${start}-${start + size - 1}` } : undefined;
-    const response = await fetch(url, { headers, signal });
+    const response = await fetchWatched(url, { headers, signal });
     if (!response.ok) {
       throw new Error(`${response.status} ${url}`);
     }

@@ -123,6 +123,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/models/`          | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
 | `tooling/map/`             | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
 | `tooling/store/`           | the tests of what the page accepts from an added extension                                                                                                              |
+| `tooling/loading/`         | the tests of `fetchWatched`                                                                                                                                             |
 | `tooling/local-tiles.ts`   | tiles of maps and light models from a folder, for the dev server ([Map tiles](#map-tiles))                                                                              |
 | `tooling/toaster/`         | measures a map page on the weakest machine: `npm run toaster` ([Map tiles](#map-tiles))                                                                                 |
 | `tooling/toaster/model.ts` | the same for a page with a model ([Light models](#light-models), [On a weak machine](#on-a-weak-machine))                                                               |
@@ -750,6 +751,8 @@ version. The pages with lists read those files through `src/lib/file-library.ts`
   only stand below what is there already.
 - **Without them** nobody notices anything: where a version has no light list, and where the short links do not answer,
   the whole list is read. Try both with every page that is new.
+- **A server that stays silent.** What a page waits for is asked with `fetchWatched` (`src/lib/fetch-watched.ts`) instead
+  of `fetch`. After half a minute without a byte it fails like a lost connection, and the page can offer to try again.
 - **Words.** A file can say what the ids in it are called, `"words"` (`src/lib/words.ts`): its order and its names come
   before those that a page knows. Only the order of League's rarities says nothing, as the game has none for them.
 

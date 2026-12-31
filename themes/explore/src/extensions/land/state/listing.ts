@@ -1,11 +1,12 @@
 // nginx's JSON listings and the export folders in them: fetched, filtered and in version order
+import { fetchWatched } from "../../../lib/fetch-watched.ts";
 
 /** an entry of nginx's JSON listing */
 export type Entry = { name: string; type: string; mtime: string };
 
 /** a URL's JSON; a failed response rejects with it */
 export const fetchJson = <T>(url: string) =>
-  fetch(url).then((response) =>
+  fetchWatched(url).then((response) =>
     response.ok ? (response.json() as Promise<T>) : Promise.reject(response),
   );
 

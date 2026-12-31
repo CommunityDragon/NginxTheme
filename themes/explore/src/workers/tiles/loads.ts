@@ -1,6 +1,7 @@
 // What is fetched next: the most important thing, and with it what lies close to it in the file. One request
 // for some neighbours takes about as long as one for each of them.
 
+import { fetchWatched } from "../../lib/fetch-watched.ts";
 import { type Buffers, release } from "./buffers.ts";
 
 /** a file that could not be fetched; the status is 0 when there was no answer */
@@ -104,7 +105,7 @@ async function fetchParts(
   { buffers, onPart, onBytes, cache }: Receiver & { cache: RequestCache },
 ) {
   const headers = { range: `bytes=${from}-${to - 1}` };
-  const response = await fetch(url, { headers, cache }).catch(() => {
+  const response = await fetchWatched(url, { headers, cache }).catch(() => {
     throw new LoadError(url, 0);
   });
   if (!response.ok || !response.body) {

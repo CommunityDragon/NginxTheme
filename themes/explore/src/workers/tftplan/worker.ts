@@ -1,5 +1,6 @@
 // TFT planner worker: downloads cdragon/tft/<locale>.json (tens of MB), parses it off the main
 // thread and posts back only what the planner draws: the newest set's units and traits.
+import { fetchWatched } from "../../lib/fetch-watched.ts";
 import { teamKey } from "../../lib/tft-team.ts";
 import { type TraitEffect, traitLevels } from "./levels.ts";
 import type { PlannerData, Traits, Unit, WorkerReply, WorkerRequest } from "./protocol.ts";
@@ -96,7 +97,7 @@ async function readFinished(url: string | null): Promise<Map<string, Finished> |
     return new Map();
   }
   try {
-    const response = await fetch(url);
+    const response = await fetchWatched(url);
     if (response.status === 404) {
       return new Map();
     }
@@ -111,7 +112,7 @@ addEventListener("message", async (e: MessageEvent<WorkerRequest>) => {
   const finishedRead = readFinished(e.data.finishedUrl);
   let response: Response;
   try {
-    response = await fetch(e.data.url);
+    response = await fetchWatched(e.data.url);
   } catch {
     return postMessage({ errorStatus: 0 } satisfies WorkerReply);
   }

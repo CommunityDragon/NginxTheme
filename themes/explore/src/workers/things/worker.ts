@@ -5,6 +5,7 @@
 import { entriesOf } from "../../lib/character/entries.ts";
 import { shorten } from "../../lib/character/shorter.ts";
 import type { Mesh } from "../../lib/character/skn.ts";
+import { fetchWatched } from "../../lib/fetch-watched.ts";
 import { HttpError } from "../../lib/http-error.ts";
 import { startDownloads } from "../../lib/scene/downloads.ts";
 import type { Still, ThingsReply, ThingsRequest } from "./protocol.ts";
@@ -57,7 +58,7 @@ async function answer(
 
 /** the file's bytes as they arrive */
 async function* chunksOf(url: string) {
-  const response = await fetch(url);
+  const response = await fetchWatched(url);
   if (!response.ok || !response.body) {
     throw new HttpError(url, response.status);
   }

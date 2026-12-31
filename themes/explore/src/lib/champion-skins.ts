@@ -1,5 +1,6 @@
 // A character's skins for a picker (components/SkinStrip): a champion's with their names, tiles and
 // chromas from the client's data, any other character's by number from the listing of its skins folder.
+import { fetchWatched } from "./fetch-watched";
 import { gameDataRoot, lolGameDataUrl } from "./game-data";
 import { getLocalized } from "./localized";
 import { serviceUrl } from "./service-url";
@@ -74,9 +75,9 @@ export async function championSkins(
   character: string,
 ): Promise<SkinList | undefined> {
   const root = `${gameDataRoot(patch)}v1/`;
-  const summary: { id: number; alias: string }[] = await fetch(`${root}champion-summary.json`).then(
-    (response) => response.json(),
-  );
+  const summary: { id: number; alias: string }[] = await fetchWatched(
+    `${root}champion-summary.json`,
+  ).then((response) => response.json());
   const champion = summary.find(({ alias }) => alias.toLowerCase() === character);
   if (champion === undefined) {
     return undefined;
@@ -104,7 +105,7 @@ export async function championSkins(
 
 async function listedSkins(patch: string, character: string): Promise<SkinList> {
   const url = serviceUrl("json", `/${patch}/game/data/characters/${character}/skins/`);
-  const files: { name: string }[] = await fetch(url).then((response) => response.json());
+  const files: { name: string }[] = await fetchWatched(url).then((response) => response.json());
   const skins = files
     .flatMap(({ name }) => /^skin(\d+)\.bin\.json$/.exec(name)?.slice(1).map(Number) ?? [])
     .sort((a, b) => a - b)

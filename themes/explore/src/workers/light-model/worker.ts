@@ -2,6 +2,7 @@
 // with its shortest list of triangles, the small levels of its pictures and one animation. After that the page asks
 // for longer lists and larger pictures. Lives as long as the model is on the stage.
 
+import { fetchWatched } from "../../lib/fetch-watched.ts";
 import {
   LARGEST,
   type LightReply,
@@ -88,7 +89,7 @@ function onBytes(count: number) {
 
 async function openModel(request: Ask<"open">): Promise<OpenFile> {
   const url = `${request.folder}model.bin`;
-  const response = await fetch(url).catch(() => undefined);
+  const response = await fetchWatched(url).catch(() => undefined);
   if (!response?.ok) {
     throw new LoadError(url, response?.status ?? 0);
   }

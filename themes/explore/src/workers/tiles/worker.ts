@@ -2,6 +2,7 @@
 // the tree, the small levels of all pictures and the pieces at the top. After that the page says again and
 // again what it misses most, and gets that. Lives as long as the map is on the stage.
 
+import { fetchWatched } from "../../lib/fetch-watched.ts";
 import {
   plainPicture,
   readWish,
@@ -68,7 +69,7 @@ addEventListener("message", ({ data }: MessageEvent<TilesRequest>) => {
 async function openMap(request: OpenRequest) {
   const { folder, blocks, layers } = request;
   const url = `${folder}tree.bin`;
-  const response = await fetch(url).catch(() => undefined);
+  const response = await fetchWatched(url).catch(() => undefined);
   if (!response?.ok) {
     throw new LoadError(url, response?.status ?? 0);
   }
@@ -180,7 +181,7 @@ async function sendWalk({ folder, files, tree }: OpenMap) {
   hasWalk = true;
 
   const url = folder + files.walk;
-  const response = await fetch(url);
+  const response = await fetchWatched(url);
   if (!response.ok) {
     throw new LoadError(url, response.status);
   }

@@ -1,6 +1,7 @@
 // The maps of a patch and what they are called. Every .mapgeo of the maps' folders is one, whatever the folders
 // are: a map that a patch brings needs nothing here. TFT's arenas have names in every language and a picture
 // in the client's data, the others the words of their file.
+import { fetchWatched } from "../../../lib/fetch-watched.ts";
 import { gameDataRoot, lolGameDataUrl } from "../../../lib/game-data.ts";
 import { getLocalized, langAttributeOf } from "../../../lib/localized.ts";
 import { serviceUrl } from "../../../lib/service-url.ts";
@@ -220,7 +221,7 @@ async function listFiles(patch: string): Promise<MapFile[]> {
 
 /** a file as JSON, `none` where the server has none */
 async function askJson<Json>(url: string, none: Json): Promise<Json> {
-  const response = await fetch(url);
+  const response = await fetchWatched(url);
   return response.ok ? response.json() : none;
 }
 

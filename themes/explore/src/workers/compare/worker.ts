@@ -1,4 +1,5 @@
 // Compares two versions of a file off the main thread: reads both, and posts back what is different.
+import { fetchWatched } from "../../lib/fetch-watched.ts";
 import { compareJson } from "./json.ts";
 import type { CompareReply, CompareRequest, Comparison, Kind } from "./protocol.ts";
 import { compareText } from "./text.ts";
@@ -29,7 +30,7 @@ addEventListener("message", async (e: MessageEvent<CompareRequest>) => {
 
 /** a file's bytes, undefined when the patch does not have it */
 async function read(url: string) {
-  const response = await fetch(url).catch(() => {
+  const response = await fetchWatched(url).catch(() => {
     throw new Failure(NO_ANSWER);
   });
   if (response.status === NOT_FOUND) {

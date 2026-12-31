@@ -7,6 +7,7 @@
 //   3. the cached index, if any: ready at once, then warmed and revalidated in the background;
 //   4. otherwise the download, which indexes as it streams and persists the result.
 // A peek parks step 3's revalidation or step 4 in worker.parked until a real open.
+import { fetchWatched } from "../../lib/fetch-watched.ts";
 import { Index } from "../../lib/search/search-index.ts";
 import { idbGet, idbPut, touch } from "./cache.ts";
 import { runQuery } from "./queries.ts";
@@ -203,7 +204,7 @@ async function requestList(
 
 /** the first of the addresses that exists, or the last one's 404 */
 async function fetchFirst([url, ...others]: string[], cache: RequestCache): Promise<Response> {
-  const response = await fetch(url, { cache });
+  const response = await fetchWatched(url, { cache });
   return response.status === HTTP_NOT_FOUND && others.length > 0
     ? fetchFirst(others, cache)
     : response;

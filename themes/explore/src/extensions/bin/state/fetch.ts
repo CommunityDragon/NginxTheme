@@ -1,4 +1,5 @@
 // Fetches a .bin.json, with the parsed copy kept in IndexedDB.
+import { fetchWatched } from "../../../lib/fetch-watched";
 import { idbGet, idbSet } from "../../../lib/store";
 import type { BinData } from "./data";
 
@@ -25,7 +26,7 @@ export async function fetchJson(url: string): Promise<BinData | number> {
 
   let response: Response;
   try {
-    response = await fetch(url, { headers: headers });
+    response = await fetchWatched(url, { headers });
   } catch {
     return cached ? cached.d : 0;
   }

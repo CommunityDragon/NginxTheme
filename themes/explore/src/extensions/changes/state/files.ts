@@ -1,4 +1,5 @@
 // What the server wrote down (Server repo, changes/), under /changes/lol/, /changes/tft/ and so on.
+import { fetchWatched } from "../../../lib/fetch-watched.ts";
 import { askService, ServiceError } from "../../../lib/service.ts";
 import type { TextsFile } from "./texts";
 
@@ -185,7 +186,7 @@ export const tftChampions = (signal: AbortSignal) =>
 
 /** the list of changed files, as text (state/file-tree.ts reads it) */
 export async function changedFiles(folder: string, signal: AbortSignal) {
-  const response = await fetch(`/changes/${folder}.files.txt`, { signal });
+  const response = await fetchWatched(`/changes/${folder}.files.txt`, { signal });
   if (!response.ok) {
     throw new Error(`files: ${response.status}`);
   }

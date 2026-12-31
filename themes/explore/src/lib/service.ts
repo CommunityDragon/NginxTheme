@@ -1,5 +1,6 @@
 // CommunityDragon's own services: /inside/ (search inside files), /sounds/ and /zip/ (folders as zip
 // files) on this site, and /links/ (the short links of a file) on the CDN.
+import { fetchWatched } from "./fetch-watched.ts";
 
 /** a question the service did not answer */
 export class ServiceError extends Error {
@@ -17,10 +18,10 @@ const NOT_FOUND = 404;
 
 /** a service's JSON answer; a server error gets one more try */
 export async function askService<T>(url: string, signal?: AbortSignal): Promise<T> {
-  let response = await fetch(url, { signal });
+  let response = await fetchWatched(url, { signal });
   if (response.status >= SERVER_ERROR) {
     await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
-    response = await fetch(url, { signal });
+    response = await fetchWatched(url, { signal });
   }
   if (!response.ok) {
     throw new ServiceError(response.status);

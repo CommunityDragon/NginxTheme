@@ -1,4 +1,5 @@
 // Fetches the files a 3D view needs and counts how far they are.
+import { fetchWatched } from "../fetch-watched.ts";
 import { HttpError } from "../http-error.ts";
 import { createTurns } from "../turns.ts";
 
@@ -113,7 +114,7 @@ function counting(onShare: (share: number) => void) {
 }
 
 async function openFile(url: string, signal: AbortSignal) {
-  const response = await fetch(url, { signal }).catch((error: unknown) => {
+  const response = await fetchWatched(url, { signal }).catch((error: unknown) => {
     signal.throwIfAborted();
     throw error instanceof TypeError ? new HttpError(url, 0) : error;
   });

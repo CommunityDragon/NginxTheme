@@ -1,6 +1,7 @@
 // Game data in the UI language for the game-data views: Riot's locale for it, the JSON read from
 // that locale's folder, its lang attribute, and the data's HTML as plain text.
 
+import { fetchWatched } from "./fetch-watched.ts";
 import { HttpError } from "./http-error.ts";
 
 const CD = window.CD;
@@ -8,7 +9,7 @@ const CD = window.CD;
 async function fetchJson<T>(url: string): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(url);
+    response = await fetchWatched(url);
   } catch {
     throw new HttpError(url, 0);
   }
