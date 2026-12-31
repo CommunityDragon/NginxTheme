@@ -77,17 +77,22 @@ export interface EmbedFrame {
 /** The line of HTML. The frame is as wide as there is room, so it fits a phone, and has its height before anything of
  *  it is loaded, so nothing on the page moves */
 export function embedLine({ address, title, width, height, isLimited }: EmbedFrame) {
+  const most = commonDivisor(width, height);
   const isClear = new URL(address).searchParams.get("background") === "transparent";
   const style = [
     "width:100%",
     ...(isLimited ? [`max-width:${width}px`] : []),
-    `aspect-ratio:${width}/${height}`,
+    `aspect-ratio:${width / most}/${height / most}`,
     "border:0",
     // a browser puts a white or a black sheet under a frame whose scheme is not that of the page around it
     ...(isClear ? ["color-scheme:light"] : []),
   ].join(";");
   return `<iframe src="${inQuotes(address)}" title="${inQuotes(title)}" loading="lazy" allowfullscreen style="${style}"></iframe>`;
 }
+
+/** 40 for 640 and 360, which are 16 to 9 */
+const commonDivisor = (one: number, other: number): number =>
+  other === 0 ? one : commonDivisor(other, one % other);
 
 const ENTITIES: Record<string, string> = { "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" };
 

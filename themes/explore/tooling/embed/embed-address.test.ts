@@ -106,7 +106,7 @@ test("the line fits a phone and has its height from the start", () => {
   });
   assert.match(
     own,
-    /style="width:100%;max-width:640px;aspect-ratio:640\/400;border:0;color-scheme:light"/,
+    /style="width:100%;max-width:640px;aspect-ratio:8\/5;border:0;color-scheme:light"/,
   );
 });
 
