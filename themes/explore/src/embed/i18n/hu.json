@@ -1,0 +1,15 @@
+{
+  "open": "Megnyitás a CommunityDragonon",
+  "previous": "Előző animáció",
+  "next": "Következő animáció",
+  "play": "Lejátszás",
+  "pause": "Szünet",
+  "zoomIn": "Nagyítás",
+  "zoomOut": "Kicsinyítés",
+  "fullscreen": "Teljes képernyő",
+  "wheel": "Előbb kattints, utána görgetve nagyíthatsz.",
+  "fingers": "Két ujjal mozgathatod.",
+  "noWebgl": "A böngésződ itt nem tud 3D-t megjeleníteni (WebGL 2 kell hozzá).",
+  "failed": "Ezt nem sikerült betölteni.",
+  "retry": "Újra"
+}

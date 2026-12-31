@@ -2,6 +2,7 @@
 // is-extension-off-<id> …) and --g, set before the first paint, plus the hero art's preload.
 import { doc, getStored, html } from "./dom";
 import { pathname } from "./edition";
+import { embeddedView } from "./embed";
 import { dark, prefs } from "./prefs";
 import {
   autoGrid,
@@ -116,7 +117,7 @@ if (heroArt) {
 }
 
 function pickHeroArt(): string {
-  if (isRedirecting || prefs.noart) {
+  if (isRedirecting || embeddedView || prefs.noart) {
     return "";
   }
   return otherGameRoot ? __IMG__[`art-${game}`] : __IMG__.hero;

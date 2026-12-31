@@ -10,7 +10,9 @@
 //   previews the words of the link previews, for the server
 //   virtual  the virtual:cd-* modules
 //   css      a stylesheet's game tokens
-import { existsSync } from "node:fs";
+//   embed    the page in a frame on somebody else's page, a bundle of its own
+//   preload  how a chunk that is imported later gets its styles
+//   strings  an extension's own strings
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { gameList } from "../extensions/games";
@@ -19,9 +21,11 @@ import { emitImages } from "./assets";
 import { bootFiles, buildBoot } from "./boot";
 import { SOURCE_DIR, type State, watchGames, watchManifests } from "./common";
 import { cssPlugin } from "./css";
+import { buildEmbed, emitEmbed } from "./embed";
 import { emitDictionaries, LANG_CSS, WORDS } from "./i18n";
 import { emitPages, pageSources } from "./pages";
 import { emitPreviews } from "./previews";
+import { hasStrings, STRINGS_CODE } from "./strings";
 import { loadVirtual, VIRTUAL } from "./virtual";
 
 /** the theme's Vite plugins: the main one (virtual modules, then the pages, dictionaries, images
@@ -29,6 +33,7 @@ import { loadVirtual, VIRTUAL } from "./virtual";
 export default function theme(): Plugin[] {
   /** read again at the start of every build */
   const state: State = { watch: false, manifests: new Map(), games: [] };
+  let embed: ReturnType<typeof buildEmbed>;
   const main: Plugin = {
     name: "cd-theme",
     config: (_config, env) => {
@@ -38,6 +43,9 @@ export default function theme(): Plugin[] {
       state.manifests = await readManifests(SOURCE_DIR);
       state.games = gameList(SOURCE_DIR, state.manifests);
       watchManifests(this, state);
+      embed = buildEmbed(state);
+      // generateBundle waits for it, and says what went wrong
+      embed.catch(() => undefined);
     },
     resolveId: (id) => (VIRTUAL.has(id) ? `\0${id}` : null),
     transform(code, id) {
@@ -78,7 +86,11 @@ export default function theme(): Plugin[] {
       }
 
       // the inline boot script (theme, page type, locale) with the asset maps baked in
-      const boot = await buildBoot(state.games, state.manifests, i18n, imageUrls, state.watch);
+      const boot = await buildBoot(state, {
+        i18n,
+        imageUrls,
+        embed: emitEmbed(this, await embed, bundle),
+      });
       for (const input of boot.inputs) {
         this.addWatchFile(input);
       }
@@ -111,10 +123,8 @@ function extensionCode(id: string) {
     return "";
   }
   let code = "";
-  if (existsSync(join(dirname(id.split("?")[0]), "i18n/en.json"))) {
-    code += `
-export { default as __en } from "./i18n/en.json";
-export const __strings = import.meta.glob(["./i18n/*.json", "!./i18n/en.json"], { import: "default" });`;
+  if (hasStrings(id.split("?")[0])) {
+    code += STRINGS_CODE;
   }
   if (WORDS.includes(name)) {
     code += `

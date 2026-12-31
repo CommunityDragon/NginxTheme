@@ -16,6 +16,8 @@ export const BASE = "/.theme/";
 /** the two scripts _layout.html names: the inline boot script and the deferred module (core) */
 export const BOOT_ENTRY = "src/boot/boot.ts";
 export const CORE_ENTRY = "src/core/main.ts";
+/** the script of a frame on somebody else's page (embed.ts) */
+export const EMBED_ENTRY = "src/embed/main.tsx";
 
 /** a flat dictionary: key -> string */
 export type Dict = Record<string, string>;

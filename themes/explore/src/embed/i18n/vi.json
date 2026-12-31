@@ -1,0 +1,15 @@
+{
+  "open": "Mở trên CommunityDragon",
+  "previous": "Hoạt ảnh trước",
+  "next": "Hoạt ảnh tiếp theo",
+  "play": "Phát",
+  "pause": "Tạm dừng",
+  "zoomIn": "Phóng to",
+  "zoomOut": "Thu nhỏ",
+  "fullscreen": "Toàn màn hình",
+  "wheel": "Nhấp trước, rồi cuộn để thu phóng.",
+  "fingers": "Dùng hai ngón tay để di chuyển.",
+  "noWebgl": "Trình duyệt của bạn không hiển thị được 3D ở đây (cần WebGL 2).",
+  "failed": "Không tải được nội dung này.",
+  "retry": "Thử lại"
+}

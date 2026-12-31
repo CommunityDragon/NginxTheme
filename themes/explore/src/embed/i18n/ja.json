@@ -1,0 +1,15 @@
+{
+  "open": "CommunityDragon で開く",
+  "previous": "前のアニメーション",
+  "next": "次のアニメーション",
+  "play": "再生",
+  "pause": "一時停止",
+  "zoomIn": "拡大",
+  "zoomOut": "縮小",
+  "fullscreen": "全画面",
+  "wheel": "クリックしてからスクロールすると拡大できます。",
+  "fingers": "2 本の指で動かせます。",
+  "noWebgl": "お使いのブラウザーではここで3Dを表示できません(WebGL 2 が必要です)。",
+  "failed": "読み込めませんでした。",
+  "retry": "再試行"
+}

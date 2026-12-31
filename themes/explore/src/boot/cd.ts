@@ -5,6 +5,7 @@ import { crumbs } from "./crumbs";
 import { formatDate, formatSize } from "./dates";
 import { getStored, setStored } from "./dom";
 import { base, edition, pathname } from "./edition";
+import { embeddedView } from "./embed";
 import { enhanceListing } from "./listing";
 import { lang } from "./locale";
 import {
@@ -26,12 +27,14 @@ export const CD: CDGlobal = {
   edition,
   base,
   pathname,
-  pageType,
+  // a folder that is not there has a view in a frame as well, which says so
+  pageType: embeddedView ? "dir" : pageType,
   status,
   game,
   otherGameRoot,
   gameRoot,
-  view,
+  view: embeddedView || view,
+  isEmbedded: embeddedView !== "",
   disabledExtensions,
   lang,
   segments,

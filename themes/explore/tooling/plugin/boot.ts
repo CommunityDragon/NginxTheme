@@ -6,9 +6,10 @@ import { join } from "node:path";
 import { build, type Metafile } from "esbuild";
 import { minify } from "terser";
 import { bootSource } from "../extensions/game-boot";
-import { type BuildGame, bootImages } from "../extensions/games";
-import { bootDefine, type Manifests } from "../extensions/manifests";
-import { BOOT_ENTRY, noExport, root, SOURCE_DIR } from "./common";
+import { bootImages } from "../extensions/games";
+import { bootDefine } from "../extensions/manifests";
+import { BOOT_ENTRY, noExport, root, SOURCE_DIR, type State } from "./common";
+import type { EmbedFiles } from "./embed";
 
 /** every boot module (src/boot/*.ts, relative to src/); i18n.ts is the dictionary scripts' body,
  *  the rest is the inline script */
@@ -18,13 +19,18 @@ export const bootFiles = () =>
     .sort()
     .map((name) => `boot/${name}`);
 
+/** what the build has made for the script to name */
+interface BuiltFiles {
+  /** language -> its dictionary's hash */
+  i18n: Record<string, string>;
+  imageUrls: Record<string, string>;
+  embed: EmbedFiles;
+}
+
 /** the inline boot script, bundled and minified, and the files it was built from */
 export async function buildBoot(
-  games: BuildGame[],
-  manifests: Manifests,
-  i18n: Record<string, string>,
-  imageUrls: Record<string, string>,
-  watch: boolean,
+  { games, manifests, watch }: State,
+  { i18n, imageUrls, embed }: BuiltFiles,
 ) {
   const bootImageUrls = Object.fromEntries(
     bootImages(games).map((name) => [name, imageUrls[name]]),
@@ -44,6 +50,7 @@ export async function buildBoot(
       __IMG__: JSON.stringify(bootImageUrls),
       __DEV__: String(watch),
       __EXT__: bootDefine(manifests),
+      __EMBED__: JSON.stringify(embed),
     },
     plugins: [
       {

@@ -1,0 +1,15 @@
+{
+  "open": "Abrir no CommunityDragon",
+  "previous": "Animação anterior",
+  "next": "Próxima animação",
+  "play": "Reproduzir",
+  "pause": "Pausar",
+  "zoomIn": "Aproximar",
+  "zoomOut": "Afastar",
+  "fullscreen": "Tela cheia",
+  "wheel": "Clique primeiro e depois role para ampliar.",
+  "fingers": "Use dois dedos para mover.",
+  "noWebgl": "Seu navegador não consegue mostrar 3D aqui (é preciso ter WebGL 2).",
+  "failed": "Não foi possível carregar.",
+  "retry": "Tentar de novo"
+}
