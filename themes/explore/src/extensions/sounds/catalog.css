@@ -90,3 +90,84 @@
     height: 44px;
   }
 }
+
+/* A weapon is wide. Show the whole silhouette, also in the skin picker. */
+.sounds-header .view-header__portrait img.is-weapon,
+.sounds-side__group .side-picture.is-weapon img,
+.sounds-weapon .skin-strip__option img {
+  object-fit: contain;
+}
+.sounds-weapon .skin-strip__option {
+  width: 110px;
+  padding: 4px;
+}
+.sounds-weapon .skin-strip__option img {
+  min-height: 0;
+  min-width: 0;
+}
+.sounds-group__long .sound-event {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  height: 56px;
+  gap: 6px;
+}
+.sounds-group__long .sound-event__title {
+  display: -webkit-box;
+  padding: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.sounds-group__long .sound-event__take {
+  min-width: 50px;
+  padding-inline: 5px;
+}
+@media (pointer: coarse) {
+  .sounds .sound-event__take,
+  .sounds .tabs button,
+  .sounds .title-select,
+  .sounds .sounds-player__control,
+  .sounds .sounds-player__option {
+    min-height: 44px;
+  }
+  .sounds .sounds-player__control,
+  .sounds .sounds-player__option {
+    min-width: 44px;
+  }
+  .sounds .view-frame__find input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .sounds-weapon .sounds-filters .filter-select:first-child {
+    flex: 1;
+    max-width: none;
+  }
+}
+@media (min-width: 380px) and (max-width: 640px) {
+  .sounds-weapon .sounds-header {
+    gap: 8px;
+  }
+  .sounds-weapon .view-header__portrait {
+    width: 44px;
+    height: 44px;
+  }
+  .sounds-weapon .view-header__tools {
+    flex: none;
+  }
+  .sounds-weapon .view-header__names > p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sounds-weapon .view-version {
+    max-width: 31vw;
+  }
+  .sounds-weapon .view-version .filter-select > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sounds-weapon .sounds-header__save {
+    min-width: 44px;
+  }
+}

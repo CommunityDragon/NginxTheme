@@ -172,6 +172,24 @@ const MOVING: Change[] = [
     ["ak_abstractheroes", { key: "halberd_cinder", id: "halberd_cinder", weapon: "halberd" }],
     ["wushu", { key: "banner_paper", id: "banner_paper", name: REWARD, kind: "banner" }],
   ]),
+  added(new RegExp(`^${CDRAGON}/sounds/effects\\.json$`), "lists", [
+    ["effects_agent_wushu", { id: "effects_agent_vexora", agent: "vexora" }],
+    ["effects_weapon_ak", { id: "effects_weapon_halberd", weapon: "halberd" }],
+  ]),
+  {
+    path: new RegExp(`^${CDRAGON}/sounds/effects_weapon_halberd\\.json$`),
+    change: (list) => ({
+      ...list,
+      id: "effects_weapon_halberd",
+      weapon: "halberd",
+      effects: list.effects.slice(0, 3).map((line: Thing) => ({
+        ...line,
+        weapon: "halberd",
+        skin: "halberd_cinder",
+        action: "light_spark",
+      })),
+    }),
+  },
   added(new RegExp(`^${CDRAGON}/sounds/index\\.json$`), "lists", [
     ["wushu", { id: "vexora", agent: "vexora" }],
     ["training", { id: "paperparade", kind: "paperparade" }],
@@ -272,6 +290,12 @@ export const VALORANT: Game = {
     { path: "?view=models&model=halberd_cinder&embed=1", words: [SKIN] },
     { path: "?view=map&map=paperharbour&embed=1", words: [MAP, "Zoom in"] },
     { path: "?view=sounds&list=vexora", pictures: [AGENT], words: ["Lanternlit"] },
+    { path: "?view=sounds&list=vexora&kind=effects", pictures: [AGENT], words: ["Blade Storm"] },
+    {
+      path: "?view=sounds&list=effects_weapon_halberd&skin=halberd_cinder",
+      pictures: [WEAPON],
+      words: [SKIN, "Light spark"],
+    },
     { path: "?view=sounds&list=paperparade", words: ["Paperparade"] },
     {
       path: "?view=changes",

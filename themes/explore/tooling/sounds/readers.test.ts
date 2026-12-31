@@ -260,3 +260,65 @@ test("a boom of League's client is found by the name of its picture", () => {
     assert.equal(finderIn({ things: [boom] })({ id, kind: "boom" })?.name, "Boom");
   }
 });
+
+test("VALORANT joins the indexes without replacing the voices or loading other weapons", async () => {
+  const { withEffects } = await import("../../src/extensions/sounds/state/files.ts");
+  const index = {
+    version: "13.11",
+    languages: ["en_us"],
+    lists: [{ id: "wushu", agent: "wushu", voice: 2 }],
+  };
+  const joined = withEffects(index, [
+    { id: "effects_agent_wushu", agent: "wushu", effects: 5 },
+    { id: "effects_weapon_halberd", weapon: "halberd", effects: 3 },
+    { id: "effects_map_harbour", map: "harbour", effects: 1 },
+  ]);
+  assert.equal(joined.lists.length, 3);
+  assert.equal(joined.lists[2].id, "map_harbour");
+  assert.equal(joined.lists[2].effectsFile, "effects_map_harbour");
+  assert.deepEqual(joined.lists[0], {
+    ...index.lists[0],
+    effects: 5,
+    effectsFile: "effects_agent_wushu",
+  });
+
+  const { names, say } = await namesFrom(
+    "val/latest",
+    joined.lists,
+    {
+      "/agents/": {
+        agents: [
+          {
+            id: "wushu",
+            name: "Jett",
+            portraits: {},
+            abilities: [{ slot: "X", name: "Blade Storm" }],
+          },
+        ],
+      },
+      "/weapons/zh_cn": { weapons: [{ id: "halberd", name: "长戟" }] },
+      "/weapons/": { weapons: [{ id: "halberd", name: "Halberd" }] },
+      "/skins/": {
+        skins: [
+          { id: "cinder", name: "Cinder", weapon: "halberd", isStandard: false },
+          { id: "plain", name: "Standard", weapon: "halberd", isStandard: true },
+        ],
+      },
+    },
+    ["action_light_spark"],
+  );
+  assert.equal(names.entries[1].name, "Halberd");
+  assert.deepEqual(names.entries[1].search, ["长戟"]);
+  assert.equal(names.titleOf?.("slot_X", joined.lists[0]), "Blade Storm");
+  assert.equal(say(0, { action: "cast", slot: "X" }, "effects"), "slot_X: {action_cast}");
+  assert.equal(
+    say(1, { weapon: "halberd", skin: "cinder", action: "magout", perspective: "fp" }, "effects"),
+    "reload: {action_magout} · {heard_fp} @cinder",
+  );
+  assert.equal(say(1, { action: "light_spark" }, "effects"), "light_spark: Light spark");
+  assert.equal(say(1, { detail: "loose_spring" }, "effects"), "other: Loose spring");
+  const skins = () => names.skinsOf?.("effects_weapon_halberd").map((skin) => skin.id);
+  assert.deepEqual(skins(), ["other"]);
+  await names.prepare?.("effects_weapon_halberd");
+  assert.deepEqual(skins(), ["plain", "cinder", "other"]);
+});

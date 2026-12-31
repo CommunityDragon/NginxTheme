@@ -1,6 +1,7 @@
 // The sounds of every page here: a card per moment with a row per event, and a button for each recording.
 import { useComputed } from "@preact/signals";
 import type { FunctionComponent } from "preact";
+import { RowsInSight } from "../../../components/RowsInSight";
 import type { Translate } from "../../../lib/dict";
 import { clock, isLong } from "../state/clock";
 import type { Player, SoundGroup, SoundRow, Takes, Track } from "../state/player";
@@ -15,7 +16,14 @@ export interface SoundGroupsProps {
   isWaiting?: boolean;
   /** on a wide screen two rows beside each other, when they have only a few recordings */
   inColumns?: boolean;
+  /** a single language with many takes, sometimes hundreds in one event */
+  isEffect?: boolean;
 }
+
+const LONG_LIST = 32;
+const MANY_TAKES = 100;
+const CARD_HEIGHT = 56;
+const PER_ROW = 3;
 
 const CARDS = ["a", "b", "c"];
 
@@ -42,11 +50,15 @@ export const SoundGroups: FunctionComponent<SoundGroupsProps> = (props) => {
           <h3>
             {title} <span class="num">{count}</span>
           </h3>
-          <div class={inColumns ? "sounds-group__events in-columns" : "sounds-group__events"}>
-            {rows.map((row) => (
-              <Row key={row.key} t={t} player={player} row={row} />
-            ))}
-          </div>
+          {props.isEffect && (rows.length > LONG_LIST || count > MANY_TAKES) ? (
+            <LongGroup rows={rows} player={player} t={t} />
+          ) : (
+            <div class={inColumns ? "sounds-group__events in-columns" : "sounds-group__events"}>
+              {rows.map((row) => (
+                <Row key={row.key} t={t} player={player} row={row} />
+              ))}
+            </div>
+          )}
         </section>
       ))}
     </div>
@@ -55,6 +67,35 @@ export const SoundGroups: FunctionComponent<SoundGroupsProps> = (props) => {
 
 if (import.meta.env.MODE === "development") {
   SoundGroups.displayName = "SoundGroups";
+}
+
+/** As many takes as fit on a phone. Keep the playing row in the document for links and keyboard focus. */
+function LongGroup({ t, player, rows }: SoundGroupsProps & { rows: SoundRow[] }) {
+  const parts = rows.flatMap((row) => {
+    const [takes] = row.takes;
+    return Array.from({ length: Math.ceil(takes.tracks.length / PER_ROW) }, (_, index) => {
+      const first = index * PER_ROW;
+      const tracks = takes.tracks.slice(first, first + PER_ROW);
+      return { ...row, key: tracks[0].key, takes: [{ ...takes, tracks }] };
+    });
+  });
+  const current = player.track.value?.key;
+  const picked = parts.findIndex(({ takes }) =>
+    takes[0].tracks.some((track) => track.key === current),
+  );
+
+  return (
+    <div class="sounds-group__long">
+      <RowsInSight
+        things={parts}
+        keyOf={(part) => part.key}
+        rowHeight={() => CARD_HEIGHT}
+        picked={picked}
+      >
+        {(row) => <Row t={t} player={player} row={row} />}
+      </RowsInSight>
+    </div>
+  );
 }
 
 /** an event's title and a button per recording, in one language or in two under each other */

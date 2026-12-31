@@ -73,8 +73,10 @@ const { compare } = new Intl.Collator(window.CD.lang, { numeric: true });
 const inOrder = (entries: Entry[]) => entries.sort((a, b) => compare(a.name, b.name));
 
 /** in the name, or in the makers' name */
-const fits = ({ name, id }: Entry, word: string) =>
-  word === "" || folded(name).includes(word) || id.includes(word.replaceAll(" ", ""));
+const fits = ({ name, id, search = [] }: Entry, word: string) =>
+  word === "" ||
+  [name, ...search].some((text) => folded(text).includes(word)) ||
+  id.includes(word.replaceAll(" ", ""));
 
 /** Row's props */
 interface RowProps {

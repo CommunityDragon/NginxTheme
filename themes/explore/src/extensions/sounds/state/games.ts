@@ -25,6 +25,8 @@ export interface Entry {
   look?: string;
   /** other names an address may have for it: a champion's key, the numbers of a little legend */
   aliases?: string[];
+  /** other languages in which the visitor can search */
+  search?: string[];
   /** its page in another view */
   page?: string;
   counts: Partial<Record<SoundKind, number>>;
@@ -42,6 +44,7 @@ export interface Said {
   about?: string;
   /** the skin of a fighter it belongs to; undefined when it is for all of them */
   skin?: string;
+  search?: string;
 }
 
 /** a skin with sounds of its own */
@@ -63,7 +66,10 @@ export interface Names {
   read: (line: Line, kind: SoundKind, list: ListedSounds) => Said;
   person: (id: string) => Person | undefined;
   /** the title of a moment that only this game has */
-  titleOf?: (moment: string) => string | undefined;
+  titleOf?: (moment: string, list?: ListedSounds) => string | undefined;
+  /** names or shared recordings needed only by the chosen list */
+  prepare?: (id: string) => Promise<void>;
+  shared?: (skin: string) => Line[];
   /** those of a list, the plain one first; none in games where a line is for every skin */
   skinsOf?: (list: string) => SkinChoice[];
 }
@@ -97,9 +103,9 @@ const GAMES: Record<string, Game> = {
   val: {
     loadNames: loadValorantNames,
     first: "wushu",
-    groups: ["agents", "announcers", "maps", "others"],
+    groups: ["weapons", "agents", "announcers", "maps", "others"],
     talking: ["agents"],
-    kinds: ["voice"],
+    kinds: SOUND_KINDS,
     moments: [
       ...["pick", "matchstart", "conversation", "roundstart", "barrier"],
       ...["kill", "multikill", "lastkill", "ability", "ultimate", "cantuse"],

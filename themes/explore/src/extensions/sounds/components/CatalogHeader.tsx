@@ -47,12 +47,14 @@ export const CatalogHeader: FunctionComponent<CatalogHeaderProps> = ({ t, catalo
       </div>
       <div class="view-header__tools">
         <VersionSelect label={t("version")} state={catalog} />
-        <LanguageSelect
-          t={t}
-          languages={catalog.index.value?.languages ?? []}
-          picked={catalog.language.value}
-          onPick={catalog.pickLanguage}
-        />
+        {!catalog.isEffect.value && !catalog.isWeapon.value && (
+          <LanguageSelect
+            t={t}
+            languages={catalog.index.value?.languages ?? []}
+            picked={catalog.language.value}
+            onPick={catalog.pickLanguage}
+          />
+        )}
         <SaveAll t={t} catalog={catalog} />
       </div>
     </div>
