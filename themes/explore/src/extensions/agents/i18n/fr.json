@@ -265,5 +265,6 @@
   "n_ultimatePoints.kill": "Points d’ultime pour une élimination",
   "n_ultimatePoints.death": "Points d’ultime pour une mort",
   "n_ultimatePoints.plant": "Points d’ultime pour la pose",
-  "n_ultimatePoints.defuse": "Points d’ultime pour le désamorçage"
+  "n_ultimatePoints.defuse": "Points d’ultime pour le désamorçage",
+  "sounds": "Sons"
 }

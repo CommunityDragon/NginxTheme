@@ -265,5 +265,6 @@
   "n_ultimatePoints.kill": "Punti suprema per un’uccisione",
   "n_ultimatePoints.death": "Punti suprema per una morte",
   "n_ultimatePoints.plant": "Punti suprema per il piazzamento",
-  "n_ultimatePoints.defuse": "Punti suprema per il disinnesco"
+  "n_ultimatePoints.defuse": "Punti suprema per il disinnesco",
+  "sounds": "Audio"
 }

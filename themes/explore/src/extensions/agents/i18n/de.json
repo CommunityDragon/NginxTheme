@@ -263,5 +263,6 @@
   "n_ultimatePoints.kill": "Ultimate-Punkte für einen Kill",
   "n_ultimatePoints.death": "Ultimate-Punkte für einen Tod",
   "n_ultimatePoints.plant": "Ultimate-Punkte fürs Platzieren",
-  "n_ultimatePoints.defuse": "Ultimate-Punkte fürs Entschärfen"
+  "n_ultimatePoints.defuse": "Ultimate-Punkte fürs Entschärfen",
+  "sounds": "Geräusche"
 }

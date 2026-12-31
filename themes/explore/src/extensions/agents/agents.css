@@ -507,3 +507,13 @@
     grid-template-columns: minmax(0, 1fr) 72px 72px;
   }
 }
+
+.ability-card__sounds {
+  justify-self: start;
+  margin-top: 8px;
+}
+@media (pointer: coarse) {
+  .ability-card__sounds {
+    min-height: 44px;
+  }
+}

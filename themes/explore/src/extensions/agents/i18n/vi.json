@@ -261,5 +261,6 @@
   "n_ultimatePoints.kill": "Điểm chiêu cuối khi hạ gục",
   "n_ultimatePoints.death": "Điểm chiêu cuối khi chết",
   "n_ultimatePoints.plant": "Điểm chiêu cuối khi đặt",
-  "n_ultimatePoints.defuse": "Điểm chiêu cuối khi gỡ"
+  "n_ultimatePoints.defuse": "Điểm chiêu cuối khi gỡ",
+  "sounds": "Âm thanh"
 }

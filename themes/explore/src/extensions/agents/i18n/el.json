@@ -263,5 +263,6 @@
   "n_ultimatePoints.kill": "Πόντοι ultimate για σκότωμα",
   "n_ultimatePoints.death": "Πόντοι ultimate για θάνατο",
   "n_ultimatePoints.plant": "Πόντοι ultimate για τοποθέτηση",
-  "n_ultimatePoints.defuse": "Πόντοι ultimate για εξουδετέρωση"
+  "n_ultimatePoints.defuse": "Πόντοι ultimate για εξουδετέρωση",
+  "sounds": "Ήχοι"
 }

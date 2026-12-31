@@ -32,3 +32,13 @@ export const hasSoundLists = (version: string) =>
  *  arena by its number */
 export const soundListUrl = (version: string, id: string | number) =>
   `/${version}/?view=sounds&list=${id}`;
+
+/** All skins of a weapon share a file. */
+export function weaponSoundsUrl(version: string, weapon: string, skin?: string) {
+  const list = soundListUrl(version, `effects_weapon_${weapon}`);
+  return skin ? `${list}&skin=${encodeURIComponent(skin)}` : list;
+}
+
+export function abilitySoundsUrl(version: string, agent: string, slot: string) {
+  return `${soundListUrl(version, agent)}&kind=effects&moment=slot_${encodeURIComponent(slot)}`;
+}

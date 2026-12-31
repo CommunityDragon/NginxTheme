@@ -267,5 +267,6 @@
   "n_ultimatePoints.kill": "Body ultimátky za zabití",
   "n_ultimatePoints.death": "Body ultimátky za smrt",
   "n_ultimatePoints.plant": "Body ultimátky za položení",
-  "n_ultimatePoints.defuse": "Body ultimátky za zneškodnění"
+  "n_ultimatePoints.defuse": "Body ultimátky za zneškodnění",
+  "sounds": "Zvuky"
 }

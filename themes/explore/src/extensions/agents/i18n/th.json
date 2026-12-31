@@ -261,5 +261,6 @@
   "n_ultimatePoints.kill": "แต้มอัลติเมตเมื่อสังหาร",
   "n_ultimatePoints.death": "แต้มอัลติเมตเมื่อตาย",
   "n_ultimatePoints.plant": "แต้มอัลติเมตเมื่อวาง",
-  "n_ultimatePoints.defuse": "แต้มอัลติเมตเมื่อกู้"
+  "n_ultimatePoints.defuse": "แต้มอัลติเมตเมื่อกู้",
+  "sounds": "เสียง"
 }

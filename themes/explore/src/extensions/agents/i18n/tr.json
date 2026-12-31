@@ -263,5 +263,6 @@
   "n_ultimatePoints.kill": "Leş için ulti puanı",
   "n_ultimatePoints.death": "Ölüm için ulti puanı",
   "n_ultimatePoints.plant": "Kurmak için ulti puanı",
-  "n_ultimatePoints.defuse": "İmha için ulti puanı"
+  "n_ultimatePoints.defuse": "İmha için ulti puanı",
+  "sounds": "Ses"
 }

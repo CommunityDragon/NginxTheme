@@ -6,7 +6,7 @@ import { ModelLink } from "../../../components/ModelLink";
 import { ShortLinksChip } from "../../../components/ShortLinksChip";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
-import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
+import { hasSoundLists, soundListUrl, weaponSoundsUrl } from "../../../lib/sounds-url";
 import { pictureOf } from "../../../lib/version-pictures";
 import { isOverview, isSheet, PARAMETERS, type ThingKind } from "../state/address";
 import type { AgentsState } from "../state/agents";
@@ -54,6 +54,8 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, child
     return null;
   }
 
+  const listed = state.shown.value;
+  const sounds = hasSoundLists(state.version) && soundsOf(state.version, listed);
   return (
     <ListHeader
       state={state}
@@ -77,9 +79,9 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, child
               text={siteText("details.model")}
             />
           )}
-          {kind === "agents" && hasSoundLists(state.version) && (
-            <a class="chip" href={soundListUrl(state.version, key)}>
-              {siteText("tools.sounds")}
+          {sounds && (
+            <a class="chip" href={sounds}>
+              {t("sounds")}
             </a>
           )}
           {!WITHOUT_LINKS.includes(kind) && (
@@ -95,4 +97,17 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, child
 
 if (import.meta.env.MODE === "development") {
   PageHeader.displayName = "PageHeader";
+}
+
+function soundsOf(version: string, listed?: Listed) {
+  if (listed?.kind === "agents") {
+    return soundListUrl(version, listed.thing.id);
+  }
+  if (listed?.kind === "weapons") {
+    return weaponSoundsUrl(version, listed.thing.id);
+  }
+  if (listed?.kind === "skins") {
+    return weaponSoundsUrl(version, listed.thing.weapon, listed.thing.id);
+  }
+  return undefined;
 }
