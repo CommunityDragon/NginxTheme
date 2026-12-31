@@ -29,6 +29,9 @@ const BANNER = "Drill Season Pennant";
 const TROPHY = "Drill Season Chalice";
 const ICON = "First Fire Drill Icon";
 
+/** what the skin has that its champion has not without it; nobody knows the last one */
+const OWN = ["voice", "recall", "animations", "afterglow"];
+
 /** the makers' word for the mode is "paperfold" */
 const MODE = "Paper Storm";
 const FOLDS = "Fold Shop";
@@ -132,9 +135,31 @@ const COLLECTED: Change[] = [
         lines: [990],
         rarity: "starforged",
         since: "17.2",
+        own: OWN,
       },
     ],
   ]),
+  {
+    path: /^\/lol\/(?:latest|17\.2)\/cdragon\/skin-assets\/vexora\.json$/,
+    change: ({ skins: [like] }) => ({
+      champion: "vexora",
+      skins: [
+        {
+          ...like,
+          id: 990001,
+          own: OWN,
+          borrowed: [],
+          animations: ["Recall", "Somersault_Loop"].map((name) => ({
+            ...like.animations?.[0],
+            name,
+            file: `game/assets/characters/vexora/skins/skin01/animations/${name}.anm`,
+            skin: 990001,
+            playedBy: [],
+          })),
+        },
+      ],
+    }),
+  },
   added(file("lines"), "lines", [[91, { id: 990, name: LINE, since: "17.2", skins: [990001] }]]),
   added(file("icons"), "icons", [[9, { id: 990009, name: ICON, since: "17.2" }]]),
   added(file("banners"), "banners", [
@@ -348,6 +373,7 @@ export const LEAGUE: Game = {
     "soulPower",
     "SNOW_FIGHT",
     "starforged",
+    "afterglow",
     "celestial",
     "pennant",
     "warden",
@@ -378,10 +404,11 @@ export const LEAGUE: Game = {
     { path: "?view=numbers&augment=9905", pictures: [AUGMENT], words: ["Celestial", "Snow fight"] },
     { path: "?view=skins", pictures: [SKIN], choices: ["Starforged", LINE] },
     { path: "?view=skins&rarity=starforged", pictures: [SKIN] },
+    { path: "?view=skins&own=recall", pictures: [SKIN], words: ["Own recall"] },
     {
       path: "?view=skins&skin=990001",
       pictures: [SKIN],
-      words: ["Starforged", LINE, "3D model, all animations"],
+      words: ["Starforged", LINE, "Its own", "Somersault loop", "3D model, all animations"],
     },
     { path: "?view=skins&show=lines", pictures: [LINE] },
     { path: "?view=skins&line=990", pictures: [SKIN], words: [LINE] },

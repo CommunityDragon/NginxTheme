@@ -872,6 +872,21 @@ makes a `.glb` of each, with a list of all in `cdragon/models/models.json` and i
 - **What is missing.** What could not be made has no `file` in the list: for TFT the page says so on the
   stage, and the others leave it out.
 
+### League's skins (`skins`)
+
+`?view=skins` on a patch of League has all skins, skin lines, icons, emotes, wards and prizes: a list each
+(`&show=icons`), and a page for each thing (`&skin=103015&chroma=103016`). The server writes a file for each list and
+language, `cdragon/<list>/<language>.json`. Its tests are in `tooling/skins/`.
+
+- **What a skin has of its own**, its voice lines, its sounds, its recall and other animations, its effects, comes from
+  the game's files. The field `own` of a skin in the list has it in short, for the chips over the list:
+  `?view=skins&own=recall` is every skin with a recall of its own. `cdragon/skin-assets/<champion>.json` has all of it,
+  with the skin that something is taken from, and the page of a skin waits for it (`state/skin-assets`).
+- **Animations are not listed by name.** Those that begin with the same word are one link into the 3D viewer, and a new
+  word is one more. Files that nobody knows a name for are only counted.
+- **Older patches** say less: nothing before 8.2, and only the voice and the sounds before 9.7. What a patch does not say
+  is not on the page. Links to sounds and models lead to `latest` where the patch has no such page.
+
 ### What players of TFT collect (`collection`)
 
 `?view=collection` on a version of Teamfight Tactics since 18.7 has the little legends, arenas, booms, portals,
