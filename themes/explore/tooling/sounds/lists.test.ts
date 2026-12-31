@@ -28,6 +28,10 @@ test("the address says the list, the languages, the filters and the line, and is
   const plain = placeInAddress();
   assert.deepEqual(plain, { kind: "list", key: "", filters: {}, text: "", part: "" });
   assert.equal(addressOf(plain, languagesInAddress()), "?view=sounds");
+
+  // the code of a card stays as it is written
+  address.search = "?view=sounds&list=01PZ040&skin=01PZ040T1";
+  assert.equal(addressOf(placeInAddress(), languagesInAddress()), address.search);
 });
 
 test("only versions with lists have the page", () => {
@@ -40,7 +44,11 @@ test("only versions with lists have the page", () => {
     ["2xko/1.0.1", false],
     ["tft/pbe", true],
     ["lol/latest", false],
-    ["lor/latest", false],
+    ["lor/latest", true],
+    ["lor/6.11.43", true],
+    // nothing that a browser plays
+    ["lor/6.10.25", false],
+    ["lor/10.1.2", true],
   ];
   for (const [version, has] of cases) {
     assert.equal(hasSoundLists(version), has, version);

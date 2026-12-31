@@ -1,5 +1,6 @@
 // Legends of Runeterra 8.1.5: a region with a set of its own, cards of a new type, of a new rarity and with a new
-// keyword, a champion who is played in a new way, a power of a new source, and an adventure with a new kind of meeting.
+// keyword, a champion who is played in a new way and speaks at a new moment, a power of a new source, an adventure with
+// a new kind of meeting, and sounds of a new kind.
 import {
   added,
   CHANGED_WORDS,
@@ -105,6 +106,28 @@ const MODELS = added(/^\/lor\/(?:latest|8\.1\.5)\/cdragon\/models\/models\.json$
   ],
 ]);
 
+const SOUNDS = "^/lor/(?:latest|8\\.1\\.5)/cdragon/sounds";
+
+const VOICES: Change[] = [
+  added(new RegExp(`${SOUNDS}/index\\.json$`), "lists", [
+    ["01DE012", { id: "19PL002", cards: ["19PL002"] }],
+    ["duplicatedsoundsbank", { id: "paperrain", kind: "weather" }],
+  ]),
+  {
+    path: new RegExp(`${SOUNDS}/19PL002\\.json$`),
+    change: (list) => ({
+      ...list,
+      id: "19PL002",
+      cards: ["19PL002"],
+      voice: list.voice.map((line: { moment: string }) => ({
+        ...line,
+        cards: ["19PL002"],
+        moment: line.moment === "attack" ? "lanternlit" : line.moment,
+      })),
+    }),
+  },
+];
+
 const PICTURE = "assets/assetlibrary/labs/items/relics/icon_relic_grandduelistsblade.png";
 
 const PATCH = versionAdded("lor", VERSION, {
@@ -146,8 +169,10 @@ export const RUNETERRA: Game = {
     historyMove("cards/19pl001", "cards/06bc042"),
     historyMove("champions/vexora", "champions/aatrox"),
     [/guardian_paper|stand_paper/, "guardian_anivia"],
+    [/(?<=\/sounds\/)19PL002/, "01DE012"],
+    [/(?<=\/sounds\/)paperrain/, "duplicatedsoundsbank"],
   ],
-  changes: [...LISTS, MODELS, ...PATCH, ...HISTORIES],
+  changes: [...LISTS, MODELS, ...VOICES, ...PATCH, ...HISTORIES],
   raw: ["PaperLands", "fabled", "relay", "lantern", "paperDuel", "seasonal", "patient", "Set19"],
   pages: [
     { path: "/lor/", words: [VERSION] },
@@ -162,7 +187,7 @@ export const RUNETERRA: Game = {
     {
       path: "?view=cards&champion=Vexora",
       pictures: [CHAMPION],
-      words: ["Patient", REGION, ...CHANGED_WORDS],
+      words: ["Patient", REGION, "Sounds", ...CHANGED_WORDS],
     },
     { path: "?view=cards&show=relics", pictures: [RELIC], words: ["Fabled"] },
     { path: "?view=cards&relic=R0990", pictures: [RELIC], words: ["Fabled"] },
@@ -172,6 +197,8 @@ export const RUNETERRA: Game = {
     { path: "?view=cards&adventure=drill-road", words: [ADVENTURE, REGION, "Paper duel"] },
     { path: "?view=cards&show=guardians", pictures: [GUARDIAN] },
     { path: "?view=cards&guardian=drill-poro", pictures: [GUARDIAN], words: ["Fabled"] },
+    { path: "?view=sounds&list=19PL002", pictures: [CHAMPION], words: ["Lanternlit"] },
+    { path: "?view=sounds&list=paperrain", words: ["Paperrain"] },
     { path: "?view=models", pictures: [GUARDIAN] },
     { path: "?view=models&model=guardian_paper", words: [GUARDIAN] },
     { path: "?view=models&model=guardian_paper&embed=1", words: [GUARDIAN, "Next animation"] },

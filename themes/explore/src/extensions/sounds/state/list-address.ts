@@ -29,7 +29,7 @@ export function placeInAddress(): Place {
   });
   return {
     kind: "list",
-    key: (params.get("list") ?? "").toLowerCase(),
+    key: params.get("list") ?? "",
     filters: Object.fromEntries(picked) as Filters,
     text: params.get("q") ?? "",
     part: params.get("line") ?? "",

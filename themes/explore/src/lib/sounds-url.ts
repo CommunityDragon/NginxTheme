@@ -11,9 +11,10 @@ export function soundsUrl(patch: string, alias: string, skinId = 0) {
   return `/${CHANNELS.test(patch) ? patch : "lol/latest"}/?view=sounds&champion=${alias.toLowerCase()}${skin ? `&skin=${skin}` : ""}`;
 }
 
-/** the games with files that list the sounds of each version */
+/** the games with files that list the sounds of each version; Runeterra's have been in a form that browsers play
+ *  since 6.11 */
 const LISTED =
-  /^(?:val\/(?:latest|\d+\.\d+\.\d+\.\d+)|2xko\/(?:latest|\d+\.\d+\.\d+)|tft\/(?:latest|pbe|\d+\.\d+))$/;
+  /^(?:val\/(?:latest|\d+\.\d+\.\d+\.\d+)|2xko\/(?:latest|\d+\.\d+\.\d+)|tft\/(?:latest|pbe|\d+\.\d+)|lor\/(?:latest|6\.1[1-9]\.\d+|[7-9]\.\d+\.\d+|\d{2,}\.\d+\.\d+))$/;
 
 /** versions that came without names or without sounds */
 const WITHOUT_LISTS = ["val/11.00.00.3635925", "2xko/1.0.1"];
@@ -28,7 +29,7 @@ export const hasSoundLists = (version: string) =>
   numberOf(version) >= FIRST_OF_VALORANT &&
   !window.CD.disabledExtensions.sounds;
 
-/** the page of a list: an agent, a fighter or a champion by the id in the files, a little legend or an
+/** the page of a list: an agent, a fighter, a champion or a card by the id in the files, a little legend or an
  *  arena by its number */
 export const soundListUrl = (version: string, id: string | number) =>
   `/${version}/?view=sounds&list=${id}`;

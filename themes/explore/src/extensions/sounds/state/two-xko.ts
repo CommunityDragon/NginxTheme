@@ -138,7 +138,7 @@ export async function loadTwoXkoNames(sources: NameSources): Promise<Names> {
         isGeneral: title === "",
         lang,
         about: line.with,
-        skin,
+        skins: [skin],
       };
     }
 
@@ -147,7 +147,7 @@ export async function loadTwoXkoNames(sources: NameSources): Promise<Names> {
     return {
       moment: "any",
       title: saidIn(own),
-      skin: kind === "music" ? undefined : skin,
+      skins: kind === "music" || !skin ? undefined : [skin],
     };
   }
 

@@ -1,9 +1,9 @@
 // Voice lines, sound effects and music (?view=sounds). Two pages in one, for the sounds come in two ways:
 //   - League's from a service on the server (state/service.ts), which reads them from the game's archives;
 //     only the newest patches have them. Its state is state/sounds.ts, its components are Sounds*.tsx.
-//   - VALORANT's, 2XKO's and Teamfight Tactics' are files, with lists of them beside each version
-//     (state/files.ts). Their state is state/catalog.ts, their components are Catalog*.tsx (a chunk of its own,
-//     catalog.tsx), and what is different in each game is in state/valorant.ts, two-xko.ts and tft.ts.
+//   - The other games' are files, with lists of them beside each version (state/files.ts). Their state is
+//     state/catalog.ts, their components are Catalog*.tsx (a chunk of its own, catalog.tsx), and what is different in
+//     each game is in state/valorant.ts, two-xko.ts, tft.ts and runeterra.ts.
 // Both have the player (state/player.ts) and the cards of sounds (components/SoundGroups.tsx).
 import { defineExtension } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
@@ -17,7 +17,7 @@ import { createSounds } from "./state/sounds";
 import "./sounds.css";
 
 /** the games with lists of their sounds */
-const LISTED = /^(?:val|2xko|tft)\//;
+const LISTED = /^(?:val|2xko|tft|lor)\//;
 
 export default defineExtension<typeof manifest>(async (ext) => {
   const { page, route, signal, t } = ext;

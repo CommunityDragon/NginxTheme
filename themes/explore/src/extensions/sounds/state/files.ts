@@ -1,5 +1,6 @@
-// The lists of the sounds of VALORANT, 2XKO and Teamfight Tactics, which a program on the server makes of
-// each version's files: cdragon/sounds/index.json has the names of the lists, and <id>.json their lines.
+// The lists of the sounds of VALORANT, 2XKO, Teamfight Tactics and Legends of Runeterra, which a program on the
+// server makes of each version's files: cdragon/sounds/index.json has the names of the lists, and <id>.json their
+// lines.
 import { askService } from "../../../lib/service.ts";
 
 /** what a list has, in the order of the page */
@@ -29,6 +30,13 @@ export interface ListedSounds extends Counts {
   /** effects kept separately from this list's voices */
   effectsFile?: string;
   fighter?: string;
+  /** the cards that share the list, the first one gives it its name; or the ids of a guardian's looks or of boards */
+  cards?: string[];
+  guardians?: string[];
+  boards?: string[];
+  /** those of the cards that have a voice of their own, when they are several, and the skins that have one */
+  forms?: string[];
+  skins?: string[];
 }
 
 /** texts by Riot's locale */
@@ -53,8 +61,18 @@ export interface Recording {
   type?: string;
 }
 
+/** the other one that a line is about, and in a conversation who speaks first and what they reply in their list */
+export interface Partner {
+  with?: string;
+  /** the skin that it has to wear */
+  withSkin?: string;
+  side?: "ally" | "enemy";
+  speaks?: "first" | "second";
+  reply?: string;
+}
+
 /** one line: something that is said or heard at a moment of the game */
-export interface Line {
+export interface Line extends Partner {
   id: string;
   moment?: string;
   action?: string;
@@ -72,11 +90,12 @@ export interface Line {
 
   /** whom it is about, and on which side they are */
   agent?: string;
-  side?: "ally" | "enemy";
-  /** the other one of a conversation, who speaks first, and the line that belongs to it in their list */
-  with?: string;
-  speaks?: "first" | "second";
-  reply?: string;
+  /** the list with the reply, when it is not called as the other one is */
+  replyIn?: string;
+  /** the others that the same line is about */
+  more?: Partner[];
+  /** the cards that say it: a champion's levels can have a voice each */
+  cards?: string[];
   /** who says it, in a list of several */
   speaker?: string;
 
@@ -96,7 +115,10 @@ export interface Line {
 }
 
 /** a list with its lines */
-export type SoundList = { id: string } & Partial<Record<SoundKind, Line[]>>;
+export interface SoundList extends Partial<Record<SoundKind, Line[]>> {
+  id: string;
+  skins?: { id: string; name?: Texts; picture?: string }[];
+}
 
 const folderOf = (version: string) => `/${version}/cdragon/sounds/`;
 

@@ -1,6 +1,8 @@
 // What a page is about: the picture, the name, which opens the list of all, and its file.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { t as siteText } from "../../../api";
 import { ShortLinksChip } from "../../../components/ShortLinksChip";
+import { SoundsLink } from "../../../components/SoundsLink";
 import { ThingHeader } from "../../../components/ThingHeader";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
@@ -10,6 +12,7 @@ import type { CardsState } from "../state/cards";
 import type { Thing } from "../state/files";
 import { langOf } from "../state/names";
 import { isRoundIcon } from "../state/pictures";
+import { hasSounds, soundsOf } from "../state/sounds";
 
 /** PageHeader's props */
 export interface PageHeaderProps {
@@ -54,6 +57,13 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
       subtitle={subtitle}
     >
       {children}
+      {hasSounds(kind) && (
+        <SoundsLink
+          version={state.version}
+          find={thing && ((lists) => soundsOf(state.version, lists, kind, thing))}
+          text={siteText("tools.sounds_lor")}
+        />
+      )}
       <ShortLinksChip version={state.version} kind={PARAMETERS[kind as ThingKind]} id={key} />
       <a class="chip" href={fileOf(state.version, kind, state.locale.value)} title={t("file")}>
         JSON

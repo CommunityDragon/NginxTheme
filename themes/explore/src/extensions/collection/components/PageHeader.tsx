@@ -4,6 +4,7 @@ import { t as siteText } from "../../../api";
 import { ListHeader } from "../../../components/ListHeader";
 import { PageLink } from "../../../components/PageLink";
 import { ShortLinksChip } from "../../../components/ShortLinksChip";
+import { SoundsLink } from "../../../components/SoundsLink";
 import type { Translate } from "../../../lib/dict";
 import { fileOf } from "../../../lib/file-library";
 import { hasModels, modelPageUrl } from "../../../lib/models-url";
@@ -12,7 +13,7 @@ import type { CollectionState } from "../state/collection";
 import type { Listed } from "../state/files";
 import { langOf } from "../state/library";
 import { filtersOf } from "../state/lists";
-import { SoundsLink } from "./SoundsLink";
+import { soundsOf } from "../state/sounds";
 import { ONLY_PICTURES } from "./things";
 
 /** PageHeader's props */
@@ -42,7 +43,13 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = ({ t, state, whole
             {hasModels(version) && !ONLY_PICTURES.includes(kind) && (
               <ModelLink version={version} whole={whole} />
             )}
-            <SoundsLink version={version} kind={kind} thing={level} text={t("sounds")} />
+            {!ONLY_PICTURES.includes(kind) && (
+              <SoundsLink
+                version={version}
+                find={(lists) => soundsOf(version, lists, kind, level)}
+                text={t("sounds")}
+              />
+            )}
             <ShortLinksChip version={version} kind={COLLECTION[kind]} id={level.key} />
           </>
         )

@@ -40,6 +40,6 @@ export function effectOf(line: Line, t: Translate, translated: (words: string) =
     title,
     isGeneral: !detail && !perspective,
     search: [action, group, slot, group && wordFor(t, "action", group)].join(" "),
-    skin: line.weapon ? String(line.skin ?? UNASSIGNED) : undefined,
+    skins: line.weapon ? [String(line.skin ?? UNASSIGNED)] : undefined,
   };
 }
