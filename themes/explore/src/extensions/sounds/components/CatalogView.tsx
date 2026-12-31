@@ -137,7 +137,7 @@ function Sounds({ t, catalog }: CatalogViewProps) {
           player={catalog.player}
           groups={groups}
           inColumns
-          isEffect={catalog.isEffect.value}
+          isEffect={catalog.isEffect.value || catalog.isLong.value}
         />
       )}
     </div>

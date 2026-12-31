@@ -40,7 +40,11 @@ test("only versions with lists have the page", () => {
     ["2xko/1.0.1", false],
     ["tft/pbe", true],
     ["lol/latest", false],
-    ["lor/latest", false],
+    ["lor/latest", true],
+    ["lor/6.11.43", true],
+    // nothing that a browser plays
+    ["lor/6.10.25", false],
+    ["lor/10.1.2", true],
   ];
   for (const [version, has] of cases) {
     assert.equal(hasSoundLists(version), has, version);

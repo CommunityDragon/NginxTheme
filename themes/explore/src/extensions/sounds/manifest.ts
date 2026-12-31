@@ -5,7 +5,7 @@ import type { Manifest } from "../../api";
 export default {
   name: "Voice lines",
   description:
-    "Plays and downloads the voice lines, effects, announcers and music of League, Teamfight Tactics, VALORANT and 2XKO.",
+    "Plays and downloads the voice lines, effects, announcers and music of League, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra.",
   page: true,
   contributes: { view: true, places: { "view.center": true, "view.side": true } },
 } satisfies Manifest;

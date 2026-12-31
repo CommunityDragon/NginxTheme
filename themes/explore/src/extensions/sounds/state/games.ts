@@ -6,8 +6,10 @@ import {
   type ListedSounds,
   SOUND_KINDS,
   type SoundKind,
+  type SoundList,
   type SoundsIndex,
 } from "./files.ts";
+import { loadRuneterraNames } from "./runeterra.ts";
 import { loadTftNames } from "./tft.ts";
 import { loadTwoXkoNames } from "./two-xko.ts";
 import { loadValorantNames } from "./valorant.ts";
@@ -42,8 +44,8 @@ export interface Said {
   lang?: string;
   /** whom it is about: the id of an agent, a fighter or a champion */
   about?: string;
-  /** the skin of a fighter it belongs to; undefined when it is for all of them */
-  skin?: string;
+  /** the skins of a fighter or the forms of a card it belongs to; undefined when it is for all of them */
+  skins?: readonly string[];
   search?: string;
 }
 
@@ -69,6 +71,10 @@ export interface Names {
   titleOf?: (moment: string, list?: ListedSounds) => string | undefined;
   /** names or shared recordings needed only by the chosen list */
   prepare?: (id: string) => Promise<void>;
+  /** what the page needs of a list, which is there now, in another form than the file has it */
+  opened?: (list: SoundList) => SoundList;
+  /** the names of the lists in all languages, for a search that finds nothing in the reader's */
+  everyName?: () => Promise<Map<string, string[]>>;
   shared?: (skin: string) => Line[];
   /** those of a list, the plain one first; none in games where a line is for every skin */
   skinsOf?: (list: string) => SkinChoice[];
@@ -133,6 +139,18 @@ const GAMES: Record<string, Game> = {
     moments: [
       ...["shop", "move", "meet", "attack", "ability", "kill", "emote", "life"],
       ...["match", "round", "streak", "upgrade", "trait"],
+    ],
+  },
+  lor: {
+    loadNames: loadRuneterraNames,
+    first: "01PZ040",
+    groups: ["champions", "followers", "cards", "guardians", "boards", "others"],
+    talking: ["champions", "followers", "cards"],
+    kinds: SOUND_KINDS,
+    moments: [
+      ...["pick", "summon", "conversation", "meet", "attack", "challenge", "block", "strike"],
+      ...["damage", "hurt", "ability", "spell", "levelup", "transform", "imbue", "draw"],
+      ...["discard", "round", "idle", "trap", "fallen", "death", "victory", "defeat", "remove"],
     ],
   },
 };

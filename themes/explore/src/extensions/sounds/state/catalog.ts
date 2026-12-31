@@ -1,9 +1,10 @@
-// The state of the page for the games that have lists of their sounds: VALORANT, 2XKO and Teamfight Tactics.
+// The state of the page for the games that have lists of their sounds: all but League.
 // Which list shows is a page of its own (lib/list-pages); what it is narrowed down by, the language and the
 // line that was played last stand in the address too.
 import { batch, computed, effect, signal, untracked } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import { copyText } from "../../../lib/clipboard";
+import { lookupKey } from "../../../lib/file-library";
 import { languageName } from "../../../lib/language-name";
 import { createListPages } from "../../../lib/list-pages";
 import { riotLocale } from "../../../lib/localized";
@@ -45,6 +46,9 @@ const NOT_FOUND = 404;
 /** a list that is there this soon slides in with its lines, else with empty cards */
 const WAIT_FOR_LIST_MS = 250;
 
+/** effects without a moment, such as a game's shared ones, can be thousands in one group */
+const MOST_EFFECTS = 1000;
+
 /** which recording of a line, and the language as a part of a file's name */
 interface PlaceOfLine {
   locale: string;
@@ -83,14 +87,12 @@ export function createCatalog(version: string, ext: PageExt) {
   const recordings = createRecordings(version, ended);
   const saving = createSaving((key) => ext.toast(t(key)), ended);
 
-  /** the list that shows: the address may have a number of a little legend, or none at all */
+  /** the list that shows: the address may have a number of a little legend, a card of a champion, or none at all */
   const entry = computed((): Entry | undefined => {
-    const id = pages.picks.value.key || game?.first;
+    const key = lookupKey(pages.picks.value.key || (game?.first ?? ""));
+    const isIt = (id: string) => lookupKey(id) === key;
     const entries = names.value?.entries ?? [];
-    return (
-      entries.find((one) => one.id === id) ??
-      entries.find(({ aliases }) => aliases?.includes(id ?? ""))
-    );
+    return entries.find(({ id }) => isIt(id)) ?? entries.find(({ aliases }) => aliases?.some(isIt));
   });
   const entryId = computed(() => entry.value?.id ?? "");
   const listed = computed(() => index.value?.lists.find(({ id }) => id === entryId.value));
@@ -149,10 +151,12 @@ export function createCatalog(version: string, ext: PageExt) {
       ];
     }
 
-    const own = new Set<string | undefined>();
+    const own = new Set<string>();
     for (const one of SOUND_KINDS) {
       for (const line of list.value[one] ?? []) {
-        own.add(read(line, one, listed.value).skin);
+        for (const id of read(line, one, listed.value).skins ?? []) {
+          own.add(id);
+        }
       }
     }
     return skinsOf(entryId.value).filter(({ id }) => own.has(id));
@@ -183,7 +187,7 @@ export function createCatalog(version: string, ext: PageExt) {
       : source;
     return items
       .map((line) => ({ line, said: read(line, kind.value, own) }))
-      .filter(({ said }) => !said.skin || !skin.value || said.skin === skin.value);
+      .filter(({ said: { skins: own } }) => !own || !skin.value || own.includes(skin.value));
   });
 
   const moments = computed(() => {
@@ -290,7 +294,7 @@ export function createCatalog(version: string, ext: PageExt) {
     const known = new Set<string>();
     const found = own.flatMap((line) =>
       recordingsOf(line, locale).flatMap((recording, place) => {
-        const address = addressIn(line, recording);
+        const address = `${addressIn(line, recording)}/${line.reply ?? ""}`;
         const isKnown = known.has(address);
         known.add(address);
         return isKnown ? [] : [{ line, recording, place }];
@@ -307,9 +311,9 @@ export function createCatalog(version: string, ext: PageExt) {
       const name = `${take}${tongueOf(line)}`;
       const part = recordings.partOf(line, recording, name);
       return {
-        key: `${locale}/${line.id}/${place}`,
+        key: [locale, line.id, place, line.with, line.reply].join("/"),
         line: line.id,
-        title: line.with ? speakersOf(line) : said.title,
+        title: line.speaks ? speakersOf(line) : said.title,
         moment,
         take: at + 1,
         takes: found.length,
@@ -331,9 +335,10 @@ export function createCatalog(version: string, ext: PageExt) {
 
   /** the line with the one that belongs to it, which is in the other's list */
   function conversationOf(line: Line, own: Part, at: PlaceOfLine): Part[] {
-    const name = `${line.id}_${line.with}${at.tongue}`;
+    const name = `${line.id}_${line.withSkin ?? line.with}${at.tongue}`;
     const load = async () => {
-      const theirs = (await want(line.with ?? "")).voice?.find(({ id }) => id === line.reply);
+      const { voice } = await want(line.replyIn ?? line.with ?? "");
+      const theirs = voice?.find(({ id }) => id === line.reply);
       const found = theirs ? recordingsOf(theirs, at.locale) : [];
       const recording = found[at.place] ?? found[0];
       if (!theirs || !recording) {
@@ -366,8 +371,9 @@ export function createCatalog(version: string, ext: PageExt) {
     if (pending) {
       return pending;
     }
-    const loading = Promise.all([loadList(version, id, ended), names.peek()?.prepare?.(id)]).then(
-      ([found]) => found,
+    const { prepare, opened } = names.peek() ?? {};
+    const loading = Promise.all([loadList(version, id, ended), prepare?.(id)]).then(
+      ([found]) => opened?.(found) ?? found,
     );
     asked.set(id, loading);
     loading.then(
@@ -462,6 +468,25 @@ export function createCatalog(version: string, ext: PageExt) {
 
   const copyLink = () => copyText(ext, window.location.href);
 
+  /** what the lists are called in all languages, once a search needs it */
+  const everyName = signal<ReadonlyMap<string, string[]> | undefined>(undefined);
+  /** nothing in the reader's language has this name: undefined while the others are on their way */
+  function searchFurther() {
+    const { everyName: load } = names.peek() ?? {};
+    if (everyName.peek()) {
+      return;
+    }
+    const none = new Map<string, string[]>();
+    (load?.() ?? Promise.resolve(none)).then(
+      (found) => {
+        everyName.value = found;
+      },
+      () => {
+        everyName.value = none;
+      },
+    );
+  }
+
   async function start() {
     failure.value = undefined;
     try {
@@ -546,6 +571,10 @@ export function createCatalog(version: string, ext: PageExt) {
     },
     isWeapon,
     isEffect,
+    /** so many that only those in sight are drawn */
+    isLong: computed(() => kind.value !== "voice" && tracks.value.length > MOST_EFFECTS),
+    everyName,
+    searchFurther,
     ...createVersionChoice(version, hasSoundLists, pages.writeAddress, ended),
     version,
     groupNames: game?.groups ?? [],

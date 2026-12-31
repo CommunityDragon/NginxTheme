@@ -1,5 +1,6 @@
 // All lists of a version under their headings, for the side column and for the list a phone opens instead.
 import type { FunctionComponent } from "preact";
+import { useEffect } from "preact/hooks";
 import { InnerLink } from "../../../components/InnerLink";
 import { RowsInSight } from "../../../components/RowsInSight";
 import type { Translate } from "../../../lib/dict";
@@ -26,14 +27,31 @@ export const CatalogRows: FunctionComponent<CatalogRowsProps> = (props) => {
   const entries = catalog.names.value?.entries ?? [];
   const picked = catalog.entry.value;
   const looked = folded(word.trim());
-  const groups = catalog.groupNames
-    .map((group) => ({
-      group,
-      found: inOrder(entries.filter((entry) => entry.group === group && fits(entry, looked))),
-    }))
-    .filter(({ found }) => found.length > 0);
+  const inGroups = (isFound: (entry: Entry) => boolean) =>
+    catalog.groupNames
+      .map((group) => ({
+        group,
+        found: inOrder(entries.filter((entry) => entry.group === group && isFound(entry))),
+      }))
+      .filter(({ found }) => found.length > 0);
+  const own = inGroups((entry) => fits(entry, looked));
+  const isNowhere = own.length === 0 && looked !== "";
+  useEffect(() => {
+    if (isNowhere) {
+      catalog.searchFurther();
+    }
+  }, [isNowhere, catalog]);
+
+  // only when nothing is called so in the reader's language: what is found does not move
+  const everyName = isNowhere ? catalog.everyName.value : undefined;
+  const groups = isNowhere ? inGroups(({ id }) => hasWord(everyName?.get(id) ?? [], looked)) : own;
   if (groups.length === 0) {
-    return <p class="sounds-side__note">{t("noList")}</p>;
+    const isLooking = isNowhere && !everyName;
+    return (
+      <p class="sounds-side__note" aria-busy={isLooking}>
+        {isLooking ? "" : t("noList")}
+      </p>
+    );
   }
 
   return groups.map(({ group, found }) => (
@@ -72,11 +90,14 @@ const { compare } = new Intl.Collator(window.CD.lang, { numeric: true });
 
 const inOrder = (entries: Entry[]) => entries.sort((a, b) => compare(a.name, b.name));
 
+const hasWord = (names: string[], word: string) =>
+  names.some((name) => folded(name).includes(word));
+
 /** in the name, or in the makers' name */
 const fits = ({ name, id, search = [] }: Entry, word: string) =>
   word === "" ||
-  [name, ...search].some((text) => folded(text).includes(word)) ||
-  id.includes(word.replaceAll(" ", ""));
+  hasWord([name, ...search], word) ||
+  id.toLowerCase().includes(word.replaceAll(" ", ""));
 
 /** Row's props */
 interface RowProps {
