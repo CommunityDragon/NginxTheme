@@ -164,6 +164,8 @@ export async function lookAtPage({
   const KEY = /^[a-z][A-Za-z\d]*(?:[._][A-Za-z\d]+)+$/;
   const FILE =
     /^localizedtext_|\.(?:json|png|jpe?g|webp|glb|zip|ogg|webm|mp4|txt|bin|svg|stringtable|exe)$/;
+  /** a button in the air as players of fighting games write it: "j.2H" */
+  const BUTTONS = /^j\.\d*[A-Z]\d*$/;
 
   /** a name with a dot that leads to the file of that name */
   function isLinkToFile(holder: Element, text: string) {
@@ -203,7 +205,8 @@ export async function lookAtPage({
   function rawTexts() {
     const ids = new RegExp(`(?<![\\w/])(?:${raw.join("|") || "(?!)"})(?![\\w.])`);
     const isNothing = (text: string) => NOTHING.test(text) || ids.test(text);
-    const isRaw = (text: string) => isNothing(text) || (KEY.test(text) && !FILE.test(text));
+    const isKey = (text: string) => KEY.test(text) && !FILE.test(text) && !BUTTONS.test(text);
+    const isRaw = (text: string) => isNothing(text) || isKey(text);
     // the makers' own name for something may be there when somebody points at it
     const tooltips = [...document.querySelectorAll("[title]")]
       .filter(isSeen)
