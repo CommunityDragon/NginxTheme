@@ -913,7 +913,7 @@ the page reads one, or its light list, when its tab is opened. Its tests are in 
 | `extensions/collection/state/library` | loads a list, and puts the levels of a legend or a boom together                                   |
 | `extensions/collection/state/lists`   | the headings, the filters that have something to choose from, and what fits them                   |
 | `extensions/collection/state/english` | the English names, loaded when somebody types on a page in another language                        |
-| `extensions/collection/state/sounds`  | whether there are sounds of a thing, and where                                                     |
+| `extensions/collection/state/sounds`  | where the sounds of a thing are                                                                    |
 
 - **Nothing is listed by name.** Species, groups, features and names are the files' own. A rarity has a word in
   `i18n/` (`rarity_<its key>`), and without one shows the makers' word. A filter is there when a list has
@@ -1328,22 +1328,28 @@ under `/sounds/`, which reads them from the game's archives. Only the newest pat
   (`src/lib/service.ts`) is shared with the search inside files.
 - Other pages link here with `soundsUrl()` (`src/lib/sounds-url.ts`).
 
-**VALORANT, 2XKO and Teamfight Tactics**: `?view=sounds&list=wushu&lang=ja_jp`. Each version has lists of
-its sounds beside its files, `cdragon/sounds/index.json` and one for each agent, fighter, champion, arena
-and so on. A line of a list has its recordings by language.
+**VALORANT, 2XKO, Teamfight Tactics and Runeterra**: `?view=sounds&list=wushu&lang=ja_jp`. Each version has
+lists of its sounds beside its files, `cdragon/sounds/index.json` and one for each agent, fighter, champion,
+card, arena and so on. A line of a list has its recordings by language.
 
 - The state is `state/catalog.ts`, the components are `Catalog*.tsx`, and all of it is a chunk of its own
   (`catalog.tsx`), so that League's page does not load it.
 - What is different in each game is in `state/games.ts` (the groups of the side column, the order of the
-  moments) and in `state/valorant.ts`, `two-xko.ts` and `tft.ts`, which name the lists and say what a line
+  moments) and in `state/valorant.ts`, `two-xko.ts`, `tft.ts` and `runeterra.ts`, which name the lists and say what a line
   is: at which moment, about whom, for which skin. A new game with such lists needs one more of these.
 - `state/recordings.ts` plays and saves a recording. Most are files. Some are a place in a zip file, of
   which it asks the server for only those bytes.
 - A conversation is one entry with two parts, the second from the other one's list.
+- The levels of a Runeterra champion, its other forms with a voice of their own and its skins are the strip that
+  a fighter has for its skins. The index names them, so the strip has its place before the list is there.
+- A name in another language is found too where the version has `cdragon/sounds/names.json` (Runeterra). It is
+  loaded only when nothing has the typed name in the reader's language.
 - "Download all" (`state/saving.ts`, `state/zip-file.ts`) makes the zip in the browser, of what the filters
   leave.
 - Other pages link here with `soundListUrl()` when `hasSoundLists()` (`src/lib/sounds-url.ts`). A little
-  legend or an arena is found by its number too.
+  legend or an arena is found by its number too, a champion by the code of each of its cards.
+- Where only the index says whether a thing has sounds, `components/SoundsLink.tsx` with `lib/sound-lists.ts` is the
+  link: on the pages of little legends, arenas, cards, guardians and boards.
 
 ### The numbers of a VALORANT match (`agents`)
 
