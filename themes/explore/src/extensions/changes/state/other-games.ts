@@ -32,6 +32,7 @@ const OWN_WORDS: Record<string, string> = {
   "val/cards": "playerCards",
   "2xko/cards": "playerCards",
   "val/modes": "gameModes",
+  "val/rules": "matchRules",
   "2xko/emotes": "avatarEmotes",
   "2xko/finishers": "fighterFinishers",
   "lor/icons": "playerIcons",

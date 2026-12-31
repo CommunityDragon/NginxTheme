@@ -180,5 +180,6 @@
   "changed_keywords": "Keywords",
   "changed_regions": "Regions",
   "changed_sets": "Sets",
-  "nothingChanged": "Nothing listed here changed in this patch."
+  "nothingChanged": "Nothing listed here changed in this patch.",
+  "changed_matchRules": "Match rules"
 }

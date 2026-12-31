@@ -2,6 +2,7 @@
 // The styles are in styles/change-rows.css.
 import type { FunctionComponent } from "preact";
 import type { Change, Part } from "../lib/changes/files";
+import { buttonsTogether } from "../lib/changes/match-numbers";
 import { nameLang, nameOf } from "../lib/changes/names";
 import { withRawApart } from "../lib/changes/raw-values";
 import { signClass } from "../lib/changes/signs";
@@ -21,7 +22,7 @@ export interface ChangedPartsProps {
 
 /** the abilities with what changed on each */
 export const ChangedParts: FunctionComponent<ChangedPartsProps> = ({ t, folder, parts }) =>
-  parts.map((part, index) => (
+  buttonsTogether(parts).map((part, index) => (
     <div key={`${part.slot}${index}`} class="changes-part">
       <PartName t={t} folder={folder} part={part} />
       <PartRows t={t} changes={part.changes} />
@@ -38,7 +39,11 @@ function PartRows({ t, changes }: { t: Translate; changes: Change[] }) {
   const rows = (some: Change[]) => (
     <dl>
       {some.map((change) => (
-        <ChangeRow key={`${change.what}${change.mode}${change.by}`} t={t} change={change} />
+        <ChangeRow
+          key={`${change.what}${change.mode}${change.by}${change.distance}`}
+          t={t}
+          change={change}
+        />
       ))}
     </dl>
   );
@@ -58,7 +63,15 @@ function PartRows({ t, changes }: { t: Translate; changes: Change[] }) {
 
 const BUTTON = /^[A-Z]$/;
 /** a part with one of these has a name that says enough */
-const SILENT = /^(?:|[A-Z]|base|attack|ability|passive)$/;
+const SILENT = /^(?:|[A-Z]|base|attack|ability|passive|primary|secondary)$/;
+
+/** places that have no name of their own: the stats of a champion, and the mouse buttons of a weapon */
+const NAMELESS: Record<string, string> = {
+  base: "slot_base",
+  attack: "slot_attack",
+  primary: "primary",
+  secondary: "secondary",
+};
 
 /** "Star 4" of "star 4", which Runeterra's champions have, and the augments of 2XKO */
 function placeOf(slot: string, t: Translate) {
@@ -79,7 +92,7 @@ function placeOf(slot: string, t: Translate) {
 function PartName({ t, folder, part }: { t: Translate; folder: string; part: Part }) {
   const { slot = "", name, picture, fate } = part;
   const place = placeOf(slot, t);
-  const title = nameOf(name) || (slot === "base" || slot === "attack" ? t(`slot_${slot}`) : "");
+  const title = nameOf(name) || (NAMELESS[slot] ? t(NAMELESS[slot]) : "");
   if (!title && !slot) {
     return null;
   }

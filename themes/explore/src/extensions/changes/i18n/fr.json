@@ -183,5 +183,6 @@
   "changed_keywords": "Mots-clés",
   "changed_regions": "Régions",
   "changed_sets": "Ensembles",
-  "nothingChanged": "Rien de ce qui figure ici n’a changé dans ce patch."
+  "nothingChanged": "Rien de ce qui figure ici n’a changé dans ce patch.",
+  "changed_matchRules": "Règles du match"
 }

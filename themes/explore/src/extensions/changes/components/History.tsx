@@ -3,7 +3,7 @@ import type { FunctionComponent } from "preact";
 import { ChangedParts } from "../../../components/ChangedParts";
 import { ThingHeader } from "../../../components/ThingHeader";
 import { nameLang, patchName } from "../../../lib/changes/names";
-import { signClass } from "../../../lib/changes/signs";
+import { lookOf } from "../../../lib/changes/signs";
 import { folderOf } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
 import { championNumbersUrl, hasNumbers, thingNumbersUrl } from "../../../lib/numbers-url";
@@ -99,7 +99,7 @@ function OtherHeader({ t, changes }: HistoryProps) {
   return (
     <ThingHeader
       icon={picture && smallPicture(picture, 80)}
-      look={signClass(entry?.picture)}
+      look={lookOf(kind, entry?.picture)}
       label={title}
       name={moments && entryName(entry ?? { name: {}, key })}
       lang={nameLang(entry?.name)}

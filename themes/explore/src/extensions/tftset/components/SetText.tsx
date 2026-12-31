@@ -15,11 +15,14 @@ export interface SetTextProps {
   markup: string;
   /** of the champion it is about */
   stars?: number;
+  /** how many it can have */
+  most?: number;
 }
 
 /** the text as one block */
-export const SetText: FunctionComponent<SetTextProps> = ({ t, state, markup, stars }) => {
-  const ranks = stars ? MOST_STARS : undefined;
+export const SetText: FunctionComponent<SetTextProps> = (props) => {
+  const { t, state, markup, stars, most = MOST_STARS } = props;
+  const ranks = stars ? most : undefined;
   return (
     <GameText
       markup={markup}

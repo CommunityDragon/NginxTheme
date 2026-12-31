@@ -1,5 +1,5 @@
-// A champion: its stats and its ability with one, two or three stars, what unlocks it, how likely the shop
-// has it, and its traits.
+// A champion: its stats and its ability with one, two or three stars, or four where something takes it there, what
+// unlocks it, how likely the shop has it, and its traits.
 import { Fragment, type FunctionComponent } from "preact";
 import { t as siteText } from "../../../api";
 import { AllNumbers } from "../../../components/AllNumbers";
@@ -11,8 +11,10 @@ import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { teamKey, teamUrl } from "../../../lib/tft-team";
 import { statsOf } from "../state/amounts";
 import { type Champion, numbersOf } from "../state/files";
+import { mostStars, withFourStars } from "../state/fourth-star";
 import { pictureOf, priceOfChampion } from "../state/lists";
 import type { SetState } from "../state/tftset";
+import { FourthStar } from "./FourthStar";
 import { PageHeader } from "./PageHeader";
 import { PageLink } from "./PageLink";
 import { SetText } from "./SetText";
@@ -30,9 +32,11 @@ export interface ChampionPageProps {
 
 /** the stars stay from one champion to the next */
 export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, champion }) => {
-  const { ability, stats } = champion;
-  const stars = state.stars.value;
+  const most = mostStars(champion);
+  const stars = Math.min(state.stars.value, most);
+  const { ability, stats } = withFourStars(champion, stars);
   const traits = champion.traits.flatMap((key) => state.byKey.traits.value.get(key) ?? []);
+
   return (
     <>
       <PageHeader t={t} state={state} subtitle={<Who t={t} state={state} champion={champion} />}>
@@ -58,8 +62,9 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
       </PageHeader>
       <div class="numbers-cards">
         <section class="numbers-card">
-          <StarSwitch t={t} state={state} />
+          <StarSwitch t={t} state={state} most={most} />
           <StatGrid stats={statsOf(stats, stars, t)} />
+          <FourthStar t={t} state={state} champions={[champion]} />
         </section>
         <section class="numbers-card">
           <div class="ability-card__header">
@@ -68,7 +73,7 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
             )}
             <h3 lang={state.textLang}>{ability.name}</h3>
           </div>
-          <SetText t={t} state={state} markup={ability.markup} stars={stars} />
+          <SetText t={t} state={state} markup={ability.markup} stars={stars} most={most} />
           <div class="ability-card__more">
             <AllNumbers title={t("allNumbers")} numbers={numbersOf(ability)} />
           </div>

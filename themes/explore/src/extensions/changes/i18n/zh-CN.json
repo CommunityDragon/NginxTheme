@@ -177,5 +177,6 @@
   "changed_keywords": "关键词",
   "changed_regions": "地区",
   "changed_sets": "系列",
-  "nothingChanged": "这个版本没有改动这里列出的内容。"
+  "nothingChanged": "这个版本没有改动这里列出的内容。",
+  "changed_matchRules": "对局规则"
 }

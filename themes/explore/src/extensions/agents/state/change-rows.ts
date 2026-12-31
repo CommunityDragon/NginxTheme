@@ -3,7 +3,7 @@
 import type { Translate } from "../../../lib/dict.ts";
 import type { AnyChange, ChangedValue, DamageRange } from "./number-files.ts";
 import { type NumberName, numberName } from "./number-names.ts";
-import { damageText, distanceText, NONE, valueText } from "./units.ts";
+import { damageText, NONE, rangeText, valueText } from "./units.ts";
 import { type Worth, worthOf, worthOfDamage } from "./worth.ts";
 
 export interface ChangeRow extends NumberName {
@@ -74,7 +74,7 @@ function rowsOf(t: Translate, change: AnyChange, id: string, about: string[]): C
     return stretchesOf(ranges[0], ranges[1]).map(({ before, after, ...stretch }) => ({
       ...name,
       id: `${id}/${stretch.from}`,
-      about: [...about, distanceText(t, stretch)],
+      about: [...about, rangeText(t, stretch)],
       from: damageOrNone(before),
       to: damageOrNone(after),
       worth: before && after && worthOfDamage(before, after),

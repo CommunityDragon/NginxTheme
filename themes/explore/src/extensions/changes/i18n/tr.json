@@ -180,5 +180,6 @@
   "changed_keywords": "Tesirler",
   "changed_regions": "Bölgeler",
   "changed_sets": "Setler",
-  "nothingChanged": "Bu yamada burada listelenen hiçbir şey değişmedi."
+  "nothingChanged": "Bu yamada burada listelenen hiçbir şey değişmedi.",
+  "changed_matchRules": "Maç kuralları"
 }

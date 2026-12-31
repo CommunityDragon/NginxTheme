@@ -183,5 +183,6 @@
   "changed_keywords": "Palavras-chave",
   "changed_regions": "Regiões",
   "changed_sets": "Coleções",
-  "nothingChanged": "Nada do que aparece aqui mudou nesta atualização."
+  "nothingChanged": "Nada do que aparece aqui mudou nesta atualização.",
+  "changed_matchRules": "Regras da partida"
 }

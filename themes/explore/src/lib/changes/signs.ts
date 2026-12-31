@@ -15,3 +15,7 @@ const WHITE = [
 /** the class of a picture the game drew in white for its dark screens, which gets something dark behind it */
 export const signClass = (picture = "") =>
   WHITE.some((place) => place.test(picture)) ? "changes-sign" : undefined;
+
+/** the class of an entry's picture: that of a weapon is five times as wide as it is high */
+export const lookOf = (kind: string, picture?: string) =>
+  kind === "weapons" ? "is-weapon" : signClass(picture);

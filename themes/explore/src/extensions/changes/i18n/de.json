@@ -180,5 +180,6 @@
   "changed_keywords": "Schlüsselwörter",
   "changed_regions": "Regionen",
   "changed_sets": "Sets",
-  "nothingChanged": "In diesem Patch hat sich nichts geändert, was hier aufgeführt wird."
+  "nothingChanged": "In diesem Patch hat sich nichts geändert, was hier aufgeführt wird.",
+  "changed_matchRules": "Spielregeln"
 }

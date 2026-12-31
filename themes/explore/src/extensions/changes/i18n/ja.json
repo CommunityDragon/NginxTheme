@@ -177,5 +177,6 @@
   "changed_keywords": "キーワード",
   "changed_regions": "地域",
   "changed_sets": "セット",
-  "nothingChanged": "このパッチでは、ここに表示されるものに変更はありません。"
+  "nothingChanged": "このパッチでは、ここに表示されるものに変更はありません。",
+  "changed_matchRules": "試合のルール"
 }

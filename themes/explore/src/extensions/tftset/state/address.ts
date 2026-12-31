@@ -37,6 +37,7 @@ export const listOf = (kind: Kind): ListKind => (kind === "shop" ? "champions" :
 export const isSamePage = (one: Picks, other: Picks) =>
   one.kind === other.kind && (one.kind === "shop" || one.key === other.key);
 
+/** of every champion; state/fourth-star.ts knows who can get one more */
 export const MOST_STARS = 3;
 
 /** the picks in the page's address */
@@ -52,10 +53,10 @@ export function picksInAddress(): Picks {
   return { kind, key: (params.get(PARAMETERS[listOf(kind)]) ?? "").toLowerCase() };
 }
 
-/** 1 to 3 */
+/** 1 to 3, or 4: a champion without a fourth star shows with three */
 export function starsInAddress() {
   const stars = Number(new URLSearchParams(location.search).get("stars"));
-  return stars >= 1 && stars <= MOST_STARS ? Math.round(stars) : 1;
+  return stars >= 1 && stars <= MOST_STARS + 1 ? Math.round(stars) : 1;
 }
 
 /** what a page has besides its picks */

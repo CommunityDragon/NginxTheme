@@ -177,5 +177,6 @@
   "changed_keywords": "特性",
   "changed_regions": "區域",
   "changed_sets": "系列",
-  "nothingChanged": "這個版本沒有改動這裡列出的內容。"
+  "nothingChanged": "這個版本沒有改動這裡列出的內容。",
+  "changed_matchRules": "對戰規則"
 }

@@ -177,5 +177,6 @@
   "changed_keywords": "Kata kunci",
   "changed_regions": "Wilayah",
   "changed_sets": "Set",
-  "nothingChanged": "Tidak ada yang ditampilkan di sini berubah di patch ini."
+  "nothingChanged": "Tidak ada yang ditampilkan di sini berubah di patch ini.",
+  "changed_matchRules": "Aturan match"
 }

@@ -183,5 +183,6 @@
   "changed_keywords": "Palabras clave",
   "changed_regions": "Regiones",
   "changed_sets": "Conjuntos",
-  "nothingChanged": "En esta versión no ha cambiado nada de lo que se muestra aquí."
+  "nothingChanged": "En esta versión no ha cambiado nada de lo que se muestra aquí.",
+  "changed_matchRules": "Reglas de la partida"
 }

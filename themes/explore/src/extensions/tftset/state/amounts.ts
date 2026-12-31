@@ -2,6 +2,7 @@
 import { inPercent, type Stat, written } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict";
 import { wordFor } from "../../../lib/words.ts";
+import { MOST_STARS } from "./address.ts";
 import type { ChampionStats, Item } from "./files.ts";
 
 /** what an item gives as a plain number */
@@ -68,8 +69,10 @@ function perStar(list: (number | null)[] | null, stars: number) {
   if (value === undefined) {
     return undefined;
   }
+  // the files of older sets do not say it of the fourth star
+  const isUnknown = stars > MOST_STARS && list?.[stars - 1] === null;
   return {
-    value: written(value),
+    value: isUnknown ? "–" : written(value),
     aside: new Set(numbers).size > 1 ? numbers.map(written).join("/") : undefined,
   };
 }

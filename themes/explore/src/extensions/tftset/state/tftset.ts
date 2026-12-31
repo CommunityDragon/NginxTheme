@@ -32,6 +32,7 @@ import {
   picksInAddress,
   starsInAddress,
 } from "./address";
+import { waysOf } from "./fourth-star";
 import { createLibrary } from "./library";
 import { limitsFor, NOTHING_GONE, possible, type Roll, rollInAddress } from "./roll";
 import { isInShop } from "./rules";
@@ -126,7 +127,10 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
 
   /** a page waits for all it shows, so that nothing moves later */
   function listsFor(kind: Kind) {
-    return [listOf(kind), ...SHOWN_WITH[kind]].filter((one) => possibleKinds.includes(one));
+    // in some sets an augment takes a champion to its fourth star
+    const named = kind === "champions" ? waysOf(library.champions.value) : [];
+    const lists = [listOf(kind), ...SHOWN_WITH[kind], ...named.map(({ to }) => to.kind)];
+    return [...new Set(lists)].filter((one) => possibleKinds.includes(one));
   }
 
   /** what the address says, or the champions when the version has nothing of the kind */
@@ -269,6 +273,8 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     isFailed.value = false;
     try {
       await Promise.all(hasRules(picks.peek()) ? [...lists, library.want("rules")] : lists);
+      // the champions can name more
+      await Promise.all(listsFor(kind).map(library.want));
     } catch {
       isFailed.value = !ended.aborted && picks.peek().kind === kind;
     }

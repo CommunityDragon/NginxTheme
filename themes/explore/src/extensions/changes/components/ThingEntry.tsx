@@ -3,7 +3,7 @@ import type { FunctionComponent } from "preact";
 import { ChangedParts } from "../../../components/ChangedParts";
 import { type Entry, placeOf } from "../../../lib/changes/files";
 import { nameLang, nameOf } from "../../../lib/changes/names";
-import { signClass } from "../../../lib/changes/signs";
+import { lookOf } from "../../../lib/changes/signs";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import { addressOf } from "../state/address";
@@ -30,7 +30,7 @@ export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind
       <header class="changes-entry__header">
         {picture && (
           <img
-            class={signClass(entry.picture)}
+            class={lookOf(kind, entry.picture)}
             src={smallPicture(picture, 80)}
             alt=""
             loading="lazy"

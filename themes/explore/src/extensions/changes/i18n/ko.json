@@ -177,5 +177,6 @@
   "changed_keywords": "키워드",
   "changed_regions": "지역",
   "changed_sets": "세트",
-  "nothingChanged": "이 패치에서는 여기에 표시되는 내용이 바뀌지 않았습니다."
+  "nothingChanged": "이 패치에서는 여기에 표시되는 내용이 바뀌지 않았습니다.",
+  "changed_matchRules": "경기 규칙"
 }

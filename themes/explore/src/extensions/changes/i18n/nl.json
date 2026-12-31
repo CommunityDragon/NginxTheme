@@ -180,5 +180,6 @@
   "changed_keywords": "Trefwoorden",
   "changed_regions": "Regio’s",
   "changed_sets": "Sets",
-  "nothingChanged": "In deze patch is niets veranderd van wat hier staat."
+  "nothingChanged": "In deze patch is niets veranderd van wat hier staat.",
+  "changed_matchRules": "Wedstrijdregels"
 }

@@ -186,5 +186,6 @@
   "changed_keywords": "Klíčová slova",
   "changed_regions": "Regiony",
   "changed_sets": "Sady",
-  "nothingChanged": "V této aktualizaci se nezměnilo nic z toho, co je tu uvedeno."
+  "nothingChanged": "V této aktualizaci se nezměnilo nic z toho, co je tu uvedeno.",
+  "changed_matchRules": "Pravidla zápasu"
 }

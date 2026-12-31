@@ -177,5 +177,6 @@
   "changed_keywords": "คีย์เวิร์ด",
   "changed_regions": "ภูมิภาค",
   "changed_sets": "เซ็ต",
-  "nothingChanged": "ไม่มีสิ่งใดที่แสดงในหน้านี้เปลี่ยนแปลงในแพตช์นี้"
+  "nothingChanged": "ไม่มีสิ่งใดที่แสดงในหน้านี้เปลี่ยนแปลงในแพตช์นี้",
+  "changed_matchRules": "กติกาการแข่ง"
 }

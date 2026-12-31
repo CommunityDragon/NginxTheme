@@ -302,6 +302,20 @@ section.changes-card {
 }
 
 /* ---- a champion or an item; its parts are in styles/change-rows.css ---- */
+.changes-entry__header img.is-weapon {
+  width: 92px;
+  padding: 4px 6px;
+}
+:is(.changes-entry__header, .view-header__portrait) img.is-weapon {
+  object-fit: contain;
+}
+.view-header__portrait img.is-weapon {
+  padding: 4px;
+}
+/* on a dark page the grey weapons are seen best on nearly black, as they are on their own page */
+.dark :is(.changes-entry__header, .view-header__portrait) img.is-weapon {
+  background: #141414;
+}
 .changes-entry__about {
   overflow: hidden;
   color: var(--faint);

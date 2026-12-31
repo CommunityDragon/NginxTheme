@@ -180,5 +180,6 @@
   "changed_keywords": "Kulcsszavak",
   "changed_regions": "Régiók",
   "changed_sets": "Készletek",
-  "nothingChanged": "Ebben a frissítésben semmi sem változott abból, ami itt látható."
+  "nothingChanged": "Ebben a frissítésben semmi sem változott abból, ami itt látható.",
+  "changed_matchRules": "Meccsszabályok"
 }

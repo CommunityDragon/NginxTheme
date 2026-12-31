@@ -94,7 +94,7 @@ function EntryGroup({ t, changes, folder, kind, entries }: EntryGroupProps) {
         {entries
           .slice(0, shown)
           .map((entry) =>
-            isOtherGame(game) ? (
+            isOtherGame(game) && kind !== "rules" ? (
               <ThingEntry key={entry.key} t={t} folder={folder} kind={kind} entry={entry} />
             ) : (
               <EntryCard

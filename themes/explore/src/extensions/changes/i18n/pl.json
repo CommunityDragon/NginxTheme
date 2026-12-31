@@ -186,5 +186,6 @@
   "changed_keywords": "Słowa kluczowe",
   "changed_regions": "Regiony",
   "changed_sets": "Zestawy",
-  "nothingChanged": "W tej aktualizacji nie zmieniło się nic z tego, co tu pokazujemy."
+  "nothingChanged": "W tej aktualizacji nie zmieniło się nic z tego, co tu pokazujemy.",
+  "changed_matchRules": "Zasady meczu"
 }

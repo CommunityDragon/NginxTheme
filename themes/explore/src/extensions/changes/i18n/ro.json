@@ -183,5 +183,6 @@
   "changed_keywords": "Cuvinte-cheie",
   "changed_regions": "Regiuni",
   "changed_sets": "Seturi",
-  "nothingChanged": "Nimic din ce apare aici nu s-a schimbat în acest patch."
+  "nothingChanged": "Nimic din ce apare aici nu s-a schimbat în acest patch.",
+  "changed_matchRules": "Regulile meciului"
 }

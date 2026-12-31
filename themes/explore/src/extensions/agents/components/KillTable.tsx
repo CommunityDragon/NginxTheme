@@ -4,11 +4,12 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { ChoiceBar } from "../../../components/ChoiceBar";
 import type { Translate } from "../../../lib/dict";
+import { amountText } from "../../../lib/match-units";
 import type { AgentsState } from "../state/agents";
 import { hasToReload, hitPlaces, secondsBetween, shotsToKill } from "../state/kills";
 import { langOf, thingOf } from "../state/library";
 import type { Rules, ShieldRule, WeaponButton, WeaponStats } from "../state/number-files";
-import { amountText, distanceText, roughSeconds } from "../state/units";
+import { rangeText, roughSeconds } from "../state/units";
 
 /** KillTable's props */
 export interface KillTableProps {
@@ -55,7 +56,7 @@ export const KillTable: FunctionComponent<KillTableProps> = ({ t, state, stats, 
               label={t("distance")}
               choices={button.damage.map((one, place) => ({
                 id: String(place),
-                name: distanceText(t, one),
+                name: rangeText(t, one),
               }))}
               picked={String(button.damage.indexOf(range))}
               onPick={(place) => setAsked(Number(place))}
