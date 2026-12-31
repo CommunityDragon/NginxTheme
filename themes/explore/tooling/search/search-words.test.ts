@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
 import { signal } from "@preact/signals";
 import { filtered } from "../../src/lib/filtered.ts";
+import { fold } from "../../src/lib/name-fit.ts";
 import { nearestName, spelled } from "../../src/lib/nearest-name.ts";
 import { createSearchWords } from "../../src/lib/search-words.ts";
 
@@ -37,4 +38,11 @@ test("the first filter loads search words once and joins ability words to the ch
 
 test("sharing two characters with a spray is not enough for a correction", () => {
   assert.equal(nearestName("快乐风男", [spelled("快乐 喷漆")]), "");
+});
+
+test("letters are compared without accents, capitals and signs, and remember where they stood", () => {
+  const { text, from, starts } = fold("Kai'Sa: ÉLITE 2 · 金克丝@");
+  assert.equal(text, "kaisaelite2金克丝");
+  assert.deepEqual(from, [0, 1, 2, 4, 5, 8, 9, 10, 11, 12, 14, 18, 19, 20]);
+  assert.deepEqual([...starts], [0, 5, 10, 11]);
 });

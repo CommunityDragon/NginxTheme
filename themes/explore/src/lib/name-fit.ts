@@ -15,6 +15,19 @@ const JOINS = /['’`.]/;
 /** scripts that write no spaces between words */
 export const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 
+/** One letter as it is compared, "" for what is left out. Lists have tens of thousands of names, so the letters most
+ *  names are made of skip the slow way: a phone would stand still while it reads them. */
+function plainLetter(letter: string) {
+  const isSmall = (letter >= "a" && letter <= "z") || (letter >= "0" && letter <= "9");
+  if (isSmall || (letter >= "\u4e00" && letter <= "\u9fff")) {
+    return letter;
+  }
+  if (letter <= "\u007f") {
+    return letter >= "A" && letter <= "Z" ? letter.toLowerCase() : "";
+  }
+  return LETTER.test(letter) ? letter.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase() : "";
+}
+
 /** "Kai'Sa" is "kaisa", one word; "Nunu & Willump" is "nunuwillump" with two */
 export function fold(text = ""): Folded {
   const from: number[] = [];
@@ -23,7 +36,8 @@ export function fold(text = ""): Folded {
   let isInside = false;
 
   for (let at = 0; at < text.length; at++) {
-    if (!LETTER.test(text[at])) {
+    const plain = plainLetter(text[at]);
+    if (plain === "") {
       isInside &&= JOINS.test(text[at]);
       continue;
     }
@@ -32,7 +46,6 @@ export function fold(text = ""): Folded {
     }
     isInside = true;
 
-    const plain = text[at].normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
     for (const letter of plain) {
       folded += letter;
       from.push(at);
