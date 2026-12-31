@@ -76,6 +76,8 @@ function show(t: Translate, view: EmbedView) {
 }
 
 async function start() {
+  // the rest of the usual page, as one text (src/boot/embed.ts)
+  document.querySelector("plaintext")?.remove();
   if (window.origin === "null") {
     startWorkersInSandbox();
   }
