@@ -1,12 +1,12 @@
-// All champions, items, runes or augments, in the order a player looks for them.
+// All champions, items, runes or augments, in the order a player looks for them: as tiles, and champions and items
+// also with their numbers.
 import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { ThingTile, type TileThing } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
-import { folded } from "../../../lib/fold";
 import { smallPicture } from "../../../lib/small-picture";
 import { inOrder, wordFor } from "../../../lib/words";
-import type { Kind } from "../state/address";
+import { hasTable, type Kind } from "../state/address";
 import {
   type Lane,
   type ListedAugment,
@@ -15,9 +15,12 @@ import {
   textLang,
 } from "../state/files";
 import { type Group, rarities, shelves, trees } from "../state/groups";
-import { listed, matchesWord, pictureOf, wordOf } from "../state/lists";
+import { STATS } from "../state/item-table";
+import { foundChampions, foundItems, isFound, listed, pictureOf } from "../state/lists";
 import { laterStats, rarityName, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
+import { FormBar } from "./FormBar";
+import { ChampionNumbers, ItemNumbers } from "./ListNumbers";
 import { NothingFound } from "./NothingFound";
 import { Notice } from "./Notice";
 import { PageLink } from "./PageLink";
@@ -34,22 +37,10 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
   if (kind === "units") {
     return null;
   }
-
-  const isThere = state[kind].value !== undefined && hasAny(state, kind);
-  if (!isThere) {
-    return <Notice t={t} state={state} />;
-  }
   return (
     <>
-      <FilterChips
-        chips={chipsOf(state, t)}
-        picked={state.only.value}
-        onPick={(id) => {
-          state.only.value = id;
-        }}
-      />
-      {kind === "champions" && <Lanes state={state} t={t} />}
-      {kind === "champions" ? <Champions state={state} t={t} /> : <Things state={state} t={t} />}
+      {hasTable(kind) && <FormBar t={t} state={state} />}
+      {hasAny(state, kind) ? <List t={t} state={state} /> : <Notice t={t} state={state} />}
     </>
   );
 };
@@ -61,21 +52,38 @@ if (import.meta.env.MODE === "development") {
 const hasAny = (state: NumbersState, kind: Exclude<Kind, "units">) =>
   kind === "champions" ? state.champions.value.champions.length > 0 : state[kind].value.length > 0;
 
-const ROLES = ["fighter", "tank", "mage", "assassin", "marksman", "support"];
+/** what the bar over it says: the tiles, or a table; a patch without the numbers has only the tiles */
+function List({ t, state }: OverviewProps) {
+  const { kind, table } = state.picks.value;
+  if (table.form !== "" && kind === "champions" && state.championStats.value.size > 0) {
+    return <ChampionNumbers t={t} state={state} filters={<Chips t={t} state={state} />} />;
+  }
+  if (table.form !== "" && kind === "items") {
+    return <ItemNumbers t={t} state={state} filters={<Chips t={t} state={state} />} />;
+  }
+  return (
+    <>
+      <Chips t={t} state={state} />
+      {kind === "champions" ? <Champions state={state} t={t} /> : <Things state={state} t={t} />}
+    </>
+  );
+}
 
-const STATS = [
-  "abilityPower",
-  "attackDamage",
-  "health",
-  "armor",
-  "magicResist",
-  "attackSpeed",
-  "critChance",
-  "abilityHaste",
-  "mana",
-  "moveSpeed",
-  "lifeSteal",
-];
+/** what narrows the list down */
+function Chips({ t, state }: OverviewProps) {
+  return (
+    <>
+      <FilterChips
+        chips={chipsOf(state, t)}
+        picked={state.chips.value.only}
+        onPick={(only) => state.pickChip({ only })}
+      />
+      {state.picks.value.kind === "champions" && <Lanes state={state} t={t} />}
+    </>
+  );
+}
+
+const ROLES = ["fighter", "tank", "mage", "assassin", "marksman", "support"];
 
 /** roles of champions and stats of items */
 function chipsOf(state: NumbersState, t: Translate) {
@@ -99,31 +107,23 @@ const signOf = (lane: Lane) =>
 
 /** the lanes to choose from, where the patch's files know them */
 function Lanes({ t, state }: OverviewProps) {
-  const lanes = inOrder(LANES, [...state.lanes.value.values()].flat());
+  const all = [...state.championStats.value.values()].flatMap(({ positions = [] }) => positions);
+  const lanes = inOrder(
+    LANES,
+    all.map(({ position }) => position),
+  );
   return (
     <FilterChips
       chips={lanes.map((id) => ({ id, name: wordFor(t, "lane", id), icon: signOf(id) }))}
-      picked={state.lane.value}
-      onPick={(id) => {
-        state.lane.value = id;
-      }}
+      picked={state.chips.value.lane}
+      onPick={(lane) => state.pickChip({ lane })}
     />
   );
 }
 
 function Champions({ t, state }: OverviewProps) {
-  const { champions, lang } = state.champions.value;
-  const word = wordOf(state);
-  const only = state.only.value;
-  const lane = state.lane.value;
-  const isIn = (key: string) => lane === "" || state.lanes.value.get(key)?.includes(lane);
-
-  const shown = champions.filter(
-    ({ key, words, roles }) =>
-      (words.includes(word) || matchesWord(state, key, word)) &&
-      (only === "" || roles.includes(only)) &&
-      isIn(key),
-  );
+  const { lang } = state.champions.value;
+  const shown = foundChampions(state);
   if (shown.length === 0) {
     return <NothingFound t={t} state={state} />;
   }
@@ -146,21 +146,14 @@ function Champions({ t, state }: OverviewProps) {
   );
 }
 
-/** the stats of an item that a chip stands for: percent and flat move speed are one */
-const hasStat = (item: ListedItem, stat: string) =>
-  item.stats[stat] !== undefined || item.stats[`${stat}Percent`] !== undefined;
-
 /** the groups of the kind that shows, with what fits the filter and the chip */
 function groupsOf(state: NumbersState): Group<ListedItem | Rune | ListedAugment>[] {
   const { kind } = state.picks.value;
-  const word = wordOf(state);
-  const only = state.only.value;
-  const fits = ({ name, summary = "", id }: ListedItem | Rune | ListedAugment) =>
-    folded(`${name} ${summary} ${id}`).includes(word) || matchesWord(state, id, word);
-  const { items, runes, augments } = listed(state);
   if (kind === "items") {
-    return shelves(items.filter((item) => fits(item) && (only === "" || hasStat(item, only))));
+    return shelves(foundItems(state));
   }
+  const fits = (thing: Rune | ListedAugment) => isFound(state, thing);
+  const { runes, augments } = listed(state);
   const words = state.words.value;
   return kind === "runes"
     ? trees(runes.filter(fits), words)

@@ -187,5 +187,19 @@
   "stat_experienceGiven": "Erfahrung",
   "stat_attackSpeedRatio": "Angriffstemposkalierung",
   "maps": "Karten",
-  "miniIcon": "Minikarte"
+  "miniIcon": "Minikarte",
+  "form": "Anzeigen als",
+  "tiles": "Kacheln",
+  "table": "Tabelle",
+  "sideBySide": "Nebeneinander",
+  "add": "Hinzufügen",
+  "best": "bester Wert",
+  "putBeside": "{name}: nebeneinander zeigen",
+  "tableAbout": "Ohne Gegenstände und Runen. Schaden pro Sekunde ist Angriffsschaden mal Angriffstempo, vor Abzug der Rüstung. Mana steht nur bei Champions, deren Mana oder Energie sich mit der Zeit auffüllt.",
+  "n_price": "Preis",
+  "n_worth": "Goldwert",
+  "n_efficiency": "Goldeffizienz",
+  "worthAbout": "Der Goldwert ist, was dieselben Werte als einfache Gegenstände kosten: {items}. Effekte eines Gegenstands zählen nicht mit. ≥: Der Gegenstand hat auch einen Wert, den kein einfacher Gegenstand verkauft.",
+  "stat_damagePerSecond": "Schaden pro Sekunde",
+  "stat_slowResist": "Verlangsamungsresistenz"
 }

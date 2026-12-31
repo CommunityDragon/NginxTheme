@@ -187,5 +187,19 @@
   "stat_experienceGiven": "Zkušenosti",
   "stat_attackSpeedRatio": "Závislost rychlosti útoků",
   "maps": "Mapy",
-  "miniIcon": "Minimapa"
+  "miniIcon": "Minimapa",
+  "form": "Zobrazit jako",
+  "tiles": "Dlaždice",
+  "table": "Tabulka",
+  "sideBySide": "Vedle sebe",
+  "add": "Přidat",
+  "best": "nejlepší",
+  "putBeside": "{name}: zobrazit vedle sebe",
+  "tableAbout": "Bez předmětů a run. Poškození za sekundu je útočné poškození krát rychlost útoků, bez vlivu brnění. Mana je uvedená jen u šampionů, kterým se mana nebo energie časem doplňuje.",
+  "n_price": "Cena",
+  "n_worth": "Hodnota ve zlatě",
+  "n_efficiency": "Zlatá efektivita",
+  "worthAbout": "Hodnota ve zlatě je cena stejných vlastností v základních předmětech: {items}. Efekty předmětu v ní nejsou. ≥: předmět má i vlastnost, kterou žádný základní předmět neprodává.",
+  "stat_damagePerSecond": "Poškození za sekundu",
+  "stat_slowResist": "Odolnost vůči zpomalení"
 }

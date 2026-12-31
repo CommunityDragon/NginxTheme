@@ -187,5 +187,19 @@
   "stat_experienceGiven": "経験値",
   "stat_attackSpeedRatio": "攻撃速度反映率",
   "maps": "マップ",
-  "miniIcon": "ミニマップ"
+  "miniIcon": "ミニマップ",
+  "form": "表示方法",
+  "tiles": "タイル",
+  "table": "表",
+  "sideBySide": "並べて比較",
+  "add": "追加",
+  "best": "最良",
+  "putBeside": "{name}：並べて比較に表示",
+  "tableAbout": "アイテムとルーンなしの数値です。毎秒ダメージは攻撃力×攻撃速度で、物理防御による軽減前の値です。マナは、マナまたは気が時間とともに回復するチャンピオンにのみ表示されます。",
+  "n_price": "価格",
+  "n_worth": "ゴールド換算",
+  "n_efficiency": "ゴールド効率",
+  "worthAbout": "ゴールド換算は、同じステータスを基本アイテムで買った場合の価格です：{items}。アイテムの効果は含みません。≥：基本アイテムにないステータスも付いています。",
+  "stat_damagePerSecond": "毎秒ダメージ",
+  "stat_slowResist": "スロウ耐性"
 }

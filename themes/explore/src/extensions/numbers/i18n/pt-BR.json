@@ -187,5 +187,19 @@
   "stat_experienceGiven": "Experiência",
   "stat_attackSpeedRatio": "Multiplicador de Velocidade de Ataque",
   "maps": "Mapas",
-  "miniIcon": "Minimapa"
+  "miniIcon": "Minimapa",
+  "form": "Mostrar como",
+  "tiles": "Blocos",
+  "table": "Tabela",
+  "sideBySide": "Lado a lado",
+  "add": "Adicionar",
+  "best": "melhor",
+  "putBeside": "{name}: mostrar lado a lado",
+  "tableAbout": "Sem itens e runas. O dano por segundo é o Dano de Ataque vezes a Velocidade de Ataque, antes da Armadura. A Mana só aparece para campeões cuja Mana ou Energia se regenera com o tempo.",
+  "n_price": "Preço",
+  "n_worth": "Valor em ouro",
+  "n_efficiency": "Eficiência de ouro",
+  "worthAbout": "O valor em ouro é quanto custam os mesmos atributos em itens básicos: {items}. Os efeitos do item não entram na conta. ≥: o item também tem um atributo que nenhum item básico vende.",
+  "stat_damagePerSecond": "Dano por segundo",
+  "stat_slowResist": "Resistência a Lentidão"
 }

@@ -2,7 +2,7 @@
 import { folded } from "../../../lib/fold.ts";
 import { nearestName, spelled } from "../../../lib/nearest-name.ts";
 import { hasSearchWord } from "../../../lib/search-words.ts";
-import { smallPicture } from "../../../lib/small-picture.ts";
+import { type Side, smallPicture } from "../../../lib/small-picture.ts";
 import { type GameWord, inOrder, orderIn } from "../../../lib/words.ts";
 import { listOf, PARAMETERS } from "./address.ts";
 import type { Augment, Champion, Item, Trait } from "./files";
@@ -26,8 +26,8 @@ export interface Row {
 const PICTURE = 80;
 
 /** the address of a thing's small picture; its file is below the version's folder */
-export const pictureOf = (version: string, icon: string) =>
-  smallPicture(`/${version}/${icon}`, PICTURE);
+export const pictureOf = (version: string, icon: string, side: Side = PICTURE) =>
+  smallPicture(`/${version}/${icon}`, side);
 
 const byName = (one: { name: string }, other: { name: string }) =>
   one.name.localeCompare(other.name, window.CD.lang);

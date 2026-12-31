@@ -187,5 +187,19 @@
   "stat_experienceGiven": "Doświadczenie",
   "stat_attackSpeedRatio": "Skalowanie prędkości ataku",
   "maps": "Mapy",
-  "miniIcon": "Minimapa"
+  "miniIcon": "Minimapa",
+  "form": "Pokaż jako",
+  "tiles": "Kafelki",
+  "table": "Tabela",
+  "sideBySide": "Obok siebie",
+  "add": "Dodaj",
+  "best": "najlepsze",
+  "putBeside": "{name}: pokaż obok siebie",
+  "tableAbout": "Bez przedmiotów i run. Obrażenia na sekundę to obrażenia od ataku razy prędkość ataku, bez uwzględnienia pancerza. Mana jest podana tylko dla bohaterów, którym mana lub energia odnawia się z czasem.",
+  "n_price": "Cena",
+  "n_worth": "Wartość w złocie",
+  "n_efficiency": "Opłacalność złota",
+  "worthAbout": "Wartość w złocie to cena tych samych statystyk w podstawowych przedmiotach: {items}. Efekty przedmiotu nie są wliczone. ≥: przedmiot ma też statystykę, której nie daje żaden podstawowy przedmiot.",
+  "stat_damagePerSecond": "Obrażenia na sekundę",
+  "stat_slowResist": "Odporność na spowolnienia"
 }

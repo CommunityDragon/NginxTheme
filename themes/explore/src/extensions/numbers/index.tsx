@@ -11,6 +11,8 @@ import "../../styles/tool-views.css";
 import "../../styles/side-views.css";
 import "../../styles/number-views.css";
 import "../../styles/picture-menu.css";
+import "../../styles/filter-select.css";
+import "../../styles/number-table.css";
 import "./numbers.css";
 import "./units.css";
 import "./history.css";

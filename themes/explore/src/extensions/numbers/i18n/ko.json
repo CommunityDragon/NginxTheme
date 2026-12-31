@@ -187,5 +187,19 @@
   "stat_experienceGiven": "경험치",
   "stat_attackSpeedRatio": "공격 속도 계수",
   "maps": "맵",
-  "miniIcon": "미니맵"
+  "miniIcon": "미니맵",
+  "form": "보기 방식",
+  "tiles": "타일",
+  "table": "표",
+  "sideBySide": "나란히 비교",
+  "add": "추가",
+  "best": "최고",
+  "putBeside": "{name}: 나란히 비교에 표시",
+  "tableAbout": "아이템과 룬을 제외한 수치입니다. 초당 피해는 공격력에 공격 속도를 곱한 값으로, 방어력은 적용하지 않았습니다. 마나는 시간이 지나면 마나나 기력이 회복되는 챔피언에게만 표시됩니다.",
+  "n_price": "가격",
+  "n_worth": "골드 가치",
+  "n_efficiency": "골드 효율",
+  "worthAbout": "골드 가치는 같은 능력치를 기본 아이템으로 살 때의 가격입니다: {items}. 아이템 효과는 포함하지 않습니다. ≥: 기본 아이템에 없는 능력치도 있는 아이템입니다.",
+  "stat_damagePerSecond": "초당 피해",
+  "stat_slowResist": "둔화 저항"
 }

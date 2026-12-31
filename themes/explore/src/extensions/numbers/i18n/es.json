@@ -187,5 +187,19 @@
   "stat_experienceGiven": "Experiencia",
   "stat_attackSpeedRatio": "Relación de velocidad de ataque",
   "maps": "Mapas",
-  "miniIcon": "Minimapa"
+  "miniIcon": "Minimapa",
+  "form": "Mostrar como",
+  "tiles": "Mosaico",
+  "table": "Tabla",
+  "sideBySide": "Lado a lado",
+  "add": "Añadir",
+  "best": "el mejor",
+  "putBeside": "{name}: ver lado a lado",
+  "tableAbout": "Sin objetos ni runas. El daño por segundo es el daño de ataque por la velocidad de ataque, sin contar la armadura del rival. El maná solo aparece en los campeones que recuperan maná o energía con el tiempo.",
+  "n_price": "Precio",
+  "n_worth": "Valor en oro",
+  "n_efficiency": "Eficiencia de oro",
+  "worthAbout": "El valor en oro es lo que cuestan las mismas estadísticas en objetos básicos: {items}. Los efectos del objeto no se cuentan. ≥: el objeto también tiene una estadística que no vende ningún objeto básico.",
+  "stat_damagePerSecond": "Daño por segundo",
+  "stat_slowResist": "Resistencia a ralentizaciones"
 }

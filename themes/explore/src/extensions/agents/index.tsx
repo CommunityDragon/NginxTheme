@@ -14,6 +14,7 @@ import "../../styles/change-rows.css";
 import "../../styles/picture-menu.css";
 import "../../styles/filter-select.css";
 import "../../styles/list-views.css";
+import "../../styles/number-table.css";
 import "./agents.css";
 import "./match.css";
 import { AgentsSide } from "./components/AgentsSide";

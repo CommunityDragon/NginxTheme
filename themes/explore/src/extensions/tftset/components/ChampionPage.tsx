@@ -3,12 +3,12 @@
 import { Fragment, type FunctionComponent } from "preact";
 import { t as siteText } from "../../../api";
 import { AllNumbers } from "../../../components/AllNumbers";
+import { InnerLink } from "../../../components/InnerLink";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Translate } from "../../../lib/dict";
 import { hasModels, modelPageUrl } from "../../../lib/models-url";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url";
 import { teamKey, teamUrl } from "../../../lib/tft-team";
-import { MOST_STARS } from "../state/address";
 import { statsOf } from "../state/amounts";
 import { type Champion, numbersOf } from "../state/files";
 import { pictureOf, priceOfChampion } from "../state/lists";
@@ -17,6 +17,7 @@ import { PageHeader } from "./PageHeader";
 import { PageLink } from "./PageLink";
 import { SetText } from "./SetText";
 import { ShopChance } from "./ShopChance";
+import { StarSwitch } from "./StarSwitch";
 import { Cards } from "./TraitsOverview";
 import { UnlockCard } from "./UnlockCard";
 
@@ -35,6 +36,9 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
   return (
     <>
       <PageHeader t={t} state={state} subtitle={<Who t={t} state={state} champion={champion} />}>
+        <InnerLink class="chip" {...state.linkBeside(champion.key)}>
+          {t("sideBySide")}
+        </InnerLink>
         {/* the planner has today's champions */}
         {!state.isOld && (
           <a class="chip" href={teamUrl(state.version, [teamKey(champion.id, state.set.value)])}>
@@ -54,7 +58,7 @@ export const ChampionPage: FunctionComponent<ChampionPageProps> = ({ t, state, c
       </PageHeader>
       <div class="numbers-cards">
         <section class="numbers-card">
-          <Stars t={t} state={state} />
+          <StarSwitch t={t} state={state} />
           <StatGrid stats={statsOf(stats, stars, t)} />
         </section>
         <section class="numbers-card">
@@ -95,25 +99,5 @@ function Who({ t, state, champion }: ChampionPageProps) {
         </Fragment>
       ))}
     </>
-  );
-}
-
-function Stars({ t, state }: Omit<ChampionPageProps, "champion">) {
-  const picked = state.stars.value;
-  return (
-    <div class="tabs star-switch" role="group" aria-label={t("stars")}>
-      {Array.from({ length: MOST_STARS }, (_, index) => index + 1).map((stars) => (
-        <button
-          key={stars}
-          type="button"
-          class={stars === picked ? "on" : ""}
-          aria-pressed={stars === picked}
-          aria-label={t("starsN", { n: stars })}
-          onClick={() => state.pickStars(stars)}
-        >
-          {"★".repeat(stars)}
-        </button>
-      ))}
-    </div>
   );
 }

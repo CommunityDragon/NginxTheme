@@ -98,6 +98,9 @@ export interface StatCell {
 const whole = (value: number) => String(Math.round(value));
 const withPlus = (value: number, text: string) => (value > 0 ? `+${text}` : "");
 
+/** the seconds that the game counts health and mana in, and its files do not */
+export const inFiveSeconds = (value: number) => value * SECONDS;
+
 /** the stats in the order of the game's own panel */
 export function statCells(stats: Stats, resource = ""): StatCell[] {
   const plain = (id: string): StatCell => {
@@ -106,7 +109,7 @@ export function statCells(stats: Stats, resource = ""): StatCell[] {
   };
   const regen = (id: string): StatCell => {
     const { total, bonus } = stats[id];
-    const inFive = (value: number) => written(value * SECONDS);
+    const inFive = (value: number) => written(inFiveSeconds(value));
     return { id, value: inFive(total), bonus: withPlus(bonus, inFive(bonus)) };
   };
   const share = (id: string): StatCell => ({ id, value: inPercent(stats[id].total), bonus: "" });

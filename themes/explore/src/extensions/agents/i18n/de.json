@@ -108,7 +108,7 @@
   "find_patches": "Agent, Fähigkeit oder Waffe suchen",
   "all_weapons": "Alle Waffen",
   "sideBySide": "Nebeneinander",
-  "sortBy": "Sortieren nach",
+  "best": "bester Wert",
   "addWeapon": "Hinzufügen",
   "compare": "{name}: nebeneinander zeigen",
   "tableAbout": "Der Schaden gilt für einen Schuss aus nächster Nähe, wenn alle Projektile treffen.",

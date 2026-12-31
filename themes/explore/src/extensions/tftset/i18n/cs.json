@@ -147,5 +147,17 @@
   "set_16": "Mýty a legendy",
   "set_17": "Vesmírní bohové",
   "set_18": "Čarovná divočina",
-  "set_19": "Spektrální turné"
+  "set_19": "Spektrální turné",
+  "form": "Zobrazit jako",
+  "tiles": "Dlaždice",
+  "table": "Tabulka",
+  "sideBySide": "Vedle sebe",
+  "add": "Přidat",
+  "best": "nejlepší",
+  "name": "Název",
+  "putBeside": "{name}: zobrazit vedle sebe",
+  "tableAbout": "Bez předmětů a vlastností. Poškození za sekundu je útočné poškození krát rychlost útoků, bez vlivu brnění. Efektivní zdraví je poškození potřebné k poražení šampiona s jeho brněním a odolností vůči magii.",
+  "stat_damagePerSecond": "Poškození za sekundu",
+  "stat_effectiveHealth": "Efektivní zdraví",
+  "stat_startingMana": "Počáteční mana"
 }

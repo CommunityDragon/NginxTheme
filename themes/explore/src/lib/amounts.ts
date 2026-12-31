@@ -15,7 +15,10 @@ const HUNDRED = 100;
 const TEN = 10;
 
 /** as short as a tooltip has it: 185, 62.5, 1.75 */
-export function written(value: number) {
+export const written = (value: number) => String(asWritten(value));
+
+/** the number that is left of it then */
+export function asWritten(value: number) {
   const size = Math.abs(value);
   let digits = 2;
   if (size >= HUNDRED) {
@@ -23,7 +26,7 @@ export function written(value: number) {
   } else if (size >= TEN) {
     digits = 1;
   }
-  return String(Number(value.toFixed(digits)));
+  return Number(value.toFixed(digits));
 }
 
 /** a share in percent: 0.3 is "30%" */

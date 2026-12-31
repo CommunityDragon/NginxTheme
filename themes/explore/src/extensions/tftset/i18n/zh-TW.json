@@ -135,5 +135,17 @@
   "set_16": "英雄棋譚",
   "set_17": "星穹神話",
   "set_18": "蒼林祕境",
-  "set_19": "稜鏡巡演"
+  "set_19": "稜鏡巡演",
+  "form": "顯示方式",
+  "tiles": "圖示",
+  "table": "表格",
+  "sideBySide": "並排比較",
+  "add": "新增",
+  "best": "最佳",
+  "name": "名稱",
+  "putBeside": "{name}：並排顯示",
+  "tableAbout": "不含道具和特性。每秒傷害為物理攻擊乘以攻擊速度，未計算物理防禦的減傷。有效生命是算上物理防禦和魔法防禦後，擊敗該英雄所需的傷害。",
+  "stat_damagePerSecond": "每秒傷害",
+  "stat_effectiveHealth": "有效生命",
+  "stat_startingMana": "初始魔力"
 }

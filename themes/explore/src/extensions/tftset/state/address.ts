@@ -1,7 +1,9 @@
 // What the page shows, and its address: ?view=tftset for all champions, &show=traits for all traits, and
 // &champion=elise, &trait=arcanist, &item=deathblade or &augment=worththewait for one of them. &stars=2
-// is for a champion's numbers. &show=shop&champion=elise is the shop with the champion to look for, and
-// what with (state/roll.ts).
+// is for a champion's numbers, and for those of all champions: in a table with &as=table&sort=-health, or
+// a few of them side by side with &as=side&compare=elise,vi (lib/number-pages.ts).
+// &show=shop&champion=elise is the shop with the champion to look for, and what with (state/roll.ts).
+import { addTable, NO_TABLE, type TablePicks } from "../../../lib/number-pages.ts";
 import { type Roll, rollParams } from "./roll.ts";
 
 /** the lists there are, and what the address calls one of each */
@@ -58,28 +60,35 @@ export function starsInAddress() {
 
 /** what a page has besides its picks */
 interface Settings {
-  /** of a champion */
+  /** of a champion, or of all in a table */
   stars?: number;
+  /** how the list of champions shows */
+  table?: TablePicks;
   /** in the shop */
   roll?: Roll;
 }
 
 /** the address of the picks on this page's folder, without the site */
-export function addressOf({ kind, key }: Picks, { stars = 1, roll }: Settings = {}) {
+export function addressOf({ kind, key }: Picks, settings: Settings = {}) {
+  const { stars = 1, roll, table = NO_TABLE } = settings;
   const params = new URLSearchParams({ view: "tftset" });
+
   if (kind === "shop" || (key === "" && kind !== "champions")) {
     params.set("show", kind);
   }
   if (key) {
     params.set(PARAMETERS[listOf(kind)], key);
   }
-  if (kind === "champions" && key && stars > 1) {
-    params.set("stars", String(stars));
+  if (kind === "champions") {
+    addTable(params, key ? NO_TABLE : table);
+    if (stars > 1 && (key || table.form !== "")) {
+      params.set("stars", String(stars));
+    }
   }
   if (kind === "shop" && roll) {
     for (const [name, value] of rollParams(roll)) {
       params.set(name, value);
     }
   }
-  return `?${params}`;
+  return `?${params.toString().replaceAll("%2C", ",")}`;
 }

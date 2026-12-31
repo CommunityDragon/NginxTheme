@@ -2,13 +2,13 @@
 // can be hit, at the distance that is picked (state/kills.ts has the sum).
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
+import { ChoiceBar } from "../../../components/ChoiceBar";
 import type { Translate } from "../../../lib/dict";
 import type { AgentsState } from "../state/agents";
 import { hasToReload, hitPlaces, secondsBetween, shotsToKill } from "../state/kills";
 import { langOf, thingOf } from "../state/library";
 import type { Rules, ShieldRule, WeaponButton, WeaponStats } from "../state/number-files";
 import { amountText, distanceText, roughSeconds } from "../state/units";
-import { ChoiceBar } from "./ChoiceBar";
 
 /** KillTable's props */
 export interface KillTableProps {

@@ -139,5 +139,17 @@
   "set_16": "Geschichten & Legenden",
   "set_17": "Außerweltliche Götter",
   "set_18": "Verzauberte Wildnis",
-  "set_19": "Prismatische Tour"
+  "set_19": "Prismatische Tour",
+  "form": "Anzeigen als",
+  "tiles": "Kacheln",
+  "table": "Tabelle",
+  "sideBySide": "Nebeneinander",
+  "add": "Hinzufügen",
+  "best": "bester Wert",
+  "name": "Name",
+  "putBeside": "{name}: nebeneinander zeigen",
+  "tableAbout": "Ohne Gegenstände und Attribute. Schaden pro Sekunde ist Angriffsschaden mal Angriffstempo, vor Abzug der Rüstung. Effektives Leben ist der Schaden, den es braucht, um einen Champion mit seiner Rüstung und Magieresistenz zu besiegen.",
+  "stat_damagePerSecond": "Schaden pro Sekunde",
+  "stat_effectiveHealth": "Effektives Leben",
+  "stat_startingMana": "Startmana"
 }

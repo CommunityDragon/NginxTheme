@@ -1261,7 +1261,35 @@ those of its weeks.
   `MORE` or `LESS` in `state/worth.ts`; leave it out when that is not certain.
 - **A new rule** needs its unit in `state/facts.ts` when most of its group have another one.
 - **A new column** of the table is an entry of `WEAPON_NUMBERS` in `state/weapon-table.ts`. The comparison has
-  it too.
+  it too ([Tables of numbers](#tables-of-numbers)).
+
+### Tables of numbers
+
+League's champions and items (`?view=numbers`), the champions of a TFT set (`?view=tftset`) and VALORANT's weapons
+(`?view=agents&show=numbers`) show as a table to sort, or a few of them side by side. All of them have the same parts:
+
+- `src/lib/number-pages.ts` is the address: `&as=table&sort=-health` and `&as=side&compare=ahri,syndra`.
+- `src/lib/number-table.ts` sorts, and finds the best value of a row. A `NumberColumn` reads one number of a thing
+  and writes it. It says too when less is better, and when some numbers cannot be compared.
+- `NumberForms` (`src/components/`) is both forms with what narrows the list down: a view gives it its things and
+  columns. `NumberTable`, `NumberSides` and `NumberPicks` are its parts, the styles are in `styles/number-table.css`.
+- Only the rows in sight move while a table is sorted (`src/lib/moving-rows.ts`).
+- **A long table on a slow phone.** A press changes the rows in sight first and the others after them
+  (`src/lib/rows-in-turn.ts`). Only the rows near the window are laid out in full (`src/lib/near-rows.ts`). In them the
+  names and the buttons at the right are pinned to the table itself, outside of the box that scrolls sideways: sticky
+  ones would be a layer each. Their pictures come in groups (`src/lib/pictures-together.ts`), because each arrival paints
+  the whole table again. Measure with real touches and look whether the page moved: a table that stands still looks
+  smooth too.
+- A style rule must not end in a bare `td`, `tr` or `th` after a `:has()`. The browser would look at every cell of these
+  tables again with each change on the page.
+- **A new list** needs a function that makes the rows and one that makes the columns: `champion-table.ts` and
+  `item-table.ts` in `numbers/state/`, `champion-table.ts` in `tftset/state/`.
+- **A new stat** of the files is a column by itself when at least three things differ in it (`telling`). In fewer, only
+  a comparison of those things has it. Its place in the table is in `ORDER` or `STATS`; without one it comes last.
+- What an item's stats are worth is worked out from the same patch's shop: the cheapest item with this stat and
+  nothing else is its price. There is no list of such items.
+
+Its tests are in `tooling/number-table/`, `tooling/numbers/tables.test.ts` and `tooling/tftset/champion-table.test.ts`.
 
 ### Added extensions (`store`)
 

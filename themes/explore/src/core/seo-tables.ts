@@ -169,6 +169,20 @@ export const SUBJECT_PAGES: Record<
       "{name} in {g}: what every patch since January 2021 changed, number by number.",
     ],
   },
+  "numbers.table": {
+    title: ["seo.championStats", "Champion stats"],
+    description: [
+      "seo.s.championStats",
+      "{g}: health, armor, attack damage and every other stat of all champions at any level in one table, and any of them side by side.",
+    ],
+  },
+  "numbers.items": {
+    title: ["seo.itemStats", "Item stats"],
+    description: [
+      "seo.s.itemStats",
+      "{g}: price, gold value and every stat of all items in one table, and any of them side by side.",
+    ],
+  },
   "agents.numbers": {
     title: ["seo.weaponStats", "Weapon stats"],
     description: [
@@ -202,6 +216,13 @@ export const SUBJECT_PAGES: Record<
     description: [
       "seo.s.balancePatch",
       "Patch {name} of {g}: every number of agents, weapons and rules that it changed, before and after.",
+    ],
+  },
+  "tftset.table": {
+    title: ["seo.championStats", "Champion stats"],
+    description: [
+      "seo.s.tftStats",
+      "{g}: health, armor, attack damage and every other stat of all champions with one, two or three stars in one table, and any of them side by side.",
     ],
   },
   "tftset.old": {
