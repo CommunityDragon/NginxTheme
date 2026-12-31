@@ -111,7 +111,7 @@
   "addWeapon": "添加",
   "compare": "{name}：并排显示",
   "tableAbout": "伤害为近距离一发的伤害，按全部弹丸命中计算。",
-  "bodyKill": "击杀 {n} 生命值目标所需身体命中数",
+  "bodyKill": "击杀 {n} 生命值的目标需要命中身体几枪",
   "distance": "距离",
   "button": "鼠标按键",
   "primary": "左键",

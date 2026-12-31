@@ -295,7 +295,8 @@
   opacity: 0.35;
   cursor: default;
 }
-.weapon-table + .about-text {
+.weapon-table + .about-text,
+.weapon-sides + .about-text {
   margin: 12px 2px 0;
 }
 

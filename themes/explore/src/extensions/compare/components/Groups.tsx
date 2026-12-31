@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import type { Difference, Group } from "../../../workers/compare/protocol";
 import { DifferenceRow } from "./DifferenceRow";
 
@@ -73,7 +74,7 @@ function GroupCard({ t, group }: { t: Translate; group: Group }) {
       {alike && (
         <details class="compare-alike">
           <summary>{t("alike", { n: alike.length })}</summary>
-          <p>{alike.join(", ")}</p>
+          <p>{nameList(alike)}</p>
         </details>
       )}
       <dl>

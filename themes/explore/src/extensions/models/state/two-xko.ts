@@ -3,6 +3,7 @@
 // say which and lead to the first of them.
 import type { Translate } from "../../../lib/dict.ts";
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
+import { nameList } from "../../../lib/name-list.ts";
 import { hasSoundLists, soundListUrl } from "../../../lib/sounds-url.ts";
 import { isEnglishIn } from "../../../lib/text-language.ts";
 import { fightersLocale, fightersPageUrl, hasFighters } from "../../../lib/two-xko.ts";
@@ -143,7 +144,7 @@ export function contentsOf(models: ListedModel[], names: FighterNames): Contents
 
   const withThings = units.flatMap((unit, place): Unit[] => {
     const [, ...others] = unit.forms;
-    const about = others.map(({ name }) => name).join(", ");
+    const about = nameList(others.map(({ name }) => name));
     const [first] = others;
     return first
       ? [{ ...unit, id: first.model.key, about, place, list: "props", forms: [], page: "" }]

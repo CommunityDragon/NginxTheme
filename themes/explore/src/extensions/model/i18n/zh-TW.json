@@ -6,10 +6,10 @@
   "downloadAll": {
     "other": "全部 {n} 個動畫"
   },
-  "downloadAllNote": "需要更久,檔案也更大",
+  "downloadAllNote": "需要更久，檔案也更大",
   "saving": "{done} / {total}",
   "partial": {
-    "other": "有 {n} 個動畫無法載入,檔案中不含這些動畫。"
+    "other": "有 {n} 個動畫無法載入，檔案中不含這些動畫。"
   },
   "saveFailed": "無法建立 .glb 檔案。",
   "animations": "動畫",
@@ -17,7 +17,7 @@
   "filter": "篩選動畫",
   "filterEffects": "篩選特效",
   "noMatch": "沒有相符的內容。",
-  "noAnimations": "此版本沒有動畫,所以模型靜止不動。",
+  "noAnimations": "此版本沒有動畫，所以模型靜止不動。",
   "effectsOff": "特效已關閉。",
   "turnOn": "開啟",
   "effectsLoading": "正在載入特效…",
@@ -35,8 +35,8 @@
   "speed": "速度",
   "position": "位置",
   "loading": "載入中 {percent}%",
-  "canvas": "{name} 的 3D 檢視。拖曳旋轉,捲動或雙指縮放,按兩下恢復初始視角。",
-  "noWebgl": "你的瀏覽器無法在此顯示 3D(需要 WebGL 2),但仍可下載模型。",
+  "canvas": "{name} 的 3D 檢視。拖曳旋轉，捲動或雙指縮放，按兩下恢復初始視角。",
+  "noWebgl": "你的瀏覽器無法在此顯示 3D（需要 WebGL 2），但仍可下載模型。",
   "missing": "此版本沒有這個造型的 3D 模型。",
   "failed": "無法載入模型。",
   "retry": "重試"

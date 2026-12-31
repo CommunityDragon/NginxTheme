@@ -29,7 +29,7 @@
   "changedIn": {
     "other": "在 {n} 个版本中有改动"
   },
-  "unnamed": "暂无名称",
+  "unnamed": "未命名数值",
   "showAll": "显示全部 {n} 个",
   "showMore": "再显示 {n} 个",
   "loading": "正在加载改动…",

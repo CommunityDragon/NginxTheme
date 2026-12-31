@@ -88,7 +88,7 @@
   "unlock": "解锁条件",
   "unlockUnknown": "解锁后商店里才会出现这名英雄，但游戏文件里没有写明条件。",
   "doubleUp": "双人作战",
-  "chanceByLevel": "各等级单次商店的概率",
+  "chanceByLevel": "各等级刷新一次商店时的出现概率",
   "calculator": "计算器",
   "copiesAndPrices": "数量与售价",
   "cost": "费用",

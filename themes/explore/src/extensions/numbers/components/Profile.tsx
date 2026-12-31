@@ -2,6 +2,7 @@
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import { inOrder, wordFor } from "../../../lib/words";
 import { type Champion, textLang } from "../state/files";
 
@@ -25,7 +26,7 @@ export const Profile: FunctionComponent<ProfileProps> = ({ t, champion }) => {
       <h3>{t("profile")}</h3>
       <dl class="numbers-card stat-grid">
         <Fact name={t("lanes")}>
-          {positions.map(({ position }) => wordFor(t, "lane", position)).join(", ")}
+          {nameList(positions.map(({ position }) => wordFor(t, "lane", position)))}
         </Fact>
         <Fact name={t("attackType")}>{attackType && wordFor(t, "attack", attackType)}</Fact>
         <Fact name={t("windup")}>
@@ -36,7 +37,7 @@ export const Profile: FunctionComponent<ProfileProps> = ({ t, champion }) => {
         </Fact>
         <Fact name={t("damageType")}>{damageType && wordFor(t, "damage", damageType)}</Fact>
         <Fact name={t("style")} lang={textLang}>
-          {tags.join(", ")}
+          {nameList(tags)}
         </Fact>
         <Fact name={t("difficulty")}>{difficulty && <Marks count={difficulty} />}</Fact>
         {strong.map((id) => (

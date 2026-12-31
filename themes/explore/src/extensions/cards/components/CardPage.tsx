@@ -6,6 +6,7 @@ import { PageLink } from "../../../components/PageLink";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import { fullPicture, pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type { Card, ListedCard } from "../state/files";
@@ -126,7 +127,7 @@ function numbersOf({ type, cost, attack, health }: ListedCard, t: Translate): St
 function factsOf(card: Card, state: CardsState, t: Translate): Stat[] {
   const { set, rarity, subtypes, formats, isCollectible, artist } = card;
   const named = (kind: "subtypes" | "formats", ids: string[]) =>
-    ids.map((id) => wordFor(state, kind, id)).join(", ");
+    nameList(ids.map((id) => wordFor(state, kind, id)));
   const facts = {
     set: thingOf(state, "sets", set)?.name,
     rarity: rarity && rarityText(t, state, rarity),

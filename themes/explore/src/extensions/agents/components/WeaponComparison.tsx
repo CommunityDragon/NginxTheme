@@ -38,32 +38,35 @@ export const WeaponComparison: FunctionComponent<WeaponComparisonProps> = ({ t, 
   }
 
   return (
-    <table class="numbers-card weapon-sides">
-      <thead>
-        <tr>
-          <td />
-          {columns.map((weapon, place) => (
-            <th key={PLACES[place]} scope="col">
-              <WeaponSlot state={state} weapon={weapon} />
-              <FilterSelect
-                label={t("addWeapon")}
-                choices={all.filter(
-                  ({ id }) => id === weapon?.id || !compared.some((one) => one.id === id),
-                )}
-                picked={weapon?.id ?? ""}
-                onPick={(id) => put(place, id)}
-              />
-            </th>
+    <>
+      <table class="numbers-card weapon-sides">
+        <thead>
+          <tr>
+            <td />
+            {columns.map((weapon, place) => (
+              <th key={PLACES[place]} scope="col">
+                <WeaponSlot state={state} weapon={weapon} />
+                <FilterSelect
+                  label={t("addWeapon")}
+                  choices={all.filter(
+                    ({ id }) => id === weapon?.id || !compared.some((one) => one.id === id),
+                  )}
+                  picked={weapon?.id ?? ""}
+                  onPick={(id) => put(place, id)}
+                />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {WEAPON_NUMBERS.map((number) => (
+            <NumberRow key={number.id} t={t} number={number} columns={columns} />
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {WEAPON_NUMBERS.map((number) => (
-          <NumberRow key={number.id} t={t} number={number} columns={columns} />
-        ))}
-        <KillRow t={t} state={state} columns={columns} />
-      </tbody>
-    </table>
+          <KillRow t={t} state={state} columns={columns} />
+        </tbody>
+      </table>
+      <p class="about-text is-small">{t("tableAbout")}</p>
+    </>
   );
 };
 

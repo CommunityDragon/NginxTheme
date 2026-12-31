@@ -3,6 +3,7 @@ import type { ComponentChildren } from "preact";
 import type { ArtThing } from "../../../components/ArtTile";
 import type { TextThing } from "../../../components/TextRow";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { CardsState } from "../state/cards";
 import type {
@@ -113,4 +114,4 @@ export function giftRow(state: CardsState, t: Translate, gift: Relic | Power | I
 }
 
 /** the names of the regions, for a line of text */
-export const regionLine = (state: CardsState, ids: string[]) => regionNames(state, ids).join(", ");
+export const regionLine = (state: CardsState, ids: string[]) => nameList(regionNames(state, ids));

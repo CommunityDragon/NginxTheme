@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import { skinPageOf } from "../../../lib/skins";
 import { smallPicture } from "../../../lib/small-picture";
 import { costColor } from "../../../lib/tft-costs";
@@ -130,7 +131,7 @@ function Tile({ t, game, folder, kind, thing }: Omit<NewKindProps, "list"> & { t
         picture);
   const count = thing.count ?? 1;
   const frame = costColor(thing.cost ?? 0);
-  const modes = (thing.modes ?? []).map((mode) => modeName(mode, t)).join(", ");
+  const modes = nameList((thing.modes ?? []).map((mode) => modeName(mode, t)));
 
   return (
     <a class="changes-tile" href={href} title={nameOf(thing.name)}>

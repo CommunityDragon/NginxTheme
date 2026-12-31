@@ -38,7 +38,7 @@
   "previous": "上一个",
   "next": "下一个",
   "position": "播放位置",
-  "take": "第 {n} 个，共 {total} 个",
+  "take": "第 {n} 条，共 {total} 条",
   "continuous": "连续播放",
   "download": "下载这个声音",
   "pickOne": "选择要播放的声音",

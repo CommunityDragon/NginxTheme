@@ -4,6 +4,7 @@ import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { type ChangedNumbers, changedNumbersUrl, changesIn } from "../../../lib/match-numbers";
+import { nameList } from "../../../lib/name-list";
 import type { Changes } from "../state/changes";
 
 /** MatchNumbers' props */
@@ -36,7 +37,7 @@ function Line({ t, changes }: MatchNumbersProps) {
     return (
       <a href={href}>
         <b>{t("balance")}</b>
-        <span class="match-numbers__names">{namesIn(changed, t).join(", ")}</span>
+        <span class="match-numbers__names">{nameList(namesIn(changed, t))}</span>
         <span class="num">{changesIn(changed).toLocaleString(window.CD.lang)}</span>
         <Icon name="right" class="sm" />
       </a>

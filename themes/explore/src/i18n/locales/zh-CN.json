@@ -1,7 +1,7 @@
 {
   "hero": {
-    "headline": "自 2017 年起收集\nRiot Games 游戏数据",
-    "hub": "我们能读取的每款 Riot 游戏，每个版本的全部文件，均已解包、转换，并可直接链接。",
+    "headline": "自 2017 年起收集\n拳头游戏数据",
+    "hub": "这里收录了我们能获取的拳头游戏各版本文件。文件已解包、转换，可直接用链接访问。",
     "discord": "加入 Discord"
   },
   "navbar": {
@@ -19,29 +19,29 @@
       },
       "cdn": {
         "title": "CDN",
-        "description": "通过简短、稳定的网址提供 Riot 静态数据和资源的 CDN"
+        "description": "通过简短、稳定的网址提供拳头游戏静态数据和资源的 CDN"
       },
       "universe": {
         "title": "Universe",
-        "description": "按年份归档的 Riot 活动页面及其资源"
+        "description": "按年份归档的拳头游戏活动页面及其资源"
       },
       "binViewer": {
-        "title": ".BIN Viewer",
-        "description": "用于查找、查看和读取 Riot .bin 文件的工具"
+        "title": "BIN 查看器",
+        "description": "查找和查看拳头游戏的 .bin 文件"
       },
       "cdtb": {
         "title": "CDTB",
-        "description": "用于处理游戏文件、导出 Riot Games 文件的工具箱"
+        "description": "用于处理和导出拳头游戏文件的工具箱"
       },
       "hashes": {
-        "title": "哈希",
-        "description": "收录 Riot Games 全部已知文件哈希的仓库"
+        "title": "文件哈希",
+        "description": "文件哈希值与文件名的对照表"
       }
     },
     "linksMenu": {
       "awesomeList": {
-        "title": "Awesome List",
-        "description": "可配合英雄联盟 API 使用的工具和资源列表"
+        "title": "社区项目推荐",
+        "description": "与英雄联盟数据相关的工具和资源"
       },
       "github": {
         "title": "GitHub",
@@ -49,7 +49,7 @@
       },
       "docs": {
         "title": "文档",
-        "description": "关于 Riot 游戏数据及相关工具的文档"
+        "description": "关于拳头游戏数据及相关工具的文档"
       },
       "blog": {
         "title": "博客",
@@ -329,10 +329,10 @@
     "tftplan": "小队规划器"
   },
   "footer": {
-    "blurb": "Riot 游戏的文件，自2017年起解包并提供直链。由志愿者搭建和维护。",
+    "blurb": "自 2017 年起，我们解包拳头游戏的文件并提供直链。网站由志愿者搭建和维护。",
     "tools": "工具",
     "community": "社区",
-    "legal": "CommunityDragon 是根据 Riot Games 的{link}政策，使用 Riot Games 拥有的资源创建的。Riot Games 不认可也不赞助本项目。",
+    "legal": "CommunityDragon 依据拳头游戏的{link}政策制作，使用的素材归拳头游戏所有。拳头游戏不为本项目背书，也不提供赞助。",
     "legalLink": "“Legal Jibber Jabber”"
   },
   "notice": {
@@ -424,6 +424,7 @@
       "other": "此属性文件中的对象"
     },
     "nopv": "此文件类型无法预览",
+    "noVideo": "这个浏览器无法播放该视频。",
     "image": "{x} 图片",
     "audio": "{x} 音频",
     "video": "{x} 视频",

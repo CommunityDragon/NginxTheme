@@ -4,6 +4,7 @@ import { NoMatch } from "../../../components/NoMatch";
 import { PageLink } from "../../../components/PageLink";
 import type { Translate } from "../../../lib/dict";
 import { changesIn, NEWEST } from "../../../lib/match-numbers";
+import { nameList } from "../../../lib/name-list";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { AgentsState } from "../state/agents";
 import { thingOf } from "../state/library";
@@ -89,7 +90,7 @@ function PatchRow({ t, state, patch }: PatchListProps & { patch: PatchNumbers })
     <PageLink state={state} to={{ kind: "patches", key: version }} class="patch-row">
       <b class="num">{patchLabel(version)}</b>
       <span class="patch-row__text">
-        <span class="patch-row__names">{names.join(", ")}</span>
+        <span class="patch-row__names">{nameList(names)}</span>
         <small>{t("changeCount", { n: changesIn(patch) })}</small>
       </span>
       {state.hasPictures && (

@@ -3,6 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { championChangesUrl } from "../../../lib/changes-url";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import { championSkinsUrl, hasSkins } from "../../../lib/skins";
 import { soundsUrl } from "../../../lib/sounds-url";
 import { wordFor } from "../../../lib/words";
@@ -79,8 +80,8 @@ type OfChampion = ChampionPageProps & { champion: Champion };
 
 function Who({ t, champion }: Omit<OfChampion, "state">) {
   const { positions = [], attackType } = champion;
-  const roles = champion.roles.map((role) => wordFor(t, "role", role)).join(", ");
-  const lanes = positions.map(({ position }) => wordFor(t, "lane", position)).join(", ");
+  const roles = nameList(champion.roles.map((role) => wordFor(t, "role", role)));
+  const lanes = nameList(positions.map(({ position }) => wordFor(t, "lane", position)));
   return (
     <>
       <span lang={textLang}>{champion.title}</span>

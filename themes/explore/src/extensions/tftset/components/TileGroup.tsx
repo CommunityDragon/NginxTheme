@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import { costColor } from "../../../lib/tft-costs";
 import type { Kind } from "../state/address";
 import { givenBy } from "../state/amounts";
@@ -62,16 +63,12 @@ export const TileGroup: FunctionComponent<TileGroupProps> = (props) => {
 
   function aboutOf(thing: Champion | Item | Trait) {
     if ("cost" in thing) {
-      return traitNames(state, thing.traits).join(", ");
+      return nameList(traitNames(state, thing.traits));
     }
     if ("levels" in thing) {
-      return championsOf(state, thing)
-        .map(({ name }) => name)
-        .join(", ");
+      return nameList(championsOf(state, thing).map(({ name }) => name));
     }
-    return givenBy(thing, t)
-      .map(({ name, amount }) => `${amount} ${name}`)
-      .join(", ");
+    return nameList(givenBy(thing, t).map(({ name, amount }) => `${amount} ${name}`));
   }
 };
 

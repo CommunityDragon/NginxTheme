@@ -4,6 +4,7 @@ import { AllNumbers } from "../../../components/AllNumbers";
 import { GivenStats } from "../../../components/GivenStats";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import type { GameWord } from "../../../lib/words";
 import type { Kind } from "../state/address";
 import {
@@ -248,7 +249,7 @@ function PlayedIn({ t, thing, words }: PlayedInProps) {
   return (
     <section class="numbers-group">
       <h3>{t("playedIn")}</h3>
-      <p class="numbers-modes">{modes.join(", ")}</p>
+      <p class="numbers-modes">{nameList(modes)}</p>
     </section>
   );
 }

@@ -8,6 +8,7 @@ import { ModelLink } from "../../../components/ModelLink";
 import { StatGrid } from "../../../components/StatGrid";
 import type { Stat } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
+import { nameList } from "../../../lib/name-list";
 import { dayText } from "../../../lib/runeterra";
 import { clearPicture, fullPicture } from "../../../lib/version-pictures";
 import { type CollectibleKind, PARAMETERS } from "../state/address";
@@ -137,7 +138,7 @@ function factsOf({ t, state, listed: { kind, thing } }: CollectiblePageProps): S
     price: price !== null && t("coins", { n: price.toLocaleString(window.CD.lang) }),
     released: released && dayText(released),
     region: kind === "icons" && thing.region && regionNames(state, [thing.region]).join(""),
-    available: available.filter(Boolean).join(", "),
+    available: nameList(available.filter((name) => name !== false)),
   };
   return Object.entries(facts).flatMap(([id, value]) =>
     value ? [{ id, name: t(id), value }] : [],
