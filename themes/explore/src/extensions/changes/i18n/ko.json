@@ -19,7 +19,8 @@
   },
   "older": "이전 패치",
   "newer": "다음 패치",
-  "find": "필터 (예: Ahri)",
+  "find": "필터 (예: {name})",
+  "findPlain": "필터",
   "to": "→",
   "allPatches": "모든 패치",
   "wholePatch": "패치 전체",
@@ -358,6 +359,5 @@
   "what_difficulty": "난이도",
   "what_playStyle": "플레이 스타일",
   "what_deck": "시작 덱",
-  "findAgent": "필터 (예: 제트)",
   "nothingChanged": "이 패치에서는 여기에 표시되는 내용이 바뀌지 않았습니다."
 }

@@ -23,7 +23,8 @@
   },
   "older": "Patch anterior",
   "newer": "Patch următor",
-  "find": "Filtrează, ex. Ahri",
+  "find": "Filtrează, ex. {name}",
+  "findPlain": "Filtrează",
   "to": "la",
   "allPatches": "Toate patch-urile",
   "wholePatch": "Tot patch-ul",
@@ -364,6 +365,5 @@
   "what_difficulty": "Dificultate",
   "what_playStyle": "Stil de joc",
   "what_deck": "Pachet de început",
-  "findAgent": "Filtrează, ex. Jett",
   "nothingChanged": "Nimic din ce apare aici nu s-a schimbat în acest patch."
 }

@@ -21,7 +21,8 @@
   },
   "older": "Vorige patch",
   "newer": "Volgende patch",
-  "find": "Filter, zoals Ahri",
+  "find": "Filter, zoals {name}",
+  "findPlain": "Filter",
   "to": "naar",
   "allPatches": "Alle patches",
   "wholePatch": "Hele patch",
@@ -361,6 +362,5 @@
   "what_difficulty": "Moeilijkheid",
   "what_playStyle": "Speelstijl",
   "what_deck": "Startdeck",
-  "findAgent": "Filter, zoals Jett",
   "nothingChanged": "In deze patch is niets veranderd van wat hier staat."
 }

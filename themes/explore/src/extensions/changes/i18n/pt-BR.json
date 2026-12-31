@@ -23,7 +23,8 @@
   },
   "older": "Atualização anterior",
   "newer": "Próxima atualização",
-  "find": "Filtrar, como Ahri",
+  "find": "Filtrar, como {name}",
+  "findPlain": "Filtrar",
   "to": "para",
   "allPatches": "Todas as atualizações",
   "wholePatch": "Atualização inteira",
@@ -364,6 +365,5 @@
   "what_difficulty": "Dificuldade",
   "what_playStyle": "Estilo de jogo",
   "what_deck": "Deck inicial",
-  "findAgent": "Filtrar, como Jett",
   "nothingChanged": "Nada do que aparece aqui mudou nesta atualização."
 }

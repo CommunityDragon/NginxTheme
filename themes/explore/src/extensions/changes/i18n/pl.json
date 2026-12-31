@@ -25,7 +25,8 @@
   },
   "older": "Poprzedni patch",
   "newer": "Następny patch",
-  "find": "Filtruj, np. Ahri",
+  "find": "Filtruj, np. {name}",
+  "findPlain": "Filtruj",
   "to": "na",
   "allPatches": "Wszystkie patche",
   "wholePatch": "Cały patch",
@@ -367,6 +368,5 @@
   "what_difficulty": "Trudność",
   "what_playStyle": "Styl gry",
   "what_deck": "Startowa talia",
-  "findAgent": "Filtruj, np. Jett",
   "nothingChanged": "W tej aktualizacji nie zmieniło się nic z tego, co tu pokazujemy."
 }

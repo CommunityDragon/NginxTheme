@@ -21,7 +21,8 @@
   },
   "older": "Önceki yama",
   "newer": "Sonraki yama",
-  "find": "Filtrele, örneğin Ahri",
+  "find": "Filtrele, örneğin {name}",
+  "findPlain": "Filtrele",
   "to": "yeni:",
   "allPatches": "Tüm yamalar",
   "wholePatch": "Tüm yama",
@@ -361,6 +362,5 @@
   "what_difficulty": "Zorluk seviyesi",
   "what_playStyle": "Oynanış tarzı",
   "what_deck": "Başlangıç destesi",
-  "findAgent": "Filtrele, örneğin Jett",
   "nothingChanged": "Bu yamada burada listelenen hiçbir şey değişmedi."
 }

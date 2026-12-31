@@ -19,7 +19,8 @@
   },
   "older": "Bản trước",
   "newer": "Bản sau",
-  "find": "Lọc, ví dụ Ahri",
+  "find": "Lọc, ví dụ {name}",
+  "findPlain": "Lọc",
   "to": "thành",
   "allPatches": "Mọi phiên bản",
   "wholePatch": "Cả phiên bản",
@@ -358,6 +359,5 @@
   "what_difficulty": "Độ khó",
   "what_playStyle": "Lối chơi",
   "what_deck": "Bộ bài khởi đầu",
-  "findAgent": "Lọc, ví dụ Jett",
   "nothingChanged": "Không có gì được liệt kê ở đây thay đổi trong bản này."
 }

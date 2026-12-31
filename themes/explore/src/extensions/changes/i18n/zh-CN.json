@@ -19,7 +19,8 @@
   },
   "older": "上一个版本",
   "newer": "下一个版本",
-  "find": "筛选，例如 阿狸",
+  "find": "筛选，例如 {name}",
+  "findPlain": "筛选",
   "to": "变为",
   "allPatches": "全部版本",
   "wholePatch": "查看整个版本",
@@ -358,6 +359,5 @@
   "what_difficulty": "难度",
   "what_playStyle": "玩法风格",
   "what_deck": "初始牌组",
-  "findAgent": "筛选，例如 捷风",
   "nothingChanged": "这个版本没有改动这里列出的内容。"
 }

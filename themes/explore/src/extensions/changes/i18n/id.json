@@ -19,7 +19,8 @@
   },
   "older": "Patch sebelumnya",
   "newer": "Patch sesudahnya",
-  "find": "Filter, misalnya Ahri",
+  "find": "Filter, misalnya {name}",
+  "findPlain": "Filter",
   "to": "ke",
   "allPatches": "Semua patch",
   "wholePatch": "Seluruh patch",
@@ -358,6 +359,5 @@
   "what_difficulty": "Kesulitan",
   "what_playStyle": "Gaya bermain",
   "what_deck": "Dek awal",
-  "findAgent": "Filter, misalnya Jett",
   "nothingChanged": "Tidak ada yang ditampilkan di sini berubah di patch ini."
 }

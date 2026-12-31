@@ -21,7 +21,8 @@
   },
   "older": "Előző frissítés",
   "newer": "Következő frissítés",
-  "find": "Szűrés, pl. Ahri",
+  "find": "Szűrés, pl. {name}",
+  "findPlain": "Szűrés",
   "to": "→",
   "allPatches": "Összes frissítés",
   "wholePatch": "Teljes frissítés",
@@ -361,6 +362,5 @@
   "what_difficulty": "Nehézség",
   "what_playStyle": "Játékstílus",
   "what_deck": "Kezdőpakli",
-  "findAgent": "Szűrés, pl. Jett",
   "nothingChanged": "Ebben a frissítésben semmi sem változott abból, ami itt látható."
 }

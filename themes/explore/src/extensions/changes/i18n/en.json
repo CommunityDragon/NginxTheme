@@ -21,7 +21,8 @@
   },
   "older": "Patch before",
   "newer": "Patch after",
-  "find": "Filter, such as Ahri",
+  "find": "Filter, such as {name}",
+  "findPlain": "Filter",
   "to": "to",
   "allPatches": "All patches",
   "wholePatch": "Whole patch",
@@ -361,6 +362,5 @@
   "what_difficulty": "Difficulty",
   "what_playStyle": "Playstyle",
   "what_deck": "Starting deck",
-  "findAgent": "Filter, such as Jett",
   "nothingChanged": "Nothing listed here changed in this patch."
 }

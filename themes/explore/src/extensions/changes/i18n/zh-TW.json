@@ -19,7 +19,8 @@
   },
   "older": "上一個版本",
   "newer": "下一個版本",
-  "find": "篩選，例如 阿璃",
+  "find": "篩選，例如 {name}",
+  "findPlain": "篩選",
   "to": "變為",
   "allPatches": "所有版本",
   "wholePatch": "整個版本",
@@ -358,6 +359,5 @@
   "what_difficulty": "難度",
   "what_playStyle": "對戰風格",
   "what_deck": "初始牌組",
-  "findAgent": "篩選，例如 婕提",
   "nothingChanged": "這個版本沒有改動這裡列出的內容。"
 }

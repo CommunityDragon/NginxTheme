@@ -19,7 +19,8 @@
   },
   "older": "แพตช์ก่อนหน้า",
   "newer": "แพตช์ถัดไป",
-  "find": "กรอง เช่น Ahri",
+  "find": "กรอง เช่น {name}",
+  "findPlain": "กรอง",
   "to": "เป็น",
   "allPatches": "ทุกแพตช์",
   "wholePatch": "ทั้งแพตช์",
@@ -358,6 +359,5 @@
   "what_difficulty": "ระดับความยาก",
   "what_playStyle": "รูปแบบการเล่น",
   "what_deck": "เด็คเริ่มต้น",
-  "findAgent": "กรอง เช่น Jett",
   "nothingChanged": "ไม่มีสิ่งใดที่แสดงในหน้านี้เปลี่ยนแปลงในแพตช์นี้"
 }

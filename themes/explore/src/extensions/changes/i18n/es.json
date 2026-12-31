@@ -23,7 +23,8 @@
   },
   "older": "Versión anterior",
   "newer": "Versión siguiente",
-  "find": "Filtrar, p. ej. Ahri",
+  "find": "Filtrar, p. ej. {name}",
+  "findPlain": "Filtrar",
   "to": "a",
   "allPatches": "Todas las versiones",
   "wholePatch": "Toda la versión",
@@ -364,6 +365,5 @@
   "what_difficulty": "Dificultad",
   "what_playStyle": "Estilo de juego",
   "what_deck": "Mazo inicial",
-  "findAgent": "Filtrar, p. ej. Jett",
   "nothingChanged": "En esta versión no ha cambiado nada de lo que se muestra aquí."
 }

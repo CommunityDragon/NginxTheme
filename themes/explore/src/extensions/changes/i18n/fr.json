@@ -23,7 +23,8 @@
   },
   "older": "Patch précédent",
   "newer": "Patch suivant",
-  "find": "Filtrer, ex. : Ahri",
+  "find": "Filtrer, ex. : {name}",
+  "findPlain": "Filtrer",
   "to": "à",
   "allPatches": "Tous les patchs",
   "wholePatch": "Patch complet",
@@ -364,6 +365,5 @@
   "what_difficulty": "Difficulté",
   "what_playStyle": "Style de jeu",
   "what_deck": "Deck de départ",
-  "findAgent": "Filtrer, ex. : Jett",
   "nothingChanged": "Rien de ce qui figure ici n’a changé dans ce patch."
 }

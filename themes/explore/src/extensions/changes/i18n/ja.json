@@ -19,7 +19,8 @@
   },
   "older": "前のパッチ",
   "newer": "次のパッチ",
-  "find": "絞り込み（例：Ahri）",
+  "find": "絞り込み（例：{name}）",
+  "findPlain": "絞り込み",
   "to": "→",
   "allPatches": "全パッチ",
   "wholePatch": "パッチ全体",
@@ -358,6 +359,5 @@
   "what_difficulty": "難易度",
   "what_playStyle": "プレイスタイル",
   "what_deck": "初期デッキ",
-  "findAgent": "絞り込み（例：ジェット）",
   "nothingChanged": "このパッチでは、ここに表示されるものに変更はありません。"
 }

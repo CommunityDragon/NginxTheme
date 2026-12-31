@@ -7,7 +7,7 @@ import { pageUrl } from "../../../lib/page-url";
 import { pageAt } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchChanges } from "../state/files";
-import { buildDay, buildName, patchName } from "../state/names";
+import { buildDay, buildName, nameOf, patchName } from "../state/names";
 
 /** PatchHeader's props */
 export interface PatchHeaderProps {
@@ -20,7 +20,7 @@ export const PatchHeader: FunctionComponent<PatchHeaderProps> = ({ t, changes })
   const version = changes.version.value;
   const patch = changes.patch.value;
   const { build } = changes.picks.value;
-  const find = t(findKey(changes));
+  const find = filterHint(changes, t);
   const patches = changes.patches.value.map((one) => ({
     value: changes.pageOfPatch(one.patch),
     name: patchName(changes.nameOfVersion(one.patch), t),
@@ -82,12 +82,27 @@ if (import.meta.env.MODE === "development") {
   PatchHeader.displayName = "PatchHeader";
 }
 
-/** what the filter says it is for, with a name of the game */
-function findKey({ texts, game }: Changes) {
+/** what the filter says it is for, with a name that this patch has */
+function filterHint({ texts, patch }: Changes, t: Translate) {
   if (texts.isShown.value) {
-    return "findText";
+    return t("findText");
   }
-  return game === "val" ? "findAgent" : "find";
+  const name = patch.value && exampleIn(patch.value);
+  return name ? t("find", { name }) : t("findPlain");
+}
+
+/** a longer name does not fit in the filter */
+const LONGEST_EXAMPLE = 12;
+
+/** the first short name: champions and agents come before all others */
+function exampleIn({ numbers, new: added }: PatchChanges) {
+  const things = [
+    ...numbers.flatMap(({ entries }) => entries),
+    ...added.flatMap(({ list }) => list),
+  ];
+  return things
+    .map(({ name }) => nameOf(name))
+    .find((name) => name && name.length <= LONGEST_EXAMPLE);
 }
 
 /** what the numbers on the left of the arrows are from */

@@ -25,7 +25,8 @@
   },
   "older": "Starší patch",
   "newer": "Novější patch",
-  "find": "Filtr, třeba Ahri",
+  "find": "Filtr, třeba {name}",
+  "findPlain": "Filtr",
   "to": "na",
   "allPatches": "Všechny patche",
   "wholePatch": "Celý patch",
@@ -367,6 +368,5 @@
   "what_difficulty": "Obtížnost",
   "what_playStyle": "Herní styl",
   "what_deck": "Počáteční balíček",
-  "findAgent": "Filtr, třeba Jett",
   "nothingChanged": "V této aktualizaci se nezměnilo nic z toho, co je tu uvedeno."
 }
