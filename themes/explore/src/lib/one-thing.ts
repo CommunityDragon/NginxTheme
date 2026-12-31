@@ -13,7 +13,8 @@ interface Asked {
   word: string;
   /** what the links know the things by */
   keys: string[];
-  locale: string;
+  /** the language of their texts, for those that have some */
+  locale?: string;
 }
 
 /** the things as the finished files have them; undefined when one of them is not to be had */
@@ -22,9 +23,10 @@ export async function askForThings<T>(
   ended: AbortSignal,
 ): Promise<T[] | undefined> {
   const signal = AbortSignal.any([ended, AbortSignal.timeout(PATIENCE_MS)]);
+  const language = locale ? `?lang=${locale}` : "";
   const ask = async (key: string) => {
     const place = `${version}/${word}/${encodeURIComponent(key)}`;
-    const response = await fetch(`${cdnHost()}/${place}/data?lang=${locale}`, { signal });
+    const response = await fetch(`${cdnHost()}/${place}/data${language}`, { signal });
     if (!response.ok) {
       throw new ServiceError(response.status);
     }
