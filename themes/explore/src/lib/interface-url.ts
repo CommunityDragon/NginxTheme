@@ -1,5 +1,5 @@
 // The interface of League and of Teamfight Tactics in files (cdragon/interface/ below a patch of League): which
-// versions have them, where they lie, and the addresses of the pages about them (src/extensions/interface).
+// versions have them, and where they lie. The pages about them are in src/extensions/interface.
 import { byVersion } from "./versions.ts";
 
 /** the first patch whose files say where the parts of a screen stand */

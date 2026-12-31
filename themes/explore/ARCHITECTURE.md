@@ -60,7 +60,7 @@ importing each other. How to write a function and space it:
 | `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                                                 |
 | `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                                                       |
 | `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                                         |
-| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
+| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `emblem`, `grid`, `inside`, `interface`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                          |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)                      |
 | `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                      |
@@ -840,6 +840,46 @@ the page reads one, or its light list, when its tab is opened. Its tests are in 
 - **Before 18.7** there are no lists. The page says so and leads to the newest version, and `tft-owned` takes the names
   from League's client files for the pages about models and sounds.
 - **Links to it** are `collectionPageUrl()`, on versions with `hasCollection()`.
+
+### The interface of the game (`interface`)
+
+`?view=interface` on a version of League or Teamfight Tactics has every small picture of the game's interface and, with
+`&show=screens`, its screens. `&picture=<id>` is a page about one picture and `&screen=<id>` one about a screen, which
+is drawn live from the game's own layout. `&part=<id>` marks a part of it. The server writes the files below a patch of
+League, `cdragon/interface/`: `pictures.json`, `screens.json`, the words of each language, and one file for each
+screen. Its tests are in `tooling/interface/`.
+
+| Files                                 | What they do                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `lib/interface-url.ts`                | which versions have files, and where they lie                                          |
+| `lib/heard.ts`                        | a request that fails after 30 seconds without a byte, so that no page waits for good   |
+| `extensions/interface/state/library`  | loads the two lists, each when a page needs it                                         |
+| `extensions/interface/state/lists`    | the headings, the filters, and what fits them                                          |
+| `extensions/interface/state/plan`     | where the parts of a screen stand on a wide monitor, and in which order they are drawn |
+| `extensions/interface/state/opening`  | which parts show: as the game opens the screen, everything, or what the visitor picked |
+| `extensions/interface/state/painter`  | draws the parts on a canvas                                                            |
+| `extensions/interface/state/pictures` | the pictures of the open screen, and smaller copies of them                            |
+| `extensions/interface/state/stage`    | the canvas on the page: when it is drawn again, and what moves in between              |
+| `extensions/interface/state/pan-zoom` | fingers, mouse, wheel and keys                                                         |
+| `extensions/interface/state/hit`      | which part is under a point                                                            |
+
+- **Nothing is listed by name.** Screens, pictures and game modes are the files' own. A mode has a word in `i18n/`
+  (`mode_<the makers' folder>`), and without one shows the makers' word. The same goes for the kinds of parts and the
+  states of buttons.
+- **Teamfight Tactics** has no files of its own: `tft/latest` reads those of `lol/latest`, and `tft/pbe` those of
+  `lol/pbe`. Nothing in the files says which patch of League an older version belongs to, so those pages say that they
+  have none.
+- **As the game opens it.** Most screens are hidden in the files until the game needs them. `openedIn()` opens the
+  largest scene of such a screen, and those of its closed scenes that have room beside each other. A screen of which
+  nothing shows even then starts with everything.
+- **One canvas.** The largest screen has a thousand parts. A canvas draws them in 4 to 17 ms on a slow machine, and
+  needs no element for each. While a finger moves, only `transform` changes. The canvas is a quarter larger than the
+  stage on each side, so there is something at the edges, and it is drawn again when the finger rests.
+- **Large pictures cost time.** The browser needs five times as long for a picture that it makes much smaller each time.
+  `pictures.ts` keeps copies of half the size, a quarter and so on, and the painter takes the one that fits.
+- **What is not drawn** are particles, animations and the values of a match. A text without words in the files stays
+  empty. The page says so below the screen.
+- **Links to it** stand in the menu of tools and in the search box, on versions with `hasInterface()`.
 
 ### The map viewer (`map`)
 
