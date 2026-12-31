@@ -1,10 +1,12 @@
 // The clicks the panel takes: its own buttons (copy, pin, the latest/patch tabs, close, the panel
-// toggle), and a plain left click on a file in the list or grid, which selects it
+// toggle), the path bar's ZIP link, and a plain left click on a file in the list or grid, which
+// selects it
 
 import type { PageExt } from "../../../api";
 import { t } from "../../../api";
 import { PINS_EVENT, sendEvent } from "../../../lib/events";
 import type { Row } from "../../../lib/rows";
+import { downloadFolder } from "./folder-zip";
 import { showPanel, togglePin } from "./storage";
 
 const doc = document;
@@ -13,6 +15,8 @@ const PANEL_BUTTONS =
   "#details [data-cp],#details [data-pin],#details [data-x],#details [data-tab],.panelbtn";
 
 const FILE_LINKS = "#list tbody a[href],#grid a[href]";
+
+const ZIP_LINK = "#zipA";
 
 /** what the clicks work on */
 export interface ClickOptions {
@@ -34,16 +38,19 @@ export interface ClickOptions {
   close: () => void;
 }
 
-/** listens to the page's clicks: the panel's buttons, and the files in the list and grid (folders,
- *  modified and middle clicks keep normal link behaviour) */
+/** listens to the page's clicks: the panel's buttons, the path bar's ZIP link, and the files in the
+ *  list and grid (folders, modified and middle clicks keep normal link behaviour) */
 export function listenClicks(options: ClickOptions) {
   doc.addEventListener(
     "click",
     (e) => {
       const target = e.target as Element;
       const button = target.closest?.(PANEL_BUTTONS);
+      const zipLink = target.closest?.(ZIP_LINK);
       if (button) {
         pressButton((button as HTMLElement).dataset, options);
+      } else if (zipLink) {
+        clickZip(e, zipLink, options);
       } else {
         clickFile(e, target, options);
       }
@@ -85,6 +92,21 @@ function pin(path: string, { CD, toast, redraw }: ClickOptions) {
   redraw();
   sendEvent(PINS_EVENT);
   toast(t(pinned ? "pins.on" : "pins.off"));
+}
+
+/** a plain left click on the path bar's ZIP link: says what is coming, or why it cannot be made */
+async function clickZip(e: MouseEvent, link: Element, { CD, toast, signal }: ClickOptions) {
+  if (!isPlainLeftClick(e)) {
+    return;
+  }
+  e.preventDefault();
+  if (link.ariaBusy === "true") {
+    return;
+  }
+
+  link.ariaBusy = "true";
+  toast(await downloadFolder(CD.pathname, signal));
+  link.ariaBusy = null;
 }
 
 /** a plain left click on a file selects it, or clears it when it was the selected one */

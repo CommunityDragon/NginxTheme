@@ -312,6 +312,14 @@ html:not(.dark) #details .tabs button.on {
     flex: none;
     white-space: nowrap;
   }
+  /* the panel is part of the page here, and nothing opens it again (.panelbtn is for wide screens): "This folder"
+     has no close button, and is there also for a visitor who closed the panel on a wide screen */
+  .layout.no-details #details:not(:empty) {
+    display: block;
+  }
+  html:not(.has-selection) #details [data-x] {
+    display: none;
+  }
   /* a selected file turns the panel into a bottom sheet */
   html.has-selection {
     scroll-padding: 70px 0 64vh;

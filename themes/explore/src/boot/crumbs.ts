@@ -1,7 +1,8 @@
 // The bar above the list: the breadcrumbs, folded to one line, the buttons of extensions for this
-// folder, and the JSON link.
+// folder, and the links to it as JSON and as a zip file.
 import { addedRoomKey } from "../lib/added-room";
 import { serviceUrl } from "../lib/service-url";
+import { zipUrl } from "../lib/zip-url";
 import { $, escapeHtml, getStored } from "./dom";
 import { base, pathname } from "./edition";
 import {
@@ -23,7 +24,7 @@ const SEPARATOR = '<span class="crumbs__separator">/</span>';
 let foldedWidth = 0;
 let resizeObserver: ResizeObserver | undefined;
 
-/** CD.fillCrumbs: the breadcrumbs and the JSON link, called inline right after the pathbar. The
+/** CD.fillCrumbs: the breadcrumbs and the two links, called inline right after the pathbar. The
  *  patch segment opens the patch popover (#patchpop, filled by core). One line always: while the
  *  last crumb would be cut, the middle folds into one "…" link, one more folder at a time (again
  *  whenever the bar's width changes); fully folded and still cut, the patch drops its version
@@ -52,6 +53,9 @@ export function crumbs() {
   foldedWidth = nav.clientWidth;
   refoldOnResize(nav);
   ($("jsonA") as HTMLAnchorElement).href = serviceUrl("json", pathname);
+  const zipLink = $("zipA") as HTMLAnchorElement;
+  zipLink.href = zipUrl(pathname);
+  zipLink.hidden = zipUrl(pathname) === "";
   watchRows();
 }
 

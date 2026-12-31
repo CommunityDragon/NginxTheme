@@ -222,7 +222,7 @@
   %/global%
   <div class=pathbar>
     <nav class=crumbs id=crumbs aria-label=Path data-ia="aria-label:list.path"></nav>
-    <div class="pathbar__actions js-only"><button class=toolbar-button id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=toolbar-button id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a></div>
+    <div class="pathbar__actions js-only"><button class=toolbar-button id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=toolbar-button id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a><a class=toolbar-button id=zipA hidden aria-label="Download folder" title="Download folder" data-ia="aria-label:details.folderZip;title:details.folderZip"><svg class="i sm"><use href=#i-download /></svg><span>ZIP</span></a></div>
   </div>
   <script>CD.fillCrumbs()</script>
   <section class=view-root id=vwroot></section>
@@ -278,7 +278,7 @@
       <a href="/lol/latest/?view=changes" data-i=tools.changes>What changed</a>
       <a href="/lol/latest/?view=inside" data-i=tools.inside>Search inside files</a>
       <a href="/lol/latest/?view=cdn" data-i=tools.cdn>Short links</a>
-      <a href="/lol/latest/?view=docs" data-i=tools.docs>Docs</a>
+      <a href=%global%https://www.communitydragon.org/docs%/global%%cn%https://www.communitydragon.cn/docs%/cn% data-i=tools.docs>Docs</a>
       <a href=https://github.com/CommunityDragon/Data data-i=tools.hashes>Hashes</a>
     </nav>
     <nav class=site-footer__column aria-label=Community data-ia="aria-label:footer.community"><b data-i=footer.community>Community</b>
