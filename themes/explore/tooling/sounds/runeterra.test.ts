@@ -150,7 +150,7 @@ test("a line says whom it is about, on which side and when", async () => {
   assert.equal(say(1, { id: "sfx_un_s08_papergolem_fold" }, "effects"), "any: Papergolem fold");
   assert.equal(say(1, { moment: "death" }, "effects"), "death: {general}");
   // in a list of nobody's the name is all that tells them apart
-  assert.equal(say(5, { id: "vexora_death", moment: "death" }, "effects"), "death: Vexora death");
+  assert.equal(say(5, { id: "sfx_ch_s09_vexora_death", moment: "death" }, "effects"), "death: Vexora death");
 });
 
 test("a line belongs to the forms that say it, or to the skin", async () => {

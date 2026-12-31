@@ -50,7 +50,7 @@ const OTHERS: Record<string, string> = {
 };
 
 /** what the makers' names of effects start with: "sfx_un_s08_" */
-const MAKERS_START = /^(?:sfx_)?(?:un|sp|lm)_(?:s\d+_)?/;
+const MAKERS_START = /^(?:sfx_)?(?:ch|un|sp|lm)_(?:s\d+_)?/;
 
 /** the one that the others are looks of comes first: it came out first, and has the shortest name */
 const plainFirst = (one: Owned, other: Owned) =>
