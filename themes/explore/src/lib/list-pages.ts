@@ -128,6 +128,13 @@ export function createListPages<
     writeAddress();
   }
 
+  /** the same, when something else then stands in the place of the list: the way back leads to the list */
+  function openFilter(name: keyof Filters, ids: string[]) {
+    newPage();
+    depth = pageDepth();
+    slideTo(ids.length > 0 ? "forward" : "back", () => pickFilter(name, ids), toTop);
+  }
+
   let writing = 0;
   function type(typed: string) {
     text.value = typed;
@@ -159,9 +166,10 @@ export function createListPages<
         part.value = after.part;
       });
     const direction = pageDepth() < depth ? "back" : "forward";
+    const isSamePage = pageDepth() === depth;
     depth = pageDepth();
 
-    if (after.kind === before.kind && after.key === before.key) {
+    if (isSamePage && after.kind === before.kind && after.key === before.key) {
       change();
     } else if (event.hasUAVisualTransition) {
       // a swipe back on a phone has moved the page already
@@ -181,6 +189,7 @@ export function createListPages<
     pick,
     linkTo,
     pickFilter,
+    openFilter,
     type,
     clearFilters,
     pickPart,

@@ -251,6 +251,8 @@ export const VALORANT: Game = {
     { path: "?view=agents&show=weapons", pictures: [WEAPON], words: ["Polearms"] },
     { path: "?view=agents&weapon=halberd", pictures: [WEAPON, SKIN], words: ["Polearms"] },
     { path: "?view=agents&show=numbers", words: [WEAPON] },
+    { path: "?view=agents&show=numbers&compare=halberd", words: [`${WEAPON}Side by side`] },
+    { path: "?view=agents&show=numbers&as=side&compare=halberd", words: [WEAPON] },
     { path: "?view=agents&show=passes", pictures: [PASS], words: ["Festival"] },
     { path: "?view=agents&pass=contract_firedrill", pictures: [REWARD], words: [PASS] },
     { path: "?view=agents&show=world", pictures: [CURRENCY], words: [FESTIVAL] },

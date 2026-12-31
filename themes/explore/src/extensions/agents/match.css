@@ -299,6 +299,41 @@
   margin: 12px 2px 0;
 }
 
+/* what is picked in the table, at the window's end as long as the table goes on below it */
+.weapon-picks {
+  position: sticky;
+  z-index: 2;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  height: 56px;
+  margin-top: 12px;
+  pointer-events: none;
+}
+.weapon-picks p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  height: 56px;
+  margin: 0;
+  padding: 0 8px 0 18px;
+  border-radius: 28px;
+  background: var(--glass-pop);
+  box-shadow: var(--shadow), var(--edge);
+  font-weight: 550;
+  pointer-events: auto;
+}
+.weapon-picks span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.weapon-picks .btn {
+  flex: none;
+  height: 40px;
+}
+
 /* ---- a few side by side ---- */
 .weapon-sides {
   width: 100%;

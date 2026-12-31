@@ -3,11 +3,12 @@ import type { FunctionComponent } from "preact";
 import { FilterSelect } from "../../../components/FilterSelect";
 import type { Translate } from "../../../lib/dict";
 import type { AgentsState } from "../state/agents";
-import { nextOrder, orderIn, sortOf, WEAPON_NUMBERS } from "../state/weapon-table";
+import { nextOrder, orderIn, SIDE_BY_SIDE, sortOf, WEAPON_NUMBERS } from "../state/weapon-table";
 import { ChoiceBar } from "./ChoiceBar";
 import { columnName } from "./columns";
 import { FilterBar } from "./FilterBar";
 import { WeaponComparison } from "./WeaponComparison";
+import { WeaponPicks } from "./WeaponPicks";
 import { WeaponTable } from "./WeaponTable";
 
 /** WeaponNumbers' props */
@@ -16,12 +17,10 @@ export interface WeaponNumbersProps {
   state: AgentsState;
 }
 
-const SIDE = "side";
-
 /** the choice between both stands over them and does not move */
 export const WeaponNumbers: FunctionComponent<WeaponNumbersProps> = ({ t, state }) => {
   const { sort, as: asked = [], compare = [] } = state.filters.value;
-  const isSideBySide = asked.includes(SIDE);
+  const isSideBySide = asked.includes(SIDE_BY_SIDE);
   const order = orderIn(sort);
   // how many the table has put there
   const count = compare.length > 0 ? ` (${compare.length})` : "";
@@ -33,10 +32,10 @@ export const WeaponNumbers: FunctionComponent<WeaponNumbersProps> = ({ t, state 
           label={t("numbers")}
           choices={[
             { id: "", name: t("all_weapons") },
-            { id: SIDE, name: t("sideBySide") + count },
+            { id: SIDE_BY_SIDE, name: t("sideBySide") + count },
           ]}
-          picked={isSideBySide ? SIDE : ""}
-          onPick={(id) => state.pickFilter("as", id ? [id] : [])}
+          picked={isSideBySide ? SIDE_BY_SIDE : ""}
+          onPick={(id) => state.openFilter("as", id ? [id] : [])}
         />
         {!isSideBySide && (
           <FilterSelect
@@ -59,6 +58,7 @@ export const WeaponNumbers: FunctionComponent<WeaponNumbersProps> = ({ t, state 
         <>
           <FilterBar t={t} state={state} />
           <WeaponTable t={t} state={state} order={order} />
+          <WeaponPicks t={t} state={state} />
         </>
       )}
     </>

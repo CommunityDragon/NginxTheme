@@ -109,6 +109,9 @@ export function sortedWeapons(weapons: Weapon[], { id, isMostFirst }: Order) {
 export const comparedIn = (weapons: Weapon[], picked: string[] = AT_FIRST) =>
   picked.flatMap((id) => weapons.find((weapon) => weapon.id === id) ?? []).slice(0, MOST_COMPARED);
 
+/** what of the address shows the weapons side by side in place of the table */
+export const SIDE_BY_SIDE = "side";
+
 /** the best of some values, undefined when all are the same or there is only one */
 export function bestOf({ isLessBetter }: WeaponNumber, values: (number | null)[]) {
   const known = values.filter((value) => value !== null);
