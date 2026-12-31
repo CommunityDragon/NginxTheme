@@ -11,6 +11,7 @@ import {
   type PaintedLook,
 } from "../../../lib/tiles/painted-renderer.ts";
 import type { Tree } from "../../../lib/tiles/protocol.ts";
+import type { CanvasLook } from "../../../lib/tiles/renderer.ts";
 import { createTiles } from "../../../lib/tiles/tiles.ts";
 import type { Extras } from "./extras.ts";
 import { loadThings } from "./files.ts";
@@ -43,8 +44,7 @@ interface Options {
   root: string;
   /** what this machine can do, once the card is known */
   machineFor(card: { isSoftware: boolean }): Machine;
-  /** edges are drawn smooth */
-  isSmooth: boolean;
+  look: CanvasLook;
   extras: Extras;
   host: Host;
 }
@@ -52,7 +52,7 @@ interface Options {
 /** undefined for a browser without WebGL 2 */
 export function createTiledWay(canvas: HTMLCanvasElement, options: Options): Way | undefined {
   const { root, extras, host } = options;
-  const renderer = createPaintedRenderer(canvas, options.isSmooth);
+  const renderer = createPaintedRenderer(canvas, options.look);
   if (!renderer) {
     return undefined;
   }

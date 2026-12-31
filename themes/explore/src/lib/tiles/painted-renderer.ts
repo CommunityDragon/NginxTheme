@@ -28,7 +28,7 @@ import {
   VERTEX_BYTES,
   VERTEX_OFFSETS,
 } from "./protocol.ts";
-import type { Room } from "./renderer.ts";
+import type { CanvasLook, Room } from "./renderer.ts";
 import { PICTURES_WIDE } from "./shaders.ts";
 
 /** the texture units: the pictures, their light, the colours of the ground, and the tables */
@@ -64,10 +64,13 @@ export interface PaintedLook {
 
 export type PaintedRenderer = NonNullable<ReturnType<typeof createPaintedRenderer>>;
 
-/** undefined for a browser without WebGL 2; `isSmooth` asks for smooth edges */
-export function createPaintedRenderer(canvas: HTMLCanvasElement, isSmooth: boolean) {
+/** undefined for a browser without WebGL 2 */
+export function createPaintedRenderer(
+  canvas: HTMLCanvasElement,
+  { isSmooth, isClear = false }: CanvasLook,
+) {
   const context = openCard(canvas, {
-    alpha: false,
+    alpha: isClear,
     antialias: isSmooth,
     // some effects draw into it where others show
     stencil: true,
@@ -362,7 +365,9 @@ export function createPaintedRenderer(canvas: HTMLCanvasElement, isSmooth: boole
     gl.disable(gl.CULL_FACE);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
-    drawBackdrop(look.backdrop);
+    if (!isClear) {
+      drawBackdrop(look.backdrop);
+    }
 
     if (isThere && lists) {
       beginMap(plan, ground);
