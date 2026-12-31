@@ -1,5 +1,5 @@
-// A skin: its splash art, its chromas, what it can do and its pictures, then the other skins of its line and
-// of its champion.
+// A skin: its splash art, what it has of its own, its chromas, what it can do and its pictures, then the other skins of
+// its line and of its champion.
 import type { FunctionComponent } from "preact";
 import { TileShelf } from "../../../components/TileShelf";
 import type { Translate } from "../../../lib/dict";
@@ -14,6 +14,7 @@ import { Previews } from "./Previews";
 import { SkinAbout } from "./SkinAbout";
 import { SkinFacts } from "./SkinFacts";
 import { SkinForms } from "./SkinForms";
+import { SkinOwn } from "./SkinOwn";
 import { formOf, SkinSplash } from "./SkinSplash";
 import { SkinTools } from "./SkinTools";
 import { layoutOf } from "./things";
@@ -39,13 +40,18 @@ const MOST_ROWS = 2;
 /** the name and the picture stand at once, and what is below them comes in one piece */
 export const SkinPage: FunctionComponent<SkinPageProps> = ({ t, state, skin, whole }) => {
   const known = whole ?? skin;
+  const isReady = state.assetsOf(skin) !== undefined;
   return (
     <>
       <PageHeader t={t} state={state} tools={<SkinTools t={t} state={state} skin={known} />}>
         <SkinFacts t={t} state={state} skin={skin} />
       </PageHeader>
       <SkinSplash t={t} state={state} skin={known} />
-      {whole ? <Rest t={t} state={state} skin={whole} /> : <div class="page-rest" aria-busy />}
+      {whole && isReady ? (
+        <Rest t={t} state={state} skin={whole} />
+      ) : (
+        <div class="page-rest" aria-busy />
+      )}
     </>
   );
 };
@@ -61,6 +67,7 @@ function Rest({ t, state, skin }: SkinPartProps) {
     <>
       <SkinForms t={t} state={state} skin={skin} />
       <SkinAbout state={state} skin={skin} text={form.description} />
+      <SkinOwn t={t} state={state} skin={skin} />
       <ChromaStage t={t} state={state} skin={skin} />
       <Previews t={t} state={state} skin={skin} />
       <Downloads t={t} state={state} form={form} />
