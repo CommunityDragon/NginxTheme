@@ -10,12 +10,14 @@ import type { Part, Scene, ScreenFile } from "./files.ts";
 import type { InterfaceState } from "./interface.ts";
 import {
   firstState,
+  isBlank,
   isPartOn,
   isSceneOn,
   type Looking,
   openedIn,
   shownIn,
   stateUnder,
+  UNTOUCHED,
 } from "./opening.ts";
 import { createPictures } from "./pictures.ts";
 import { boxOf, isDrawn, overlapOf, type Placed, planOf, withParents } from "./plan.ts";
@@ -45,7 +47,11 @@ export function openScreen(state: InterfaceState, id: string) {
   const plan = computed(() => file.content.value && planOf(file.content.value));
   const opened = computed(() => (plan.value ? openedIn(plan.value) : new Set<string>()));
 
-  const isAll = signal(false);
+  /** what the visitor picked. A screen of which nothing shows until the game needs it starts with everything */
+  const pickedAll = signal<boolean | undefined>(undefined);
+  const isAll = computed(
+    () => pickedAll.value ?? (plan.value !== undefined && isBlank(plan.value, opened.value)),
+  );
   const scenes = signal<ReadonlyMap<string, boolean>>(NOTHING);
   const parts = signal<ReadonlyMap<string, boolean>>(NOTHING);
   /** the states that the visitor picked for buttons, and the button under the pointer */
@@ -85,8 +91,7 @@ export function openScreen(state: InterfaceState, id: string) {
       return undefined;
     }
     const { width: w, height: h } = plan.value;
-    const plain = { isAll: isAll.value, scenes: NOTHING, parts: NOTHING, states: NOTHING };
-    const seen = shownIn(plan.value, opened.value, plain);
+    const seen = shownIn(plan.value, opened.value, { ...UNTOUCHED, isAll: isAll.value });
     const box = boxOf(seen.flatMap((placed) => placed.box ?? []));
     return box && (overlapOf(box, { x: 0, y: 0, w, h }) ?? box);
   });
@@ -157,7 +162,7 @@ export function openScreen(state: InterfaceState, id: string) {
     /** as the game opens it, or everything at once; what was turned by hand is as before */
     showAll(isEverything: boolean) {
       batch(() => {
-        isAll.value = isEverything;
+        pickedAll.value = isEverything;
         scenes.value = NOTHING;
         parts.value = NOTHING;
         states.value = NOTHING;
