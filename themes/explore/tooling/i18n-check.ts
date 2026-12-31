@@ -3,7 +3,8 @@
 //
 // Dictionaries: src/i18n/locales/<tag>.json (the main one, nested, with the games' i18n/<tag>.json
 // merged in as the build does) and an extension's own src/extensions/<id>/i18n/<tag>.json (bin,
-// cdn, docs: flat). English is the source; for every other locale it reports
+// cdn, docs: flat), and the words of the animations' names (src/lib/character/words). English is the
+// source; for every other locale it reports
 //   missing      keys English has and the locale lacks (or leaves empty)
 //   extra        keys the locale has and English lacks (the build drops them)
 //   placeholder  {name} sets that differ from English
@@ -104,7 +105,14 @@ export async function check() {
       english: flatten(readJson(join(SOURCE_DIR, "embed/i18n/en.json"))),
     },
   ];
-  for (const { name, dir, english } of dictionaries) {
+  // the words that the names of animations are made of, which no code has by their keys
+  const clipWords = join(SOURCE_DIR, "lib/character/words");
+  const clips = {
+    name: "clip names",
+    dir: clipWords,
+    english: flatten(readJson(join(clipWords, "en.json"))),
+  };
+  for (const { name, dir, english } of [...dictionaries, clips]) {
     for (const tag of tags) {
       if (tag === "en") {
         continue;
