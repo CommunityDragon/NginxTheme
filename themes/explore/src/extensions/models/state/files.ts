@@ -1,5 +1,6 @@
 // The 3D models of a version of a game, which a program on the server makes of the game's own files:
-// cdragon/models/models.json has all of them, and each is a .glb beside it.
+// cdragon/models/models.json has all of them, and each is a .glb beside it. The light list has only what tells them
+// apart, and the rest about one of them comes when it is on the stage (details.ts).
 import type { ListedIn } from "../../../lib/list-state.ts";
 
 /** an animation of a model */
@@ -13,7 +14,7 @@ export interface ListedAnimation {
   move?: string;
 }
 
-/** a model as models.json has it */
+/** a model as the lists have it */
 export interface ListedModel {
   /** "elise19" */
   key: string;
@@ -34,9 +35,10 @@ export interface ListedModel {
   file?: string;
   /** what it is, in the makers' words; each game has its own */
   kind: string;
-  /** where the game has it: "/Set_19/Champions/Elise/DA_Elise19" */
-  package: string;
-  /** its mesh, "/Character_Elise_IonicSpark/SK_Elise_IonicSpark"; an arena is made of many */
+  /** where the game has it: "/Set_19/Champions/Elise/DA_Elise19". The light list has it for the games that name
+   *  their models by it */
+  package?: string;
+  /** its mesh, "/Character_Elise_IonicSpark/SK_Elise_IonicSpark"; an arena is made of many. The same goes for it */
   mesh?: string;
   pictures?: string[];
   vertices?: number;
@@ -44,8 +46,12 @@ export interface ListedModel {
   bytes?: number;
   /** the ids of the colours that the .glb has, the one it comes in first */
   variants?: string[];
-  /** arenas have none */
+  /** arenas have none, and neither has the light list */
   animations?: ListedAnimation[];
+  /** only in the light list: the key of the first model that looks the same, when that is another one */
+  look?: string;
+  /** and the name of the animation that the game plays while it stands about */
+  idle?: string;
 }
 
 /** a colour of a model */

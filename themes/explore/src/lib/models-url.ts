@@ -1,6 +1,8 @@
 // Where the 3D models of a game are (src/extensions/models), and its maps, which are in the same folder and
 // have another page (src/extensions/map), for the pages that link to them. League's have pages of their own
 // (src/extensions/model, and map too).
+import { askFirst, isMissing } from "./service.ts";
+import { isLinked } from "./short-links-url.ts";
 
 /** the versions that have them; the extension's manifest has the same lists */
 const VERSIONS: Record<string, RegExp> = {
@@ -36,6 +38,16 @@ export const modelPageUrl = (version: string, key: string) =>
 export const mapPageUrl = (version: string, key: string) =>
   `/${version}/?view=map&map=${encodeURIComponent(key)}`;
 
+/** the list with everything about each model */
+export const wholeModelList = (version: string) => `/${version}/cdragon/models/models.json`;
+
+/** Where the list of the models is, the first that is there. The light one has what tells them apart. A version
+ *  without short links has none, as nothing else would say the rest about a model */
+export const modelLists = (version: string) => [
+  ...(isLinked(version) ? [`/${version}/cdragon/light-lists/models.json`] : []),
+  wholeModelList(version),
+];
+
 /** the answers so far, by the address of the file */
 const asked = new Map<string, Promise<string | undefined>>();
 
@@ -63,19 +75,21 @@ interface LinkedModel {
 /** the lists that were loaded, by their addresses */
 const lists = new Map<string, Promise<LinkedModel[]>>();
 
-function askList(version: string, file: "models" | "maps") {
-  const url = `/${version}/cdragon/models/${file}.json`;
+/** the first of the places that has one */
+function askList(places: string[]) {
+  const [url] = places;
   const list =
     lists.get(url) ??
-    fetch(url)
-      .then(async (response) =>
-        response.ok ? ((await response.json()) as { models: LinkedModel[] }).models : [],
-      )
-      .catch(() => {
-        // the next page asks again
-        lists.delete(url);
+    askFirst<{ models: LinkedModel[] }>(places).then(
+      ({ file }) => file.models,
+      (error) => {
+        if (!isMissing(error)) {
+          // the next page asks again
+          lists.delete(url);
+        }
         return [];
-      });
+      },
+    );
   lists.set(url, list);
   return list;
 }
@@ -83,10 +97,12 @@ function askList(version: string, file: "models" | "maps") {
 /** the same for a thing of Runeterra: the files have the makers' names, and the short list of all of them says
  *  which one is whose */
 export const listedModel = async (version: string, id: string) =>
-  (await askList(version, "models")).find((model) => model.id === id && model.file)?.key;
+  (await askList(modelLists(version))).find((model) => model.id === id && model.file)?.key;
 
 /** whether a .glb is a map: those are among the models, and nothing in their names tells them apart */
 export const isMap = async (version: string, key: string) =>
   key !== "" &&
   hasMaps(version) &&
-  (await askList(version, "maps")).some((map) => map.key === key.toLowerCase() && map.file);
+  (await askList([`/${version}/cdragon/models/maps.json`])).some(
+    (map) => map.key === key.toLowerCase() && map.file,
+  );

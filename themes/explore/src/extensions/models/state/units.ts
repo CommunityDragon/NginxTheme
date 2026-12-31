@@ -43,7 +43,7 @@ const LIST_OF: Record<string, string> = {
 const MONSTERS = "monsters";
 const listOf = ({ kind }: ListedModel) => LIST_OF[kind] ?? MONSTERS;
 
-const foldersOf = ({ package: place }: ListedModel) => place.split("/").filter(Boolean);
+const foldersOf = ({ package: place = "" }: ListedModel) => place.split("/").filter(Boolean);
 const lastOf = (model: ListedModel) => foldersOf(model).at(-1) ?? "";
 
 /** the folder of a monster, or of a kind that came later, "" for what has its pictures in a list */
@@ -221,9 +221,9 @@ function formsOf(models: ListedModel[], starsOf: (model: ListedModel) => number)
 }
 
 /** some are in the files twice, for a mode or an augment that changes only the numbers */
-const lookOf = ({ kind, key, mesh, pictures, vertices, animations = [] }: ListedModel) =>
+const lookOf = ({ kind, key, look, mesh, pictures, vertices, animations = [] }: ListedModel) =>
   LIST_OF[kind] === "champions" || LIST_OF[kind] === "monsters"
-    ? JSON.stringify([mesh, pictures, vertices, animations.length])
+    ? (look ?? JSON.stringify([mesh, pictures, vertices, animations.length]))
     : key;
 
 /** what the makers call the data that replaces a champion's own, and what is of a set */

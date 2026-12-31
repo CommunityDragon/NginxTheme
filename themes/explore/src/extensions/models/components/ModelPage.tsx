@@ -128,8 +128,8 @@ function formsOf(t: Translate, { shown, form, pickForm }: ModelsState): StageFor
 }
 
 /** an arena has none, and its parts take their place */
-function Animations({ t, state: { player, listShown } }: ModelPageProps) {
-  const rows = clipRows(player);
+function Animations({ t, state: { player, clips, listShown } }: ModelPageProps) {
+  const rows = clipRows(player, clips.value ?? []);
   if (listShown.value.isStill) {
     return null;
   }
@@ -139,7 +139,7 @@ function Animations({ t, state: { player, listShown } }: ModelPageProps) {
         {t("animations")} {rows.length > 0 && <span class="num">{rows.length}</span>}
       </h3>
       <PlayRows rows={rows} find={t("filter")} none={t("noAnimation")}>
-        {player.model.value && <p class="hint">{t("noAnimations")}</p>}
+        {clips.value && <p class="hint">{t("noAnimations")}</p>}
       </PlayRows>
     </section>
   );

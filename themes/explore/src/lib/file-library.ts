@@ -9,7 +9,7 @@ import { batch, computed, type ReadonlySignal, signal } from "@preact/signals";
 import { langAttributeOf } from "./localized.ts";
 import { onceByName } from "./once-each.ts";
 import { askForThings } from "./one-thing.ts";
-import { askService, ServiceError } from "./service.ts";
+import { askFirst } from "./service.ts";
 import { isLinked } from "./short-links-url.ts";
 import type { GameWord } from "./words.ts";
 
@@ -83,17 +83,10 @@ const placesOf = (version: string, kind: string, locale: string): Place[] =>
   [...new Set([locale, ENGLISH])].map((one) => ({ url: fileOf(version, kind, one), locale: one }));
 
 /** the first of the places that has a file */
-async function loadFile<T>([place, ...others]: Place[], ended: AbortSignal) {
-  try {
-    const file = await askService<FileFacts & Record<string, T>>(place.url, ended);
-    return { file, locale: place.locale };
-  } catch (error) {
-    const isMissing = error instanceof ServiceError && error.status === 404;
-    if (!isMissing || others.length === 0) {
-      throw error;
-    }
-    return loadFile<T>(others, ended);
-  }
+async function loadFile<T>(places: Place[], ended: AbortSignal) {
+  const urls = places.map(({ url }) => url);
+  const { file, url } = await askFirst<FileFacts & Record<string, T>>(urls, ended);
+  return { file, locale: places[urls.indexOf(url)].locale };
 }
 
 /** makes the things of a file what a view works with */

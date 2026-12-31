@@ -36,6 +36,29 @@ test("an invented thing has the fields that the others have in a light list", ()
   });
 });
 
+test("what only the light list says of a thing stays", () => {
+  const models = [
+    { key: "elise19", id: "elise", pictures: ["a"] },
+    { key: "elise19_spider", id: "elise", pictures: ["a"] },
+    { key: "invented", id: "elise", pictures: ["b"] },
+  ];
+  const light = {
+    light: true,
+    models: [
+      { key: "elise19", id: "elise" },
+      { key: "elise19_spider", id: "elise", look: "elise19" },
+    ],
+  };
+  assert.deepEqual(lightOf({ models }, light, "models"), {
+    light: true,
+    models: [
+      { key: "elise19", id: "elise" },
+      { key: "elise19_spider", id: "elise", look: "elise19" },
+      { key: "invented", id: "elise" },
+    ],
+  });
+});
+
 test("a site that answers with the whole list gets the whole one", () => {
   assert.equal(lightOf(whole, { skins: [] }, "skins"), whole);
 });
