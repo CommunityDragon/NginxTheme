@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { NoMatch } from "../../../components/NoMatch";
 import { SkinStrip } from "../../../components/SkinStrip";
 import type { Translate } from "../../../lib/dict";
+import { hasPictures } from "../../../lib/valorant";
 import type { Catalog, CatalogStatus } from "../state/catalog";
 import { CatalogHeader } from "./CatalogHeader";
 import { CatalogPicker } from "./CatalogPicker";
@@ -31,7 +32,10 @@ export const CatalogView: FunctionComponent<CatalogViewProps> = ({ t, catalog })
   }
   return (
     <>
-      <div key={catalog.picks.value.key} class="view-page">
+      <div
+        key={catalog.picks.value.key}
+        class={catalog.isWeapon.value ? "view-page sounds-weapon" : "view-page"}
+      >
         <CatalogHeader t={t} catalog={catalog} />
         <Skins t={t} catalog={catalog} />
         <CatalogToolbar t={t} catalog={catalog} />
@@ -60,14 +64,19 @@ if (import.meta.env.MODE === "development") {
   CatalogView.displayName = "CatalogView";
 }
 
-/** only the fighters of 2XKO have skins with sounds of their own */
+/** Weapons and fighters have skins with sounds of their own. */
 function Skins({ t, catalog }: CatalogViewProps) {
   const skins = catalog.skins.value;
   const { id = "" } = catalog.entry.value ?? {};
-  const all = catalog.names.value?.skinsOf?.(id) ?? [];
-  // the strip is as high while the list is on its way
-  if (all.length < 2 || (catalog.list.value && skins.length < 2)) {
-    return null;
+  if (catalog.isWeapon.value) {
+    if (!hasPictures(catalog.version)) {
+      return null;
+    }
+  } else {
+    const all = catalog.names.value?.skinsOf?.(id) ?? [];
+    if (all.length < 2 || (catalog.list.value && skins.length < 2)) {
+      return null;
+    }
   }
 
   const options = skins.map(({ name, picture = "" }, number) => ({
@@ -121,9 +130,15 @@ function Sounds({ t, catalog }: CatalogViewProps) {
   return (
     <div ref={box}>
       {groups.length === 0 ? (
-        <p class="empty sounds-notice">{t("noLanguage")}</p>
+        <p class="empty sounds-notice">{t(catalog.isEffect.value ? "noEffects" : "noLanguage")}</p>
       ) : (
-        <SoundGroups t={t} player={catalog.player} groups={groups} inColumns />
+        <SoundGroups
+          t={t}
+          player={catalog.player}
+          groups={groups}
+          inColumns
+          isEffect={catalog.isEffect.value}
+        />
       )}
     </div>
   );

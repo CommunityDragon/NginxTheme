@@ -263,5 +263,6 @@
   "n_ultimatePoints.kill": "Ultimate-pontok ölésért",
   "n_ultimatePoints.death": "Ultimate-pontok halálért",
   "n_ultimatePoints.plant": "Ultimate-pontok lerakásért",
-  "n_ultimatePoints.defuse": "Ultimate-pontok hatástalanításért"
+  "n_ultimatePoints.defuse": "Ultimate-pontok hatástalanításért",
+  "sounds": "Hangok"
 }

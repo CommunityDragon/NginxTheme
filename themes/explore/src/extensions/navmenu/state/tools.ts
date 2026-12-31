@@ -74,7 +74,7 @@ const TOOLS: Record<string, Tool[]> = {
     AGENTS,
     modelsOf("val"),
     mapsOf("val"),
-    { ...SOUNDS, text: "views.sounds_val" },
+    { ...SOUNDS, title: "tools.sounds_val", text: "views.sounds_val" },
     { ...CHANGES, text: "views.changes_val" },
     INSIDE,
     SHORT_LINKS,

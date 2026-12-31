@@ -263,5 +263,6 @@
   "n_ultimatePoints.kill": "Ultimate points for a kill",
   "n_ultimatePoints.death": "Ultimate points for a death",
   "n_ultimatePoints.plant": "Ultimate points for planting",
-  "n_ultimatePoints.defuse": "Ultimate points for defusing"
+  "n_ultimatePoints.defuse": "Ultimate points for defusing",
+  "sounds": "Sounds"
 }

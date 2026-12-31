@@ -31,7 +31,9 @@ export interface Narrowed {
 
 /** every typed word is in the title, in the name of whom it is about, or in the makers' name */
 function hasWords({ line, said }: SaidLine, words: string[], nameOf: (id: string) => string) {
-  const text = folded([said.title, said.about && nameOf(said.about), line.id].join(" "));
+  const text = folded(
+    [said.title, said.search, said.about && nameOf(said.about), line.id, line.event].join(" "),
+  );
   return words.every((word) => text.includes(word));
 }
 
@@ -45,7 +47,7 @@ export function narrowed(
     (one) =>
       (moment === "" || one.said.moment === moment) &&
       (about === "" || one.said.about === about) &&
-      hasWords(one, words, nameOf),
+      (words.length === 0 || hasWords(one, words, nameOf)),
   );
 }
 

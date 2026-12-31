@@ -267,5 +267,6 @@
   "n_ultimatePoints.kill": "Punkty superumiejętności za zabójstwo",
   "n_ultimatePoints.death": "Punkty superumiejętności za śmierć",
   "n_ultimatePoints.plant": "Punkty superumiejętności za podłożenie",
-  "n_ultimatePoints.defuse": "Punkty superumiejętności za rozbrojenie"
+  "n_ultimatePoints.defuse": "Punkty superumiejętności za rozbrojenie",
+  "sounds": "Dźwięk"
 }

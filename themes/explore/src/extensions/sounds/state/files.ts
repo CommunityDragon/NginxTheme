@@ -25,6 +25,9 @@ export interface ListedSounds extends Counts {
   agent?: string;
   map?: string;
   theme?: string;
+  weapon?: string;
+  /** effects kept separately from this list's voices */
+  effectsFile?: string;
   fighter?: string;
 }
 
@@ -54,6 +57,9 @@ export interface Recording {
 export interface Line {
   id: string;
   moment?: string;
+  action?: string;
+  perspective?: "fp" | "3p";
+  theme?: string;
   /** more about the moment: "last-of-half" */
   detail?: string;
   /** the makers' name */
@@ -94,8 +100,37 @@ export type SoundList = { id: string } & Partial<Record<SoundKind, Line[]>>;
 
 const folderOf = (version: string) => `/${version}/cdragon/sounds/`;
 
-export const loadIndex = (version: string, signal: AbortSignal) =>
-  askService<SoundsIndex>(`${folderOf(version)}index.json`, signal);
+/** Existing VALORANT links open the same voices. Effects of the same agent or map get a second tab. */
+export function withEffects(index: SoundsIndex, effects: ListedSounds[]): SoundsIndex {
+  const lists = new Map(index.lists.map((entry) => [entry.id, entry]));
+  for (const entry of effects) {
+    const owner = entry.agent ?? (entry.map ? `map_${entry.map}` : "");
+    if (owner) {
+      const base = lists.get(owner) ?? { ...entry, id: owner };
+      lists.set(owner, { ...base, effectsFile: entry.id, effects: entry.effects });
+    } else {
+      lists.set(entry.id, entry);
+    }
+  }
+  return { ...index, lists: [...lists.values()] };
+}
+
+export async function loadIndex(version: string, signal: AbortSignal) {
+  const folder = folderOf(version);
+  const index = askService<SoundsIndex>(`${folder}index.json`, signal);
+  if (!version.startsWith("val/")) {
+    return index;
+  }
+
+  // While the backfill runs, a version can still have just its voices.
+  const [voices, effects] = await Promise.all([
+    index,
+    askService<Pick<SoundsIndex, "version" | "lists">>(`${folder}effects.json`, signal).catch(
+      () => undefined,
+    ),
+  ]);
+  return effects?.version === voices.version ? withEffects(voices, effects.lists) : voices;
+}
 
 export const loadList = (version: string, id: string, signal: AbortSignal) =>
   askService<SoundList>(`${folderOf(version)}${id}.json`, signal);

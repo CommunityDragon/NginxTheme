@@ -16,10 +16,11 @@ export interface CatalogToolbarProps {
 /** as high before the list is there */
 export const CatalogToolbar: FunctionComponent<CatalogToolbarProps> = ({ t, catalog }) => {
   const find = t("findHere");
+  const showKinds = catalog.hasKinds && !catalog.isWeapon.value;
   return (
     <div class="sounds-toolbars">
       <div class="sounds-toolbar">
-        {catalog.hasKinds ? <Kinds t={t} catalog={catalog} /> : <Filters t={t} catalog={catalog} />}
+        {showKinds ? <Kinds t={t} catalog={catalog} /> : <Filters t={t} catalog={catalog} />}
         <label class="view-frame__find">
           <Icon name="search" class="sm" />
           <input
@@ -32,7 +33,7 @@ export const CatalogToolbar: FunctionComponent<CatalogToolbarProps> = ({ t, cata
           <kbd>/</kbd>
         </label>
       </div>
-      {catalog.hasKinds && <Filters t={t} catalog={catalog} />}
+      {showKinds && <Filters t={t} catalog={catalog} />}
     </div>
   );
 };
@@ -79,6 +80,15 @@ function Filters({ t, catalog }: CatalogToolbarProps) {
   // the last one is not in every list: the others stay where they are
   return (
     <div class="sounds-filters">
+      {catalog.isWeapon.value && (
+        <FilterSelect
+          label={t("skinLine")}
+          choices={catalog.skins.value}
+          picked={catalog.skin.value}
+          onPick={(id) => catalog.pickFilter("skin", [id])}
+          isAlwaysPicked
+        />
+      )}
       {choices.moment && (
         <FilterSelect
           label={t(catalog.kind.value === "music" ? "song" : "moment")}

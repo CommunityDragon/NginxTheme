@@ -54,7 +54,7 @@ export const GAME_VIEW_DESCRIPTIONS: Record<string, [string, string]> = {
   ],
   "val/sounds": [
     "views.sounds_val",
-    "What every agent says, the announcers and the maps, to play and download.",
+    "Play and download voices, music and the sounds of weapon skins, abilities and maps.",
   ],
   "2xko/sounds": [
     "views.sounds_2xko",

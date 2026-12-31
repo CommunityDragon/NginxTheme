@@ -261,5 +261,6 @@
   "n_ultimatePoints.kill": "击杀获得的终极技能点数",
   "n_ultimatePoints.death": "阵亡获得的终极技能点数",
   "n_ultimatePoints.plant": "安装获得的终极技能点数",
-  "n_ultimatePoints.defuse": "拆除获得的终极技能点数"
+  "n_ultimatePoints.defuse": "拆除获得的终极技能点数",
+  "sounds": "音效"
 }

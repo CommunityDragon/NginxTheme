@@ -1,10 +1,12 @@
-// VALORANT's lists: the agents, the announcers, the voices of the maps, and those of the training.
-import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
+// VALORANT's lists: the names of voices, weapons, skins, abilities and maps.
+import { createFileLibrary, fileOf, lookupKey } from "../../../lib/file-library.ts";
+import { askService } from "../../../lib/service.ts";
 import { agentsLocale, agentsPageUrl } from "../../../lib/valorant.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
 import { ownText, wordFor } from "../../../lib/words.ts";
-import type { Line, ListedSounds } from "./files.ts";
+import { type Line, type ListedSounds, loadList } from "./files.ts";
 import type { Entry, NameSources, Names } from "./games.ts";
+import { effectOf, UNASSIGNED } from "./valorant-effects.ts";
 import { asWords } from "./words.ts";
 
 interface Named {
@@ -26,7 +28,13 @@ interface Files {
   agents: Agent[];
   maps: GameMap[];
   modes: Named[];
-  weapons: Named[];
+  weapons: (Named & { icon: string | null; picture: string | null })[];
+  skins: (Named & {
+    weapon: string;
+    theme: string | null;
+    isStandard: boolean;
+    picture: string | null;
+  })[];
   themes: Named[];
 }
 
@@ -37,9 +45,32 @@ const ENGLISH = "en_us";
 export async function loadValorantNames(sources: NameSources): Promise<Names> {
   const { version, index, t, translated, signal } = sources;
   const locale = agentsLocale();
-  const library = createFileLibrary<Files>(version, FILES, locale, signal);
+  const library = createFileLibrary<Files>(version, [...FILES, "skins"], locale, signal, {
+    light: { skins: { word: "skin" } },
+  });
+  const weapons = new Map(
+    index.lists.filter((list) => list.weapon).map((list) => [list.id, list.weapon]),
+  );
+  const search = new Map<string, string[]>();
+  async function otherNames(language: string) {
+    if (language === locale || weapons.size === 0) {
+      return;
+    }
+    const file = await askService<Pick<Files, "weapons">>(
+      fileOf(version, "weapons", language),
+      signal,
+    );
+    for (const { id, name } of file.weapons) {
+      search.set(id, [...(search.get(id) ?? []), name]);
+    }
+  }
+
   // without one of them its names are the ids
-  await Promise.all(FILES.map((file) => library.want(file).catch(() => undefined)));
+  await Promise.allSettled([
+    ...FILES.map((file) => library.want(file)),
+    otherNames(ENGLISH),
+    otherNames("zh_cn"),
+  ]);
   const lang = library.lang.value;
   const nameIn = (file: keyof Files, id = "") =>
     library.byId[file].value.get(lookupKey(id))?.name ?? asWords(id);
@@ -47,8 +78,20 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
   const faceOf = (id = "") => pictureOf(version, agentOf(id)?.portraits.icon ?? null, 80);
 
   function entryOf(list: ListedSounds): Entry {
-    const { id, kind, agent, map, theme, voice } = list;
-    const shared = { id, lang, counts: { voice } };
+    const { id, kind, agent, map, theme, weapon, voice, effects, music } = list;
+    const shared = { id, lang, counts: { voice, effects, music } };
+    if (weapon) {
+      const gun = library.byId.weapons.value.get(weapon);
+      return {
+        ...shared,
+        group: "weapons",
+        name: nameIn("weapons", weapon),
+        picture: pictureOf(version, gun?.picture ?? gun?.icon ?? null, 80),
+        look: "is-weapon",
+        search: search.get(weapon),
+        page: agentsPageUrl(version, "weapon", weapon),
+      };
+    }
     if (agent) {
       return {
         ...shared,
@@ -70,6 +113,9 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
       };
     }
 
+    if (kind && (effects || music)) {
+      return { ...shared, lang: undefined, group: "others", name: wordFor(t, "list", kind) };
+    }
     if (theme) {
       return { ...shared, group: "others", name: nameIn("themes", theme) };
     }
@@ -121,10 +167,62 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
   /** "a" is a site, the others are words */
   const placeName = (place: string) => (place.length === 1 ? place.toUpperCase() : wordOf(place));
 
+  const finishers = index.lists.find((list) => list.kind === "finishers");
+  let combined: Promise<Line[]> | undefined;
+  let common: Line[] = [];
+  async function prepare(id: string) {
+    if (!weapons.has(id)) {
+      return;
+    }
+    // A finisher can be shared by all weapons of its collection.
+    if (finishers) {
+      combined ??= loadList(version, finishers.id, signal).then((list) => list.effects ?? []);
+    }
+    const [, lines] = await Promise.all([
+      library.want("skins").catch(() => undefined),
+      combined?.catch(() => undefined),
+    ]);
+    common = lines ?? [];
+  }
+
+  function skinsOf(id: string) {
+    const weapon = weapons.get(id);
+    if (!weapon) {
+      return [];
+    }
+    const { compare } = new Intl.Collator(window.CD.lang, { numeric: true });
+    const skins = library.lists.skins.value
+      .filter((skin) => skin.weapon === weapon)
+      .sort((a, b) => Number(b.isStandard) - Number(a.isStandard) || compare(a.name, b.name))
+      .map((skin) => ({
+        id: skin.id,
+        name: skin.name,
+        picture: pictureOf(version, skin.picture, 160),
+      }));
+    return [...skins, { id: UNASSIGNED, name: t("m_other") }];
+  }
+
   return {
     entries: index.lists.map(entryOf),
+    prepare,
+    skinsOf,
+    shared(id) {
+      const theme = library.byId.skins.value.get(id)?.theme;
+      return theme ? common.filter((line) => line.theme === theme) : [];
+    },
+    titleOf(moment, list) {
+      if (moment.startsWith("slot_")) {
+        const slot = moment.slice("slot_".length);
+        const ability = agentOf(list?.agent)?.abilities.find((one) => one.slot === slot);
+        return ability?.name ?? slot;
+      }
+      return undefined;
+    },
     person: (id) => agentOf(id) && { name: nameIn("agents", id), picture: faceOf(id) },
-    read(line, _kind, { agent }) {
+    read(line, kind, { agent }) {
+      if (kind !== "voice") {
+        return effectOf(line, t, translated);
+      }
       const words = line.text?.[locale] ?? line.text?.[ENGLISH];
       // the abilities are those of who speaks
       const title = words ?? titleOf({ ...line, speaker: line.speaker ?? agent });

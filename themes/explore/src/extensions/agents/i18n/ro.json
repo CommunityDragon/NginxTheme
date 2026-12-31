@@ -265,5 +265,6 @@
   "n_ultimatePoints.kill": "Puncte de ultimate pentru o ucidere",
   "n_ultimatePoints.death": "Puncte de ultimate pentru o moarte",
   "n_ultimatePoints.plant": "Puncte de ultimate pentru plantare",
-  "n_ultimatePoints.defuse": "Puncte de ultimate pentru dezamorsare"
+  "n_ultimatePoints.defuse": "Puncte de ultimate pentru dezamorsare",
+  "sounds": "Sunete"
 }

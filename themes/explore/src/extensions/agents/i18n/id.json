@@ -261,5 +261,6 @@
   "n_ultimatePoints.kill": "Poin ultimate untuk kill",
   "n_ultimatePoints.death": "Poin ultimate untuk mati",
   "n_ultimatePoints.plant": "Poin ultimate untuk memasang",
-  "n_ultimatePoints.defuse": "Poin ultimate untuk menjinakkan"
+  "n_ultimatePoints.defuse": "Poin ultimate untuk menjinakkan",
+  "sounds": "Bunyi"
 }

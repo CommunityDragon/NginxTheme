@@ -265,5 +265,6 @@
   "n_ultimatePoints.kill": "Pontos de ultimate por abate",
   "n_ultimatePoints.death": "Pontos de ultimate por morte",
   "n_ultimatePoints.plant": "Pontos de ultimate por plantar",
-  "n_ultimatePoints.defuse": "Pontos de ultimate por desarmar"
+  "n_ultimatePoints.defuse": "Pontos de ultimate por desarmar",
+  "sounds": "Sons"
 }

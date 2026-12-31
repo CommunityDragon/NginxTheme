@@ -263,5 +263,6 @@
   "n_ultimatePoints.kill": "Ultimatepunten voor een kill",
   "n_ultimatePoints.death": "Ultimatepunten voor een dood",
   "n_ultimatePoints.plant": "Ultimatepunten voor plaatsen",
-  "n_ultimatePoints.defuse": "Ultimatepunten voor ontmantelen"
+  "n_ultimatePoints.defuse": "Ultimatepunten voor ontmantelen",
+  "sounds": "Geluiden"
 }

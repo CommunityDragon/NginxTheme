@@ -261,5 +261,6 @@
   "n_ultimatePoints.kill": "キルでのアルティメットポイント",
   "n_ultimatePoints.death": "デスでのアルティメットポイント",
   "n_ultimatePoints.plant": "設置でのアルティメットポイント",
-  "n_ultimatePoints.defuse": "解除でのアルティメットポイント"
+  "n_ultimatePoints.defuse": "解除でのアルティメットポイント",
+  "sounds": "サウンド"
 }

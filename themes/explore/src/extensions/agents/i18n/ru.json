@@ -267,5 +267,6 @@
   "n_ultimatePoints.kill": "Очки суперспособности за убийство",
   "n_ultimatePoints.death": "Очки суперспособности за смерть",
   "n_ultimatePoints.plant": "Очки суперспособности за установку",
-  "n_ultimatePoints.defuse": "Очки суперспособности за обезвреживание"
+  "n_ultimatePoints.defuse": "Очки суперспособности за обезвреживание",
+  "sounds": "Звуки"
 }

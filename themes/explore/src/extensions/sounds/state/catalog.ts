@@ -34,6 +34,7 @@ import { createPlayer, type Part, type SoundGroup, type Takes, type Track } from
 import { addressIn, createRecordings } from "./recordings";
 import { momentsOf, narrowed, type Row, rowsByMoment, type SaidLine } from "./rows";
 import { createSaving } from "./saving";
+import { EFFECT_ORDER, UNASSIGNED } from "./valorant-effects";
 import { asWords } from "./words";
 
 const ENGLISH = "en_us";
@@ -93,7 +94,11 @@ export function createCatalog(version: string, ext: PageExt) {
   });
   const entryId = computed(() => entry.value?.id ?? "");
   const listed = computed(() => index.value?.lists.find(({ id }) => id === entryId.value));
-  const list = computed(() => lists.value.get(entryId.value));
+  const fileId = computed(() => {
+    const file = listed.value?.effectsFile;
+    return file && kind.value === "effects" ? file : entryId.value;
+  });
+  const list = computed(() => lists.value.get(fileId.value));
   const status = computed((): CatalogStatus => {
     if (list.value) {
       return "done";
@@ -112,12 +117,38 @@ export function createCatalog(version: string, ext: PageExt) {
     return counts.voice ? "voice" : most;
   });
 
+  const isEffect = computed(
+    () => version.startsWith("val/") && (kind.value === "effects" || kind.value === "music"),
+  );
+  const order = computed(() => (isEffect.value ? EFFECT_ORDER : (game?.moments ?? [])));
+  const isWeapon = computed(
+    () =>
+      listed.value?.weapon !== undefined ||
+      (!names.value &&
+        version.startsWith("val/") &&
+        pages.picks.value.key.startsWith("effects_weapon_")),
+  );
+
   /** the skins with sounds of their own; one is always picked */
   const skins = computed(() => {
     const { read, skinsOf } = names.value ?? {};
     if (!read || !skinsOf || !listed.value || !list.value) {
       return [];
     }
+    if (isWeapon.value) {
+      const known = skinsOf(entryId.value);
+      const ids = new Set(
+        (list.value.effects ?? []).map((line) => String(line.skin ?? UNASSIGNED)),
+      );
+      // A direct link to a cosmetic-only skin must never silently pick another skin.
+      const asked = pages.filters.value.skin?.[0];
+      const choices = known.filter(({ id }) => ids.delete(id) || id === asked);
+      return [
+        ...choices,
+        ...Array.from(ids, (id) => ({ id, name: asWords(id), picture: undefined })),
+      ];
+    }
+
     const own = new Set<string | undefined>();
     for (const one of SOUND_KINDS) {
       for (const line of list.value[one] ?? []) {
@@ -142,14 +173,28 @@ export function createCatalog(version: string, ext: PageExt) {
     if (!read || !own) {
       return [];
     }
-    return (list.value?.[kind.value] ?? [])
+    const selected = skin.value;
+    const source = list.value?.[kind.value] ?? [];
+    const items = isWeapon.value
+      ? [
+          ...source.filter((line) => (line.skin ?? UNASSIGNED) === selected),
+          ...(names.value?.shared?.(selected) ?? []),
+        ]
+      : source;
+    return items
       .map((line) => ({ line, said: read(line, kind.value, own) }))
       .filter(({ said }) => !said.skin || !skin.value || said.skin === skin.value);
   });
 
-  const moments = computed(() =>
-    momentsOf(lines.value, game?.moments ?? []).map((id) => ({ id, name: titleOf(id) })),
-  );
+  const moments = computed(() => {
+    const ids = momentsOf(lines.value, order.value);
+    // Keep an ability link scoped to that slot even when the version has no matching events.
+    const slot = pages.filters.value.moment?.[0];
+    if (isEffect.value && listed.value?.agent && slot?.startsWith("slot_") && !ids.includes(slot)) {
+      ids.push(slot);
+    }
+    return ids.map((id) => ({ id, name: titleOf(id) }));
+  });
   const moment = computed(() =>
     pickedAmong(
       "moment",
@@ -174,10 +219,14 @@ export function createCatalog(version: string, ext: PageExt) {
   const choices = computed(() => {
     const isWaiting = !list.value;
     const { group = "" } = entry.value ?? {};
-    const isVoice = kind.value !== "effects" && kind.value !== "music";
+    const isVoice = !isWeapon.value && kind.value !== "effects" && kind.value !== "music";
     const isTalking = game?.talking.includes(group || (game?.groups[0] ?? ""));
     return {
-      moment: isVoice || (isWaiting ? group === "sets" : moments.value.length > 1),
+      moment:
+        isVoice ||
+        isWeapon.value ||
+        isEffect.value ||
+        (isWaiting ? group === "sets" : moments.value.length > 1),
       language: isVoice,
       about: isVoice && (isWaiting ? isTalking : people.value.length > 0),
     };
@@ -186,7 +235,7 @@ export function createCatalog(version: string, ext: PageExt) {
   const groups = computed((): SoundGroup[] => {
     const left = { moment: moment.value, about: about.value, text: pages.text.value };
     const shown = narrowed(lines.value, left, nameOf);
-    return rowsByMoment(shown, game?.moments ?? [], window.CD.lang)
+    return rowsByMoment(shown, order.value, window.CD.lang)
       .map(({ moment: id, rows }) => groupOf(id, rows))
       .filter(({ rows }) => rows.length > 0);
   });
@@ -208,7 +257,9 @@ export function createCatalog(version: string, ext: PageExt) {
 
   function titleOf(id: string) {
     const key = `m_${id}`;
-    const known = names.value?.titleOf?.(id) || t(key);
+    const action = `action_${id}`;
+    const word = isEffect.value && t(action) !== action ? t(action) : t(key);
+    const known = names.value?.titleOf?.(id, listed.value) || word;
     return known === key ? asWords(id) : known;
   }
 
@@ -218,6 +269,7 @@ export function createCatalog(version: string, ext: PageExt) {
 
   function groupOf(id: string, rows: Row[]): SoundGroup {
     const title = titleOf(id);
+    const languages = isEffect.value ? ["all"] : [language.value, compared.value];
     const shown = rows
       .map((row) => ({
         key: row.key,
@@ -225,9 +277,7 @@ export function createCatalog(version: string, ext: PageExt) {
         lang: row.said.lang,
         note: row.lines.map((line) => line.event ?? line.id).join("\n"),
         face: names.value?.person(row.said.about ?? "")?.picture,
-        takes: [language.value, compared.value]
-          .filter(Boolean)
-          .map((locale) => takesOf(row, locale, title)),
+        takes: languages.filter(Boolean).map((locale) => takesOf(row, locale, title)),
       }))
       .filter(({ takes }) => takes.some((one) => one.tracks.length > 0));
 
@@ -247,9 +297,10 @@ export function createCatalog(version: string, ext: PageExt) {
       }),
     );
 
-    const label = compared.value ? languageName(locale) : undefined;
+    const label = compared.value && !isEffect.value ? languageName(locale) : undefined;
     // the same line in two languages: saved side by side, only the name tells them apart
-    const tongueOf = (line: Line) => (line.recordings[locale] ? `_${locale}` : "");
+    const isSpoken = !isEffect.value;
+    const tongueOf = (line: Line) => (isSpoken && line.recordings[locale] ? `_${locale}` : "");
     const tracks = found.map(({ line, recording, place }, at): Track => {
       const isOnly = recordingsOf(line, locale).length === 1;
       const take = isOnly ? line.id : `${line.id}_${place + 1}`;
@@ -311,11 +362,19 @@ export function createCatalog(version: string, ext: PageExt) {
 
   /** a list, which is asked for once */
   function want(id: string) {
-    const loading = asked.get(id) ?? loadList(version, id, ended);
+    const pending = asked.get(id);
+    if (pending) {
+      return pending;
+    }
+    const loading = Promise.all([loadList(version, id, ended), names.peek()?.prepare?.(id)]).then(
+      ([found]) => found,
+    );
     asked.set(id, loading);
     loading.then(
       (found) => {
-        lists.value = new Map(lists.peek()).set(id, found);
+        if (!ended.aborted) {
+          lists.value = new Map(lists.peek()).set(id, found);
+        }
       },
       () => asked.delete(id),
     );
@@ -327,7 +386,7 @@ export function createCatalog(version: string, ext: PageExt) {
     try {
       await want(id);
     } catch {
-      if (id === entryId.peek() && !ended.aborted) {
+      if (id === fileId.peek() && !ended.aborted) {
         failure.value = "failed";
       }
     }
@@ -337,10 +396,14 @@ export function createCatalog(version: string, ext: PageExt) {
   /** goes to the page of a list, once its lines are there or it takes too long */
   async function pickList(id: string) {
     latest = id;
-    const isThere = want(id).catch(() => undefined);
+    const target = index.peek()?.lists.find((one) => one.id === id);
+    const keepEffects = isEffect.peek() && target?.effects;
+    const file = keepEffects && target.effectsFile ? target.effectsFile : id;
+    const isThere = want(file).catch(() => undefined);
     await Promise.race([isThere, new Promise((resolve) => setTimeout(resolve, WAIT_FOR_LIST_MS))]);
     if (latest === id && id !== entryId.peek()) {
-      pages.pick({ kind: "list", key: id });
+      const filters = keepEffects ? { kind: ["effects"] } : {};
+      pages.pick({ kind: "list", key: id }, version.startsWith("val/") ? { filters } : {});
     }
   }
 
@@ -428,7 +491,11 @@ export function createCatalog(version: string, ext: PageExt) {
 
   // another list: what played is gone, and its lines are asked for
   effect(() => {
-    const id = entryId.value;
+    const id = fileId.value;
+    if (isWeapon.value) {
+      // Changing the skin also changes the playlist, without asking for the weapon again.
+      void skin.value;
+    }
     untracked(() => {
       player.clear();
       recordings.forget();
@@ -464,6 +531,21 @@ export function createCatalog(version: string, ext: PageExt) {
 
   return {
     ...pages,
+    pickFilter(name: keyof Filters, ids: string[]) {
+      if ((name === "skin" || name === "kind") && version.startsWith("val/")) {
+        batch(() => {
+          player.clear();
+          pages.pickPart("");
+          pages.pickFilter("moment", []);
+          pages.pickFilter("about", []);
+          pages.pickFilter(name, ids);
+        });
+      } else {
+        pages.pickFilter(name, ids);
+      }
+    },
+    isWeapon,
+    isEffect,
     ...createVersionChoice(version, hasSoundLists, pages.writeAddress, ended),
     version,
     groupNames: game?.groups ?? [],
@@ -497,7 +579,7 @@ export function createCatalog(version: string, ext: PageExt) {
     pickLanguage,
     compareWith,
     copyLink,
-    again: () => (names.peek() ? openList(entryId.peek()) : start()),
+    again: () => (names.peek() ? openList(fileId.peek()) : start()),
   };
 }
 
