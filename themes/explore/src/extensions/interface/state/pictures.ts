@@ -1,8 +1,9 @@
 // The pictures of the screen that shows: each is asked for once, when it is to be seen, and all of them are given back
 // when the page is left.
 import { signal } from "@preact/signals";
-import { fetchHeard } from "../../../lib/heard.ts";
+import { fetchWatched } from "../../../lib/fetch-watched.ts";
 import { interfaceFile } from "../../../lib/interface-url.ts";
+import { ServiceError } from "../../../lib/service.ts";
 import { type Side, smallPicture } from "../../../lib/small-picture.ts";
 import type { Picture } from "./files.ts";
 
@@ -37,7 +38,10 @@ export function createPictures(folder: string, ended: AbortSignal) {
 
   async function load(id: string) {
     try {
-      const response = await fetchHeard(drawnPicture(folder, id), ended);
+      const response = await fetchWatched(drawnPicture(folder, id), { signal: ended });
+      if (!response.ok) {
+        throw new ServiceError(response.status);
+      }
       const image = await createImageBitmap(await response.blob());
       if (ended.aborted) {
         image.close();

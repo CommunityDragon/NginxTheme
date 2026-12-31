@@ -1,11 +1,10 @@
 // The lists of a patch and the words of its screens, each loaded when something needs it.
 import { batch, computed, type ReadonlySignal, signal } from "@preact/signals";
 import { lookupKey } from "../../../lib/file-library.ts";
-import { readHeard } from "../../../lib/heard.ts";
 import { interfaceFile } from "../../../lib/interface-url.ts";
 import type { StateLibrary } from "../../../lib/list-state.ts";
 import { onceByName } from "../../../lib/once-each.ts";
-import { isMissing } from "../../../lib/service.ts";
+import { askService, isMissing } from "../../../lib/service.ts";
 import { KINDS, type Kind } from "./address.ts";
 import type { ListedScreen, Lists, Picture } from "./files.ts";
 
@@ -30,7 +29,7 @@ export function createLibrary(folder: string, ended: AbortSignal): Library {
 
   async function read(kind: Kind) {
     try {
-      return await readHeard<Lists>(interfaceFile(folder, `${kind}.json`), ended);
+      return await askService<Lists>(interfaceFile(folder, `${kind}.json`), ended);
     } catch (error) {
       hasNone.value = isMissing(error);
       throw error;

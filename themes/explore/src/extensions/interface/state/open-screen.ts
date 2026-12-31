@@ -1,9 +1,9 @@
 // One screen while its page is open: its file, what is drawn of it, and what the visitor marked, opened and hid. All of
 // it is gone when the page is left.
 import { batch, computed, effect, signal } from "@preact/signals";
-import { readHeard } from "../../../lib/heard.ts";
 import { interfaceFile } from "../../../lib/interface-url.ts";
 import { createOneFile } from "../../../lib/one-file.ts";
+import { askService } from "../../../lib/service.ts";
 import { newPage } from "../../../lib/view-pages.ts";
 import { partIn, pickOf } from "./address.ts";
 import type { Part, Scene, ScreenFile } from "./files.ts";
@@ -38,7 +38,7 @@ export function openScreen(state: InterfaceState, id: string) {
   const pictures = createPictures(state.folder, ended);
   const file = createOneFile(async () => {
     const url = interfaceFile(state.folder, `screens/${id}.json`);
-    const [screen] = await Promise.all([readHeard<ScreenFile>(url, ended), state.words.load()]);
+    const [screen] = await Promise.all([askService<ScreenFile>(url, ended), state.words.load()]);
     return screen;
   }, ended);
 
