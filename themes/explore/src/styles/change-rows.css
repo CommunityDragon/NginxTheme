@@ -170,6 +170,7 @@
 }
 .changes-part__name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   align-self: start;
   gap: 8px;
@@ -178,9 +179,10 @@
   font-weight: 550;
   line-height: 18px;
 }
-/* "Augmentierung" and "Neu" have no room beside each other */
-.changes-part__name:has(.changes-part__tag + .changes-part__tag) {
-  flex-wrap: wrap;
+/* a name breaks between its words, and a tag goes below it only when a word is too long for both: "Augmentierung" */
+.changes-part__name > span:not(.changes-part__tag) {
+  flex: 1 1 min-content;
+  max-width: max-content;
 }
 .changes-part__name img {
   flex: none;
