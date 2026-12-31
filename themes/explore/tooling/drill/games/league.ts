@@ -1,5 +1,6 @@
 // League of Legends 17.2: a champion for a lane of its own, a skin of a new rarity in a new line, an item, a rune of a
-// new tree, an augment of a new rarity, a new mode, a banner of a kind nobody knows, and a tier above all others.
+// new tree, an augment of a new rarity, a new mode, a banner of a kind nobody knows, and a tier above all others. The
+// mode has a shop of its own, with a picture and a button that are of kinds nobody knows.
 import {
   added,
   type Change,
@@ -27,7 +28,14 @@ const BANNER = "Drill Season Pennant";
 const TROPHY = "Drill Season Chalice";
 const ICON = "First Fire Drill Icon";
 
+const FOLDS = "Fold Shop";
+const CRANE = "Paper Crane";
+const CRANE_ID = "assets/ux/paperfold/crane";
+
 const file = filesOf("lol", VERSION);
+/** a file of the interface, which is not there once for each language */
+const drawn = (name: string) =>
+  new RegExp(`^/lol/(?:latest|17\\.2)/cdragon/interface/${name}\\.json$`);
 const client = (name: string) => new RegExp(`^/lol/17\\.2/plugins/.*/v1/${name}\\.json$`);
 
 const MONSTER = "Frost Fox";
@@ -139,6 +147,48 @@ const COLLECTED: Change[] = [
   ]),
 ];
 
+/** the real picture and the real screen that the invented ones are like */
+const COIN_ID = "assets/ux/itemshop/itemshop_texture_atlas/itemshop_footer_goldicon";
+const SHOP_ID = "itemshop";
+const FOLDED = { mode: "paperfold" };
+const INTERFACE: Change[] = [
+  added(drawn("pictures"), "pictures", [
+    [COIN_ID, { ...FOLDED, id: CRANE_ID, name: CRANE, screens: ["paperfold/foldshop"] }],
+  ]),
+  added(drawn("screens"), "screens", [
+    [SHOP_ID, { ...FOLDED, id: "paperfold/foldshop", name: FOLDS, picture: CRANE_ID }],
+  ]),
+  {
+    path: drawn("screens/paperfold/foldshop"),
+    change: ({ size }) => ({
+      size,
+      scenes: [
+        {
+          id: "foldshop_scene",
+          layer: 1,
+          elements: [
+            {
+              id: "fold_button",
+              kind: "paperKite",
+              layer: 1,
+              parts: ["fold_crane"],
+              state: "halfFolded",
+              states: { halfFolded: ["fold_crane"], fullyFolded: ["fold_crane"] },
+            },
+            {
+              id: "fold_crane",
+              kind: "icon",
+              layer: 2,
+              rect: [100, 100, 300, 300],
+              picture: CRANE_ID,
+            },
+          ],
+        },
+      ],
+    }),
+  },
+];
+
 const PICTURE = "plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/103.png";
 
 const PATCH = versionAdded("lol", VERSION, {
@@ -238,6 +288,8 @@ export const LEAGUE: Game = {
     [/ranked-mini-crests\/stardust/, "ranked-mini-crests/gold"],
     [/emblem-wings-magic-stardust/, "emblem-wings-magic-gold"],
     [/position-roaming/, "position-middle"],
+    [/screens\/paperfold\/foldshop\.json/, `screens/${SHOP_ID}.json`],
+    [new RegExp(CRANE_ID), COIN_ID],
     [/vexora/i, "ahri"],
     [/(?<!\d)9917(?=\.json)/, "3089"],
     [/(?<!\d)9990(?=\.json)/, "8369"],
@@ -246,7 +298,7 @@ export const LEAGUE: Game = {
     [/(?<!\d)990000(?=\D)/, "103000"],
     [/(?<!\d)990(?=\.json|\.png)/, "103"],
   ],
-  changes: [...NUMBERS, ...COLLECTED, ...PATCH, ...REST],
+  changes: [...NUMBERS, ...COLLECTED, ...INTERFACE, ...PATCH, ...REST],
   raw: [
     "vexora",
     "soulPower",
@@ -256,6 +308,8 @@ export const LEAGUE: Game = {
     "pennant",
     "warden",
     "stardust",
+    "paperKite",
+    "halfFolded",
   ],
   pages: [
     { path: "/lol/", words: ["17.2"] },
@@ -287,6 +341,16 @@ export const LEAGUE: Game = {
       pictures: [CHAMPION.name, "Lucky Drill Charm", "Paper Drake"],
       words: ["17.2", "Charms", "Drakes", "Fold time", "Temper"],
     },
+    { path: "?view=interface", choices: ["Paperfold", FOLDS] },
+    { path: "?view=interface&mode=paperfold", pictures: [CRANE], words: ["Paperfold"] },
+    { path: "?view=interface&q=crane+paperfold", pictures: [CRANE] },
+    { path: `?view=interface&picture=${CRANE_ID}`, pictures: [FOLDS], words: [CRANE, "Paperfold"] },
+    { path: "?view=interface&show=screens&mode=paperfold", pictures: [FOLDS] },
+    {
+      path: "?view=interface&screen=paperfold/foldshop&part=fold_button",
+      pictures: [CRANE],
+      words: [FOLDS, "Paperfold", "Paper kite", "Half folded"],
+    },
     // a phone has the champions in a menu
     { path: "?view=sounds", choices: [CHAMPION.name] },
     { path: "?view=sounds&champion=vexora", pictures: [CHAMPION.name] },
@@ -299,5 +363,6 @@ export const LEAGUE: Game = {
     { path: "", search: "frost fox", pictures: [MONSTER] },
     { path: "", search: "vexora", pictures: [CHAMPION.name, SKIN] },
     { path: "", search: "lucky drill", pictures: ["Lucky Drill Charm"] },
+    { path: "", search: "hud", words: ["Game interface"] },
   ],
 };
