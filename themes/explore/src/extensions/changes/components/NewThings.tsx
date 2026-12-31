@@ -68,19 +68,20 @@ function NewKind({ t, game, folder, kind, list }: NewKindProps) {
       </h3>
       <div class={isLarge ? "changes-skins" : "changes-tiles"}>
         {shown.map((thing) => {
+          const key = thing.key || thing.id;
           if (isOtherGame(game)) {
             const props = { t, folder, kind, thing };
             return isLarge ? (
-              <CutoutCard key={thing.id} {...props} />
+              <CutoutCard key={key} {...props} />
             ) : (
-              <ThingTile key={thing.id} {...props} hasPicture={hasPicture} />
+              <ThingTile key={key} {...props} hasPicture={hasPicture} />
             );
           }
 
           return isLarge ? (
-            <SkinCard key={thing.id} t={t} folder={folder} skin={thing} />
+            <SkinCard key={key} t={t} folder={folder} skin={thing} />
           ) : (
-            <Tile key={thing.id} t={t} game={game} folder={folder} kind={kind} thing={thing} />
+            <Tile key={key} t={t} game={game} folder={folder} kind={kind} thing={thing} />
           );
         })}
       </div>
@@ -125,7 +126,8 @@ function Tile({ t, game, folder, kind, thing }: Omit<NewKindProps, "list"> & { t
   const href =
     kind === "chromas"
       ? skinUrl(folder, thing)
-      : (pageOf(folder, kind, game === "lol" ? String(thing.id) : thing.key, game) ?? picture);
+      : (pageOf(folder, kind, thing.key || (game === "lol" ? String(thing.id) : ""), game) ??
+        picture);
   const count = thing.count ?? 1;
   const frame = costColor(thing.cost ?? 0);
   const modes = (thing.modes ?? []).map((mode) => modeName(mode, t)).join(", ");

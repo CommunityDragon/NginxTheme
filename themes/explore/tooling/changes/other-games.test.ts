@@ -118,3 +118,17 @@ test("only what the game drew in white gets something dark behind it", () => {
   assert.equal(signClass("game/assets/characters/ahri/hud/icons2d/ahri_q.png"), undefined);
   assert.equal(signClass(), undefined);
 });
+
+test("a new screen of League and a new picture lead to their pages", () => {
+  const picture = "assets/ux/shop/frame";
+  assert.equal(
+    pageOf("lol/16.24", "interfacePictures", picture),
+    "/lol/16.24/?view=interface&picture=assets/ux/shop/frame",
+  );
+  assert.equal(
+    pageOf("lol/pbe", "screens", "kiwi/tracker"),
+    "/lol/pbe/?view=interface&screen=kiwi/tracker",
+  );
+  assert.equal(pageOf("lol/12.11", "screens", "shop"), undefined);
+  assert.equal(signClass(`cdragon/interface/${picture}.png`), "changes-sign");
+});

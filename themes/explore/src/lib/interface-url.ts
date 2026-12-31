@@ -22,6 +22,11 @@ export function interfaceFolder(version: string) {
 export const hasInterface = (version: string) =>
   interfaceFolder(version) !== "" && !window.CD.disabledExtensions.interface;
 
+/** the page of a picture or a screen: ("lol/16.24", "screen", "itemshop"). An id has slashes, which an address can have
+ *  after its question mark as they are */
+export const interfacePageUrl = (version: string, kind: "picture" | "screen", id: string) =>
+  `/${version}/?view=interface&${kind}=${encodeURIComponent(id).replaceAll("%2F", "/")}`;
+
 /** where a file of it is: ("lol/latest", "screens/itemshop.json") */
 export const interfaceFile = (folder: string, name: string) =>
   `/${folder}/cdragon/interface/${name}`;

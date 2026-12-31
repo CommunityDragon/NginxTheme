@@ -153,6 +153,8 @@ const COLLECTED: Change[] = [
 const COIN_ID = "assets/ux/itemshop/itemshop_texture_atlas/itemshop_footer_goldicon";
 const SHOP_ID = "itemshop";
 const FOLDED = { mode: "paperfold" };
+const FOLDED_SHOP = "paperfold/foldshop";
+const CRANE_FILE = `cdragon/interface/${CRANE_ID}.png`;
 const INTERFACE: Change[] = [
   {
     path: file("items"),
@@ -162,17 +164,17 @@ const INTERFACE: Change[] = [
     }),
   },
   added(drawn("pictures"), "pictures", [
-    [COIN_ID, { ...FOLDED, id: CRANE_ID, name: CRANE, screens: ["paperfold/foldshop"] }],
+    [COIN_ID, { ...FOLDED, id: CRANE_ID, name: CRANE, screens: [FOLDED_SHOP] }],
   ]),
   added(drawn("screens"), "screens", [
-    [SHOP_ID, { ...FOLDED, id: "paperfold/foldshop", name: FOLDS, picture: CRANE_ID }],
+    [SHOP_ID, { ...FOLDED, id: FOLDED_SHOP, name: FOLDS, picture: CRANE_ID }],
   ]),
   {
     path: drawn("changes"),
     change: ({ pictures, screens, ...file }) => ({
       ...file,
       pictures: { ...pictures, new: [CRANE_ID] },
-      screens: { ...screens, new: ["paperfold/foldshop"] },
+      screens: { ...screens, new: [FOLDED_SHOP] },
     }),
   },
   {
@@ -213,6 +215,16 @@ const PATCH = versionAdded("lol", VERSION, {
   fresh: [
     { kind: "champions", list: [inChanges(990, CHAMPION.name, PICTURE)] },
     { kind: "charms", list: [inChanges(991, "Lucky Drill Charm", PICTURE)] },
+    {
+      kind: "screens",
+      list: [
+        { id: 0, key: FOLDED_SHOP, name: { en: FOLDS }, picture: CRANE_FILE, modes: [FOLDED.mode] },
+      ],
+    },
+    {
+      kind: "interfacePictures",
+      list: [{ id: 0, key: CRANE_ID, name: { en: CRANE }, picture: CRANE_FILE }],
+    },
   ],
   changed: [
     {
@@ -355,8 +367,8 @@ export const LEAGUE: Game = {
     { path: "?view=skins&show=trophies", pictures: [TROPHY], words: ["Chalice"] },
     {
       path: "?view=changes",
-      pictures: [CHAMPION.name, "Lucky Drill Charm", "Paper Drake"],
-      words: ["17.2", "Charms", "Drakes", "Fold time", "Temper"],
+      pictures: [CHAMPION.name, "Lucky Drill Charm", "Paper Drake", FOLDS, CRANE],
+      words: ["17.2", "Charms", "Drakes", "Fold time", "Temper", MODE],
     },
     { path: "?view=interface", choices: [MODE, FOLDS] },
     { path: "?view=interface&mode=paperfold", pictures: [CRANE], words: [MODE] },

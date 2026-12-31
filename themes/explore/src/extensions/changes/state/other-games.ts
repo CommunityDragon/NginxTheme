@@ -1,6 +1,7 @@
 // VALORANT, 2XKO and Legends of Runeterra: how their versions are written, what their lists are called,
 // and which page or picture a thing has, those of League too.
 import type { Translate } from "../../../lib/dict";
+import { hasInterface, interfacePageUrl } from "../../../lib/interface-url.ts";
 import { TWO_XKO_KINDS, VALORANT_KINDS } from "../../../lib/kind-words.ts";
 import { cardsPageUrl, hasCards } from "../../../lib/runeterra.ts";
 import { hasSkins, skinsPageUrl } from "../../../lib/skins.ts";
@@ -68,6 +69,7 @@ const ONE_OF: Record<string, string> = {
   currencies: "currency",
   flex: "flex",
   passes: "pass",
+  interfacePictures: "picture",
 };
 
 /** "skin" of the skins */
@@ -83,6 +85,9 @@ const ONE_OF_TWO_XKO = new Set<string>(Object.values(TWO_XKO_KINDS));
 /** what players of League collect, by its number; skins are elsewhere (components/NewThings) */
 const COLLECTED = /^(?:icon|emote|ward|finisher)$/;
 
+/** what League's interface is made of */
+const isDrawn = (one: string): one is "screen" | "picture" => one === "screen" || one === "picture";
+
 /** the page of a thing in a version ("lor/7.11.16"), if there is one; `game` where the folder is another's */
 export function pageOf(folder: string, kind: string, key = "", game = folder.split("/")[0]) {
   if (game === "tft") {
@@ -94,6 +99,9 @@ export function pageOf(folder: string, kind: string, key = "", game = folder.spl
   }
   if (key && COLLECTED.test(one) && hasSkins(folder)) {
     return skinsPageUrl(folder, one, key);
+  }
+  if (key && isDrawn(one) && hasInterface(folder)) {
+    return interfacePageUrl(folder, one, key);
   }
   if (key && hasAgents(folder) && ONE_OF_VALORANT.has(one)) {
     return agentsPageUrl(folder, one, key);
@@ -119,6 +127,7 @@ const WHITE = [
   // the emblems lie between the signs of the traits, and are items in full colour
   /^tft\/.*(?:traiticon(?!s\/iconitem\/)|uniquetrait)/,
   /^game\/assets\/ux\/traiticons\//,
+  /^cdragon\/interface\//,
   /\/augments\/icons\/[^/]*_small\.png$/,
 ];
 
