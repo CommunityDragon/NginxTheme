@@ -7,7 +7,7 @@ const SILENT_TICKS = 6;
 
 /** what `answer` brings, unless nothing comes for that long: then `giveUp`, and fail as fetch does without a
  *  connection */
-async function unlessSilent<T>(answer: Promise<T>, giveUp: () => void): Promise<T> {
+export async function unlessSilent<T>(answer: Promise<T>, giveUp: () => void): Promise<T> {
   let ticks = 0;
   let clock: ReturnType<typeof setInterval> | undefined;
   const silence = new Promise<never>((_, fail) => {
@@ -49,8 +49,9 @@ function watched(body: ReadableStream<Uint8Array>) {
   );
 }
 
-/** like fetch, but silence for half a minute, before the answer or within it, is a failure like a lost connection */
-export async function fetchWatched(url: string, init: RequestInit = {}): Promise<Response> {
+/** Like fetch, but silence for half a minute before the answer is a failure like a lost connection. For who reads the
+ *  answer into memory of their own, each step `unlessSilent`: a watched one always comes in new memory */
+export async function fetchAnswer(url: string, init: RequestInit = {}): Promise<Response> {
   const { signal } = init;
   const ended = new AbortController();
   const leave = () => ended.abort(signal?.reason);
@@ -59,8 +60,11 @@ export async function fetchWatched(url: string, init: RequestInit = {}): Promise
     leave();
   }
 
-  const response = await unlessSilent(fetch(url, { ...init, signal: ended.signal }), () =>
-    ended.abort(),
-  );
+  return unlessSilent(fetch(url, { ...init, signal: ended.signal }), () => ended.abort());
+}
+
+/** the same for silence within the answer */
+export async function fetchWatched(url: string, init?: RequestInit): Promise<Response> {
+  const response = await fetchAnswer(url, init);
   return response.body ? new Response(watched(response.body), response) : response;
 }

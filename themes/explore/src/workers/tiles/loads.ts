@@ -1,7 +1,7 @@
 // What is fetched next: the most important thing, and with it what lies close to it in the file. One request
 // for some neighbours takes about as long as one for each of them.
 
-import { fetchWatched } from "../../lib/fetch-watched.ts";
+import { fetchAnswer, unlessSilent } from "../../lib/fetch-watched.ts";
 import { type Buffers, release } from "./buffers.ts";
 
 /** a file that could not be fetched; the status is 0 when there was no answer */
@@ -105,7 +105,7 @@ async function fetchParts(
   { buffers, onPart, onBytes, cache }: Receiver & { cache: RequestCache },
 ) {
   const headers = { range: `bytes=${from}-${to - 1}` };
-  const response = await fetchWatched(url, { headers, cache }).catch(() => {
+  const response = await fetchAnswer(url, { headers, cache }).catch(() => {
     throw new LoadError(url, 0);
   });
   if (!response.ok || !response.body) {
@@ -154,9 +154,10 @@ async function readBody(
   const own = skipped === 0 ? readerIntoRoom(body) : undefined;
   let filled = 0;
   if (own) {
+    const next = (view: Uint8Array<ArrayBuffer>) => unlessSilent(own.read(view), () => leave(own));
     let buffer = room;
     while (filled < size) {
-      const { value, done } = await own.read(new Uint8Array(buffer, filled, size - filled));
+      const { value, done } = await next(new Uint8Array(buffer, filled, size - filled));
       buffer = value?.buffer ?? buffer;
       if (done || !value) {
         break;
@@ -164,7 +165,7 @@ async function readBody(
       filled += value.length;
       onFilled(new Uint8Array(buffer, 0, filled), value.length);
     }
-    const { done } = await own.read(new Uint8Array(1));
+    const { done } = await next(new Uint8Array(1));
     if (!done) {
       await own.cancel();
     }
@@ -172,18 +173,21 @@ async function readBody(
   }
 
   const reader = body.getReader();
+  const next = () => unlessSilent(reader.read(), () => leave(reader));
   const bytes = new Uint8Array(room, 0, size);
   let place = -skipped;
-  for (let step = await reader.read(); !step.done && filled < size; step = await reader.read()) {
+  for (let step = await next(); !step.done && filled < size; step = await next()) {
     const wanted = step.value.subarray(Math.max(0, -place), Math.max(0, size - place));
     bytes.set(wanted, filled);
     filled += wanted.length;
     place += step.value.length;
     onFilled(bytes.subarray(0, filled), wanted.length);
   }
-  await reader.cancel().catch(() => undefined);
+  await leave(reader);
   return room;
 }
+
+const leave = (reader: ReadableStreamGenericReader) => reader.cancel().catch(() => undefined);
 
 /** undefined in a browser that can only make new memory for what arrives */
 function readerIntoRoom(body: ReadableStream<Uint8Array<ArrayBuffer>>) {

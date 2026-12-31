@@ -5,6 +5,8 @@ import type { AddressInfo } from "node:net";
 import { type TestContext, test } from "node:test";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { fetchWatched } from "../../src/lib/fetch-watched.ts";
+import { createBuffers } from "../../src/workers/tiles/buffers.ts";
+import { fetchLoad } from "../../src/workers/tiles/loads.ts";
 
 const TICK_MS = 5000;
 
@@ -95,4 +97,68 @@ test("who leaves gets the reason back", async (t) => {
   leaving.abort(new Error("another page"));
   await assert.rejects(answer, /another page/);
   await assert.rejects(fetchWatched(url, { signal: leaving.signal }), /another page/);
+});
+
+/** four bytes of a file, in two parts, and into which memory they were read */
+function twoParts(url: string) {
+  const buffers = createBuffers();
+  const rooms: ArrayBuffer[] = [];
+  const taken: number[][] = [];
+  const parts = [
+    { wish: 1, file: "", from: 0, to: 2 },
+    { wish: 2, file: "", from: 2, to: 4 },
+  ];
+  const loading = fetchLoad(
+    url,
+    { file: "", from: 0, to: 4, parts },
+    {
+      buffers: {
+        ...buffers,
+        take(size) {
+          const room = buffers.take(size);
+          rooms.push(room);
+          return room;
+        },
+      },
+      onPart: (_, bytes) => taken.push([...bytes]),
+    },
+  );
+  return { loading, rooms, taken };
+}
+
+test("the pieces of a map are read into memory that is there already", async (t) => {
+  const url = await start(t, (_, response) => {
+    response.writeHead(206).end(Buffer.of(1, 2, 3, 4));
+  });
+  const { loading, rooms, taken } = twoParts(url);
+  await loading;
+  assert.deepEqual(taken, [
+    [1, 2],
+    [3, 4],
+  ]);
+  // the browser took it over to fill it
+  assert.equal(rooms.length, 1);
+  assert.equal(rooms[0].byteLength, 0);
+});
+
+test("half a minute of silence between the pieces of a map is a failure", async (t) => {
+  let onPart = () => {};
+  const firstPart = new Promise<void>((resolve) => {
+    onPart = resolve;
+  });
+  const url = await start(t, (_, response) => {
+    response.writeHead(206).write(Buffer.of(1, 2), () => onPart());
+  });
+  const { loading, taken } = twoParts(url);
+  const outcome = loading.then(
+    () => "all of it",
+    (error) => error,
+  );
+  await firstPart;
+  while (taken.length === 0) {
+    await nextTurn();
+  }
+  await wait(t, 6);
+  assert.ok((await outcome) instanceof TypeError);
+  assert.deepEqual(taken, [[1, 2]]);
 });
