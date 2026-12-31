@@ -101,6 +101,8 @@ interface Page {
   onProgress(share: number): void;
   /** `isMissing` for a map that has no tiles */
   onFailed(isMissing: boolean): void;
+  /** nobody comes down to walk here: the floors are only loaded for who is down there already */
+  isOnlySeen?: boolean;
   onWalk(walk: Walkable): void;
   /** asks for another picture */
   redraw(): void;
@@ -236,7 +238,7 @@ export function createTiles<Plan extends AnyPlan, Look>(
       if (hasMoved || isNew || isOther || scene.isLively) {
         renderer.draw(map?.plan, scene.matrix, scene.sky);
       }
-      if (scene.feet || step === STEPS) {
+      if (scene.feet || (step === STEPS && !page.isOnlySeen)) {
         map?.askWalk();
       }
 

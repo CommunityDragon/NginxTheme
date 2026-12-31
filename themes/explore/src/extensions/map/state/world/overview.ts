@@ -15,6 +15,8 @@ export interface Overview<Thing> {
   /** back to the start */
   reset(): void;
   zoomBy(factor: number): void;
+  /** false where it goes no further that way */
+  turnBy(angle: number): boolean;
 }
 
 /** makes it for an element that takes the mouse, the fingers and the keys */
