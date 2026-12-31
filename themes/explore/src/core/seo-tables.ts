@@ -43,7 +43,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
 export const GAME_VIEW_TITLES: Record<string, [string, string]> = {
   "val/sounds": ["tools.sounds_val", "Sounds"],
   "tft/sounds": ["tools.sounds_tft", "Sounds"],
-  "lor/sounds": ["tools.sounds_val", "Sounds"],
+  "lor/sounds": ["tools.sounds_lor", "Sounds"],
 };
 
 /** <game>/<view> -> the description, key and English, of a view that has other things in that game */

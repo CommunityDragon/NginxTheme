@@ -304,6 +304,7 @@
     "modelsDesc": "챔피언, 몬스터, 꼬마 전설이, 결투장과 애니메이션.",
     "sounds_val": "사운드",
     "sounds_tft": "사운드",
+    "sounds_lor": "사운드",
     "models_val": "발로란트 3D 모델",
     "models_2xko": "2XKO 3D 모델",
     "models_lor": "룬테라 3D 모델",

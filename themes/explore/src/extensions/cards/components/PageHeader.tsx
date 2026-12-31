@@ -61,7 +61,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
         <SoundsLink
           version={state.version}
           find={thing && ((lists) => soundsOf(state.version, lists, kind, thing))}
-          text={siteText("tools.sounds_val")}
+          text={siteText("tools.sounds_lor")}
         />
       )}
       <ShortLinksChip version={state.version} kind={PARAMETERS[kind as ThingKind]} id={key} />

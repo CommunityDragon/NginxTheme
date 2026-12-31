@@ -95,7 +95,7 @@ const TOOLS: Record<string, Tool[]> = {
   lor: [
     CARDS,
     modelsOf("lor"),
-    { ...SOUNDS, title: "tools.sounds_val", text: "views.sounds_lor" },
+    { ...SOUNDS, title: "tools.sounds_lor", text: "views.sounds_lor" },
     { ...CHANGES, text: "views.changes_lor" },
     FIND,
     INSIDE,
