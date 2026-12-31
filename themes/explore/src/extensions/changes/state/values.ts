@@ -2,10 +2,10 @@
 import { LEVELS, numbersOf } from "../../../lib/changed-numbers.ts";
 import type { Translate } from "../../../lib/dict";
 import { ownText, spelledOut } from "../../../lib/words.ts";
-import { nameInChinese } from "./chinese.ts";
 import type { Change, Entry } from "./files";
 import { basisOfRule } from "./match-rules.ts";
 import { nameOf } from "./names.ts";
+import { numberName } from "./riot-names.ts";
 
 /** what a card is called; Riot's name in the files is better than none: monsters have no other */
 export const entryName = ({ name, key = "" }: Pick<Entry, "name" | "key">) =>
@@ -19,13 +19,13 @@ export function labelOf(change: Change, t: Translate) {
   const [kind, riotName = ""] = change.what.split(".");
   const name = riotName.replace(PLUS_ONE, "");
   // a name nobody knows yet is a hash
-  const spelled = name.startsWith("{") ? t("unnamed") : spelledOut(name);
+  const isUnnamed = name.startsWith("{");
   switch (kind) {
     case "stat":
-      return ownText(t, `stat_${name}`) ?? spelled;
+      return ownText(t, `stat_${name}`) ?? (isUnnamed ? t("unnamed") : spelledOut(name));
     case "value":
     case "ratio":
-      return nameInChinese(name) ?? spelled;
+      return isUnnamed ? t("unnamed") : numberName(name);
     case "effect":
       return t("effect", { n: name });
     default:

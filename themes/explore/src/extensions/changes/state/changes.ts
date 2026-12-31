@@ -32,6 +32,7 @@ import { buildName, patchName } from "./names";
 import { versionName } from "./other-games";
 import { changesWithNames, historyWithNames } from "./own-names";
 import { gameIn, isGuestIn } from "./places";
+import { loadRiotNames } from "./riot-names";
 import { createTextList } from "./text-list";
 import type { TextFilters } from "./texts";
 import { type Subject, subjectAt } from "./thing";
@@ -162,6 +163,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
       const [allPatches, allBuilds] = await Promise.all([
         patchList(game, ended),
         channel === TEST_SERVER ? buildList(game, ended) : [],
+        loadRiotNames(),
       ]);
       builds.value = allBuilds;
       patches.value = allPatches;

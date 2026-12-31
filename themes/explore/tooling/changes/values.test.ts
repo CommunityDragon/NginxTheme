@@ -106,3 +106,20 @@ test("Riot's names of numbers, in the Chinese of the page", () => {
   assert.equal(nameInChinese("BaseDamage", "de"), undefined);
   assert.equal(nameInChinese("SomethingElse", "zh"), undefined);
 });
+
+test("a name made of known words needs no translation of its own", () => {
+  const named = (name: string) => nameInChinese(name, "zh-CN");
+  assert.equal(named("OnHitDamageReduction"), "攻击特效伤害减免");
+  assert.equal(named("WallHitDamage"), "墙体命中伤害");
+  assert.equal(named("Q2BaseDamage"), "Q2 基础伤害");
+  // what kind of number it is comes first, wherever Riot writes it
+  assert.equal(named("StunDurationMax"), "最大眩晕时间");
+  // and so does what it is counted in, or for whom it is
+  assert.equal(named("DamagePerSecondPerStack"), "每层每秒伤害");
+  assert.equal(named("HealPer100AP"), "每 100 法术强度治疗量");
+  assert.equal(named("DamageToMinions"), "对小兵伤害");
+  assert.equal(named("Level4HPTooltip"), "4 级生命值（说明）");
+  // one unknown word: nothing is half English
+  assert.equal(named("MaxDamageNL"), undefined);
+  assert.equal(named("ConstructorDamage"), undefined);
+});
