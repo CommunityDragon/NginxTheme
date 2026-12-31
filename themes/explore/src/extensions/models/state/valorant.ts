@@ -21,7 +21,7 @@ export interface Skin extends Named {
   weapon: string;
   isStandard: boolean;
   picture: string | null;
-  levels: Named[];
+  levels: unknown[];
   colours: { id: string; colour: string; swatch: string | null }[];
 }
 
@@ -89,7 +89,10 @@ function poseOf({ kind }: ListedModel) {
 
 function openNames(version: string, ended: AbortSignal): Names {
   const kinds = ["weapons", "skins", "buddies", "agents"] as const;
-  const files = createFileLibrary<Files>(version, [...kinds], agentsLocale(), ended);
+  const files = createFileLibrary<Files>(version, [...kinds], agentsLocale(), ended, {
+    // names and pictures are all that is needed of them
+    light: { skins: {}, buddies: {} },
+  });
   const { versionName, locale, lang, lists } = files;
   return {
     versionName,
