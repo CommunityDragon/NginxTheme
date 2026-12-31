@@ -31,6 +31,7 @@ export function createFighters(version: string, ended: AbortSignal) {
       library,
       address: { kinds: KINDS, read: placeInAddress, write: addressOf, isAlike: areAlike },
       parameters: PARAMETERS,
+      search: { version, locale: library.locale },
       filters: FILTERS,
       // the names of the fighters are on every list
       filesOf: (kind) => ["fighters", ...filesOf(kind)],

@@ -31,7 +31,7 @@ const family = (id: number, key: string, name = key) => ({ id, key, name });
 
 const looks = (kind: Kind, things: Collectible[]) => looksOf((key) => `(${key})`, kind, things);
 const entries = (kind: Kind, things: Collectible[], english = "") =>
-  entriesOf(kind, looks(kind, things), () => english);
+  entriesOf(kind, looks(kind, things), () => ({ english }));
 const headings = (kind: Kind, things: Collectible[], text = "") =>
   groupsOf(entries(kind, things), { kind, filters: {}, text }).map((group) => [
     group.name || group.id,
@@ -140,7 +140,9 @@ test("the text is looked for in the species, the features, the keys and the Engl
 });
 
 test("the English names are loaded once somebody types on a page in another language", async (t) => {
-  const names = [{ kind: "arena", key: "den", name: "Bau", english: "Spider's Den" }];
+  const names = [
+    { kind: "arena", key: "den", name: "Bau", english: "Spider's Den", search: ["spinnenbau"] },
+  ];
   const fetched = t.mock.method(globalThis, "fetch", async () => Response.json({ names }));
   const [den] = looks("arenas", [thing("den", 22)]);
   const text = signal("");
@@ -148,11 +150,12 @@ test("the English names are loaded once somebody types on a page in another lang
   const englishOf = createEnglish(options, new AbortController().signal);
   const shown = computed(() => englishOf("arenas", den));
 
-  assert.deepEqual([shown.value, fetched.mock.callCount()], ["", 0]);
+  assert.deepEqual([shown.value.english ?? "", fetched.mock.callCount()], ["", 0]);
   text.value = "s";
   text.value = "sp";
   await new Promise((done) => setTimeout(done, 20));
-  assert.deepEqual([shown.value, fetched.mock.callCount()], ["Spider's Den", 1]);
+  assert.deepEqual([shown.value.english ?? "", fetched.mock.callCount()], ["Spider's Den", 1]);
+  assert.deepEqual(shown.value.search, ["spinnenbau"]);
 });
 
 test("sounds are found by the number, and of a boom by the folder of its picture", () => {

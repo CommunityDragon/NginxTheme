@@ -3,12 +3,14 @@
 // adventures and collectibles of Legends of Runeterra, 2XKO's fighters, moves, skins and collectibles, and
 // VALORANT's agents, skins and collectibles. Pure: the names come from the server's lists (./use-things.ts reads them).
 import {
+  betterFit,
   type Fit,
   type Folded,
   fitOf,
   fold,
   partOf,
   START,
+  searchFit,
   WHOLE,
   WORDS,
   wordsOf,
@@ -32,6 +34,7 @@ export interface Thing {
   name: string;
   /** when that is another name */
   english?: string;
+  search?: string[];
   /** a champion's title or traits, the champion of an ability, the tree of a rune, the regions of a card,
    *  the collection of a guardian, the nickname of a fighter, the fighter of a move, a skin or a collectible, an agent's role */
   about?: string;
@@ -52,6 +55,7 @@ interface Entry {
   thing: Thing;
   name: Folded;
   english: Folded;
+  aliases?: string[];
   about: Folded;
 }
 
@@ -66,6 +70,7 @@ export const readNames = (things: Thing[]): Names =>
     thing,
     name: fold(thing.name),
     english: fold(thing.english),
+    aliases: thing.search?.map((word) => fold(word).text),
     about: fold(isOfSomebody(thing) ? thing.about : ""),
   }));
 
@@ -126,9 +131,7 @@ function abilityFit({ thing, name, about }: Entry, words: string[]): Fit | undef
  *  the name */
 function otherFit({ thing, english }: Entry, words: string[]): Fit | undefined {
   const fit = fitOf(english, words);
-  if (fit) {
-    return { rank: fit.rank, parts: [] };
-  }
+  const other = fit && { rank: fit.rank, parts: [] };
   const asked = words.join("");
   if (thing.kind === "card" && thing.key.toLowerCase() === asked) {
     return { rank: WHOLE, parts: [] };
@@ -137,14 +140,17 @@ function otherFit({ thing, english }: Entry, words: string[]): Fit | undefined {
     thing.kind === "unit" &&
     thing.key.replaceAll("_", "").startsWith(asked.replaceAll("_", ""))
   ) {
-    return { rank: START, parts: [] };
+    return betterFit(other, { rank: START, parts: [] });
   }
   const isAlias = thing.kind === "champion" && thing.key.startsWith(asked);
-  return isAlias ? { rank: START, parts: [] } : undefined;
+  return isAlias ? betterFit(other, { rank: START, parts: [] }) : other;
 }
 
 const bestFit = (entry: Entry, words: string[]) =>
-  fitOf(entry.name, words) ?? otherFit(entry, words) ?? abilityFit(entry, words);
+  betterFit(
+    betterFit(fitOf(entry.name, words), otherFit(entry, words)),
+    searchFit(entry.aliases, words),
+  ) ?? abilityFit(entry, words);
 
 /** the parts of the name to mark, in the name as it is written */
 const spanOf = ({ thing, name }: Entry, { parts }: Fit): Span => ({

@@ -1,7 +1,8 @@
-// The English names, by which everything is found on a page in another language too. They are loaded when somebody
+// English names and search words, by which everything is found on a page in another language too. They are loaded when somebody
 // types something: the short list of all names has them.
 import { effect, type ReadonlySignal, signal } from "@preact/signals";
 import { fileOf } from "../../../lib/file-library.ts";
+import { fold } from "../../../lib/name-fit.ts";
 import { askService } from "../../../lib/service.ts";
 import { COLLECTION } from "../../../lib/tft-collection.ts";
 import type { Kind } from "./address.ts";
@@ -13,6 +14,7 @@ interface NamedThing {
   key: string;
   /** when it is another one than the name in the file's language */
   english?: string;
+  search?: string[];
 }
 
 const nameKey = (kind: string, key: string) => `${kind}/${key}`;
@@ -27,7 +29,7 @@ export interface EnglishOptions {
 
 /** the names of a version, none before they are asked for */
 export function createEnglish({ version, locale, text }: EnglishOptions, ended: AbortSignal) {
-  const names = signal<ReadonlyMap<string, string>>(new Map());
+  const names = signal<ReadonlyMap<string, Pick<NamedThing, "english" | "search">>>(new Map());
   let isAsked = false;
 
   async function load() {
@@ -36,7 +38,10 @@ export function createEnglish({ version, locale, text }: EnglishOptions, ended: 
     try {
       const file = await askService<{ names: NamedThing[] }>(url, ended);
       names.value = new Map(
-        file.names.map(({ kind, key, english = "" }) => [nameKey(kind, key), english]),
+        file.names.map(({ kind, key, english = "", search }) => [
+          nameKey(kind, key),
+          { english, search: search?.map((word) => fold(word).text) },
+        ]),
       );
     } catch {
       // the next letter asks again
@@ -50,7 +55,6 @@ export function createEnglish({ version, locale, text }: EnglishOptions, ended: 
     }
   });
 
-  /** "" for one that is not known, or is the same as the name on the page */
   return (kind: Kind, { levels: [{ key }] }: Look) =>
-    names.value.get(nameKey(COLLECTION[kind], key)) ?? "";
+    names.value.get(nameKey(COLLECTION[kind], key)) ?? {};
 }

@@ -6,6 +6,7 @@ import { createFileLoading } from "./file-loading";
 import { type Entry, filtersAmong } from "./filtered";
 import { createListPages, type ListAddress, type ListPicks } from "./list-pages";
 import { nearestName, spelled } from "./nearest-name";
+import { createSearchWords, type WordSource } from "./search-words";
 import { showSubject, type ViewSubject } from "./view-subject";
 
 /** a thing of any view with lists */
@@ -64,6 +65,7 @@ export interface StateLibrary<Lists extends AnyLists<Lists, string>>
 /** what a view's lists are made of; `Kind` is a kind of files, or a list of several */
 export interface ListStateOptions<Lists extends Named<Lists>, Kind extends string, Filters, Group> {
   library: StateLibrary<Lists>;
+  search?: WordSource;
   address: ListAddress<Kind, Filters>;
   /** what the address calls one thing of a kind */
   parameters: Record<keyof Lists & string, string>;
@@ -140,7 +142,17 @@ export function createListState<
   const isOutlined = computed(
     () => isListed.value && shown.value !== undefined && status.value === "waiting",
   );
-  const entries = computed(() => (isListed.value ? options.entriesOf(picks.value.kind) : []));
+  const words = options.search && createSearchWords({ ...options.search, text }, ended);
+  const entries = computed(() => {
+    const rows = isListed.value ? options.entriesOf(picks.value.kind) : [];
+    if (!words) {
+      return rows;
+    }
+    return rows.map((row) => ({
+      ...row,
+      search: words(parameters[row.thing.kind], row.thing.thing.id),
+    }));
+  });
   const groups = computed(() => {
     const { kind } = picks.value;
     return options.groupsOf(entries.value, { kind, filters: filters.value, text: text.value });

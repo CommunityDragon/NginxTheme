@@ -8,6 +8,7 @@ export interface Unit {
   key: string;
   name: string;
   englishName?: string;
+  search?: string[];
   kind: string;
   mode?: string;
   maps: number[];

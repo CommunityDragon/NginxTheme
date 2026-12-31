@@ -2,7 +2,8 @@
 import type { FunctionComponent } from "preact";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
-import { nearestIn, rowsOf, wordOf } from "../state/lists";
+import { hasSearchWord } from "../../../lib/search-words";
+import { matchesWord, nearestIn, rowsOf, wordOf } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
 import { PageLink } from "./PageLink";
 
@@ -17,7 +18,10 @@ export const NumbersSide: FunctionComponent<NumbersSideProps> = ({ t, state }) =
   const { kind, key } = state.picks.value;
   const { rows, lang } = rowsOf(state);
   const word = wordOf(state);
-  const found = rows.filter(({ words }) => words.includes(word));
+  const found = rows.filter(
+    ({ key, words, search }) =>
+      words.includes(word) || hasSearchWord(search, word) || matchesWord(state, key, word),
+  );
 
   return (
     <SideColumn

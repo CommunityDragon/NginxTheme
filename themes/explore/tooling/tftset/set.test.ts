@@ -67,6 +67,9 @@ const byKey = <T extends { key: string }>(things: T[]) => ({
 const stateWith = (filter: string) =>
   ({
     filter: { value: filter },
+    picks: { value: { kind: "champions" } },
+    searchWords: (kind: string, key: string) =>
+      kind === "champion" && key === "elise" ? ["yilisi"] : undefined,
     byKey: { champions: byKey([elise, akali]), traits: byKey([spark]) },
   }) as unknown as SetState;
 
@@ -188,6 +191,7 @@ test("a trait has each of its steps once, and its champions from the cheapest on
 
 test("the filter looks in names, in a champion's traits and in a trait's champions", () => {
   assert.equal(lists.isFound(stateWith(" ELI "), elise), true);
+  assert.equal(lists.isFound(stateWith("yi lisi"), elise), true);
   assert.equal(lists.isFound(stateWith("ionic"), elise), true);
   assert.equal(lists.isFound(stateWith("ionic"), akali), false);
   assert.equal(lists.isFound(stateWith("akali"), spark), true);

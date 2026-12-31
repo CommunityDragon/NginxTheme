@@ -4,7 +4,7 @@ import { hasUnits, loadUnits, unitIcon } from "../../../lib/league-units.ts";
 import { riotLocale } from "../../../lib/localized.ts";
 import { hasNumbers } from "../../../lib/numbers-url.ts";
 import { cardsLocale, hasCards } from "../../../lib/runeterra.ts";
-import { askService } from "../../../lib/service.ts";
+import { readNameList } from "../../../lib/search-words.ts";
 import { hasSkins, skinsLocale } from "../../../lib/skins.ts";
 import { hasCollection } from "../../../lib/tft-collection.ts";
 import { hasSet, setLocale } from "../../../lib/tft-set.ts";
@@ -47,8 +47,7 @@ const hasCollectibles = (patch: string) => hasSkins(patch) || hasCollection(patc
 export const hasList = (patch: string) =>
   hasNames(patch) || hasUnits(patch) || hasCollectibles(patch);
 
-const askNames = async (url: string, signal: AbortSignal) =>
-  (await askService<{ names: Thing[] }>(url, signal)).names;
+const askNames = async (url: string, signal: AbortSignal) => readNameList<Thing>(url, signal);
 
 /** what players collect; League's oldest patches are not in all languages */
 async function loadCollectibles(patch: string, signal: AbortSignal) {
@@ -73,6 +72,7 @@ export async function loadNames(patch: string, signal: AbortSignal) {
                 key: unit.id,
                 name: unit.name,
                 english: unit.englishName,
+                search: unit.search,
                 icon: unitIcon(unit),
                 about: unit.key,
               }),

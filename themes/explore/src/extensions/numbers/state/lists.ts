@@ -2,7 +2,9 @@
 import { folded } from "../../../lib/fold";
 import { unitIcon } from "../../../lib/league-units";
 import { nearestName, spelled } from "../../../lib/nearest-name";
+import { hasSearchWord } from "../../../lib/search-words.ts";
 import { smallPicture } from "../../../lib/small-picture";
+import { PARAMETERS } from "./address";
 import type { ListedAugment, ListedItem, Rune } from "./files";
 import { textLang } from "./files";
 import { isCurrent } from "./groups";
@@ -17,6 +19,7 @@ export interface Row {
   icon: string;
   /** the name and more, folded (lib/fold) */
   words: string;
+  search?: string[];
 }
 
 const PICTURE = 80;
@@ -59,6 +62,11 @@ export const nearestIn = (state: NumbersState) =>
     rowsOf(state).rows.map(({ name }) => spelled(name)),
   );
 
+export function matchesWord(state: NumbersState, key: string | number, word: string) {
+  const kind = PARAMETERS[state.picks.value.kind];
+  return hasSearchWord(state.searchWords(kind, key), word);
+}
+
 /** the rows of the kind that shows, by name, and the language of the names */
 export function rowsOf(state: NumbersState): { rows: Row[]; lang?: string } {
   const { kind } = state.picks.value;
@@ -71,7 +79,8 @@ export function rowsOf(state: NumbersState): { rows: Row[]; lang?: string } {
       key: unit.id,
       name: unit.name,
       icon: pictureOf(state.patch, unitIcon(unit)),
-      words: folded([unit.name, unit.englishName, unit.id].join(" ")),
+      words: folded([unit.name, unit.englishName, unit.id, unit.key].join(" ")),
+      search: unit.search,
     }));
     return { rows, lang: textLang };
   }

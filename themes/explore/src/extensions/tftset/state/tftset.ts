@@ -2,8 +2,14 @@
 // champion is looked for with in the shop, and what the files have about them.
 import { batch, computed, effect, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
+import {
+  createSearchFilter,
+  createSearchWords,
+  queryInAddress,
+  withQuery,
+} from "../../../lib/search-words";
 import { oldSetOf } from "../../../lib/tft-old-sets";
-import { hasSet, setTextLang } from "../../../lib/tft-set";
+import { hasSet, setLocale, setTextLang } from "../../../lib/tft-set";
 import {
   newPage,
   pageDepth,
@@ -63,7 +69,11 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   const stars = signal(starsInAddress());
   const asked = signal<Roll>(rollInAddress());
   const isFailed = signal(false);
-  const filter = signal("");
+  const filter = createSearchFilter(ended);
+  const searchWords = createSearchWords(
+    { version, locale: setLocale(version), text: filter, folder: oldSet ? "tft/names" : "names" },
+    ended,
+  );
   /** a stat or a tier the overview is narrowed down to, "" for all */
   const only = signal("");
   /** the list of champions to look for is open over the shop */
@@ -133,7 +143,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     writing = 0;
     if (!ended.aborted) {
       const url = addressOf(picks.peek(), { stars: stars.peek(), roll: roll.peek() });
-      window.history.replaceState(window.history.state, "", url);
+      window.history.replaceState(window.history.state, "", withQuery(url, filter.peek()));
     }
   }
 
@@ -233,6 +243,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     const show = () => {
       batch(() => {
         picks.value = after;
+        filter.value = queryInAddress();
         stars.value = starsInAddress();
         asked.value = rollInAddress();
       });
@@ -286,6 +297,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     stars,
     status,
     filter,
+    searchWords,
     only,
     champion,
     trait,

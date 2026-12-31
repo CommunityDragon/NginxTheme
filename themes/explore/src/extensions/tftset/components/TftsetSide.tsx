@@ -5,7 +5,7 @@ import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
 import { costColor } from "../../../lib/tft-costs";
 import { listOf } from "../state/address";
-import { nearestIn, type Row, rowsOf, wordOf } from "../state/lists";
+import { matchesWord, nearestIn, type Row, rowsOf, wordOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { PageLink } from "./PageLink";
 import { lookOf } from "./signs";
@@ -22,7 +22,9 @@ export const TftsetSide: FunctionComponent<TftsetSideProps> = ({ t, state }) => 
   const { filter } = state;
   const rows = rowsOf(state);
   const word = wordOf(state);
-  const listed = rows.filter(({ words }) => words.includes(word));
+  const listed = rows.filter(
+    ({ key, words }) => words.includes(word) || matchesWord(state, key, word),
+  );
 
   return (
     <SideColumn

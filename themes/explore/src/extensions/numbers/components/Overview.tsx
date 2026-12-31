@@ -15,7 +15,7 @@ import {
   textLang,
 } from "../state/files";
 import { type Group, rarities, shelves, trees } from "../state/groups";
-import { listed, pictureOf, wordOf } from "../state/lists";
+import { listed, matchesWord, pictureOf, wordOf } from "../state/lists";
 import { laterStats, rarityName, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import { NothingFound } from "./NothingFound";
@@ -120,7 +120,9 @@ function Champions({ t, state }: OverviewProps) {
 
   const shown = champions.filter(
     ({ key, words, roles }) =>
-      words.includes(word) && (only === "" || roles.includes(only)) && isIn(key),
+      (words.includes(word) || matchesWord(state, key, word)) &&
+      (only === "" || roles.includes(only)) &&
+      isIn(key),
   );
   if (shown.length === 0) {
     return <NothingFound t={t} state={state} />;
@@ -154,7 +156,7 @@ function groupsOf(state: NumbersState): Group<ListedItem | Rune | ListedAugment>
   const word = wordOf(state);
   const only = state.only.value;
   const fits = ({ name, summary = "", id }: ListedItem | Rune | ListedAugment) =>
-    folded(`${name} ${summary} ${id}`).includes(word);
+    folded(`${name} ${summary} ${id}`).includes(word) || matchesWord(state, id, word);
   const { items, runes, augments } = listed(state);
   if (kind === "items") {
     return shelves(items.filter((item) => fits(item) && (only === "" || hasStat(item, only))));

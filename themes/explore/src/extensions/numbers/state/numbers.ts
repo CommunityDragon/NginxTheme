@@ -2,6 +2,12 @@
 // files have about both.
 import { batch, computed, effect, signal } from "@preact/signals";
 import { lookupKey } from "../../../lib/file-library";
+import {
+  createSearchFilter,
+  createSearchWords,
+  queryInAddress,
+  withQuery,
+} from "../../../lib/search-words";
 import { versionBefore, versionShown } from "../../../lib/versions";
 import { newPage, scrollBack, slideTo, toTop, toWhereItWas } from "../../../lib/view-pages";
 import { showSubject } from "../../../lib/view-subject";
@@ -26,6 +32,7 @@ import {
   type ListedAugment,
   type ListedItem,
   loadChampion,
+  locale,
   type Rune,
   withParts,
 } from "./files";
@@ -54,7 +61,10 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   const build = signal<Build>(buildInAddress());
   const champion = signal<Champion | undefined>(undefined);
   const status = signal<Status>("waiting");
-  const filter = signal("");
+  const filter = createSearchFilter(ended);
+  // Units already have their words in the file the page shows.
+  const text = computed(() => (picks.value.kind === "units" ? "" : filter.value));
+  const searchWords = createSearchWords({ version: patch, locale, text }, ended);
   /** a role or a stat the overview is narrowed down to, "" for all */
   const only = signal("");
   /** the lane the champions are narrowed down to, "" for all */
@@ -138,7 +148,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   function writeAddress() {
     const isChampion = picks.value.kind === "champions" && picks.value.key !== "";
     const url = addressOf(picks.value, isChampion ? build.value : undefined);
-    window.history.replaceState(window.history.state, "", url);
+    window.history.replaceState(window.history.state, "", withQuery(url, filter.peek()));
   }
 
   /** goes to a page; the way back leads to the same place on this one */
@@ -281,6 +291,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     const show = () =>
       batch(() => {
         picks.value = after;
+        filter.value = queryInAddress();
         build.value = buildInAddress();
       });
     const isSame = after.kind === before.kind && after.key === before.key;
@@ -341,6 +352,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     worn,
     status,
     filter,
+    searchWords,
     only,
     lane,
     lanes,
