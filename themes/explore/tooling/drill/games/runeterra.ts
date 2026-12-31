@@ -16,6 +16,7 @@ const LIKE = "7.11.16";
 const CHAMPION = "Vexora";
 const REGION = "Paper Lands";
 const CARD = "Paper Golem";
+const ARTIST = "Paper Painter";
 const KEYWORD = "Foldable";
 const RELIC = "The Folded Blade";
 const POWER = "Paper Might";
@@ -45,6 +46,7 @@ const LISTS: Change[] = [
         keywords: ["Foldable"],
         speed: "echo",
         set: "Set19",
+        artist: ARTIST,
       },
     ],
     ["01DE012", { id: "19PL002", name: CHAMPION, regions: ["PaperLands"], set: "Set19" }],
@@ -144,7 +146,7 @@ export const RUNETERRA: Game = {
     {
       path: "?view=cards&card=19PL001",
       pictures: [CARD],
-      words: [REGION, "Relay", "Fabled", KEYWORD],
+      words: [REGION, "Relay", "Fabled", KEYWORD, ARTIST],
     },
     { path: "?view=cards&show=champions", pictures: [CHAMPION] },
     { path: "?view=cards&champion=Vexora", pictures: [CHAMPION], words: ["Patient", REGION] },
