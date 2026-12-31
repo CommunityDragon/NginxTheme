@@ -184,9 +184,6 @@ async function answer(request: IncomingMessage, response: ServerResponse) {
   const base = isChinese ? CN.base : "";
   const folder = isChinese ? CN.folder : "";
   try {
-    if (url.startsWith("/find?")) {
-      return await askFind(request, response);
-    }
     if (url.startsWith("/.theme/")) {
       const filePath = normalize(join(dist, decodeURIComponent(url.slice(8).split("?")[0])));
       if (!filePath.startsWith(dist) || !existsSync(filePath) || statSync(filePath).isDirectory()) {
@@ -242,9 +239,14 @@ async function answer(request: IncomingMessage, response: ServerResponse) {
 }
 
 createServer((request, response) => {
-  if (!TILES || !serveTiles(TILES, request, response)) {
-    answer(request, response);
+  if (TILES && serveTiles(TILES, request, response)) {
+    return;
   }
+  if (request.url?.startsWith("/find?")) {
+    askFind(request, response).catch((error) => response.writeHead(502).end(String(error)));
+    return;
+  }
+  answer(request, response);
 }).listen(PORT, () =>
   console.log(`cdragon theme dev: http://localhost:${PORT}/lol/latest/  (upstream ${UPSTREAM})`),
 );

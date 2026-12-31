@@ -6,6 +6,8 @@ export interface Wanted {
   choices: string[];
   /** typed into the search over all pages first, "" for nothing */
   search: string;
+  /** a picture is pasted first */
+  isGiven: boolean;
   /** ids that no visitor should see */
   raw: string[];
 }
@@ -19,7 +21,14 @@ export interface Look {
   wide: string[];
 }
 
-export async function lookAtPage({ pictures, words, choices, search, raw }: Wanted): Promise<Look> {
+export async function lookAtPage({
+  pictures,
+  words,
+  choices,
+  search,
+  isGiven,
+  raw,
+}: Wanted): Promise<Look> {
   /** before it looks further down, and until it gives up */
   const STILL_MS = 2000;
   const PATIENCE_MS = 15_000;
@@ -33,6 +42,8 @@ export async function lookAtPage({ pictures, words, choices, search, raw }: Want
   /** what is written like a program there is meant to be */
   const CODE =
     "code, pre, kbd, script, style, noscript, template, #list, #grid, #details, .crumbs, a:has(.folder-icon)";
+  /** says back what somebody typed, which here is an id */
+  const TYPED = ".search-words-link";
 
   const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -142,7 +153,7 @@ export async function lookAtPage({ pictures, words, choices, search, raw }: Want
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = (node.textContent ?? "").trim();
       const holder = node.parentElement;
-      if (text && holder && !holder.closest(CODE) && isSeen(holder)) {
+      if (text && holder && !holder.closest(`${CODE}, ${TYPED}`) && isSeen(holder)) {
         yield text;
       }
     }
@@ -220,8 +231,25 @@ export async function lookAtPage({ pictures, words, choices, search, raw }: Want
     }
   }
 
+  /** as somebody does who has just made a screenshot: into the open search, or on the page for it */
+  async function pastePicture() {
+    const target = await until(
+      PATIENCE_MS,
+      () => document.querySelector("[role=dialog] input, input[type=file]") ?? undefined,
+    );
+    const canvas = Object.assign(document.createElement("canvas"), { width: 900, height: 600 });
+    canvas.getContext("2d")?.fillRect(80, 60, 300, 300);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve));
+    const clipboardData = new DataTransfer();
+    clipboardData.items.add(new File([blob ?? ""], "screenshot.png", { type: "image/png" }));
+    target?.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true }));
+  }
+
   if (search) {
     await searchFor(search);
+  }
+  if (isGiven) {
+    await pastePicture();
   }
   const missing: string[] = [];
   const withoutPicture: string[] = [];
@@ -237,6 +265,9 @@ export async function lookAtPage({ pictures, words, choices, search, raw }: Want
       missing.push(`${name} (to pick)`);
     }
   }
+  // while one page slides to the next, the browser lays both over the scroll bar
+  const isSliding = () => document.documentElement.matches(":active-view-transition");
+  await until(PICTURE_MS, () => !isSliding() || undefined);
   return {
     missing,
     withoutPicture,

@@ -16,6 +16,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Chrome, startChrome } from "../toaster/chrome.ts";
+import { findPages, isMeantToFail } from "./find.ts";
 import type { DrillPage, Game } from "./game.ts";
 import { LEAGUE } from "./games/league.ts";
 import { RUNETERRA } from "./games/runeterra.ts";
@@ -97,7 +98,8 @@ function errorIn(method = "", params: Record<string, unknown>) {
   }
   if (method === "Log.entryAdded") {
     const { level, text, url = "" } = params.entry as Record<string, string | undefined>;
-    return level === "error" && !url.startsWith(SHORT_LINKS) ? `${text} ${url}` : undefined;
+    const isKnown = url.startsWith(SHORT_LINKS) || isMeantToFail(url);
+    return level === "error" && !isKnown ? `${text} ${url}` : undefined;
   }
   return undefined;
 }
@@ -105,7 +107,8 @@ function errorIn(method = "", params: Record<string, unknown>) {
 type Errors = ReturnType<typeof listenForErrors>;
 
 /** "?view=numbers", and "search: vexora" for what is typed on a page */
-const nameOf = ({ path, search }: DrillPage) => (search ? `${path} search: ${search}` : path);
+const nameOf = ({ path, search, isGiven }: DrillPage) =>
+  `${path}${search ? ` search: ${search}` : ""}${isGiven ? " with a picture" : ""}`;
 
 const addressOf = (address: string, { game, page: { path } }: Visit) =>
   path.startsWith("/") ? address + path : `${address}/${game.id}/${game.version}/${path}`;
@@ -130,8 +133,8 @@ async function visit(chrome: Chrome, errors: Errors, address: string, one: Visit
       source: `localStorage.setItem("cd.lang", ${JSON.stringify(LANGUAGE)})`,
     }),
   ]);
-  const { pictures = [], words = [], choices = [], search = "" } = one.page;
-  const wanted: Wanted = { pictures, words, choices, search, raw: one.game.raw };
+  const { pictures = [], words = [], choices = [], search = "", isGiven = false } = one.page;
+  const wanted: Wanted = { pictures, words, choices, search, isGiven, raw: one.game.raw };
   await ask("Page.navigate", { url: addressOf(address, one) });
   await loaded(ask);
   const { result, exceptionDetails } = await ask("Runtime.evaluate", {
@@ -194,7 +197,7 @@ const chrome = await startChrome({ chrome: CHROME, cores: CORES, isSoftware: fal
 const errors = listenForErrors(chrome);
 const visits: Visit[] = SCREENS.flatMap((screen) =>
   GAMES.flatMap((game) =>
-    game.pages
+    [...game.pages, ...findPages(game)]
       .filter((page) => nameOf(page).includes(PART))
       .map((page) => ({ game, page, screen })),
   ),
