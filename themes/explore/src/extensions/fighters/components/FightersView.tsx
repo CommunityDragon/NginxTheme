@@ -3,11 +3,14 @@ import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
+import { ThingChanges } from "../../../components/ThingChanges";
 import { VersionSelect } from "../../../components/VersionSelect";
+import { placeOf } from "../../../lib/changes/files";
 import type { Translate } from "../../../lib/dict";
 import { fightersLocale } from "../../../lib/two-xko";
 import { COLLECTIBLES, TABS, tabOf } from "../state/address";
 import type { FightersState } from "../state/fighters";
+import type { Listed } from "../state/files";
 import { zipsOf } from "../state/picture-zips";
 import { CollectiblePage } from "./CollectiblePage";
 import { FighterPage } from "./FighterPage";
@@ -78,6 +81,16 @@ function Page({ t, state }: FightersViewProps) {
   if (state.status.value !== "done" || !listed) {
     return <Notice t={t} state={state} />;
   }
+  const place = placeOf(listed.kind, { key: listed.thing.id });
+  return (
+    <>
+      <PageOf t={t} state={state} listed={listed} />
+      <ThingChanges game="2xko" folder={state.version} place={place} />
+    </>
+  );
+}
+
+function PageOf({ t, state, listed }: FightersViewProps & { listed: Listed }) {
   switch (listed.kind) {
     case "fighters":
       return <FighterPage t={t} state={state} fighter={listed.thing} />;

@@ -3,9 +3,11 @@ import type { FunctionComponent } from "preact";
 import { AugmentTints } from "../../../components/AugmentTints";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
+import { ThingChanges } from "../../../components/ThingChanges";
 import type { Translate } from "../../../lib/dict";
 import { setLocale } from "../../../lib/tft-set";
 import { KINDS, listOf } from "../state/address";
+import { historyPlace } from "../state/history-place";
 import { zipsOf } from "../state/picture-zips";
 import type { SetState } from "../state/tftset";
 import { AugmentPage } from "./AugmentPage";
@@ -59,7 +61,10 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
       <AugmentTints />
       <div key={kind === "shop" ? kind : `${kind}/${key}`} class="view-page">
         {status.value === "done" || isBlankShop ? (
-          <Page t={t} state={state} />
+          <>
+            <Page t={t} state={state} />
+            <Changes state={state} />
+          </>
         ) : (
           <Notice t={t} state={state} />
         )}
@@ -70,6 +75,19 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
 
 if (import.meta.env.MODE === "development") {
   TftsetView.displayName = "TftsetView";
+}
+
+/** what patches did to the one the page is about */
+function Changes({ state }: Pick<TftsetViewProps, "state">) {
+  const { version, picks } = state;
+  const thing = state.thing.value;
+  return thing ? (
+    <ThingChanges
+      game="tft"
+      folder={version}
+      place={historyPlace(version, picks.value.kind, thing)}
+    />
+  ) : null;
 }
 
 const OVERVIEWS = {

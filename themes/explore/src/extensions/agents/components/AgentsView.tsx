@@ -3,8 +3,10 @@ import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
+import { ThingChanges } from "../../../components/ThingChanges";
 import { ThingId } from "../../../components/ThingId";
 import { VersionSelect } from "../../../components/VersionSelect";
+import { placeOf } from "../../../lib/changes/files";
 import type { Translate } from "../../../lib/dict";
 import { picturesHere } from "../../../lib/picture-zips";
 import { agentsLocale } from "../../../lib/valorant";
@@ -131,12 +133,24 @@ function Page({ t, state }: AgentsViewProps) {
   if (!listed || !(isDone || isOutlined)) {
     return <Notice t={t} state={state} />;
   }
-  const { kind, thing } = listed;
   return (
     <>
       <PageOf t={t} state={state} listed={listed} isDone={isDone} />
-      {isDone && (
-        <ThingId key={thing.id} id={state.whole(kind, thing.id)?.uuid} copy={t("copyId")} />
+      {isDone && <LastParts key={listed.thing.id} t={t} state={state} listed={listed} />}
+    </>
+  );
+}
+
+/** what the game knows it by, and what patches did to it; a weapon's page has told that already, in numbers */
+function LastParts({ t, state, listed: { kind, thing } }: AgentsViewProps & { listed: Listed }) {
+  const place = placeOf(kind, { key: thing.id });
+  // an agent's page has a list of the numbers that changed too
+  const title = kind === "agents" ? t("historyOfTexts") : undefined;
+  return (
+    <>
+      <ThingId id={state.whole(kind, thing.id)?.uuid} copy={t("copyId")} />
+      {kind !== "weapons" && (
+        <ThingChanges game="val" folder={state.version} place={place} title={title} />
       )}
     </>
   );

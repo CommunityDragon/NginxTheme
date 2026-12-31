@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
+import { ThingChanges } from "../../../components/ThingChanges";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
 import { picturesHere } from "../../../lib/picture-zips";
@@ -11,6 +12,7 @@ import { COLLECTIBLES, isCollectible, TABS, tabOf } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { ListedCollectible } from "../state/collectibles";
 import type { Adventure, Item, ListedCard, ListedChampion, Power, Relic } from "../state/files";
+import { historyPlace } from "../state/history-place";
 import { zipsOf } from "../state/picture-zips";
 import { AdventurePage } from "./AdventurePage";
 import { CardPage } from "./CardPage";
@@ -101,7 +103,25 @@ function Page({ t, state }: CardsViewProps) {
   if (!thing || !(isDone || isOutlined)) {
     return <Notice t={t} state={state} />;
   }
+  return (
+    <>
+      <PageOf t={t} state={state} thing={thing} isDone={isDone} />
+      {isDone && (
+        <ThingChanges game="lor" folder={state.version} place={historyPlace(kind, thing)} />
+      )}
+    </>
+  );
+}
 
+/** PageOf's props */
+interface PageOfProps extends CardsViewProps {
+  thing: NonNullable<CardsState["thing"]["value"]>;
+  /** all of it is there, and not only what the lists have */
+  isDone: boolean;
+}
+
+function PageOf({ t, state, thing, isDone }: PageOfProps) {
+  const { kind } = state.picks.value;
   if (isCollectible(kind)) {
     return <CollectiblePage t={t} state={state} listed={{ kind, thing } as ListedCollectible} />;
   }

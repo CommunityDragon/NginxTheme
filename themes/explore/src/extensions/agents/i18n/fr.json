@@ -143,6 +143,7 @@
   "killAbout": "Le temps va du premier tir au dernier, si chaque balle et chaque plomb touche.",
   "killHits": "Les fichiers ne disent pas à quelle vitesse frappe le couteau.",
   "history": "Ce que les patchs ont changé",
+  "historyOfTexts": "Descriptions modifiées",
   "showAll": "Afficher les {n} patchs",
   "oldest": "Les plus anciennes valeurs que nous avons.",
   "newInGame": "Nouveau dans le jeu.",

@@ -142,6 +142,7 @@
   "killAbout": "The time is from the first shot to the last one, when every bullet and pellet hits.",
   "killHits": "The files do not say how fast the knife is.",
   "history": "What patches changed",
+  "historyOfTexts": "Changed descriptions",
   "showAll": "Show all {n} patches",
   "oldest": "The oldest numbers we have.",
   "newInGame": "New in the game.",

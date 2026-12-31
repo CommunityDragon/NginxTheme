@@ -141,6 +141,7 @@
   "killAbout": "時間從第一發到最後一發，以每顆子彈和彈丸都命中計算。",
   "killHits": "檔案中沒有刀的攻擊速度。",
   "history": "各版本的調整",
+  "historyOfTexts": "描述變更",
   "showAll": "顯示全部 {n} 個版本",
   "oldest": "我們擁有的最早數值。",
   "newInGame": "遊戲新增。",

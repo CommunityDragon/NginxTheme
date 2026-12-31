@@ -142,6 +142,7 @@
   "killAbout": "Az idő az első lövéstől az utolsóig tart, ha minden golyó és sörét talál.",
   "killHits": "A fájlok nem mondják meg, milyen gyors a kés.",
   "history": "Mit változtattak a frissítések",
+  "historyOfTexts": "Módosított leírások",
   "showAll": "Mind a(z) {n} frissítés mutatása",
   "oldest": "A legrégebbi számok, amelyeink vannak.",
   "newInGame": "Új a játékban.",
