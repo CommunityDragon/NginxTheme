@@ -57,6 +57,17 @@ test("a champion grows with the level as on its own page", () => {
   assert.equal(last.values.armor, Math.round(21 + 4.2 * 17));
 });
 
+test("a size that only some champions have is a column of its own", () => {
+  const rows = rowsOf({
+    teemo: { stats: { ...ofAhri, gameplayRadius: 55 } },
+    malphite: { stats: { ...ofAhri, gameplayRadius: 80 } },
+    ahri: { stats: ofAhri },
+  });
+  const size = championColumns(rows, t).find(({ id }) => id === "gameplayRadius");
+  assert.ok(size);
+  assert.deepEqual(rows.map(size.read), [55, 80, null]);
+});
+
 test("energy is named and not compared with mana, and fury is neither", () => {
   const rows = rowsOf({
     ahri: { stats: ofAhri, resource: "Mana" },

@@ -60,6 +60,8 @@ export interface Missile {
   maxSpeed?: number;
   /** units per second, every second; below zero it slows down */
   acceleration?: number;
+  /** from its middle to one side */
+  width?: number;
 }
 
 export interface Ability extends Described {

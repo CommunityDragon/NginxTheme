@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Ability, Missile } from "../../src/extensions/numbers/state/files.ts";
-import { flightsOf, isCast } from "../../src/extensions/numbers/state/timing.ts";
+import { flightsOf, isCast, widthOf } from "../../src/extensions/numbers/state/timing.ts";
 
 const shooting = (...missiles: Missile[]): Ability => ({
   slot: "Q",
@@ -32,4 +32,10 @@ test("a cast shorter than one step of the game is none", () => {
   assert.equal(isCast(0.005), false);
   assert.equal(isCast(undefined), false);
   assert.equal(isCast(0.25), true);
+});
+
+test("a width is said from side to side, and only when everything it shoots is as wide", () => {
+  assert.equal(widthOf(shooting({ width: 60 }, { width: 60 }, {})), 120);
+  assert.equal(widthOf(shooting({ width: 60 }, { width: 300 })), undefined);
+  assert.equal(widthOf(shooting({ speed: 1550 })), undefined);
 });
