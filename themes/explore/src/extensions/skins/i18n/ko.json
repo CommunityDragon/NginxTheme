@@ -2,7 +2,7 @@
   "skins": "스킨",
   "lines": "스킨 시리즈",
   "icons": "아이콘",
-  "emotes": "감정 표현",
+  "emotes": "감정표현",
   "wards": "와드",
   "banners": "휘장",
   "trophies": "트로피",
@@ -10,7 +10,7 @@
   "one_skins": "스킨",
   "one_lines": "스킨 시리즈",
   "one_icons": "소환사 아이콘",
-  "one_emotes": "감정 표현",
+  "one_emotes": "감정표현",
   "one_wards": "와드 스킨",
   "one_banners": "휘장",
   "one_trophies": "트로피",
@@ -84,5 +84,5 @@
   "again": "다시 시도",
   "notHere": "이 게임 버전에는 없습니다.",
   "noMatch": "필터에 맞는 것이 없습니다.",
-  "clear": "필터 해제"
+  "clear": "필터 비우기"
 }
