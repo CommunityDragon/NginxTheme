@@ -14,6 +14,7 @@ import {
   PARAMETERS,
   placeInAddress,
 } from "./address";
+import { createComingPatch } from "./coming-patch";
 import type { Lists } from "./files";
 import { createLibrary, skinWith } from "./library";
 import { entriesOf, filesOf, type Group, groupsOf } from "./lists";
@@ -74,6 +75,7 @@ export function createSkins(version: string, t: Translate, ended: AbortSignal) {
     ...createVersionChoice(version, hasSkins, list.writeAddress, ended),
     /** the lists that the patch has */
     kinds: KINDS.filter(isThere),
+    comingPatch: createComingPatch(window.CD, version, ended),
     playing,
   };
 }

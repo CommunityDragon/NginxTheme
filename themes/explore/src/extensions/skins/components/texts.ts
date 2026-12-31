@@ -1,6 +1,5 @@
 // The words for patches and groups, which several parts of the page say.
 import type { Translate } from "../../../lib/dict";
-import { currentVersion } from "../../../lib/stored-versions";
 import { type GameWord, ownText, wordFor, wordIn } from "../../../lib/words";
 import type { Kind } from "../state/address";
 import { COMING, OLDER, oldestList } from "../state/patches";
@@ -20,10 +19,11 @@ export const patchName = (t: Translate, since: string) => {
 };
 
 /** a patch in a sentence of its own; what our oldest files have can be older than they are */
-export function patchSentence(t: Translate, kind: Kind, since: string) {
+export function patchSentence(t: Translate, state: SkinsState, of: { kind: Kind; since: string }) {
+  const { kind, since } = of;
   switch (since) {
     case COMING:
-      return comingName(t);
+      return comingName(t, state);
     case OLDER:
       return t("orOlder", { n: oldestList(kind) });
     default:
@@ -31,9 +31,9 @@ export function patchSentence(t: Translate, kind: Kind, since: string) {
   }
 }
 
-/** the patch that the test server has, whose number the start page finds out */
-function comingName(t: Translate) {
-  const number = currentVersion(window.CD, "lol/pbe").match(/^\d+\.\d+/)?.[0];
+/** the patch that the test server has */
+function comingName(t: Translate, { comingPatch }: SkinsState) {
+  const number = comingPatch.value;
   return number ? t("coming", { n: number }) : t("comingSoon");
 }
 
@@ -44,10 +44,11 @@ const prizeType = (t: Translate, words: GameWord[], heading: string) => {
 };
 
 /** the heading of a group (state/lists.ts) */
-export function groupName(t: Translate, { versionName, words }: SkinsState, id: string) {
+export function groupName(t: Translate, state: SkinsState, id: string) {
+  const { versionName, words } = state;
   switch (id) {
     case COMING:
-      return comingName(t);
+      return comingName(t, state);
     case versionName.value:
       return t("newIn", { n: id });
     default:

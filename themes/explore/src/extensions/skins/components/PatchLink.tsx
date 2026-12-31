@@ -19,7 +19,7 @@ export interface PatchLinkProps {
 export const PatchLink: FunctionComponent<PatchLinkProps> = ({ t, state, of }) => {
   const { kind, thing } = of;
   const since = sinceOf(thing);
-  const text = patchSentence(t, kind, since);
+  const text = patchSentence(t, state, { kind, since });
   if (!FILTERS[kind].includes("patch")) {
     return <span>{text}</span>;
   }
