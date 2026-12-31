@@ -4,9 +4,9 @@ import type { FunctionComponent } from "preact";
 import { AugmentTints } from "../../../components/AugmentTints";
 import type { SearchOpts } from "../state/types";
 import { usePalette } from "../state/use-palette";
-import { ExtensionsLink } from "./ExtensionsLink";
 import { Footer } from "./Footer";
 import { InsideLink } from "./InsideLink";
+import { PageLinks } from "./PageLinks";
 import { Results } from "./Results";
 import { ScopeBar } from "./ScopeBar";
 import { SearchBar } from "./SearchBar";
@@ -43,7 +43,7 @@ export const Palette: FunctionComponent<PaletteProps> = ({ options, closing, onC
           <InsideLink palette={palette} class="search-scope-row__inside" />
         </div>
         <AugmentTints />
-        <ExtensionsLink palette={palette} />
+        <PageLinks palette={palette} patch={options.patch} />
         <Results palette={palette} />
         <Footer palette={palette} />
         <div class="search-visually-hidden" role="status">

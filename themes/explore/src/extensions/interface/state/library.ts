@@ -1,0 +1,65 @@
+// The lists of a patch and the words of its screens, each loaded when something needs it.
+import { batch, computed, type ReadonlySignal, signal } from "@preact/signals";
+import { lookupKey } from "../../../lib/file-library.ts";
+import { readHeard } from "../../../lib/heard.ts";
+import { interfaceFile } from "../../../lib/interface-url.ts";
+import type { StateLibrary } from "../../../lib/list-state.ts";
+import { onceByName } from "../../../lib/once-each.ts";
+import { isMissing } from "../../../lib/service.ts";
+import { KINDS, type Kind } from "./address.ts";
+import type { ListedScreen, Lists, Picture } from "./files.ts";
+
+export interface Library extends StateLibrary<Lists> {
+  /** where its files lie: "lol/latest" */
+  folder: string;
+  lists: { [K in Kind]: ReadonlySignal<Lists[K]> };
+  /** the patch does not have them (yet) */
+  hasNone: ReadonlySignal<boolean>;
+}
+
+/** many of the makers' names start small: "jade ping icon retreat" */
+const titled = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
+/** both lists of a folder as signals, empty until they are there */
+export function createLibrary(folder: string, ended: AbortSignal): Library {
+  const pictures = signal<Picture[]>([]);
+  const screens = signal<ListedScreen[]>([]);
+  const lists = { pictures, screens };
+  const loaded = signal<ReadonlySet<Kind>>(new Set());
+  const hasNone = signal(false);
+
+  async function read(kind: Kind) {
+    try {
+      return await readHeard<Lists>(interfaceFile(folder, `${kind}.json`), ended);
+    } catch (error) {
+      hasNone.value = isMissing(error);
+      throw error;
+    }
+  }
+  const want = onceByName<Kind>(async (kind) => {
+    const file = await read(kind);
+    for (const thing of file[kind]) {
+      thing.name = titled(thing.name);
+    }
+    batch(() => {
+      if (kind === "pictures") {
+        pictures.value = file.pictures;
+      } else {
+        screens.value = file.screens;
+      }
+      loaded.value = new Set([...loaded.peek(), kind]);
+    });
+  });
+
+  return {
+    folder,
+    lists,
+    loaded,
+    hasNone,
+    byId: { pictures: byIdOf(pictures), screens: byIdOf(screens) },
+    want: (name) => want(KINDS.find((kind) => kind === name) ?? "pictures"),
+  };
+}
+
+const byIdOf = <Thing extends { id: string }>(list: ReadonlySignal<Thing[]>) =>
+  computed(() => new Map(list.value.map((thing) => [lookupKey(thing.id), thing])));

@@ -22,6 +22,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
   skins: ["tools.skins", "League skins"],
   tftset: ["tools.tftset", "TFT champions and traits"],
   collection: ["tools.collection", "TFT collection"],
+  interface: ["tools.interface", "Game interface"],
   models: ["seo.models", "3D models"],
   cards: ["tools.cards", "Runeterra cards"],
   fighters: ["tools.fighters", "2XKO fighters"],
@@ -100,6 +101,8 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "Every champion, trait, item and augment of the current Teamfight Tactics set with its real numbers, for one, two and three stars.",
   "seo.v.collection":
     "Every little legend of Teamfight Tactics with its stars, and all arenas, booms, portals, emotes and icons, with their pictures, rarity and 3D models.",
+  "seo.v.interface":
+    "Every icon, frame and button of the interface of League of Legends and Teamfight Tactics as a PNG, and every screen drawn live from the game's own layout: the HUD, the shop, the scoreboard and the minimap.",
   "seo.v.models":
     "Turn the champions, monsters, little legends and arenas of Teamfight Tactics around in 3D, watch their animations and download the models.",
   "seo.v.cards":
@@ -132,6 +135,8 @@ export const SUBJECT_DESCRIPTIONS: Record<string, string> = {
   "seo.s.tftset": "{name} in {g}: what it does in the current set, with its real numbers.",
   "seo.s.collection":
     "{name} in {g}: how it looks, how rare it is, and all of its pictures in full size.",
+  "seo.s.interface":
+    "{name} in the interface of {g}: what it looks like, its size and where the game shows it.",
   "seo.s.models": "{name} in {g}: in 3D to turn around, with the model to download.",
   "seo.s.map": "{name} in {g}: fly over it in 3D or walk through it, with the model to download.",
   "seo.s.cards": "{name} in {g}: what it does, its picture, and everything that belongs to it.",

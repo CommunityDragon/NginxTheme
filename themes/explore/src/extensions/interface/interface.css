@@ -1,0 +1,155 @@
+/* The interface of League and Teamfight Tactics (?view=interface): its pictures, in the lists and on their own page.
+   What other pages have too is in styles/number-views.css and styles/list-views.css; the drawn screens are in
+   screen.css */
+
+/* what lies behind a picture: white ones and black ones can both be seen on it */
+:is(.interface, .interface-side) {
+  --check-one: #8f939b;
+  --check-two: #858991;
+}
+.dark :is(.interface, .interface-side) {
+  --check-one: #565a63;
+  --check-two: #4d5159;
+}
+:is(.interface, .interface-side) .is-checked {
+  background:
+    repeating-conic-gradient(var(--check-one) 0 25%, var(--check-two) 0 50%) 0 0 / 16px 16px;
+}
+.interface-side .side-picture.is-checked img,
+.screen-parts .side-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+  object-fit: contain;
+}
+
+/* ---- a picture in the middle of its box (components/GamePicture) ---- */
+.game-picture {
+  position: relative;
+  display: block;
+  min-width: 2px;
+  min-height: 2px;
+  overflow: hidden;
+}
+.interface .art-tile__picture:has(> .game-picture) {
+  display: grid;
+  place-items: center;
+}
+/* of a film strip only the first picture shows: the others are beside it and below */
+.game-picture img {
+  display: block;
+  max-width: none;
+  object-fit: fill;
+}
+.game-picture.is-sharp img {
+  image-rendering: pixelated;
+}
+.interface .art-tile:not(.is-square) .is-checked img {
+  padding: 6px;
+  object-fit: scale-down;
+}
+
+/* ---- the page of a picture ---- */
+.picture-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.picture-page__stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.picture-page__facts {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.picture-page__facts .stat-grid {
+  grid-template-columns: 1.5fr 1fr 1fr;
+}
+.picture-page__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.picture-page__sheet {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.picture-page__sheet dt {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.picture-page__sheet dd {
+  display: grid;
+  justify-items: start;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.picture-page__sheet .num {
+  color: var(--muted);
+}
+
+/* it says in its place that something is copied, and stays as wide */
+.copy-button {
+  position: relative;
+}
+.copy-button .is-away {
+  visibility: hidden;
+}
+.copy-button__said {
+  position: absolute;
+  left: 38px;
+}
+
+/* a film strip that plays; a press stops it */
+.film {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.film__sign {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgb(0 0 0 / 35%);
+}
+.film:active {
+  opacity: 0.65;
+}
+
+/* a frame that can grow, at two sizes */
+.sliced-frames {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.sliced-frames span {
+  flex: none;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+}
+
+@media (max-width: 860px) {
+  .picture-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (pointer: coarse) {
+  .picture-page__ways .btn {
+    height: 44px;
+  }
+}

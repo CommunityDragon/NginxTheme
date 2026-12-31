@@ -4,7 +4,7 @@
 // get them from the lazy dictionary, through opts.t). Same text as the "palette" block of en.json
 // (search.in and tools.inside, which the scope row borrows, normally come from the shared one, like
 // tools.numbers, tools.skins, tools.collection, tools.cards, tools.fighters and tools.agents over what is found
-// by name, and tools.sounds under an agent's or a champion's name; the line to the Extensions page borrows two more).
+// by name, and tools.sounds under an agent's or a champion's name; the lines to pages borrow four more).
 import { useMemo } from "preact/hooks";
 import type { SearchOpts } from "./types";
 
@@ -32,6 +32,9 @@ export const ENGLISH: Record<string, string> = {
   "tools.inside": "Search inside files",
   "tools.extensions": "Extensions",
   "settings.moreExtensionsDesc": "Small additions to this site",
+  "tools.interface": "Game interface",
+  "tools.interfaceDesc": "Every icon and button of the HUD, and its screens drawn live.",
+  "palette.interfaceWords": "interface, hud, ui, icons, buttons, screens",
   "tools.numbers": "Champions and items",
   "tools.cards": "Runeterra cards",
   "tools.fighters": "2XKO fighters",

@@ -92,6 +92,11 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
     why: "a kind of picture blocks, as WebGL's documentation calls it, in the table of model.bin",
   },
   {
+    file: "src/extensions/interface/state/files.ts",
+    names: ["fps"],
+    why: "a field of cdragon/interface/pictures.json, which the server writes: the pictures of a film in a second",
+  },
+  {
     file: "src/extensions/numbers/state/files.ts",
     names: ["by"],
     why: "a field of cdragon/champions/*.json, which the server writes: the stat a number is multiplied by",

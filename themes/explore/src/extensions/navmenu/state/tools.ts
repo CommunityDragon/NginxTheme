@@ -30,6 +30,7 @@ const SKINS: Tool = { view: "skins", icon: "shirt" };
 const SOUNDS: Tool = { view: "sounds", icon: "voice" };
 const MODEL: Tool = { view: "model", icon: "cube", folder: "game/data/characters/ahri/" };
 const MAP: Tool = { view: "map", icon: "map", folder: "game/data/maps/mapgeometry/map11/" };
+const INTERFACE: Tool = { view: "interface", icon: "panels" };
 const SHORT_LINKS: Tool = { view: "cdn", icon: "link" };
 
 const TFT_SET: Tool = { view: "tftset", icon: "sword" };
@@ -57,12 +58,13 @@ const mapsOf = (game: string): Tool => ({
 });
 
 const TOOLS: Record<string, Tool[]> = {
-  lol: [NUMBERS, SKINS, MODEL, MAP, SOUNDS, CHANGES, INSIDE, SHORT_LINKS],
+  lol: [NUMBERS, SKINS, MODEL, MAP, INTERFACE, SOUNDS, CHANGES, INSIDE, SHORT_LINKS],
   tft: [
     TFT_SET,
     COLLECTION,
     MODELS,
     TFT_PLANNER,
+    INTERFACE,
     { ...SOUNDS, text: "views.sounds_tft" },
     CHANGES,
     INSIDE,
