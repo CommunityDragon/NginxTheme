@@ -11,6 +11,8 @@ export interface PlayRow {
   /** the game's own name for it */
   name: string;
   label: string;
+  /** the label in English, where it is in another language: the filter finds that too */
+  english?: string;
   /** what stands at the end of the row: the button of a fighter's move */
   hint?: string;
   isCurrent: boolean;
@@ -70,15 +72,16 @@ export const clipRows = (
   clips.map((item) => ({
     name: item.name,
     label: item.label,
+    english: item.english,
     hint: item.hint,
     isCurrent: clip.value?.name === item.name,
     isWaiting: waiting.value?.name === item.name,
     onPick: () => play(item),
   }));
 
-/** every word of the filter is in the name */
-function matches({ name, label }: PlayRow, filter: string) {
-  const words = `${label} ${name}`.toLowerCase();
+/** every word of the filter is in one of the names */
+function matches({ name, label, english = "" }: PlayRow, filter: string) {
+  const words = `${label} ${english} ${name}`.toLowerCase();
   return filter
     .toLowerCase()
     .split(/\s+/)
@@ -96,7 +99,7 @@ function Row({ row }: { row: PlayRow }) {
       title={name}
       onClick={onPick}
     >
-      {hint ? <span>{label}</span> : label}
+      <span>{label}</span>
       {hint && <kbd>{hint}</kbd>}
     </button>
   );

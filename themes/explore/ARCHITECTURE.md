@@ -634,6 +634,7 @@ characters too:
 | --------------------------------------- | ----------------------------------------------------------------------------------- |
 | `skn`, `skl`, `anm` (with `joint-hash`) | read Riot's mesh, skeleton and animation files, one function each                   |
 | `skin`, `clips`                         | which files a skin uses (from its `.bin.json`), and the animations' names           |
+| `clip-names`, `clip-words`, `words/`    | the names of animations and parts in the visitor's language, see below              |
 | `figure`                                | `loadFigure` and `loadMotion`: all of the above for one skin, ready to draw         |
 | `motion`, `rig`                         | the pose at a moment                                                                |
 | `moment`                                | what the figure does right now: the parts that show, the state its materials read   |
@@ -652,6 +653,13 @@ characters too:
   everything after them, the `.glb` too, is right-handed.
 - **Animations** (`.skl`, `.anm`) are online for the newest live patch and PBE only. Any other patch
   shows the model standing still and says so.
+- **Names of animations and parts.** The makers' names ("AS_PetPenguDanceLoop") become English words, "Dance
+  loop", by which the lists are ordered. `clip-words` puts those into the visitor's language, word by word:
+  `words/<tag>.json` has `names`, which stand on their own, and `ways`, which go in brackets behind one, so that no
+  language needs a grammar: "Tanz (Schleife)", "Laufen → Ruhe". A word that is not in the file stays as it is,
+  so an animation of a later patch needs nothing; a word that is often seen in English is a line in each of the
+  files. `clip-names` loads the file of the page's language with the first model, and nothing on an English page. Links,
+  tooltips and downloads have the makers' names, and the filter finds all three.
 - **Materials.** Fire, gold, glass, patterns that run over a cloak: most new skins have parts that the
   game draws with a shader of its own and up to twenty textures. `material` reads what a skin says about
   such a part, `looks` has a shader of ours for each of the game's most used ones, `shader` puts the

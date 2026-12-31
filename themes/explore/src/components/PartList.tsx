@@ -1,6 +1,7 @@
 // The parts of a model in 3D, each with a switch. The ones it hides are off at the start. Its styles are in
 // styles/model-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
+import { localNames } from "../lib/character/clip-names";
 import { labelOf } from "../lib/character/clips";
 import type { ModelPlayer } from "../lib/viewer/player";
 
@@ -11,7 +12,7 @@ const MATERIAL_ENDING = /_mat\d*$/i;
 export interface PartListProps {
   title: string;
   player: ModelPlayer;
-  /** what a view calls the parts, by their names in the file */
+  /** what a view calls the parts in English, by their names in the file */
   namesOf?: (names: string[]) => string[];
   /** a switch of the view's own, beside the title */
   children?: ComponentChildren;
@@ -26,7 +27,7 @@ export const PartList: FunctionComponent<PartListProps> = (props) => {
   const all = player.model.value?.mesh.parts ?? [];
   // an arena has many of one name, which go on and off together
   const parts = [...new Map(all.map((part) => [part.name, part])).values()];
-  const names = namesOf(parts.map(({ name }) => name));
+  const names = localNames(namesOf(parts.map(({ name }) => name)));
 
   return (
     <section class="model-parts">

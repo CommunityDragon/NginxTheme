@@ -1,5 +1,6 @@
 // Legends of Runeterra: its guardians, which move, and its boards, which are seen from the front as in a match.
 // The files of the version have their names and pictures in the game's languages, by the ids of the models.
+import { localNames } from "../../../lib/character/clip-names.ts";
 import { wordsOf } from "../../../lib/character/clips.ts";
 import type { Translate } from "../../../lib/dict.ts";
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
@@ -219,9 +220,11 @@ function clipsOf({ animations = [] }: ListedModel, _unit: Unit, t: Translate) {
   const shown = inOrder(ORDER, roles).flatMap((role) => {
     const alike = animations.filter((one) => one.role === role);
     const own = ownNames(alike, role);
+    const local = localNames(own);
     return alike.map(({ name }, i) => {
       const label = wordFor(t, "clip", role);
-      return clipOf(name, alike.length > 1 ? `${label} (${own[i]})` : label);
+      const more = (words: string) => (alike.length > 1 ? `${label} (${words})` : label);
+      return { ...clipOf(name, more(local[i])), english: more(own[i]) };
     });
   });
   return clipListOf(shown, animations.find(({ role }) => role === "idle")?.name);

@@ -154,7 +154,7 @@ test("a model leads to the page of its thing", () => {
   assert.deepEqual(linksTo(model("buddy", "gunbuddy_none")), []);
 });
 
-test("an agent stands about first, and the plain animations have a text", () => {
+test("an agent stands about first, and the plain animations come before walking", () => {
   const animations = ["run_loop", "idle_fidget", "cs_intro_cosmetic", "idle_loop", "walk_anim"];
   const agent = model("agent", "wushu", {
     animations: animations.map((name) => ({ name, seconds: 1 })),
@@ -163,7 +163,7 @@ test("an agent stands about first, and the plain animations have a text", () => 
   assert.equal(idle?.name, "idle_loop");
   assert.deepEqual(
     clips.map(({ label }) => label),
-    ["clip_idle", "Idle fidget", "clip_intro", "clip_run", "clip_walk"],
+    ["Idle", "Idle fidget", "Intro", "Run", "Walk"],
   );
 });
 

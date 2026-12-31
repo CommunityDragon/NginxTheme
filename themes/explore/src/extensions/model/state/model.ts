@@ -1,4 +1,5 @@
 // Loads what the viewer shows: a model of a skin, or a mesh that no skin names.
+import { loadClipWords, nameClips } from "../../../lib/character/clip-names.ts";
 import { type Figure, loadFigure } from "../../../lib/character/figure.ts";
 import { bareLook, type SkinModel } from "../../../lib/character/skin.ts";
 import type { Downloads } from "../../../lib/scene/downloads.ts";
@@ -33,10 +34,14 @@ export async function loadModel(
   const pick = (looks: SkinModel[]) =>
     pickLook(looks, request) ?? (file ? bareLook(file, file.replace(/\.skn$/, ".skl")) : undefined);
   const pictures = createPictures(root, downloads);
-  const figure = await loadFigure({ root, character, skin, pick }, downloads, pictures.load);
+  const [figure] = await Promise.all([
+    loadFigure({ root, character, skin, pick }, downloads, pictures.load),
+    loadClipWords(),
+  ]);
   if (!figure) {
     return undefined;
   }
+  nameClips(figure.clips.clips);
   pictures.wornBy(figure);
   return {
     ...figure,

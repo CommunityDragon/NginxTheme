@@ -51,8 +51,10 @@ export interface PartClip {
 export interface Clip {
   /** the game's name for it ("Attack1_ToIdle"), else its file's */
   name: string;
-  /** the name as words ("Attack 1 to idle") */
+  /** the name as words ("Attack 1 to idle"), in the visitor's language once clip-names.ts has seen it */
   label: string;
+  /** the same in English, where the label is not */
+  english?: string;
   /** what stands beside it: the button of a fighter's move */
   hint?: string;
   /** its .anm, under game/ */
