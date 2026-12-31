@@ -78,11 +78,13 @@ export interface PanZoomOptions {
   /** the pointer went down, or was let go; `isTap` when it did not move in between */
   onPress: (at: Point) => void;
   onRelease: (at: Point, isTap: boolean) => void;
+  /** back to where it was at first */
+  onReset: () => void;
 }
 
 /** listens to the stage until the page has `ended` */
 export function watchPanZoom(stage: HTMLElement, options: PanZoomOptions, ended: AbortSignal) {
-  const { whole, size, camera, onMove, onHover, onPress, onRelease } = options;
+  const { whole, size, camera, onMove, onHover, onPress, onRelease, onReset } = options;
   const fingers = new Map<number, Point>();
   let travelled = 0;
   let resting = 0;
@@ -180,6 +182,7 @@ export function watchPanZoom(stage: HTMLElement, options: PanZoomOptions, ended:
       "+": () => zoomBy(ZOOM_STEP),
       "=": () => zoomBy(ZOOM_STEP),
       "-": () => zoomBy(1 / ZOOM_STEP),
+      "0": onReset,
     };
     const action = actions[event.key];
     if (action && !event.ctrlKey && !event.metaKey && !event.altKey) {

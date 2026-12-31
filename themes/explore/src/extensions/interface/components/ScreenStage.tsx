@@ -37,7 +37,7 @@ export const ScreenStage: FunctionComponent<ScreenStageProps> = ({ state, screen
         class={hovered ? "screen-stage__view is-over" : "screen-stage__view"}
         role="application"
         aria-label={t("stage")}
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrows move it, and + and - zoom
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrows move it, + and - zoom, 0 goes back
         tabIndex={0}
       >
         <div ref={paper} class="screen-stage__paper">
