@@ -59,7 +59,8 @@ export function placesOf(game: string): Record<string, string> {
         all: "",
         fighters: `cdragon/fighters/${locale}`,
         skins: `cdragon/skins/${locale}`,
-        text: `lion/content/localization/game/${locale.replace("_", "-")}`,
+        // the game itself has only the Traditional Chinese
+        text: `lion/content/localization/game/${locale === "zh_cn" ? "zh-" : locale.replace("_", "-")}`,
         settings: ".ini",
       };
     }

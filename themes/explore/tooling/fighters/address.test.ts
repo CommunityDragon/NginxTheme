@@ -120,7 +120,7 @@ test("the texts are in the visitor's language, where the game has it", () => {
     "de_de",
     "pt_br",
     "zh_tw",
-    "zh_tw",
+    "zh_cn",
     "en_us",
     "en_us",
   ]);

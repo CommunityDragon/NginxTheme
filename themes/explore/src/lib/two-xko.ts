@@ -1,7 +1,6 @@
 // Where 2XKO's fighters, skins and collectibles are (src/extensions/fighters), for the pages that link to
 // them, and the language of their texts.
 import { localeIn } from "./game-language.ts";
-import { riotLocale } from "./localized.ts";
 
 /** every version has them; the extension's manifest has the same */
 const VERSIONS = /^2xko\/(?:latest|\d+\.\d+\.\d+)$/;
@@ -19,11 +18,8 @@ export function fightersPageUrl(version: string, kind: string, key: string) {
 }
 
 /** the languages of the site that 2XKO has had texts in for long, besides English */
-const WITH_TEXTS = /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|ja_jp|ko_kr|pt_br|th_th|tr_tr|zh_tw)$/;
+const WITH_TEXTS = /^(?:ar_ae|de_de|es_es|es_mx|fr_fr|ja_jp|ko_kr|pt_br|th_th|tr_tr|zh_cn|zh_tw)$/;
 
-/** Riot's name of the language the texts are in. Without Simplified Chinese in the game, who reads that reads the
- *  Traditional one more easily than English */
-export function fightersLocale() {
-  const locale = localeIn("2xko", WITH_TEXTS);
-  return riotLocale() === "zh_cn" && locale !== "zh_cn" ? "zh_tw" : locale;
-}
+/** Riot's name of the language the texts are in. The game has no Simplified Chinese; the server makes it from the
+ *  Traditional one, with the names that League has in China */
+export const fightersLocale = () => localeIn("2xko", WITH_TEXTS);
