@@ -2,7 +2,7 @@
 // them after a press. ThingChanges loads this for the things that have a history. The styles are in
 // styles/change-rows.css.
 import type { FunctionComponent } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { t as say } from "../api";
 import { loadChangeWords } from "../lib/changes/change-words";
 import type { Moment } from "../lib/changes/files";
@@ -33,6 +33,7 @@ export const ChangeHistory: FunctionComponent<ChangeHistoryProps> = (props) => {
   const { game, version, place, moments, title = say("tools.changes") } = props;
   const [told, setTold] = useState<Told>();
   const [isAll, setAll] = useState(false);
+  const cards = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const ended = new AbortController();
@@ -49,6 +50,13 @@ export const ChangeHistory: FunctionComponent<ChangeHistoryProps> = (props) => {
     return () => ended.abort();
   }, [moments]);
 
+  /** the button goes with the press, and what comes begins after the last patch that is there */
+  function openAll() {
+    const last = cards.current?.querySelector<HTMLElement>("article:last-child h4 a");
+    last?.focus({ preventScroll: true });
+    setAll(true);
+  }
+
   if (!told) {
     return null;
   }
@@ -64,7 +72,7 @@ export const ChangeHistory: FunctionComponent<ChangeHistoryProps> = (props) => {
           <Icon name="right" class="sm" />
         </a>
       </h3>
-      <div class="changes-cards">
+      <div ref={cards} class="changes-cards">
         {shown.map(({ patch, parts }) => (
           <article key={patch} class="changes-card changes-entry">
             <header class="changes-entry__header">
@@ -79,7 +87,7 @@ export const ChangeHistory: FunctionComponent<ChangeHistoryProps> = (props) => {
         ))}
       </div>
       {left > 0 && (
-        <button type="button" class="btn changes-card__more" onClick={() => setAll(true)}>
+        <button type="button" class="btn changes-card__more" onClick={openAll}>
           {t("showMore", { n: left })}
         </button>
       )}
