@@ -653,6 +653,16 @@ a.name-row:hover {
     justify-self: center;
     width: 220px;
   }
+  /* in the corner of the small one, without covering it */
+  .art-page.is-small .art-page__similar {
+    justify-content: center;
+    width: 44px;
+    margin-right: calc(50% - 100px);
+    padding: 0;
+  }
+  .art-page.is-small .art-page__similar span {
+    display: none;
+  }
 }
 @media (max-width: 640px) {
   .art-page.is-square {

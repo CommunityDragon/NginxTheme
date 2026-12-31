@@ -32,9 +32,9 @@ export const ArtPage: FunctionComponent<ArtPageProps> = (props) => {
       {media ? <div class={classes}>{media}</div> : <Picture {...props} class={classes} />}
       {children && <section class="numbers-card">{children}</section>}
       {similar && (
-        <a class="art-page__similar" href={similar}>
+        <a class="art-page__similar" href={similar} aria-label={t("pictures.similar")}>
           <Icon name="scan" class="sm" />
-          {t("pictures.similar")}
+          <span>{t("pictures.similar")}</span>
         </a>
       )}
     </div>
