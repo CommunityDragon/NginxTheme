@@ -7,7 +7,7 @@ import { ThingHeader } from "../../../components/ThingHeader";
 import { TileShelf } from "../../../components/TileShelf";
 import type { Translate } from "../../../lib/dict";
 import { cdnDocs } from "../../../lib/short-links-url";
-import { pictureOf } from "../../../lib/version-pictures";
+import { fileUrl } from "../../../lib/version-pictures";
 import type { ShortLinksState } from "../state/short-links";
 import { pathOf } from "../state/things";
 import { LinkSets } from "./LinkSets";
@@ -120,11 +120,10 @@ function iconAbove(state: ShortLinksState) {
 /** the skins of a champion; the links are those of the picked one */
 function Variants({ t, state }: ThingPageProps) {
   const variants = state.variants.value;
-  const skins = variants.map(({ id, name, picture }) => ({
-    number: Number(id),
-    name,
-    tile: pictureOf(state.version, pathOf(picture), 80) ?? "",
-  }));
+  const skins = variants.map(({ id, name, picture }) => {
+    const path = pathOf(picture);
+    return { number: Number(id), name, tile: path ? fileUrl(state.version, path) : "" };
+  });
   const picked = Number(state.picked.value.variant || variants[0]?.id);
   return (
     <SkinStrip

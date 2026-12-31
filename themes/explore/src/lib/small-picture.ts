@@ -8,7 +8,8 @@ import { serviceUrl } from "./service-url.ts";
  *  keeps its size, but takes a fifth of the bytes */
 export type Side = 80 | 160 | 320 | 512 | 1024;
 
-const CAN_SHRINK = /^\/\w+\/[^/]+\/.+\.(png|jpe?g|webp|gif)$/i;
+/** one that is small already has no smaller one: /thumb/80/lol/latest/… */
+const CAN_SHRINK = /^\/(?!thumb\/)\w+\/[^/]+\/.+\.(png|jpe?g|webp|gif)$/i;
 
 /** the small version of a patch's picture ("/lol/latest/game/x.png"), "" for any other file */
 export const smallPicture = (url: string, side: Side) =>
