@@ -184,8 +184,13 @@ async function answer(request: IncomingMessage, response: ServerResponse) {
     if (/^\/(latest|pbe|\d+\.\d+)(\/|$)/.test(url)) {
       return response.writeHead(301, { location: `${base}/lol${url}` }).end();
     }
+    // a view in a frame has a page of its own around the listing, as the vhost has it (ARCHITECTURE.md); the upstream
+    // would answer with its own one, which has no listing to cut out
+    const isFramed = /^[^?]*\/\?(?:.*&)?embed=1(?:&|$)/.test(url);
     const fromUpstream = await upstream(
-      url.replace(/^\/lol(?=\/|$)/, "").replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
+      (isFramed ? url.split("?")[0] : url)
+        .replace(/^\/lol(?=\/|$)/, "")
+        .replace(/^\/json\/lol(?=\/|$)/, "/json") || "/",
       request.headers.range,
     );
     const statusPage = Object.keys(STATUS_PAGES).find((file) =>
@@ -202,8 +207,9 @@ async function answer(request: IncomingMessage, response: ServerResponse) {
     const listing =
       fromUpstream.type.includes("text/html") && LISTING.exec(fromUpstream.body.toString("utf8"));
     if (listing) {
-      const before = readFileSync(join(dist, folder, "nginx-before.html"), "utf8");
-      const after = readFileSync(join(dist, folder, "nginx-after.html"), "utf8");
+      const pages = join(dist, folder, isFramed ? "embed" : "");
+      const before = readFileSync(join(pages, "nginx-before.html"), "utf8");
+      const after = readFileSync(join(pages, "nginx-after.html"), "utf8");
       response.writeHead(fromUpstream.status, {
         "content-type": CONTENT_TYPES[".html"],
         "cache-control": "no-store",
