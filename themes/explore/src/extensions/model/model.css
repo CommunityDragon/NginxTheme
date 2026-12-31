@@ -83,8 +83,13 @@
   .model-view .view-frame__header {
     flex-wrap: nowrap;
   }
+  /* the page has its name above already; a screen reader still needs the step between the headings */
   .model-view__title {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .model-view .view-frame__subtitle {
     flex: 1;
