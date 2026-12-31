@@ -1,7 +1,7 @@
 // The fire drill: what the site makes of a patch that nobody here knows. It puts a server in front of the site that
 // adds a new patch to each game, with a champion, a rarity, a kind of round and more that no file of this repo has
 // ever heard of, opens every page about them in Chrome, 1280 and 390 wide, and says whether they are there with a name
-// and a picture, whether a raw key or an error is, and whether something is wider than the page.
+// and a picture, whether a raw key or an error is, and whether something is wider than the page, on a tablet (768) too.
 //
 //   npm run drill                                      the site of a dev server on PORT (or 5173)
 //   npm run drill -- https://explore.communitydragon.org
@@ -47,6 +47,9 @@ const SCREENS = [
   { width: 390, height: 844, deviceScaleFactor: 1, mobile: true },
 ];
 type Screen = (typeof SCREENS)[number];
+
+/** the wide page is made this narrow at the end, to see whether everything still has its room */
+const TABLET = { width: 768, height: 1024, deviceScaleFactor: 1, mobile: false };
 
 interface Visit {
   game: Game;
@@ -140,16 +143,14 @@ async function visit(chrome: Chrome, errors: Errors, address: string, one: Visit
   const wanted: Wanted = { pictures, words, choices, search, isGiven, raw: one.game.raw };
   await ask("Page.navigate", { url: addressOf(address, one) });
   await loaded(ask);
-  const { result, exceptionDetails } = await ask("Runtime.evaluate", {
-    expression: `(${lookAtPage})(${JSON.stringify(wanted)})`,
-    returnByValue: true,
-    awaitPromise: true,
-  });
-  if (exceptionDetails) {
-    throw new Error(JSON.stringify(exceptionDetails).slice(0, 600));
+  const problems = problemsIn(await lookIn(ask, wanted), errors.of(tab));
+  if (!one.screen.mobile) {
+    await ask("Emulation.setDeviceMetricsOverride", TABLET);
+    const { wide, squeezed } = await lookIn(ask, { ...NOTHING, raw: [] });
+    problems.push(
+      ...problemsIn({ ...FINE, wide, squeezed }, []).map((one) => `as a tablet, ${one}`),
+    );
   }
-  const look = (result as { value: Look }).value;
-  const problems = problemsIn(look, errors.of(tab));
   if (SHOTS && problems.length > 0) {
     const { data } = await ask("Page.captureScreenshot", { format: "png" });
     mkdirSync(SHOTS, { recursive: true });
@@ -163,7 +164,33 @@ async function visit(chrome: Chrome, errors: Errors, address: string, one: Visit
   return problems;
 }
 
-async function loaded(ask: (method: string, params?: object) => Promise<Record<string, unknown>>) {
+type Ask = (method: string, params?: object) => Promise<Record<string, unknown>>;
+
+/** to look only at what is there */
+const NOTHING = { pictures: [], words: [], choices: [], search: "", isGiven: false };
+const FINE: Look = {
+  missing: [],
+  withoutPicture: [],
+  raw: [],
+  broken: [],
+  wide: [],
+  squeezed: [],
+  unfinished: [],
+};
+
+async function lookIn(ask: Ask, wanted: Wanted) {
+  const { result, exceptionDetails } = await ask("Runtime.evaluate", {
+    expression: `(${lookAtPage})(${JSON.stringify(wanted)})`,
+    returnByValue: true,
+    awaitPromise: true,
+  });
+  if (exceptionDetails) {
+    throw new Error(JSON.stringify(exceptionDetails).slice(0, 600));
+  }
+  return (result as { value: Look }).value;
+}
+
+async function loaded(ask: Ask) {
   await ask("Runtime.evaluate", {
     expression: `new Promise((resolve) => {
       const look = () => location.href !== "about:blank" && document.readyState === "complete"
@@ -175,7 +202,7 @@ async function loaded(ask: (method: string, params?: object) => Promise<Record<s
 }
 
 const problemsIn = (
-  { missing, withoutPicture, raw, broken, wide, unfinished }: Look,
+  { missing, withoutPicture, raw, broken, wide, squeezed, unfinished }: Look,
   console: string[],
 ) =>
   Object.entries({
@@ -184,6 +211,7 @@ const problemsIn = (
     "raw on the page": raw,
     "broken pictures": broken,
     "wider than the page": wide,
+    "names without room": squeezed,
     "never says that it has loaded": unfinished,
     "errors in the console": console,
   }).flatMap(([what, all]) => (all.length > 0 ? [`${what}: ${all.join(" | ")}`] : []));

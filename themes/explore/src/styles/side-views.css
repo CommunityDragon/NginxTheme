@@ -205,10 +205,20 @@ html[data-view-slide="back"]::view-transition-new(view-page) {
   }
 }
 
-@media (max-width: 640px) {
-  .view-header {
+/* the links go under the name when it would have no room beside them, as on a tablet */
+.view-header {
+  flex-wrap: wrap;
+}
+@media (min-width: 641px) {
+  .view-header__names {
+    flex-basis: 180px;
+  }
+  .view-header__tools {
+    flex: 0 1 auto;
     flex-wrap: wrap;
   }
+}
+@media (max-width: 640px) {
   .view-header__tools {
     flex: 1 1 100%;
     min-width: 0;

@@ -19,6 +19,8 @@ export interface Look {
   raw: string[];
   broken: string[];
   wide: string[];
+  /** a name in the head of a page that the links beside it leave no room */
+  squeezed: string[];
   /** what a page around this one in a frame would wait for */
   unfinished: string[];
 }
@@ -246,6 +248,13 @@ export async function lookAtPage({
     return [`${document.documentElement.scrollWidth} of ${width}`, ...wide.slice(0, 3).map(nameOf)];
   }
 
+  /** the narrowest that a name of a few letters and the arrow of its list fit into */
+  const NAME_PX = 120;
+  const squeezedNames = () =>
+    [...document.querySelectorAll(".view-header__names")]
+      .filter((names) => isSeen(names) && names.getBoundingClientRect().width < NAME_PX)
+      .map((names) => names.querySelector("h1, h2")?.textContent ?? names.className);
+
   async function neverLoaded() {
     const [page] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
     const isLoaded = await until(PATIENCE_MS, () => page.loadEventEnd > 0 || undefined);
@@ -313,6 +322,7 @@ export async function lookAtPage({
     raw: rawTexts(),
     broken: brokenPictures(),
     wide: tooWide(),
+    squeezed: squeezedNames(),
     unfinished: await neverLoaded(),
   };
 }
