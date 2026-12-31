@@ -65,7 +65,7 @@
   "seconds": "{n} s",
   "onlyInGame": "Jocul completează acest număr doar în timpul unei partide.",
   "differentIn": "Diferit în",
-  "allNumbers": "Toate numerele",
+  "allNumbers": "Toate valorile",
   "ask_stacks": "Cumulări",
   "ask_elapsed": "Secunde trecute",
   "ask_missingHealth": "Viața proprie lipsă",
@@ -85,7 +85,7 @@
   "madeOf": "Compus din",
   "partOf": "Face parte din",
   "oneOfThese": "Doar unul dintre acestea odată",
-  "playedIn": "Moduri care îl au",
+  "playedIn": "Moduri de joc disponibile",
   "group_finished": "Obiecte finalizate",
   "group_boots": "Cizme",
   "group_parts": "Componente",
@@ -149,7 +149,7 @@
   "stat_moveSpeed": "Viteză de mișcare",
   "stat_attackRange": "Rază de atac",
   "stat_critChance": "Șanse de lovitură critică",
-  "stat_critDamage": "Daune din lovituri critice",
+  "stat_critDamage": "Daune din lovitură critică",
   "stat_abilityHaste": "Rapiditatea abilităților",
   "stat_lethality": "Letalitate",
   "stat_lifeSteal": "Furt de viață",
@@ -187,5 +187,5 @@
   "stat_experienceGiven": "Experiență",
   "stat_attackSpeedRatio": "Raport viteză de atac",
   "maps": "Hărți",
-  "miniIcon": "Minihartă"
+  "miniIcon": "Mini-hartă"
 }

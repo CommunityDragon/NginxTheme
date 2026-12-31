@@ -68,7 +68,7 @@
     "chroma": "Skin-uri Chroma",
     "class": "Clase",
     "currency": "Monede",
-    "emote": "Emote-uri",
+    "emote": "Animații",
     "encounter": "Întâlniri",
     "fighter": "Campioni",
     "fighterSkin": "Skinuri",
@@ -143,7 +143,7 @@
     "large": "Mare",
     "level": "Nivel",
     "locked": "Blocat",
-    "minimap": "Minihartă",
+    "minimap": "Mini-hartă",
     "model": "Model 3D",
     "models": "Toate modelele 3D",
     "models_maps": "Toate hărțile 3D",
@@ -168,6 +168,6 @@
     "up": "Rang câștigat",
     "wide": "Lată",
     "words": "Cuvintele jocului",
-    "minimap-icon": "Minihartă"
+    "minimap-icon": "Mini-hartă"
   }
 }
