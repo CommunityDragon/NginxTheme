@@ -22,7 +22,7 @@ import { InnerLink } from "./InnerLink";
 
 /** NumberTable's props */
 export interface NumberTableProps<Thing extends TableThing> extends RowLook {
-  words: TableWords;
+  words: Pick<TableWords, "name"> & Partial<TableWords>;
   columns: NumberColumn<Thing>[];
   /** in the order of the table; undefined until they are known */
   things?: Thing[];
@@ -44,15 +44,16 @@ export interface TableWords {
 
 /** what the rows have in common */
 interface RowLook {
-  /** to the page of one */
-  linkTo: (key: string) => { href: string; onPick: () => void };
+  /** to the page of one, when they have pages */
+  linkTo?: (key: string) => { href: string; onPick: () => void };
   /** the class of the pictures: "is-wide" for weapons */
   look?: string;
   /** those that are picked to stand side by side */
-  compared: string[];
+  compared?: string[];
   /** how many can */
-  mostCompared: number;
-  onCompare: (key: string) => void;
+  mostCompared?: number;
+  /** without it there is no column with buttons for that */
+  onCompare?: (key: string) => void;
 }
 
 /** a real table for screen readers, also where its rows are laid out as grids */
@@ -72,8 +73,8 @@ export function NumberTable<Thing extends TableThing>(props: NumberTableProps<Th
 
   return (
     <table
-      class={`number-table ${look.look ?? ""}`}
-      style={{ "--columns": columns.map(({ name }) => roomFor(name)).join(" ") }}
+      class={`number-table ${look.look ?? ""} ${look.onCompare ? "" : "is-alone"}`}
+      style={{ "--columns": columns.map(roomFor).join(" ") }}
     >
       <thead ref={head}>
         <tr>
@@ -85,9 +86,11 @@ export function NumberTable<Thing extends TableThing>(props: NumberTableProps<Th
               {column.name}
             </SortHead>
           ))}
-          <th scope="col" class="number-table__add">
-            <span>{words.sideBySide}</span>
-          </th>
+          {look.onCompare && (
+            <th scope="col" class="number-table__add">
+              <span>{words.sideBySide}</span>
+            </th>
+          )}
         </tr>
       </thead>
       <tbody ref={body}>
@@ -99,7 +102,7 @@ export function NumberTable<Thing extends TableThing>(props: NumberTableProps<Th
                 thing={thing}
                 face={faces[place]}
                 hasPictures={hasPictures}
-                compareText={words.compare(thing.name)}
+                compareText={words.compare?.(thing.name)}
               />
             ))
           : Array.from({ length: expected }, (_, row) => (
@@ -123,9 +126,9 @@ const LETTER = 6.9;
 const SIDES = 12;
 
 /** the column under a name: as wide as its longest word, of which a very long one is hyphenated */
-function roomFor(name: string) {
+function roomFor<Thing>({ name, letters: own = 0 }: NumberColumn<Thing>) {
   const letters = Math.max(0, ...(name.match(WORDS) ?? []).map((word) => word.length));
-  const width = Math.ceil(Math.min(letters, MOST_LETTERS) * LETTER) + SIDES;
+  const width = Math.ceil(Math.max(own, Math.min(letters, MOST_LETTERS)) * LETTER) + SIDES;
   return `minmax(max(var(--cell), ${width}px), 1fr)`;
 }
 
@@ -170,12 +173,12 @@ interface RowProps<Thing extends TableThing> extends RowLook {
   /** its numbers; undefined until it is its turn */
   face?: Face<Thing>;
   hasPictures: boolean;
-  compareText: string;
+  compareText?: string;
 }
 
 function Row<Thing extends TableThing>(props: RowProps<Thing>) {
   const { thing, face, linkTo, hasPictures } = props;
-  const { compared, mostCompared, onCompare, compareText } = props;
+  const { compared = [], mostCompared = 0, onCompare, compareText } = props;
   const { key, name, lang, picture, ring } = thing;
   const isCompared = compared.includes(key);
   // most presses change nothing in most of the rows
@@ -188,27 +191,38 @@ function Row<Thing extends TableThing>(props: RowProps<Thing>) {
       </tr>
     );
   }
+  const title = (
+    <>
+      {hasPictures && <RowPicture picture={picture} ring={ring} />}
+      <b>{name}</b>
+    </>
+  );
   return (
     <tr data-key={key}>
       <th scope="row" class="number-table__name">
-        <InnerLink {...linkTo(key)} lang={lang}>
-          {hasPictures && <RowPicture picture={picture} ring={ring} />}
-          <b>{name}</b>
-        </InnerLink>
+        {linkTo ? (
+          <InnerLink {...linkTo(key)} lang={lang}>
+            {title}
+          </InnerLink>
+        ) : (
+          <span lang={lang}>{title}</span>
+        )}
       </th>
       {numbers}
-      <td class="number-table__add">
-        <button
-          type="button"
-          aria-pressed={isCompared}
-          aria-label={compareText}
-          title={compareText}
-          disabled={!isCompared && compared.length >= mostCompared}
-          onClick={() => onCompare(key)}
-        >
-          <Icon name={isCompared ? "check" : "plus"} class="sm" />
-        </button>
-      </td>
+      {onCompare && (
+        <td class="number-table__add">
+          <button
+            type="button"
+            aria-pressed={isCompared}
+            aria-label={compareText}
+            title={compareText}
+            disabled={!isCompared && compared.length >= mostCompared}
+            onClick={() => onCompare(key)}
+          >
+            <Icon name={isCompared ? "check" : "plus"} class="sm" />
+          </button>
+        </td>
+      )}
     </tr>
   );
 }

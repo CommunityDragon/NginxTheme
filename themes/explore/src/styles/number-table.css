@@ -184,7 +184,7 @@
   align-items: flex-start;
   text-align: left;
 }
-.number-table__name a {
+.number-table__name > :is(a, span) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -251,6 +251,10 @@
 .number-table__add button:disabled {
   opacity: 0.35;
   cursor: default;
+}
+/* nothing to compare */
+.number-table.is-alone {
+  --add: 0px;
 }
 /* weapons are wide and have no ground */
 .number-table.is-wide {
@@ -420,7 +424,7 @@
   .number-table__name {
     border-right: 1px solid var(--hover-strong);
   }
-  .number-table__name a {
+  .number-table__name > :is(a, span) {
     gap: 6px;
     padding: 0 2px 0 4px;
   }

@@ -7,6 +7,7 @@ const BETWEEN_ROWS = "\n";
 const PERCENT = "%";
 /** where a long word may break; it does not show */
 const SOFT_HYPHENS = /\u00ad/g;
+const DECIMAL_POINTS = /(?<=\d)\.(?=\d)/g;
 
 /** "." or ",": a program for sheets reads "1.5" as the first of May where people write "1,5" */
 const decimalSign = () =>
@@ -40,6 +41,6 @@ function cellText<Thing>(column: NumberColumn<Thing>, thing: Thing, sign: string
   }
   const shown = column.write(value, thing);
   const isPlain = shown === column.write(value) && !shown.endsWith(PERCENT);
-  const number = (isPlain ? String(value) : shown).replace(".", sign);
+  const number = (isPlain ? String(value) : shown).replace(DECIMAL_POINTS, sign);
   return [number, column.about?.(thing)].filter(Boolean).join(" ");
 }
