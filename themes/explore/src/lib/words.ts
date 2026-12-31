@@ -26,6 +26,8 @@ const IN_CAPITALS = /^(?=.*[A-Z]{4})[^a-z]+$/;
 export function spelledOut(word: string) {
   const [first = "", ...rest] = (IN_CAPITALS.test(word) ? word.toLowerCase() : word)
     .replace(/[_-]+/g, " ")
+    // damage over time is one word
+    .replace(/DoT(?![a-z])/g, "DOT")
     .replace(/([a-z\d])([A-Z])/g, "$1 $2")
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
     .replace(/([a-z])(\d)/g, "$1 $2")

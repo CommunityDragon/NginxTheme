@@ -16,6 +16,7 @@ test("the makers' words are written as a person writes them", () => {
     firstBuyTime: "First buy time",
     BaseDamagePerTick: "Base damage per tick",
     APRatio: "AP ratio",
+    DoTDamage: "DOT damage",
     "last-of-half": "Last of half",
     super_assist: "Super assist",
     cape: "Cape",
