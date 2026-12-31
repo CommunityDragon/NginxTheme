@@ -125,6 +125,7 @@
     "copy": "URL'yi kopyala",
     "openJson": "JSON olarak aç",
     "copied": "Kopyalandı",
+    "copyTable": "Tabloyu kopyala",
     "empty": "Bu klasörde eşleşen bir şey yok.",
     "nearest": "Bunu mu demek istediniz: {name}?",
     "root": "Tüm yamalar",

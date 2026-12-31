@@ -125,6 +125,7 @@
     "copy": "URL kopieren",
     "openJson": "Als JSON öffnen",
     "copied": "Kopiert",
+    "copyTable": "Tabelle kopieren",
     "empty": "Keine Treffer in diesem Ordner.",
     "nearest": "Meintest du {name}?",
     "root": "Alle Patches",

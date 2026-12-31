@@ -1,5 +1,6 @@
 // One picture: large, with its size, the ways to take it along, the sheet it is from and the screens that show it.
 import type { FunctionComponent } from "preact";
+import { CopyButton } from "../../../components/CopyButton";
 import { ListHeader } from "../../../components/ListHeader";
 import { StatGrid } from "../../../components/StatGrid";
 import { ThingId } from "../../../components/ThingId";
@@ -9,7 +10,6 @@ import type { Listed, Picture } from "../state/files";
 import type { InterfaceState } from "../state/interface";
 import { aboutThing } from "../state/lists";
 import { frameSize } from "../state/pictures";
-import { CopyButton } from "./CopyButton";
 import { LargePicture } from "./LargePicture";
 import { SlicedFrame } from "./SlicedFrame";
 import { layoutOf, NAMES_IN, sizeOf } from "./tiles";

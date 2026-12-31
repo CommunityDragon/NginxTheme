@@ -197,6 +197,7 @@
   "putBeside": "{name} : afficher côte à côte",
   "tableAbout": "Sans objets ni runes. Les dégâts par seconde sont les dégâts d’attaque multipliés par la vitesse d’attaque, avant l’armure. Le mana n’est indiqué que pour les champions dont le mana ou l’énergie se régénère avec le temps.",
   "n_price": "Prix",
+  "n_combine": "Coût d'assemblage",
   "n_worth": "Valeur en PO",
   "n_efficiency": "Rentabilité en PO",
   "worthAbout": "La valeur en PO est le prix des mêmes statistiques en objets de base : {items}. Les effets de l’objet ne sont pas comptés. ≥ : l’objet a aussi une statistique qu’aucun objet de base ne vend.",

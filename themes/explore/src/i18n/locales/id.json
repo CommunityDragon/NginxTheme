@@ -123,6 +123,7 @@
     "copy": "Salin URL",
     "openJson": "Buka sebagai JSON",
     "copied": "Disalin",
+    "copyTable": "Salin tabel",
     "empty": "Tidak ada yang cocok di folder ini.",
     "nearest": "Maksudmu {name}?",
     "root": "Semua patch",

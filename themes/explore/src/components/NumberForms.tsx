@@ -2,6 +2,7 @@
 // about it (lib/number-pages.ts). A view gives it the things and the numbers they have.
 import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
+import { t } from "../api";
 import { useNarrow } from "../lib/narrow";
 import { MOST_BESIDE, type TablePicks, toggled } from "../lib/number-pages";
 import {
@@ -13,6 +14,8 @@ import {
   sortOf,
   type TableThing,
 } from "../lib/number-table";
+import { tableText } from "../lib/table-text";
+import { CopyButton } from "./CopyButton";
 import { NumberPicks } from "./NumberPicks";
 import { NumberSides, type SideRow, type SideWords } from "./NumberSides";
 import { NumberTable, type TableWords } from "./NumberTable";
@@ -21,7 +24,7 @@ import { NumberTable, type TableWords } from "./NumberTable";
 export interface NumberFormsProps<Thing extends TableThing> {
   words: TableWords & SideWords;
   columns: NumberColumn<Thing>[];
-  /** in the comparison only, when those that it compares differ in them */
+  /** in the comparison, when those that it compares differ in them, and in the copy of the table */
   rareColumns?: NumberColumn<Thing>[];
   /** all of the list by name; undefined until they are known */
   things?: Thing[];
@@ -112,16 +115,25 @@ export function NumberForms<Thing extends TableThing>(props: NumberFormsProps<Th
       </>
     );
   }
+  const sorted = found && sortedBy(columns, found, order);
   return (
     <>
       {filters}
+      <div class="number-tools">
+        <CopyButton
+          text={() => tableText(words.name, [...columns, ...rareColumns], sorted ?? [])}
+          label={t("list.copyTable")}
+          look="chip"
+          isEmpty={!sorted?.length}
+        />
+      </div>
       {found?.length === 0 ? (
         nothing
       ) : (
         <NumberTable
           words={words}
           columns={columns}
-          things={found && sortedBy(columns, found, order)}
+          things={sorted}
           expected={expected}
           order={order}
           onOrder={(next) => onPicks({ sort: sortOf(next, start) })}

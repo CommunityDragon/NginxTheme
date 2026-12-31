@@ -197,6 +197,7 @@
   "putBeside": "{name}: mostra fianco a fianco",
   "tableAbout": "Senza oggetti e rune. Il danno al secondo è l’attacco fisico moltiplicato per la velocità d’attacco, prima dell’armatura. Il mana compare solo per i campioni che rigenerano mana o energia nel tempo.",
   "n_price": "Prezzo",
+  "n_combine": "Costo di combinazione",
   "n_worth": "Valore in oro",
   "n_efficiency": "Efficienza in oro",
   "worthAbout": "Il valore in oro è quanto costano le stesse statistiche in oggetti base: {items}. Gli effetti dell’oggetto non sono compresi. ≥: l’oggetto ha anche una statistica che nessun oggetto base vende.",

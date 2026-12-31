@@ -127,6 +127,7 @@
     "copy": "Copiar URL",
     "openJson": "Abrir como JSON",
     "copied": "Copiado",
+    "copyTable": "Copiar tabla",
     "empty": "No hay coincidencias en esta carpeta.",
     "nearest": "¿Querías decir {name}?",
     "root": "Todos los parches",

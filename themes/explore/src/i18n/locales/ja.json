@@ -123,6 +123,7 @@
     "copy": "URLをコピー",
     "openJson": "JSONで開く",
     "copied": "コピーしました",
+    "copyTable": "表をコピー",
     "empty": "このフォルダーに一致する項目はありません。",
     "nearest": "もしかして：{name}",
     "root": "すべてのパッチ",

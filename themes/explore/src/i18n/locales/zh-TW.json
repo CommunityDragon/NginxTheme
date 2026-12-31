@@ -123,6 +123,7 @@
     "copy": "複製網址",
     "openJson": "以 JSON 開啟",
     "copied": "已複製",
+    "copyTable": "複製表格",
     "empty": "此資料夾中沒有符合的項目。",
     "nearest": "要找的是「{name}」嗎？",
     "root": "所有版本",

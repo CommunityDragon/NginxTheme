@@ -197,6 +197,7 @@
   "putBeside": "{name}: mostrar lado a lado",
   "tableAbout": "Sem itens e runas. O dano por segundo é o Dano de Ataque vezes a Velocidade de Ataque, antes da Armadura. A Mana só aparece para campeões cuja Mana ou Energia se regenera com o tempo.",
   "n_price": "Preço",
+  "n_combine": "Custo de combinação",
   "n_worth": "Valor em ouro",
   "n_efficiency": "Eficiência de ouro",
   "worthAbout": "O valor em ouro é quanto custam os mesmos atributos em itens básicos: {items}. Os efeitos do item não entram na conta. ≥: o item também tem um atributo que nenhum item básico vende.",

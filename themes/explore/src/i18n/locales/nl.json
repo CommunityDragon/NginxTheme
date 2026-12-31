@@ -125,6 +125,7 @@
     "copy": "URL kopiëren",
     "openJson": "Openen als JSON",
     "copied": "Gekopieerd",
+    "copyTable": "Tabel kopiëren",
     "empty": "Niets in deze map komt overeen met je filter.",
     "nearest": "Bedoelde je {name}?",
     "root": "Alle patches",

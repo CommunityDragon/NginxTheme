@@ -129,6 +129,7 @@
     "copy": "Kopírovat URL",
     "openJson": "Otevřít jako JSON",
     "copied": "Zkopírováno",
+    "copyTable": "Kopírovat tabulku",
     "empty": "V této složce filtru nic neodpovídá.",
     "nearest": "Nemysleli jste {name}?",
     "root": "Všechny patche",

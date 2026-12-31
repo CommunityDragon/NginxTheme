@@ -127,6 +127,7 @@
     "copy": "Copiază URL-ul",
     "openJson": "Deschide ca JSON",
     "copied": "Copiat",
+    "copyTable": "Copiază tabelul",
     "empty": "Nimic din acest folder nu se potrivește.",
     "nearest": "Te-ai referit la {name}?",
     "root": "Toate patch-urile",

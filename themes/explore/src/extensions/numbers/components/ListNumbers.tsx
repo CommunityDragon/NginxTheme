@@ -10,7 +10,7 @@ import { NO_NUMBER, telling } from "../../../lib/number-table";
 import type { Kind } from "../state/address";
 import { type ChampionRow, championColumns, championRows } from "../state/champion-table";
 import { textLang } from "../state/files";
-import { basicItems, itemColumns, itemRows } from "../state/item-table";
+import { basicItems, combineColumn, itemColumns, itemRows } from "../state/item-table";
 import { foundChampions, foundItems, listed, pictureOf } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
 import { atRank, has, highestRank } from "../state/work-out";
@@ -101,7 +101,7 @@ export const ItemNumbers: FunctionComponent<ListNumbersProps> = (props) => {
     () => itemRows(items, { lang: textLang, pictureOf: (icon) => pictureOf(patch, icon) }),
     [items, patch],
   );
-  const columns = useMemo(() => telling(itemColumns(rows, t), rows), [rows, t]);
+  const { columns, rareColumns } = useMemo(() => telling(itemColumns(rows, t), rows), [rows, t]);
 
   const found = new Set(foundItems(state));
   const basic = [...basicItems(items).values()].map(({ name }) => name);
@@ -109,7 +109,8 @@ export const ItemNumbers: FunctionComponent<ListNumbersProps> = (props) => {
   return (
     <NumberForms
       {...shared(props, "items")}
-      {...columns}
+      columns={columns}
+      rareColumns={[combineColumn(t), ...rareColumns]}
       things={rows}
       found={rows.filter(({ item }) => found.has(item))}
       start="price"

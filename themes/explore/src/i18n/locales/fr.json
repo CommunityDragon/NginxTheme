@@ -127,6 +127,7 @@
     "copy": "Copier le lien",
     "openJson": "Ouvrir en JSON",
     "copied": "Copié",
+    "copyTable": "Copier le tableau",
     "empty": "Aucun élément de ce dossier ne correspond.",
     "nearest": "Vouliez-vous dire {name} ?",
     "root": "Tous les patchs",

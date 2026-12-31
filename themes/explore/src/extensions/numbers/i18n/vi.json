@@ -197,6 +197,7 @@
   "putBeside": "{name}: hiện để so sánh",
   "tableAbout": "Không tính trang bị và ngọc. Sát thương mỗi giây là Sức mạnh Công kích nhân Tốc độ đánh, chưa trừ Giáp. Năng lượng chỉ hiện với các tướng có năng lượng hoặc nội năng tự hồi theo thời gian.",
   "n_price": "Giá",
+  "n_combine": "Giá ghép",
   "n_worth": "Giá trị vàng",
   "n_efficiency": "Hiệu suất vàng",
   "worthAbout": "Giá trị vàng là giá của cùng lượng chỉ số khi mua bằng trang bị cơ bản: {items}. Hiệu ứng của trang bị không được tính. ≥: trang bị còn có chỉ số mà không trang bị cơ bản nào bán.",

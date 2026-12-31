@@ -13,6 +13,12 @@
   min-height: 36px;
   margin-bottom: 12px;
 }
+/* over the table */
+.number-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
 /* read out, not drawn */
 .number-table .number-table__add > span,
 .number-sides__best {
@@ -478,5 +484,8 @@
     width: 44px;
     height: 44px;
     margin-right: 0;
+  }
+  .number-tools .chip {
+    height: 44px;
   }
 }

@@ -197,6 +197,7 @@
   "putBeside": "{name}: naast elkaar tonen",
   "tableAbout": "Zonder items en runes. Schade per seconde is attack damage keer attack speed, vóór armor. Mana staat er alleen bij champions van wie de mana of energy vanzelf terugkomt.",
   "n_price": "Prijs",
+  "n_combine": "Prijs om te combineren",
   "n_worth": "Waarde in goud",
   "n_efficiency": "Goudefficiëntie",
   "worthAbout": "De waarde in goud is wat dezelfde stats kosten als basisitems: {items}. Wat een item verder doet, telt niet mee. ≥: het item heeft ook een stat die geen enkel basisitem verkoopt.",

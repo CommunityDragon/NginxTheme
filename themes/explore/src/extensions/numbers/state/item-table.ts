@@ -147,3 +147,12 @@ export function itemColumns(rows: ItemRow[], t: Translate): NumberColumn<ItemRow
     ),
   ];
 }
+
+/** what an item costs when its parts are there; the table has no room for it */
+export const combineColumn = (t: Translate): NumberColumn<ItemRow> => ({
+  id: "combine",
+  name: t("n_combine"),
+  isLessBetter: true,
+  read: ({ item }) => (item.from.length > 0 ? item.price : null),
+  write: String,
+});

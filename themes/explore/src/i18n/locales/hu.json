@@ -125,6 +125,7 @@
     "copy": "URL másolása",
     "openJson": "JSON-nézet",
     "copied": "Másolva",
+    "copyTable": "Táblázat másolása",
     "empty": "Ebben a mappában semmi sem felel meg a szűrésnek.",
     "nearest": "Erre gondoltál: {name}?",
     "root": "Összes frissítés",

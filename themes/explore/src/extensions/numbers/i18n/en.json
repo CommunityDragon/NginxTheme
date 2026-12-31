@@ -197,6 +197,7 @@
   "putBeside": "{name}: show side by side",
   "tableAbout": "Without items and runes. Damage per second is attack damage times attack speed, before armor. Mana stands only for champions whose mana or energy comes back over time.",
   "n_price": "Price",
+  "n_combine": "Cost to combine",
   "n_worth": "Gold value",
   "n_efficiency": "Gold efficiency",
   "worthAbout": "Gold value is what the same stats cost as basic items: {items}. What an item does besides its stats is not in it. ≥: the item also has a stat that no basic item sells.",

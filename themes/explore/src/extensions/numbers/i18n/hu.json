@@ -197,6 +197,7 @@
   "putBeside": "{name}: megjelenítés egymás mellett",
   "tableAbout": "Tárgyak és rúnák nélkül. A másodpercenkénti sebzés a sebzés és a támadási sebesség szorzata, a páncél levonása előtt. A mana csak azoknál a hősöknél szerepel, akiknek a manája vagy energiája idővel visszatöltődik.",
   "n_price": "Ár",
+  "n_combine": "Összerakás ára",
   "n_worth": "Aranyérték",
   "n_efficiency": "Aranyhatékonyság",
   "worthAbout": "Az aranyérték az, amennyibe ugyanezek az értékek alaptárgyakként kerülnek: {items}. A tárgy hatásai nincsenek benne. ≥: a tárgynak olyan értéke is van, amelyet egyetlen alaptárgy sem ad.",

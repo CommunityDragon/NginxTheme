@@ -123,6 +123,7 @@
     "copy": "Sao chép URL",
     "openJson": "Mở dạng JSON",
     "copied": "Đã sao chép",
+    "copyTable": "Sao chép bảng",
     "empty": "Không có mục nào khớp trong thư mục này.",
     "nearest": "Ý bạn là {name}?",
     "root": "Mọi phiên bản",
