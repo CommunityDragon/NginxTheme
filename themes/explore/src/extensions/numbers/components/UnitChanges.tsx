@@ -4,33 +4,13 @@ import type { Translate } from "../../../lib/dict";
 import type { Unit } from "../../../lib/league-units";
 import { askService, ServiceError } from "../../../lib/service";
 import { byVersion } from "../../../lib/versions";
-import { spelledOut } from "../../../lib/words";
-import { statName } from "../state/names";
+import { linesOf, type Moment } from "../state/unit-changes";
 
 /** Only changes through the selected patch are shown. */
 export interface UnitChangesProps {
   unit: Unit;
   t: Translate;
   patch: string;
-}
-
-interface Change {
-  what: string;
-  from?: number[];
-  to?: number[];
-}
-
-interface Moment {
-  patch: string;
-  parts?: { slot: string; changes?: Change[] }[];
-}
-
-function label(what: string, t: Translate) {
-  const stat = what.replace(/^stat\./, "");
-  if (stat.endsWith("PerLevel")) {
-    return t("perLevel", { stat: statName(stat.slice(0, -8), t) });
-  }
-  return what.startsWith("stat.") ? statName(stat, t) : spelledOut(what);
 }
 
 export const UnitChanges: FunctionComponent<UnitChangesProps> = ({ unit, t, patch }) => {
@@ -56,6 +36,10 @@ export const UnitChanges: FunctionComponent<UnitChangesProps> = ({ unit, t, patc
     return () => request.abort();
   }, [unit.id, version]);
 
+  const told = history
+    ?.map((row) => ({ patch: row.patch, lines: linesOf(row, t) }))
+    .filter(({ lines }) => lines.length > 0);
+
   return (
     <section>
       <h3>
@@ -63,26 +47,23 @@ export const UnitChanges: FunctionComponent<UnitChangesProps> = ({ unit, t, patc
       </h3>
       <div class="unit-changes" aria-live="polite">
         {failed && <p>{t("failed")}</p>}
-        {!history && !failed && <p>{t("loading")}</p>}
-        {history?.length === 0 && <p>{t("noHistory")}</p>}
-        {history?.map((row) => (
+        {!told && !failed && <p>{t("loading")}</p>}
+        {told?.length === 0 && <p>{t("noHistory")}</p>}
+        {told?.map((row) => (
           <div key={row.patch}>
             <a class="chip" href={`/lol/${row.patch}/?view=changes&of=units/${unit.id}`}>
               {row.patch}
             </a>
             <div>
-              {row.parts?.flatMap(
-                (part) =>
-                  part.changes?.map((change, index) => (
-                    <div key={part.slot + change.what + index}>
-                      {part.slot !== "base" && <b>{part.slot} · </b>}
-                      {label(change.what, t)}{" "}
-                      <span class="num">
-                        {change.from?.join(" / ") || "∅"} → {change.to?.join(" / ") || "∅"}
-                      </span>
-                    </div>
-                  )) ?? [],
-              )}
+              {row.lines.map(({ part, name, from, to }) => (
+                <div key={part + name + from + to}>
+                  {part && <b>{part} · </b>}
+                  {name}{" "}
+                  <span class="num">
+                    {from || "∅"} → {to || "∅"}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         ))}

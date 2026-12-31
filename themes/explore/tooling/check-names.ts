@@ -77,6 +77,11 @@ const FIXED: { file: string; names: string[]; why: string }[] = [
     why: "fields of /changes/lol/*.json, which the server writes: Chinese, and the stat a number is multiplied by",
   },
   {
+    file: "src/lib/changed-numbers.ts",
+    names: ["by"],
+    why: "a field of /changes/lol/*.json, which the server writes: the stat a number is multiplied by",
+  },
+  {
     file: "src/workers/tiles/tree-file.ts",
     names: ["bc"],
     why: "a field of tree.bin, which the server writes: the kind of blocks that a computer's card reads",

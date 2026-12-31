@@ -2,13 +2,14 @@
 import type { FunctionComponent } from "preact";
 import { BeforeAfter } from "../../../components/BeforeAfter";
 import { TextDiff } from "../../../components/TextDiff";
+import { everyLevel, written } from "../../../lib/changed-numbers";
 import type { Translate } from "../../../lib/dict";
 import type { Change, Text, Thing, Value } from "../state/files";
 import { isRounds, roundsOf } from "../state/match-rules";
 import { modeName, nameLang, nameOf, rarityName } from "../state/names";
 import { sentencePairs } from "../state/sentence-pairs";
 import { isSentence, isText, isThings } from "../state/value-shapes";
-import { basisOf, everyLevel, labelOf, written } from "../state/values";
+import { basisOf, labelOf } from "../state/values";
 import { ChangedSentence } from "./ChangedSentence";
 
 /** ChangeRow's props */

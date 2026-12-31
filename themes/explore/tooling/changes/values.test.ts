@@ -1,11 +1,12 @@
-// What a change is called and how it is written (src/extensions/changes/state/values.ts).
+// What a change is called and how it is written (src/extensions/changes/state/values.ts, src/lib/changed-numbers.ts).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { Change } from "../../src/extensions/changes/state/files.ts";
 
 Object.assign(globalThis, { window: { CD: { lang: "en" } } });
-const { basisOf, labelOf, written } = await import("../../src/extensions/changes/state/values.ts");
+const { written } = await import("../../src/lib/changed-numbers.ts");
+const { basisOf, labelOf } = await import("../../src/extensions/changes/state/values.ts");
 const { nameInChinese } = await import("../../src/extensions/changes/state/chinese.ts");
 const { roundsOf } = await import("../../src/extensions/changes/state/match-rules.ts");
 
