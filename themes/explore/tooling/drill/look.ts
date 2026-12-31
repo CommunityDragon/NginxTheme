@@ -136,13 +136,30 @@ export async function lookAtPage({ pictures, words, choices, search, raw }: Want
   const FILE =
     /^localizedtext_|\.(?:json|png|jpe?g|webp|glb|zip|ogg|webm|mp4|txt|bin|svg|stringtable|exe)$/;
 
+  /** a name with a dot that leads to the file of that name */
+  function isLinkToFile(holder: Element, text: string) {
+    const address = holder.closest("a")?.getAttribute("href") ?? "";
+    return (
+      text.includes(".") &&
+      decodeURI(address)
+        .split(/[/=&#]/)
+        .includes(text)
+    );
+  }
+
   /** the texts that a visitor sees or hears, except names of files */
   function* texts() {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = (node.textContent ?? "").trim();
       const holder = node.parentElement;
-      if (text && holder && !holder.closest(CODE) && isSeen(holder)) {
+      if (
+        text &&
+        holder &&
+        !holder.closest(CODE) &&
+        !isLinkToFile(holder, text) &&
+        isSeen(holder)
+      ) {
         yield text;
       }
     }
