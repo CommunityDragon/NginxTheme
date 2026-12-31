@@ -78,9 +78,12 @@ interface Patch {
   changed: { kind: string; entries: Thing[] }[];
 }
 
-/** the files of the changes that a real patch answers for: its page, and the words of its languages */
+/** the files of the changes that a real patch answers for: its page, its changed files, and the words of its languages */
 export const patchMoves = (game: string, version: string, like: string): Game["moves"] => [
-  [new RegExp(`^/changes/${game}/${inPattern(version)}\\.json$`), `/changes/${game}/${like}.json`],
+  [
+    new RegExp(`^/changes/${game}/${inPattern(version)}(?=\\.(json|files\\.txt)$)`),
+    `/changes/${game}/${like}`,
+  ],
   [new RegExp(`^/changes/${game}/words/${inPattern(version)}/`), `/changes/${game}/words/${like}/`],
 ];
 
