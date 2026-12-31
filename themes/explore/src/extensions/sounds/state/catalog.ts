@@ -44,6 +44,13 @@ const NOT_FOUND = 404;
 /** a list that is there this soon slides in with its lines, else with empty cards */
 const WAIT_FOR_LIST_MS = 250;
 
+/** which recording of a line, and the language as a part of a file's name */
+interface PlaceOfLine {
+  locale: string;
+  place: number;
+  tongue: string;
+}
+
 /** `noVersion`: it has no sounds; `noList`: it has others than those the address asks for */
 export type CatalogStatus = "waiting" | "done" | "noVersion" | "noList" | "failed";
 
@@ -241,9 +248,12 @@ export function createCatalog(version: string, ext: PageExt) {
     );
 
     const label = compared.value ? languageName(locale) : undefined;
+    // the same line in two languages: saved side by side, only the name tells them apart
+    const tongueOf = (line: Line) => (line.recordings[locale] ? `_${locale}` : "");
     const tracks = found.map(({ line, recording, place }, at): Track => {
       const isOnly = recordingsOf(line, locale).length === 1;
-      const name = isOnly ? line.id : `${line.id}_${place + 1}`;
+      const take = isOnly ? line.id : `${line.id}_${place + 1}`;
+      const name = `${take}${tongueOf(line)}`;
       const part = recordings.partOf(line, recording, name);
       return {
         key: `${locale}/${line.id}/${place}`,
@@ -252,7 +262,9 @@ export function createCatalog(version: string, ext: PageExt) {
         moment,
         take: at + 1,
         takes: found.length,
-        parts: line.reply ? conversationOf(line, part, { locale, place }) : [part],
+        parts: line.reply
+          ? conversationOf(line, part, { locale, place, tongue: tongueOf(line) })
+          : [part],
       };
     });
     return { language: locale, label, tracks };
@@ -267,7 +279,8 @@ export function createCatalog(version: string, ext: PageExt) {
   }
 
   /** the line with the one that belongs to it, which is in the other's list */
-  function conversationOf(line: Line, own: Part, at: { locale: string; place: number }): Part[] {
+  function conversationOf(line: Line, own: Part, at: PlaceOfLine): Part[] {
+    const name = `${line.id}_${line.with}${at.tongue}`;
     const load = async () => {
       const theirs = (await want(line.with ?? "")).voice?.find(({ id }) => id === line.reply);
       const found = theirs ? recordingsOf(theirs, at.locale) : [];
@@ -275,7 +288,7 @@ export function createCatalog(version: string, ext: PageExt) {
       if (!theirs || !recording) {
         throw new Error(`no ${line.reply}`);
       }
-      return recordings.partOf(theirs, recording, `${line.id}_${line.with}`);
+      return recordings.partOf(theirs, recording, name);
     };
     const reply: Part = {
       async url() {
@@ -283,7 +296,7 @@ export function createCatalog(version: string, ext: PageExt) {
         return typeof url === "string" ? url : url();
       },
       file: {
-        name: `${line.id}_${line.with}.ogg`,
+        name: `${name}.ogg`,
         size: own.file?.size ?? 0,
         async load(signal) {
           const { file } = await load();
