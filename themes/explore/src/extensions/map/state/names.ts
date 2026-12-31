@@ -37,33 +37,16 @@ const HOWLING_ABYSS = 12;
 /** TFT's: the only ones with names of their own */
 const ARENAS = 22;
 
-/** arenas whose picture has another name than their file */
+/** the old arenas whose picture has nothing of their file's name. Every other one is found by its name */
 const PICTURE_NAMES: Record<string, string> = {
   base_dragon_cloud: "draconiccloud",
   base_dragon_earth: "draconicmountain",
   base_dragon_fire: "draconicinfernal",
   base_dragon_ocean: "draconicocean",
-  freljord_avarosan: "avarosa",
-  freljord_frostguard: "frostguard",
-  freljord_wintersclaw: "wintersclaw",
-  ionicspark: "ionicsparkarena",
-  project2021: "project",
-  set5_5_dankestdungeon: "dawnofheroesdankestdungeon",
-  set5_5_desertpath: "dawnofheroesdesertpath",
-  set5_5_journeysbeginning: "dawnofheroesjourneysbeginning",
   set5_5_kitchen: "dawnofheroesgoldenbakery",
-  set5_5_saloon: "dawnofheroeshighnoonsaloon",
-  set5_chaos: "reckoningcourtofchaos",
-  set5_harmony: "reckoningrealmofharmony",
   set5_lair: "reckoningcountspatula",
-  set5_order: "reckoningorderofsanctum",
   set5_poolparty: "reckoningsplashparty",
-  set6_chemtechplaza: "gizmosandgadgetschemtechplaza",
-  set6_jinx: "gizmosandgadgetsjinxexplodyfunland",
-  set6_shisastudy: "gizmosandgadgetsshisastudy",
-  set6_skyhighstation: "gizmosandgadgetsskyhighstation",
   set6_vi: "gizmosandgadgetsvipummelpit",
-  starguardian: "starguardianclassroom",
 };
 
 interface FileJson {
@@ -135,7 +118,7 @@ export function groupMaps(files: MapFile[], facts: MapFacts) {
     byMap.set(map, [...(byMap.get(map) ?? []), file]);
   }
 
-  const nameOf = mapNames(facts);
+  const nameOf = mapNames(facts, files);
   return [...byMap]
     .sort(([one], [other]) => placeOf(one) - placeOf(other))
     .map(([map, found]) => {
@@ -188,16 +171,37 @@ function modeName(map: number | string, { modes, howlingAbyss }: MapFacts) {
 }
 
 /** the name and picture of a map. The main version of one has the name of its game mode */
-export function mapNames(facts: MapFacts) {
-  const pictured = new Map(facts.arenas.map((arena) => [pictureName(arena), arena]));
+function mapNames(facts: MapFacts, files: MapFile[]) {
+  const arenaOf = arenaNames(facts, files);
   return (id: string, isMain: boolean) => {
     const file = id.split("/")[1];
     const map = mapIn(id, facts);
-    const arena = map === ARENAS ? pictured.get(PICTURE_NAMES[file] ?? lettersOf(file)) : undefined;
+    const arena = map === ARENAS ? arenaOf(file) : undefined;
     const name = isMain ? modeName(map, facts) : wordsOf(file);
     return { name: arena?.name ?? name, icon: arena?.loadoutsIcon };
   };
 }
+
+/** TFT's arenas by their files. The game links the two nowhere, but their names have the same words: the picture of
+ *  "set6_jinx" is "GizmosandGadgets_JinxExplodyFunLand" */
+function arenaNames({ arenas }: MapFacts, files: MapFile[]) {
+  const pictured = new Map(arenas.map((arena) => [pictureName(arena), arena]));
+  const same = (file: string) => PICTURE_NAMES[file] ?? lettersOf(file);
+  const taken = new Set(files.map(({ id }) => same(id.split("/")[1])));
+  const free = [...pictured.keys()].filter((name) => name && !taken.has(name));
+
+  return (file: string) => {
+    const word = lettersOf(file.replace(SET, ""));
+    const alike =
+      word.length < CLEAR ? [] : free.filter((name) => name.includes(word) || word.includes(name));
+    return pictured.get(same(file)) ?? (alike.length === 1 ? pictured.get(alike[0]) : undefined);
+  };
+}
+
+/** the set that an arena came with, in front of its name: "set5_5_" */
+const SET = /^set\d+_(\d+_)?/;
+/** how many letters tell one arena from all others */
+const CLEAR = 4;
 
 /** the first map of a folder, or of all for a page that is not on one; undefined for a folder without maps */
 export const firstMapIn = ({ groups }: MapList, folder: string) =>

@@ -73,6 +73,38 @@ test("the main one has the name of its mode, and the others theirs", () => {
   assert.equal(nameOf["sr/ultbook"], "Ultbook");
 });
 
+test("an arena finds its picture by the words that the two share", () => {
+  const picture = (name: string, file: string) => ({
+    name,
+    loadoutsIcon: `/lol-game-data/assets/ASSETS/Loadouts/TFTMapSkins/Square_Battlefield_Lg_${file}.png`,
+  });
+  const arenas = [
+    picture("Lunar Harbour", "Glow_LunarHarbour"),
+    picture("Moon Garden", "Moon_Garden_Dusk"),
+    picture("Moon Garden at Night", "Moon_Garden_Night"),
+    picture("Jinx's Odyssey", "Odyssey_Jinx"),
+    picture("Jinx's Fun Land", "Glow_JinxFunLand"),
+    picture("Golden Bakery", "DawnofHeroes_GoldenBakery"),
+  ];
+  const names = [
+    "lunarharbour",
+    "set42_jinx",
+    "set42_5_moon",
+    "odyssey_jinx",
+    "set5_5_kitchen",
+    "gwen",
+  ];
+  const arenaFiles = [...names, "base"].map((name) => ({ id: `map22/${name}`, size: MEGA }));
+  const [{ maps }] = groupMaps(arenaFiles, { ...facts, arenas });
+  const nameOf = Object.fromEntries(maps.map(({ id, name }) => [id.split("/")[1], name]));
+  assert.equal(nameOf.lunarharbour, "Lunar Harbour");
+  assert.equal(nameOf.odyssey_jinx, "Jinx's Odyssey");
+  assert.equal(nameOf.set42_jinx, "Jinx's Fun Land", "the other one is another file's");
+  assert.equal(nameOf.set42_5_moon, "Set 42 5 moon", "two have that word");
+  assert.equal(nameOf.set5_5_kitchen, "Golden Bakery");
+  assert.equal(nameOf.gwen, "Gwen");
+});
+
 test("without the finished list a map still opens", () => {
   const groups = groupMaps(files, { ...facts, modes: [], starts: [] });
   const first = Object.fromEntries(groups.map(({ map, maps }) => [map, maps[0].id]));

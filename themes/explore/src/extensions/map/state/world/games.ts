@@ -38,11 +38,13 @@ export interface ListedWorld {
 }
 
 /** what they say about one map */
-interface WorldWords {
+export interface WorldWords {
   name: string;
   picture: string | null;
   /** its places by their English names */
   places?: Map<string, string>;
+  /** not for matches of the usual kind: a place to practise, or the map of a mode of its own */
+  isApart?: boolean;
 }
 
 /** what the game's files say about the maps in the visitor's language */
@@ -57,7 +59,7 @@ export interface WorldGame {
   first: string;
   /** the headings in their order: the keys of their texts */
   headings: string[];
-  headingOf: (key: string) => string;
+  headingOf: (key: string, words: WorldWords | undefined) => string;
   loadNames: (version: string, ended: AbortSignal) => Promise<WorldNames>;
   /** players have words for the places on its maps */
   hasCallouts: boolean;

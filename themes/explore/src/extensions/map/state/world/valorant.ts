@@ -15,17 +15,18 @@ const FAR = 2500;
 const PAST = 25;
 const [BELOW, ABOVE] = [8, 24];
 
-/** maps that are not played as the others are: their keys start with the makers' word for them */
+/** the maps of two modes stand under headings of their own: their keys start with the makers' word for the mode */
 const KINDS: [RegExp, string][] = [
   [/^hurm_/, "team"],
   [/^(?:skirmish_|duel_)/, "skirmish"],
-  [/^(?:poveglia|npe|adraft)/, "other"],
 ];
 
 interface MapNames {
   id: string;
   name: string;
   picture: string | null;
+  /** how its minimap lies on it: only the maps for matches of the usual kind have that */
+  scale?: object | null;
   /** each with its English name, "A Garden", when that is another one */
   callouts: { name: string; english?: string; area: { name: string } }[];
 }
@@ -33,7 +34,8 @@ interface MapNames {
 export const valorantWorlds: WorldGame = {
   first: "ascent",
   headings: ["standard", "team", "skirmish", "other"],
-  headingOf: (key) => KINDS.find(([pattern]) => pattern.test(key))?.[1] ?? "standard",
+  headingOf: (key, words) =>
+    KINDS.find(([pattern]) => pattern.test(key))?.[1] ?? (words?.isApart ? "other" : "standard"),
   loadNames,
   pageOf: (version, id) => (hasAgents(version) ? agentsPageUrl(version, "map", id) : undefined),
   pageText: "aboutMap",
@@ -61,8 +63,8 @@ async function loadNames(version: string, ended: AbortSignal): Promise<WorldName
   const files = createFileLibrary<{ maps: MapNames[] }>(version, ["maps"], agentsLocale(), ended);
   await files.want("maps");
   const words = [...files.byId.maps.value].map(
-    ([id, { name, picture, callouts }]) =>
-      [id, { name, picture, places: placesOf(callouts) }] as const,
+    ([id, { name, picture, scale, callouts }]) =>
+      [id, { name, picture, places: placesOf(callouts), isApart: scale === null }] as const,
   );
   return { names: new Map(words), lang: files.lang.value };
 }

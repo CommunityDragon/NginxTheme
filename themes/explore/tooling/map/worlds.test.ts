@@ -5,7 +5,7 @@ import { signal } from "@preact/signals";
 import "../list-library.ts";
 import maps from "../../src/extensions/map/manifest.ts";
 import type { Floors } from "../../src/extensions/map/state/world/floors.ts";
-import type { ListedWorld } from "../../src/extensions/map/state/world/games.ts";
+import type { ListedWorld, WorldWords } from "../../src/extensions/map/state/world/games.ts";
 import type { Stick } from "../../src/extensions/map/state/world/walk.ts";
 import models from "../../src/extensions/models/manifest.ts";
 import type { Translate } from "../../src/lib/dict.ts";
@@ -80,7 +80,14 @@ test("VALORANT's maps are under the headings that players know", () => {
     ...["poveglia", "povegliav2"],
   ].map((key) => world(key, key.startsWith("poveglia") ? { name: "The Range" } : {}));
   const missing = world("triad", { file: null });
-  const names = new Map([["ascent", { name: "Aufstieg", picture: "maps/ascent.png" }]]);
+  // the list says of a map to practise on, and of one that no page has heard of, that they stand apart
+  const apart = ["adraft", "npev2", "poveglia", "povegliav2"].map(
+    (key) => [key, { name: key.replace("v2", ""), picture: null, isApart: true }] as const,
+  );
+  const names = new Map<string, WorldWords>([
+    ["ascent", { name: "Aufstieg", picture: "maps/ascent.png", isApart: false }],
+    ...apart,
+  ]);
   const known = { names, lang: undefined };
   const groups = groupsOf(worldGameOf("val/latest"), "val/latest", [...worlds, missing], known, t);
 

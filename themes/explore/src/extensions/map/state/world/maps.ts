@@ -63,10 +63,11 @@ export function groupsOf(
   words: WorldNames,
   t: Translate,
 ): WorldList["groups"] {
+  const wordsOf = (id: string) => words.names.get(lookupKey(id));
   const entries = worlds
     .filter(({ file }) => file)
     .map((world): WorldEntry => {
-      const { name = world.name, picture, places } = words.names.get(lookupKey(world.id)) ?? {};
+      const { name = world.name, picture, places } = wordsOf(world.id) ?? {};
       return {
         id: world.key,
         name,
@@ -84,7 +85,7 @@ export function groupsOf(
       map: heading,
       name: t(heading),
       maps: entries
-        .filter(({ id }) => game.headingOf(id) === heading)
+        .filter(({ world }) => game.headingOf(world.key, wordsOf(world.id)) === heading)
         .map((entry) => (isTwin(entry) ? { ...entry, note: entry.id } : entry)),
     }))
     .filter(({ maps }) => maps.length > 0);
