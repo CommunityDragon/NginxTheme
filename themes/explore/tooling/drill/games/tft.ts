@@ -353,6 +353,7 @@ export const TEAMFIGHT_TACTICS: Game = {
     { path: "?view=models", pictures: [CHAMPION] },
     { path: "?view=models&model=vexora20", words: [CHAMPION] },
     { path: "?view=models&show=monsters", pictures: ["Paper Lantern"] },
+    { path: "?view=models&model=vexora20&embed=1", words: [CHAMPION, "Next animation"] },
     { path: "?view=sounds&list=vexora", pictures: [CHAMPION], words: ["Lanternlit"] },
     { path: "?view=sounds&list=weather_paperrain", words: ["Paperrain"] },
     {
