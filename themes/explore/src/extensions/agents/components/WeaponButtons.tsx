@@ -2,10 +2,11 @@
 // how far from the middle.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
+import { amountText } from "../../../lib/match-units";
 import { wordFor } from "../../../lib/words";
 import { buttonFacts } from "../state/facts";
 import type { DamageRange, WeaponButton, WeaponStats } from "../state/number-files";
-import { amountText, distanceText } from "../state/units";
+import { rangeText } from "../state/units";
 import { FactRows } from "./FactRows";
 
 /** WeaponButtons' props */
@@ -90,7 +91,7 @@ function DamageTable({ t, ranges }: { t: Translate; ranges: DamageRange[] }) {
       <tbody>
         {ranges.map((range) => (
           <tr key={range.from}>
-            <th scope="row">{distanceText(t, range)}</th>
+            <th scope="row">{rangeText(t, range)}</th>
             {PLACES.map((place) => (
               <td key={place} class="num">
                 {amountText(t, range[place])}

@@ -1,11 +1,12 @@
 // What the numbers of the table of weapons and of the comparison are called, and how they are written.
 import type { Translate } from "../../../lib/dict";
+import { amountText } from "../../../lib/match-units";
 import type { NumberColumn, TableThing } from "../../../lib/number-table";
 import { pictureOf } from "../../../lib/version-pictures";
 import type { AgentsState } from "../state/agents";
 import type { Weapon } from "../state/files";
 import { langOf } from "../state/library";
-import { amountText, valueText } from "../state/units";
+import { valueText } from "../state/units";
 import { WALLS, WEAPON_NUMBERS, type WeaponNumber } from "../state/weapon-table";
 
 /** a weapon in the table */

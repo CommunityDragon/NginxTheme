@@ -2,11 +2,12 @@
 // somebody with the strongest shield, and how long that is.
 import type { SideRow } from "../../../components/NumberSides";
 import type { Translate } from "../../../lib/dict";
+import { amountText } from "../../../lib/match-units";
 import type { AgentsState } from "../state/agents";
 import type { Weapon } from "../state/files";
 import { hitPlaces, secondsBetween, shotsToKill } from "../state/kills";
 import type { Rules } from "../state/number-files";
-import { amountText, NONE, roughSeconds } from "../state/units";
+import { NONE, roughSeconds } from "../state/units";
 
 /** none for a version whose files do not have the shields */
 export function killRows(t: Translate, state: AgentsState, weapons: Weapon[]): SideRow[] {

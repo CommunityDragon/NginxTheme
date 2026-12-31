@@ -2,6 +2,7 @@
 // not in them: no zero stands for something that nobody knows.
 import type { Stat } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict.ts";
+import { amountText } from "../../../lib/match-units.ts";
 import { ownText, spelledOut } from "../../../lib/words.ts";
 import type { Ability } from "./files.ts";
 import type {
@@ -13,7 +14,7 @@ import type {
   WeaponStats,
 } from "./number-files.ts";
 import { numberName } from "./number-names.ts";
-import { amountText, clockText, NONE, valueText } from "./units.ts";
+import { clockText, NONE, valueText } from "./units.ts";
 
 type Value = number | null | undefined;
 
