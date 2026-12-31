@@ -60,8 +60,9 @@ importing each other. How to write a function and space it:
 | `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                                                 |
 | `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                                                       |
 | `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                                         |
-| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
-| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                          |
+| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `embed`, `emblem`, `grid`, `inside`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
+| `src/embed/`           | the page in a frame on somebody else's page (`?view=model&embed=1`), a bundle of its own without core ([Embedded views](#embedded-views-srcembed))                                                                                                                                                               |
+| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `EmbedChip`, `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                          |
 | `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)                      |
 | `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                      |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                   |
@@ -122,6 +123,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/model/`           | the 3D viewer's tests, and the check against Riot's own files ([The 3D viewer](#the-3d-viewer-model))                                                                   |
 | `tooling/models/`          | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
 | `tooling/map/`             | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
+| `tooling/embed/`           | the tests of the addresses and the line of HTML of an embedded view ([Embedded views](#embedded-views-srcembed))                                                        |
 | `tooling/store/`           | the tests of what the page accepts from an added extension                                                                                                              |
 | `tooling/loading/`         | the tests of `fetchWatched`                                                                                                                                             |
 | `tooling/local-tiles.ts`   | tiles of maps and light models from a folder, for the dev server ([Map tiles](#map-tiles))                                                                              |
@@ -204,6 +206,7 @@ are the importing layer; a cell says what it may import by value.
 | `src/core/`            | `lib`, core, packages                                                              | `components`, an extension |
 | `src/lib/`             | `lib` and packages                                                                 | everything else            |
 | `src/workers/<name>/`  | `workers`, `lib` and packages                                                      | everything else            |
+| `src/embed/`           | `lib`, `core/route`, an extension's `embed.tsx`, packages                          | everything else            |
 
 - **No circles.** `npm run build` fails when modules import each other in a circle
   (`vite.config.ts`; `tooling/plugin/boot.ts` for the boot script). Imports go one way.
@@ -257,6 +260,7 @@ page out from them without a flash. The rest are toggled later by the file named
 | `p-compact`, `p-noart`                                | the compact and no-art display prefs                                | boot, `settings`                           |
 | `is-notice-hidden`                                    | the notice was dismissed less than 14 days ago                      | boot, `core/main.ts`                       |
 | `is-extension-off-<id>`                               | an extension is off; CSS hides what would open it                   | boot, `core/ext/registry.ts`               |
+| `embed`                                               | the page is only a 3D view, in a frame on another page              | boot (`src/boot/embed.ts`)                 |
 | `edge`                                                | iPhone Safari 26+: the nav reaches behind the status bar            | boot                                       |
 | `big`, `has-only-folders`                             | the listing is long; it holds only folders                          | boot (`src/boot/listing.ts`)               |
 | `is-dictionary-loading`                               | the lazy dictionary is not merged yet (hides the menu descriptions) | dictionary script, `core/ext/lazy-dict.ts` |
@@ -1107,6 +1111,49 @@ The worker `src/workers/light-model/` unpacks (`model-file`) and fetches with th
 - **`node tooling/toaster/model.ts`** measures a model's page as `npm run toaster` does a map's.
 - **Trying it** needs the files: `TILES=<folder> npm run dev` takes them from `<folder>/<game>/light-models/<key>/`.
 - **Tests.** `tooling/models/light.test.ts`.
+
+### Embedded views (`src/embed`)
+
+`embed=1` in the address of a 3D view (`?view=model`, `?view=models` or `?view=map`) shows only its
+stage, for an `<iframe>` on somebody else's page. The words of the address are in
+`lib/embed-address.ts`, which reads them, writes them, and writes the line of HTML.
+
+**How it starts.** nginx sends the same page as always. The boot script (`src/boot/embed.ts`) sees the
+word, stops the rest of the page (`window.stop()`) and writes an empty `<body>`: no list, no core, no
+tag script. It sets the background, `robots: noindex` and the canonical address of the full page, and
+waits for the frame to come on the screen (an `IntersectionObserver`, which knows about the page
+around the frame). Then it loads `embed.*.css` and `embed.*.js`. The `<body>` has to come from the
+parser (`document.write`): Chrome never draws one that a script made after `window.stop()`.
+
+**A bundle of its own.** `tooling/plugin/embed.ts` builds `src/embed/main.tsx` before the site, one
+after the other, since both at once need more than 4 GB. The build fails when a file of core gets in.
+What the views need of the site is passed to them (`lib/embed-view.ts`: `ViewHost`, `StageOptions`), so
+the same viewer code runs in both.
+
+**Another view.** An extension with a file `embed.tsx` can be embedded; its view has the extension's
+name. It exports `open(host)`, which returns an `EmbedView`: a name, a status, the stage, and what the
+controls can do. Nothing else lists it.
+
+**What a frame does by itself** (`src/embed/state/`):
+
+- `sight.ts`: off the screen or in a hidden tab nothing is drawn (`lib/viewer/frames.ts`). After 20
+  seconds the canvas goes too, because a browser has only some 16 WebGL contexts for all frames. It
+  comes back with the camera, the animation and the picks it had.
+- `gestures.ts`: the wheel belongs to the page around it until somebody presses into the frame. One
+  finger scrolls that page; it turns a model only sideways (`touch-action: pan-y`), and a map takes two.
+- `address.ts`: what is picked goes into the address of the link to the full page, not into the
+  history of the page around the frame.
+- `lib/viewer/device.ts`: a frame narrower than 640 px gets the budget of a phone.
+- `sandbox.ts`: in `<iframe sandbox="allow-scripts">` the page has no origin. Storage throws, which
+  `lib/store.ts` and `lib/viewer/guard.ts` live with, and no worker starts from a file of the site, so
+  a small script of the page's own imports it. There the browser asks for our own scripts across
+  origins: `/.theme/` has to answer with `access-control-allow-origin: *`.
+
+**The sheet** that hands out the line is the extension `embed`. A button with `data-embed`
+(`components/EmbedChip.tsx`) opens it. While it is open, the stage behind it rests, and its preview is
+the real embedded page. It writes the address of the edition that the visitor is on.
+
+The drill opens an embedded page of every kind with invented things.
 
 ### Voice lines (`sounds`)
 
