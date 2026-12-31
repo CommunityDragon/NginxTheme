@@ -290,6 +290,7 @@
     }
   },
   "tools": {
+    "embed": "Încorporează",
     "bin": "BIN Viewer",
     "binDesc": "Citește fișierele de proprietăți .bin și sari la resursele pe care le folosesc.",
     "cdn": "Linkuri scurte",

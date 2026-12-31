@@ -232,7 +232,8 @@ export type TriggerName =
   | "nav.menu"
   | "list.sort"
   | "list.view"
-  | "patch.menu";
+  | "patch.menu"
+  | "embed.button";
 
 /** the box ext.page.mount (or ext.page.render in a stack place) makes */
 export interface BoxOptions<Tag extends keyof HTMLElementTagNameMap = "div"> {

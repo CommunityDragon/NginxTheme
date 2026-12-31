@@ -274,6 +274,7 @@
     }
   },
   "tools": {
+    "embed": "Sematkan",
     "bin": "BIN Viewer",
     "binDesc": "Baca file properti .bin dan langsung lompat ke aset yang dipakainya.",
     "cdn": "Tautan pendek",

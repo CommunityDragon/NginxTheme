@@ -298,6 +298,7 @@
     }
   },
   "tools": {
+    "embed": "Vložit",
     "bin": "Prohlížeč BIN",
     "binDesc": "Čti soubory vlastností .bin a přeskakuj na textury a další soubory, které používají.",
     "cdn": "Krátké odkazy",

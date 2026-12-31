@@ -282,6 +282,7 @@
     }
   },
   "tools": {
+    "embed": "Yerleştir",
     "bin": "BIN görüntüleyici",
     "binDesc": ".bin özellik dosyalarını oku ve kullandıkları dosyalara atla.",
     "cdn": "Kısa bağlantılar",

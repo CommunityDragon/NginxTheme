@@ -282,6 +282,7 @@
     }
   },
   "tools": {
+    "embed": "Einbetten",
     "bin": "BIN-Viewer",
     "binDesc": "Lies .bin-Eigenschaftsdateien und spring zu den Assets, die sie verwenden.",
     "cdn": "Kurze Links",

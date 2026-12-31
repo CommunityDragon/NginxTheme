@@ -282,6 +282,7 @@
     }
   },
   "tools": {
+    "embed": "Embed",
     "bin": "BIN viewer",
     "binDesc": "Read .bin property files and jump to the assets they use.",
     "cdn": "Short links",

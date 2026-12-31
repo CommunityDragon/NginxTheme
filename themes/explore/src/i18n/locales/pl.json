@@ -298,6 +298,7 @@
     }
   },
   "tools": {
+    "embed": "Osadź",
     "bin": "Przeglądarka BIN",
     "binDesc": "Czytaj pliki właściwości .bin i przechodź do używanych w nich zasobów.",
     "cdn": "Krótkie linki",

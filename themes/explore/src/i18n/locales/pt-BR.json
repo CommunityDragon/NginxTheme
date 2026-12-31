@@ -290,6 +290,7 @@
     }
   },
   "tools": {
+    "embed": "Incorporar",
     "bin": "Visualizador de BIN",
     "binDesc": "Leia arquivos de propriedades .bin e vá direto aos recursos que eles usam.",
     "cdn": "Links curtos",
