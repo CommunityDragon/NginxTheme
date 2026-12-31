@@ -1,0 +1,24 @@
+// Where a picture of ours is: its file, its small copy, its folder.
+import { fileUrl, inFolderUrl } from "../../../lib/file-url";
+import { type Side, smallPicture } from "../../../lib/small-picture";
+import type { OurPicture } from "./service";
+
+const patchOf = ({ game, version }: OurPicture) => `${game}/${version}`;
+
+/** as the address and the service call it: "lol/latest/game/x.png" */
+export const nameOf = (picture: OurPicture) => `${patchOf(picture)}/${picture.path}`;
+
+/** the picture of that name */
+export function pictureNamed(name: string): OurPicture {
+  const [game, version, ...folders] = name.split("/");
+  return { game, version, path: folders.join("/") };
+}
+
+export const fileOf = (picture: OurPicture) => fileUrl(patchOf(picture), picture.path);
+
+/** in its folder's listing, with the details panel open on it */
+export const folderOf = (picture: OurPicture) => inFolderUrl(patchOf(picture), picture.path);
+
+/** the small copy, or the file where the server makes none */
+export const smallOf = (picture: OurPicture, side: Side) =>
+  smallPicture(fileOf(picture), side) || fileOf(picture);

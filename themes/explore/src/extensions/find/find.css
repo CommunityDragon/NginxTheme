@@ -1,0 +1,497 @@
+/* Find a picture (?view=find): the field and the button for a picture, the given picture with its frame, and the file
+   that it is. The wall of pictures and what other pages have too is in styles/list-views.css and
+   styles/number-views.css */
+
+/* what lies behind a picture: white ones and black ones can both be seen on it */
+.find {
+  position: relative;
+  --check-one: #8f939b;
+  --check-two: #858991;
+}
+.dark .find {
+  --check-one: #565a63;
+  --check-two: #4d5159;
+}
+.find .is-checked {
+  background:
+    repeating-conic-gradient(var(--check-one) 0 25%, var(--check-two) 0 50%) 0 0 / 16px 16px;
+}
+.find-only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---- the field and the button for a picture ---- */
+.find-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.find-bar__words.filter {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 48px;
+  gap: 11px;
+  padding: 0 12px 0 15px;
+  border-radius: 15px;
+}
+.find-bar__words.filter input {
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+.find .btn.find-bar__picture {
+  flex: none;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: 15px;
+}
+/* on a wide page they are in the side column */
+@media (min-width: 1241px) {
+  .find-games {
+    display: none;
+  }
+}
+
+/* ---- before anything is asked ---- */
+.find-drop {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 232px;
+  padding: 20px;
+  border: 2px dashed color-mix(in srgb, var(--fg) 22%, transparent);
+  border-radius: 20px;
+  background: var(--glass-in);
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 20px;
+  text-align: center;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.find-drop .i {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+.find-drop b {
+  color: var(--fg);
+  font-size: 18px;
+  font-weight: 620;
+  line-height: 26px;
+}
+.find-drop:hover {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+.find-drop:active {
+  background: var(--hover-strong);
+}
+.find-drop__finger {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .find-drop__mouse {
+    display: none;
+  }
+  .find-drop__finger {
+    display: inline;
+  }
+}
+.find-note {
+  margin: 14px 2px 0;
+  font-weight: 550;
+}
+.find-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.find-examples li {
+  display: grid;
+  gap: 10px;
+}
+.find-examples .chip {
+  justify-self: start;
+  max-width: 100%;
+  height: 36px;
+}
+.find-examples__pictures {
+  display: flex;
+  gap: 8px;
+}
+.find-example {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--hover);
+}
+.find-example img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+:is(a.find-example, .find-tile__similar):hover {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--hover-strong);
+}
+:is(a.find-example, .find-tile__similar, .find-card summary):active {
+  opacity: 0.65;
+}
+
+/* a file is dragged over the page */
+.find-over {
+  position: fixed;
+  z-index: 40;
+  bottom: 28px;
+  left: 50%;
+  margin: 0;
+  padding: 14px 22px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ---- the given picture, and the file that it is ---- */
+.find-given {
+  --stage: 400px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.find-stage {
+  min-width: 0;
+}
+.find-stage__view {
+  position: relative;
+  height: var(--stage);
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: crosshair;
+  background: var(--hover-strong);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.find-stage__paper {
+  position: absolute;
+}
+.find-stage__picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.find-shade {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* only what is outside the frame: the shadow is as large as any picture */
+.find-shade > span {
+  position: absolute;
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--bg) 66%, transparent);
+}
+/* light and dark, so that it can be seen on every picture */
+.find-frame {
+  position: absolute;
+  border-radius: 2px;
+  outline: 2px solid #fff;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2.5px rgb(0 0 0 / 55%);
+  cursor: move;
+}
+.find-frame__corner {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -15px;
+}
+.find-frame__corner::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgb(0 0 0 / 55%);
+  border-radius: 50%;
+  background: #fff;
+}
+.find-frame__corner:hover::after {
+  transform: scale(1.25);
+}
+.find-frame__corner:is(.is-nw, .is-ne) {
+  top: 0;
+}
+.find-frame__corner:is(.is-sw, .is-se) {
+  bottom: 0;
+}
+.find-frame__corner:is(.is-nw, .is-sw) {
+  left: 0;
+}
+.find-frame__corner:is(.is-ne, .is-se) {
+  right: 0;
+}
+.find-frame__corner:is(.is-nw, .is-se) {
+  cursor: nwse-resize;
+}
+.find-frame__corner:is(.is-ne, .is-sw) {
+  cursor: nesw-resize;
+}
+.find-frame.is-small .find-frame__corner {
+  margin: -24px;
+}
+.find-frame.is-small .find-frame__corner::after {
+  width: 11px;
+  height: 11px;
+}
+.find-stage__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.find .btn[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.find .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.find-best {
+  display: grid;
+  height: var(--stage);
+  transition: opacity 0.15s;
+}
+.find-best > * {
+  margin: 0;
+  height: 100%;
+}
+:is(.find-best, .find-wall).is-waiting:not(:has(> .numbers-card--empty)) {
+  opacity: 0.5;
+}
+.find-wall {
+  transition: opacity 0.15s;
+}
+.find-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.find-card.is-none {
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  text-align: center;
+}
+.find-card :is(h3, p) {
+  margin: 0;
+}
+.find-card h3 {
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.find-card__picture {
+  flex: 1 1 0;
+  min-height: 96px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.find-card__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+}
+.find-card__text {
+  grid-area: text;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+.find-card__label {
+  color: var(--accent);
+  font-weight: 600;
+}
+.find-card__folder {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.find-card__ways {
+  grid-area: ways;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.find-card__same {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.find-card__same summary {
+  border-radius: 8px;
+  cursor: pointer;
+}
+.find-card__same summary:hover {
+  color: var(--fg);
+}
+.find-card__same ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+/* on the page of one of our pictures it has the whole width */
+.find-card.is-wide {
+  display: grid;
+  grid-template: "picture text" 1fr "picture ways" auto / 200px minmax(0, 1fr);
+  gap: 14px 18px;
+}
+.find-card.is-wide .find-card__picture {
+  grid-area: picture;
+  height: 200px;
+}
+
+/* ---- the wall ---- */
+.find .art-tiles {
+  --tile: 158px;
+}
+.find .art-tiles + .btn {
+  margin-top: 16px;
+}
+/* one that is on its way has the room for its name too (components/ArtTile) */
+.find .art-tile:not(:has(> .art-tile__text))::after {
+  content: "";
+  height: 68px;
+}
+.find-tile {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.find-tile__similar {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgb(0 0 0 / 62%);
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .find-given {
+    grid-template-columns: minmax(0, 1fr);
+    --stage: clamp(260px, 46svh, 400px);
+  }
+  /* beside each other: the picture and its name; the ways are one row */
+  .find-best {
+    height: 238px;
+  }
+  .find-best .find-card:not(.is-none) {
+    display: grid;
+    grid-template: "picture text" auto "ways ways" auto "same same" auto / 96px minmax(0, 1fr);
+    align-content: start;
+    gap: 10px 14px;
+  }
+  .find-best .find-card__picture {
+    grid-area: picture;
+    height: 96px;
+  }
+  .find-best .find-card__ways {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .find-best .find-card__ways > * {
+    flex: none;
+  }
+  .find-best .find-card__same {
+    grid-area: same;
+  }
+}
+@media (max-width: 640px) {
+  .find .btn.find-bar__picture {
+    width: 48px;
+    padding: 0;
+  }
+  .find-bar__picture > span,
+  .find-bar kbd {
+    display: none;
+  }
+  .find-card.is-wide {
+    grid-template: "picture text" auto "ways ways" auto / 112px minmax(0, 1fr);
+    gap: 12px 14px;
+  }
+  .find-card.is-wide .find-card__picture {
+    height: 112px;
+  }
+  .find .art-tiles {
+    --tile: 104px;
+  }
+}
+@media (pointer: coarse) {
+  .find-frame__corner {
+    width: 44px;
+    height: 44px;
+    margin: -22px;
+  }
+  .find-frame.is-small .find-frame__corner {
+    margin: -34px;
+  }
+  .find-frame__corner::after {
+    width: 18px;
+    height: 18px;
+  }
+  /* smaller than a finger, so that the picture is still to be seen */
+  .find-tile__similar::after {
+    content: "";
+    position: absolute;
+    inset: -6px -6px -8px -8px;
+  }
+  .find-examples .chip {
+    height: 44px;
+  }
+  .find-card__same summary {
+    min-height: 44px;
+    align-content: center;
+  }
+}

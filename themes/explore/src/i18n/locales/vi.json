@@ -287,6 +287,8 @@
     "soundsDesc": "Nghe và tải lời thoại cùng âm thanh của mọi vị tướng.",
     "changes": "Có gì thay đổi",
     "changesDesc": "Xem một bản cập nhật League đã thay đổi gì ở tướng, trang bị và tệp.",
+    "find": "Tìm hình ảnh",
+    "findDesc": "Dán, thả hoặc mô tả một hình ảnh và tìm ra tệp của nó.",
     "numbers": "Tướng và trang bị",
     "numbersDesc": "Con số thật của mọi kỹ năng, trang bị và ngọc, ở mọi cấp.",
     "tftset": "Tướng và Tộc/Hệ ĐTCL",
@@ -354,6 +356,7 @@
     "bin": "Đọc tệp thuộc tính .bin của Liên Minh Huyền Thoại mà không cần cài đặt gì.",
     "cdn": "Tìm bất cứ thứ gì theo tên và sao chép liên kết ngắn tới hình ảnh, âm thanh, mô hình 3D hoặc dữ liệu.",
     "docs": "Cách RAW được tổ chức và cách liên kết đến tệp trong đó.",
+    "find": "Đưa một hình ảnh hoặc mô tả nó để biết đó là tệp nào.",
     "inside": "Tìm nội dung trong mọi tệp JSON, văn bản và tập lệnh của một phiên bản cùng lúc.",
     "sounds": "Lời thoại và hiệu ứng của mọi vị tướng, bình luận viên và nhạc, để nghe và tải về.",
     "sounds_val": "Lời thoại của mọi đặc vụ, bình luận viên và bản đồ, để nghe và tải về.",
@@ -445,7 +448,8 @@
     "small": "Nhỏ",
     "minimaps": "Bản đồ nhỏ",
     "collectible": "Sưu tầm được",
-    "others": "Lên cấp hoặc được tạo ra"
+    "others": "Lên cấp hoặc được tạo ra",
+    "similar": "Hình ảnh tương tự"
   },
   "grid": {
     "view": "Chế độ xem",
@@ -550,6 +554,8 @@
   },
   "palette": {
     "label": "Tìm tệp",
+    "find": "Tìm bằng hình ảnh",
+    "findWords": "Hình ảnh trông giống “{q}”",
     "placeholder": "Tìm tệp và thư mục",
     "placeholderNames": "Tìm tệp, tướng, trang bị",
     "placeholderCards": "Tìm tệp, lá bài, cổ vật",
@@ -695,6 +701,7 @@
       "bin": "Đọc tệp thuộc tính .bin của Liên Minh Huyền Thoại ngay trên trình duyệt và chuyển đến các tài nguyên chúng dùng.",
       "cdn": "Liên kết ngắn tới hình ảnh, âm thanh, mô hình 3D và dữ liệu của League of Legends, TFT, VALORANT, 2XKO và Legends of Runeterra. Tìm bất cứ thứ gì theo tên và sao chép liên kết.",
       "docs": "Cách tổ chức tệp gốc của trò chơi: thư mục, phiên bản, tên đã băm và cách liên kết đến chúng.",
+      "find": "Tìm tệp của một biểu tượng hay ảnh chụp màn hình: đưa một hình ảnh hoặc mô tả nó để biết đó là hình nào trong League of Legends, TFT, VALORANT, 2XKO hay Legends of Runeterra.",
       "inside": "Tìm nội dung trong mọi tệp JSON, văn bản và tập lệnh của một phiên bản cùng lúc.",
       "sounds": "Nghe và tải lời thoại cùng hiệu ứng âm thanh của mọi vị tướng Liên Minh Huyền Thoại.",
       "changes": "Xem từng bản cập nhật đã thay đổi gì: chỉ số tướng và trang bị trước và sau, mọi thứ mới và các tệp khác nhau.",

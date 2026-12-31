@@ -19,10 +19,11 @@ interface Tool {
   folder?: string;
 }
 
-/** a tool and the game it belongs to */
+/** a tool and the game it belongs to, "" for one of all games on the home page */
 type GameTool = [game: string, tool: Tool];
 
 const CHANGES: Tool = { view: "changes", icon: "changes", text: "views.changes" };
+const FIND: Tool = { view: "find", icon: "scan" };
 const INSIDE: Tool = { view: "inside", icon: "search" };
 
 const NUMBERS: Tool = { view: "numbers", icon: "sword" };
@@ -58,7 +59,7 @@ const mapsOf = (game: string): Tool => ({
 });
 
 const TOOLS: Record<string, Tool[]> = {
-  lol: [NUMBERS, SKINS, MODEL, MAP, INTERFACE, SOUNDS, CHANGES, INSIDE, SHORT_LINKS],
+  lol: [NUMBERS, SKINS, MODEL, MAP, INTERFACE, SOUNDS, CHANGES, FIND, INSIDE, SHORT_LINKS],
   tft: [
     TFT_SET,
     COLLECTION,
@@ -67,6 +68,7 @@ const TOOLS: Record<string, Tool[]> = {
     INTERFACE,
     { ...SOUNDS, text: "views.sounds_tft" },
     CHANGES,
+    FIND,
     INSIDE,
     SHORT_LINKS,
   ],
@@ -76,6 +78,7 @@ const TOOLS: Record<string, Tool[]> = {
     mapsOf("val"),
     { ...SOUNDS, text: "views.sounds_val" },
     { ...CHANGES, text: "views.changes_val" },
+    FIND,
     INSIDE,
     SHORT_LINKS,
   ],
@@ -85,10 +88,18 @@ const TOOLS: Record<string, Tool[]> = {
     mapsOf("2xko"),
     { ...SOUNDS, text: "views.sounds_2xko" },
     { ...CHANGES, text: "views.changes_2xko" },
+    FIND,
     INSIDE,
     SHORT_LINKS,
   ],
-  lor: [CARDS, modelsOf("lor"), { ...CHANGES, text: "views.changes_lor" }, INSIDE, SHORT_LINKS],
+  lor: [
+    CARDS,
+    modelsOf("lor"),
+    { ...CHANGES, text: "views.changes_lor" },
+    FIND,
+    INSIDE,
+    SHORT_LINKS,
+  ],
 };
 
 /** the home page's: some of every game */
@@ -104,6 +115,7 @@ const MIXED: GameTool[] = [
   ["val", AGENTS],
   ["2xko", FIGHTERS],
   ["lor", CARDS],
+  ["", FIND],
   ["lol", INSIDE],
   ["lol", SHORT_LINKS],
 ];
@@ -118,7 +130,8 @@ function toolsOfPage(): GameTool[] {
 /** a tool's link, in the markup of the shell's menus */
 function toolLink([game, tool]: GameTool, channel: string): HTMLAnchorElement {
   const link = document.createElement("a");
-  link.href = `/${game}/${channel}/${tool.folder ?? ""}?view=${tool.view}`;
+  const folder = game ? `/${game}/${channel}/${tool.folder ?? ""}` : "/";
+  link.href = `${folder}?view=${tool.view}`;
   link.classList.toggle("on", window.CD.view === tool.view);
 
   const title = escapeHtml(t(tool.title ?? `tools.${tool.view}`));

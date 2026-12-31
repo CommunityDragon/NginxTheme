@@ -8,13 +8,14 @@ export const ORIGINS = {
 /** the site's name in titles and structured data */
 export const SITE_NAME = "CommunityDragon";
 /** the tools are the same for every game; the other views are about one game's data */
-export const TOOL_VIEWS = new Set(["bin", "docs", "inside", "sounds", "extensions", "ext"]);
+export const TOOL_VIEWS = new Set(["bin", "docs", "find", "inside", "sounds", "extensions", "ext"]);
 
 /** view -> [title key, title]; its description is seo.v.<view> (VIEW_DESCRIPTIONS) */
 export const VIEW_TITLES: Record<string, [string, string]> = {
   bin: ["tools.bin", "BIN viewer"],
   cdn: ["seo.cdn", "Short links (CDN)"],
   docs: ["tools.docs", "Docs"],
+  find: ["tools.find", "Find a picture"],
   inside: ["tools.inside", "Search inside files"],
   sounds: ["tools.sounds", "Voice lines"],
   changes: ["tools.changes", "What changed"],
@@ -90,6 +91,8 @@ export const VIEW_DESCRIPTIONS: Record<string, string> = {
     "Short links to the pictures, sounds, 3D models and data of League of Legends, TFT, VALORANT, 2XKO and Legends of Runeterra. Find anything by its name and copy its link.",
   "seo.v.docs":
     "How raw game files are organised: folders, patches, hashed names and how to link to them.",
+  "seo.v.find":
+    "Find the file of an icon or a screenshot: show a picture or describe it, and see which picture of League of Legends, TFT, VALORANT, 2XKO or Legends of Runeterra it is.",
   "seo.v.inside": "Find text in every JSON, text and script file of a patch at once.",
   "seo.v.sounds":
     "Listen to every League of Legends champion's voice lines and sound effects, and download them.",
