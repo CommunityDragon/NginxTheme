@@ -2,7 +2,7 @@
 import { type Entry, filtered, filtersAmong } from "../../../lib/filtered.ts";
 import { folded } from "../../../lib/fold.ts";
 import { inOrder, placeIn } from "../../../lib/words.ts";
-import { FILTERS, type FilterName, type Filters, type Kind } from "./address.ts";
+import { type ChoiceName, FILTERS, type FilterName, type Filters, type Kind } from "./address.ts";
 import { type Line, type Listed, type ListedSkin, RARITIES } from "./files.ts";
 import { type Library, skinsIn, thingOf } from "./library.ts";
 import { COMING, OLDER, placeOf, yearOf } from "./patches.ts";
@@ -128,15 +128,15 @@ export const entriesOf = (library: Library, kind: Kind): Entry<Listed>[] =>
 
 /** what each filter compares with */
 function valuesOf({ kind, thing }: Listed): Record<FilterName, string[]> {
-  const values = { of: [], theme: [], rarity: [], patch: [sinceOf(thing)] };
+  const values = { of: [], theme: [], rarity: [], patch: [sinceOf(thing)], own: [] };
   if (kind === "emotes") {
     return { ...values, of: thing.champions.map(({ id }) => id) };
   }
   if (kind !== "skins") {
     return values;
   }
-  const { champion, lines, rarity } = thing;
-  return { ...values, of: [champion], theme: lines, rarity: [rarity ?? NO_RARITY] };
+  const { champion, lines, rarity, own = [] } = thing;
+  return { ...values, of: [champion], theme: lines, rarity: [rarity ?? NO_RARITY], own };
 }
 
 interface Question {
@@ -228,7 +228,7 @@ const noneLast = (one: string, other: string) =>
 export function choicesOf(
   library: Library,
   entries: Entry<Listed>[],
-  name: FilterName,
+  name: ChoiceName,
   { kind, filters }: Omit<Question, "text">,
 ): Choice[] {
   const { [name]: picked = [], ...others } = filters;
@@ -253,6 +253,10 @@ export function choicesOf(
       return [...used].sort((a, b) => placeOf(b) - placeOf(a)).map((id) => ({ id, name: "" }));
   }
 }
+
+/** which of these some skin of the list has of its own */
+export const ownAmong = (entries: Entry<Listed>[], kinds: string[]) =>
+  kinds.filter((kind) => entries.some(({ thing }) => valuesOf(thing).own.includes(kind)));
 
 /** all skins of a champion: first what they look like without one, then the newest */
 export function skinsOf(library: Library, champion: string): Listed[] {

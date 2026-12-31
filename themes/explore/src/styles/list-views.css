@@ -58,6 +58,11 @@
 .list-filters .is-away {
   visibility: hidden;
 }
+/* a row like the others */
+.list-filters .numbers-chips {
+  min-height: 36px;
+  margin-bottom: 0;
+}
 .list-filters .list-filters__find {
   display: none;
   height: 40px;

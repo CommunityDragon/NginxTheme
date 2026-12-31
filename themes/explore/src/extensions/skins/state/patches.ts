@@ -1,5 +1,5 @@
 // The patches that things came in, and what a patch has.
-import { FILTERS, type Kind } from "./address.ts";
+import { type ChoiceName, FILTERS, type Kind } from "./address.ts";
 
 /** in place of a patch: only on the test server, and in the game before our oldest files */
 export const COMING = "pbe";
@@ -58,12 +58,25 @@ export const hasGems = (version: string) => numberOf(version) >= FIRST_GEMS;
 
 /** what a list of the patch can be narrowed down by: its skins may have no lines and no rarity yet */
 export const filtersIn = (version: string, kind: Kind) =>
-  FILTERS[kind].filter((name) => {
+  FILTERS[kind].filter((name): name is ChoiceName => {
+    if (name === "own") {
+      return false; // it has chips
+    }
     if (name === "theme") {
       return hasKind(version, "lines");
     }
     return name !== "rarity" || hasGems(version);
   });
+
+/** the first patch whose files say it about a skin. Nearly all of them have effects of their own, so that is nothing to
+ *  look for */
+const FIRST_OWN = { voice: 802, recall: 907, animations: 907, sounds: 802 };
+
+/** what a skin can have of its own, as far as the files of the patch say it */
+export const ownKindsIn = (version: string) =>
+  Object.entries(FIRST_OWN)
+    .filter(([, first]) => numberOf(version) >= first)
+    .map(([kind]) => kind);
 
 /** the patches before it have no models to look at (extensions/model has the same) */
 const FIRST_MODELS = 1012;

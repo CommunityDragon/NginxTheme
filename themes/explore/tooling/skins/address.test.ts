@@ -47,6 +47,14 @@ test("the filters are in the address, those of another list are not read", () =>
   });
 });
 
+test("skins with a recall of their own have one address", () => {
+  assert.deepEqual(placeAt("?view=skins&own=recall").filters, { own: ["recall"] });
+  assert.equal(
+    addressOf({ kind: "skins", key: "", filters: { own: ["recall"] } }),
+    "?view=skins&own=recall",
+  );
+});
+
 test("a skin keeps its chroma, and what it looks like later in a game", () => {
   const chroma = placeAt("?view=skins&skin=103015&chroma=103016");
   assert.equal(chroma.part, partOf("chroma", "103016"));
