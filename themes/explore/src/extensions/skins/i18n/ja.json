@@ -62,7 +62,7 @@
   "chromas": "クロマ",
   "standard": "スタンダード",
   "forms": "フォーム",
-  "abilities": "アビリティー",
+  "abilities": "スキル",
   "download": "ダウンロード",
   "art_splash": "スプラッシュアート",
   "art_centered": "チャンピオン中央",
@@ -84,5 +84,5 @@
   "again": "もう一度試す",
   "notHere": "このバージョンのゲームにはありません。",
   "noMatch": "条件に合うものがありません。",
-  "clear": "絞り込みをリセット"
+  "clear": "絞り込みを解除"
 }
