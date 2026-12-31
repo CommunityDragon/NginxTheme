@@ -8,6 +8,15 @@ export interface View {
   right: number[];
   up: number[];
   eye: number[];
+  /** only a piece of the picture is drawn, for one that is larger than what can be drawn at a time */
+  piece?: Piece;
+}
+
+/** where a piece lies in the whole picture, in its pixels, from the left and from below, and how high the whole is */
+export interface Piece {
+  left: number;
+  low: number;
+  high: number;
 }
 
 /** where a camera is: round `target`, so far away, turned and tilted over it */

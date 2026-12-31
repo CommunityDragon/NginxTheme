@@ -90,6 +90,8 @@ export function createPace(options: Options) {
     /** what the first picture gets */
     first: () => fitted(governor.effort()),
     isLight: options.isLight,
+    /** the triangles that the picture has which stays when nothing moves */
+    triangles: atRest.triangles,
     /** what the picture gets that is drawn now; when something moves the next one follows at once */
     effort(isMoving: boolean, now: number): Effort {
       if (wasMoving) {
