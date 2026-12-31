@@ -27,9 +27,10 @@
 }
 
 /* ---- the table ----
-   The rows are grids of the same columns, so that those out of sight cost nothing. The heads and the rows are two
-   boxes that scroll sideways together (lib/same-scroll.ts): the heads stay at the window's top. */
+   The rows are grids of the same columns. The heads and the rows are two boxes that scroll sideways together
+   (lib/same-scroll.ts): the heads stay at the window's top. */
 .number-table {
+  position: relative;
   --name: 170px;
   --cell: 64px;
   --row: 56px;
@@ -64,8 +65,6 @@
   align-items: center;
   height: var(--row);
   border-top: 1px solid var(--hover-strong);
-  content-visibility: auto;
-  contain-intrinsic-height: var(--row);
 }
 .number-table tbody tr:hover,
 .number-table tbody tr:hover :is(.number-table__name, .number-table__add) {
@@ -140,7 +139,11 @@
   display: block;
 }
 
-/* the first and the last column stay while the numbers scroll below them */
+/* The first and the last column stay while the numbers scroll below them. In the rows near the window
+   (lib/near-rows.ts) they hang on the table, outside of the box that scrolls: if they were sticky, each would be a layer
+   of its own, too many for a phone to scroll. So nothing between them and the table may be positioned or contained. A
+   row that moves (lib/moving-rows.ts) holds them itself, there they are sticky meanwhile. The rows further away cost
+   nothing until they are near. */
 .number-table__name,
 .number-table__add {
   position: sticky;
@@ -149,9 +152,27 @@
 }
 .number-table__name {
   left: 0;
+  width: var(--name);
 }
 .number-table__add {
   right: 0;
+  width: var(--add);
+}
+.number-table tbody tr:not([data-near]) {
+  content-visibility: auto;
+  contain-intrinsic-height: var(--row);
+}
+.number-table tbody tr:not([data-near]) > :is(.number-table__name, .number-table__add) {
+  position: static;
+}
+.number-table
+  tbody
+  tr[data-near]:not([data-moving])
+  > :is(.number-table__name, .number-table__add) {
+  position: absolute;
+}
+.number-table tbody .number-table__name + td {
+  grid-column-start: 2;
 }
 .number-table thead .number-table__name button {
   align-items: flex-start;
@@ -199,6 +220,9 @@
   border-radius: inherit;
 }
 .number-table td.number-table__add {
+  display: grid;
+  align-items: center;
+  height: calc(var(--row) - 1px);
   padding: 0;
 }
 .number-table__add button {

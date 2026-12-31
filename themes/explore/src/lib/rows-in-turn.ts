@@ -17,7 +17,7 @@ const PER_TURN = 40;
 const PAUSE_MS = 40;
 
 /** the places of the rows that the window shows; all are as high as the first */
-function placesInSight(body: HTMLElement | null) {
+export function placesInSight(body: HTMLElement | null) {
   const height = body?.firstElementChild?.getBoundingClientRect().height;
   if (!body || !height) {
     return { first: 0, last: AT_FIRST };

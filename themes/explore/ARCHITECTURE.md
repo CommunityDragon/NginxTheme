@@ -1274,6 +1274,14 @@ League's champions and items (`?view=numbers`), the champions of a TFT set (`?vi
 - `NumberForms` (`src/components/`) is both forms with what narrows the list down: a view gives it its things and
   columns. `NumberTable`, `NumberSides` and `NumberPicks` are its parts, the styles are in `styles/number-table.css`.
 - Only the rows in sight move while a table is sorted (`src/lib/moving-rows.ts`).
+- **A long table on a slow phone.** A press changes the rows in sight first and the others after them
+  (`src/lib/rows-in-turn.ts`). Only the rows near the window are laid out in full (`src/lib/near-rows.ts`). In them the
+  names and the buttons at the right are pinned to the table itself, outside of the box that scrolls sideways: sticky
+  ones would be a layer each. Their pictures come in groups (`src/lib/pictures-together.ts`), because each arrival paints
+  the whole table again. Measure with real touches and look whether the page moved: a table that stands still looks
+  smooth too.
+- A style rule must not end in a bare `td`, `tr` or `th` after a `:has()`. The browser would look at every cell of these
+  tables again with each change on the page.
 - **A new list** needs a function that makes the rows and one that makes the columns: `champion-table.ts` and
   `item-table.ts` in `numbers/state/`, `champion-table.ts` in `tftset/state/`.
 - **A new stat** of the files is a column by itself when at least three things differ in it (`telling`). In fewer, only

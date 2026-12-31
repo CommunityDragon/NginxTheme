@@ -4,6 +4,7 @@
 import type { ComponentChildren } from "preact";
 import { useMemo, useRef } from "preact/hooks";
 import { useMovingRows } from "../lib/moving-rows";
+import { useNearRows } from "../lib/near-rows";
 import {
   BY_NAME,
   NO_NUMBER,
@@ -13,6 +14,7 @@ import {
   type Sortable,
   type TableThing,
 } from "../lib/number-table";
+import { usePictureNear } from "../lib/pictures-together";
 import { type RowFace, useRowsInTurn } from "../lib/rows-in-turn";
 import { useColumnInSight, useSameScroll } from "../lib/same-scroll";
 import { Icon } from "./Icon";
@@ -62,7 +64,9 @@ export function NumberTable<Thing extends TableThing>(props: NumberTableProps<Th
   const faces = useRowsInTurn(body, wanted ?? []);
   useSameScroll({ head, body });
   useColumnInSight({ head, body }, order.id);
-  useMovingRows(body, things?.map(({ key }) => key).join() ?? "");
+  const places = things?.map(({ key }) => key).join() ?? "";
+  useNearRows(body, places);
+  useMovingRows(body, places);
   const hasPictures = things?.some(({ picture }) => picture !== undefined) ?? false;
   const press = (pressed: Sortable) => onOrder(nextOrder(order, pressed));
 
@@ -169,7 +173,6 @@ interface RowProps<Thing extends TableThing> extends RowLook {
   compareText: string;
 }
 
-/** Its picture says "lazy" before it gets its address: the other way round the browser asks for every row's at once */
 function Row<Thing extends TableThing>(props: RowProps<Thing>) {
   const { thing, face, linkTo, hasPictures } = props;
   const { compared, mostCompared, onCompare, compareText } = props;
@@ -189,11 +192,7 @@ function Row<Thing extends TableThing>(props: RowProps<Thing>) {
     <tr data-key={key}>
       <th scope="row" class="number-table__name">
         <InnerLink {...linkTo(key)} lang={lang}>
-          {hasPictures && (
-            <span class="number-table__picture" style={ring && { "--ring": ring }}>
-              {picture && <img loading="lazy" decoding="async" src={picture} alt="" />}
-            </span>
-          )}
+          {hasPictures && <RowPicture picture={picture} ring={ring} />}
           <b>{name}</b>
         </InnerLink>
       </th>
@@ -211,6 +210,17 @@ function Row<Thing extends TableThing>(props: RowProps<Thing>) {
         </button>
       </td>
     </tr>
+  );
+}
+
+/** its picture is there from the start and gets its address later: a new element costs a phone much more */
+function RowPicture({ picture, ring }: Pick<TableThing, "picture" | "ring">) {
+  const box = useRef<HTMLSpanElement>(null);
+  const shown = usePictureNear(box, picture);
+  return (
+    <span ref={box} class="number-table__picture" style={ring && { "--ring": ring }}>
+      {picture && <img src={shown || undefined} alt="" />}
+    </span>
   );
 }
 

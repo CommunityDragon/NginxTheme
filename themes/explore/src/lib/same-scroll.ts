@@ -28,23 +28,29 @@ export function useSameScroll({ head, body }: Boxes) {
 }
 
 /** scrolls the picked column into sight when it is under the names on the left or beyond the right edge */
-export function useColumnInSight({ head, body }: Boxes, picked: string) {
+export function useColumnInSight(boxes: Boxes, picked: string) {
   useLayoutEffect(() => {
-    const cell = head.current?.querySelector(".is-sorted:not(:first-child)");
-    const [first, last] = [
-      cell?.parentElement?.firstElementChild,
-      cell?.parentElement?.lastElementChild,
-    ];
-    if (!cell || !first || !last || !body.current) {
-      return;
-    }
-    const { left, right } = cell.getBoundingClientRect();
-    const tooFarLeft = first.getBoundingClientRect().right - left;
-    const tooFarRight = right - last.getBoundingClientRect().left;
-    if (tooFarLeft > 0) {
-      body.current.scrollLeft -= tooFarLeft;
-    } else if (tooFarRight > 0) {
-      body.current.scrollLeft += tooFarRight;
-    }
+    // just before the frame is drawn, when the browser has to know all places anyway
+    const frame = requestAnimationFrame(() => showColumn(boxes));
+    return () => cancelAnimationFrame(frame);
   }, [picked]);
+}
+
+function showColumn({ head, body }: Boxes) {
+  const cell = head.current?.querySelector(".is-sorted:not(:first-child)");
+  const [first, last] = [
+    cell?.parentElement?.firstElementChild,
+    cell?.parentElement?.lastElementChild,
+  ];
+  if (!cell || !first || !last || !body.current) {
+    return;
+  }
+  const { left, right } = cell.getBoundingClientRect();
+  const tooFarLeft = first.getBoundingClientRect().right - left;
+  const tooFarRight = right - last.getBoundingClientRect().left;
+  if (tooFarLeft > 0) {
+    body.current.scrollLeft -= tooFarLeft;
+  } else if (tooFarRight > 0) {
+    body.current.scrollLeft += tooFarRight;
+  }
 }
