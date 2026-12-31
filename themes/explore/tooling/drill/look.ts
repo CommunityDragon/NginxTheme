@@ -29,6 +29,7 @@ export async function lookAtPage({ pictures, words, choices, search, raw }: Want
   const AFTER_MISS_MS = 1500;
   const PICTURE_MS = 6000;
   const STEP_MS = 60;
+  const MOST_FOR_DRAWING_MS = 1000;
   /** as far as a picture can be from the name of what it shows */
   const LEVELS = 6;
   const LISTS = "ul, ol, table, tbody, main, nav, body";
@@ -37,6 +38,15 @@ export async function lookAtPage({ pictures, words, choices, search, raw }: Want
     "code, pre, kbd, script, style, noscript, template, #list, #grid, #details, .crumbs, a:has(.folder-icon)";
 
   const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /** what comes near the window is there two pictures of the page later, which takes a busy computer a while */
+  const drawn = () =>
+    Promise.race([
+      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))).then(
+        () => wait(STEP_MS),
+      ),
+      wait(MOST_FOR_DRAWING_MS),
+    ]);
 
   async function until<Found>(ms: number, find: () => Found | undefined) {
     const end = performance.now() + ms;
@@ -102,13 +112,17 @@ export async function lookAtPage({ pictures, words, choices, search, raw }: Want
     if (first) {
       return first;
     }
-    return (
-      (await until(hasWaited ? AFTER_MISS_MS : PATIENCE_MS, () => {
-        const isAtEnd = scrollY + innerHeight + 2 >= document.documentElement.scrollHeight;
-        window.scrollTo(0, isAtEnd ? 0 : scrollY + innerHeight * 2);
-        return there();
-      })) ?? []
-    );
+    const end = performance.now() + (hasWaited ? AFTER_MISS_MS : PATIENCE_MS);
+    while (performance.now() < end) {
+      const isAtEnd = scrollY + innerHeight + 2 >= document.documentElement.scrollHeight;
+      window.scrollTo(0, isAtEnd ? 0 : scrollY + innerHeight * 2);
+      await drawn();
+      const holders = there();
+      if (holders) {
+        return holders;
+      }
+    }
+    return [];
   }
 
   async function lookFor(name: string, isPictured: boolean) {
