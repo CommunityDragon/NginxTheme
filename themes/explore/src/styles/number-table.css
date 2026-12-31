@@ -30,8 +30,8 @@
    The rows are grids of the same columns, so that those out of sight cost nothing. The heads and the rows are two
    boxes that scroll sideways together (lib/same-scroll.ts): the heads stay at the window's top. */
 .number-table {
-  --name: 190px;
-  --cell: 70px;
+  --name: 170px;
+  --cell: 64px;
   --row: 56px;
   --add: 44px;
   display: block;
@@ -57,8 +57,8 @@
 }
 .number-table tr {
   display: grid;
-  grid-template-columns: var(--name) repeat(var(--count), minmax(var(--cell), 1fr)) var(--add);
-  min-width: calc(var(--name) + var(--count) * var(--cell) + var(--add));
+  grid-template-columns: var(--name) var(--columns) var(--add);
+  min-width: min-content;
 }
 .number-table tbody tr {
   align-items: center;
@@ -172,6 +172,7 @@
   overflow: hidden;
   font-size: 14px;
   font-weight: 600;
+  hyphens: auto;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -222,6 +223,9 @@
   cursor: default;
 }
 /* weapons are wide and have no ground */
+.number-table.is-wide {
+  --name: 190px;
+}
 .number-table.is-wide .number-table__picture {
   width: 72px;
   background: none;
@@ -377,7 +381,7 @@
 
 @media (max-width: 640px) {
   .number-table {
-    --name: 128px;
+    --name: 136px;
     --cell: 70px;
   }
   .number-table thead button {
@@ -387,8 +391,8 @@
     border-right: 1px solid var(--hover-strong);
   }
   .number-table__name a {
-    gap: 8px;
-    padding: 0 4px;
+    gap: 6px;
+    padding: 0 2px 0 4px;
   }
   .number-table__name b {
     font-size: 13.5px;

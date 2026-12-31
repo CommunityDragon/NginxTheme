@@ -2,7 +2,7 @@
 // the numbers scroll sideways, and the names of the numbers while the page scrolls down. Its styles are in
 // styles/number-table.css.
 import type { ComponentChildren } from "preact";
-import { useRef } from "preact/hooks";
+import { useMemo, useRef } from "preact/hooks";
 import { useMovingRows } from "../lib/moving-rows";
 import {
   BY_NAME,
@@ -13,17 +13,20 @@ import {
   type Sortable,
   type TableThing,
 } from "../lib/number-table";
+import { type RowFace, useRowsInTurn } from "../lib/rows-in-turn";
 import { useColumnInSight, useSameScroll } from "../lib/same-scroll";
 import { Icon } from "./Icon";
 import { InnerLink } from "./InnerLink";
 
 /** NumberTable's props */
-export interface NumberTableProps<Thing extends TableThing> extends RowLook<Thing> {
+export interface NumberTableProps<Thing extends TableThing> extends RowLook {
   words: TableWords;
+  columns: NumberColumn<Thing>[];
   /** in the order of the table; undefined until they are known */
   things?: Thing[];
   /** how many there will be, as far as that is known before */
   expected?: number;
+  order: Order;
   onOrder: (order: Order) => void;
 }
 
@@ -38,9 +41,7 @@ export interface TableWords {
 }
 
 /** what the rows have in common */
-interface RowLook<Thing extends TableThing> {
-  columns: NumberColumn<Thing>[];
-  order: Order;
+interface RowLook {
   /** to the page of one */
   linkTo: (key: string) => { href: string; onPick: () => void };
   /** the class of the pictures: "is-wide" for weapons */
@@ -54,10 +55,11 @@ interface RowLook<Thing extends TableThing> {
 
 /** a real table for screen readers, also where its rows are laid out as grids */
 export function NumberTable<Thing extends TableThing>(props: NumberTableProps<Thing>) {
-  const { words, things, expected = 0, onOrder, ...look } = props;
-  const { columns, order } = look;
+  const { words, columns, things, expected = 0, order, onOrder, ...look } = props;
   const head = useRef<HTMLTableSectionElement>(null);
   const body = useRef<HTMLTableSectionElement>(null);
+  const wanted = things?.map((thing) => ({ key: thing.key, thing, columns, sorted: order.id }));
+  const faces = useRowsInTurn(body, wanted ?? []);
   useSameScroll({ head, body });
   useColumnInSight({ head, body }, order.id);
   useMovingRows(body, things?.map(({ key }) => key).join() ?? "");
@@ -65,7 +67,10 @@ export function NumberTable<Thing extends TableThing>(props: NumberTableProps<Th
   const press = (pressed: Sortable) => onOrder(nextOrder(order, pressed));
 
   return (
-    <table class={`number-table ${look.look ?? ""}`} style={{ "--count": columns.length }}>
+    <table
+      class={`number-table ${look.look ?? ""}`}
+      style={{ "--columns": columns.map(({ name }) => roomFor(name)).join(" ") }}
+    >
       <thead ref={head}>
         <tr>
           <SortHead look="number-table__name" column={BY_NAME} order={order} onPress={press}>
@@ -83,11 +88,12 @@ export function NumberTable<Thing extends TableThing>(props: NumberTableProps<Th
       </thead>
       <tbody ref={body}>
         {things
-          ? things.map((thing) => (
+          ? things.map((thing, place) => (
               <Row
                 key={thing.key}
                 {...look}
                 thing={thing}
+                face={faces[place]}
                 hasPictures={hasPictures}
                 compareText={words.compare(thing.name)}
               />
@@ -104,6 +110,19 @@ export function NumberTable<Thing extends TableThing>(props: NumberTableProps<Th
 
 if (import.meta.env.MODE === "development") {
   NumberTable.displayName = "NumberTable";
+}
+
+/** words that a line only breaks with a hyphen */
+const WORDS = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]+/gu;
+const MOST_LETTERS = 10;
+const LETTER = 6.9;
+const SIDES = 12;
+
+/** the column under a name: as wide as its longest word, of which a very long one is hyphenated */
+function roomFor(name: string) {
+  const letters = Math.max(0, ...(name.match(WORDS) ?? []).map((word) => word.length));
+  const width = Math.ceil(Math.min(letters, MOST_LETTERS) * LETTER) + SIDES;
+  return `minmax(max(var(--cell), ${width}px), 1fr)`;
 }
 
 /** SortHead's props */
@@ -133,19 +152,38 @@ function SortHead({ look = "", column, order, onPress, children }: SortHeadProps
   );
 }
 
-/** Row's props */
-interface RowProps<Thing extends TableThing> extends RowLook<Thing> {
+/** the numbers of a row */
+interface Face<Thing extends TableThing> extends RowFace {
   thing: Thing;
+  columns: NumberColumn<Thing>[];
+  /** the column that the table is sorted by */
+  sorted: string;
+}
+
+/** Row's props */
+interface RowProps<Thing extends TableThing> extends RowLook {
+  thing: Thing;
+  /** its numbers; undefined until it is its turn */
+  face?: Face<Thing>;
   hasPictures: boolean;
   compareText: string;
 }
 
 function Row<Thing extends TableThing>(props: RowProps<Thing>) {
-  const { thing, columns, order, linkTo, hasPictures } = props;
+  const { thing, face, linkTo, hasPictures } = props;
   const { compared, mostCompared, onCompare, compareText } = props;
   const { key, name, lang, picture, ring } = thing;
   const isCompared = compared.includes(key);
+  // most presses change nothing in most of the rows
+  const numbers = useMemo(() => face && cellsOf(face), [face]);
 
+  if (!numbers) {
+    return (
+      <tr data-key={key} aria-busy>
+        <td />
+      </tr>
+    );
+  }
   return (
     <tr data-key={key}>
       <th scope="row" class="number-table__name">
@@ -158,11 +196,7 @@ function Row<Thing extends TableThing>(props: RowProps<Thing>) {
           <b>{name}</b>
         </InnerLink>
       </th>
-      {columns.map((column) => (
-        <td key={column.id} class={order.id === column.id ? "num is-sorted" : "num"}>
-          <NumberText column={column} thing={thing} />
-        </td>
-      ))}
+      {numbers}
       <td class="number-table__add">
         <button
           type="button"
@@ -178,6 +212,13 @@ function Row<Thing extends TableThing>(props: RowProps<Thing>) {
     </tr>
   );
 }
+
+const cellsOf = <Thing extends TableThing>({ thing, columns, sorted }: Face<Thing>) =>
+  columns.map((column) => (
+    <td key={column.id} class={sorted === column.id ? "num is-sorted" : "num"}>
+      <NumberText column={column} thing={thing} />
+    </td>
+  ));
 
 /** NumberText's props */
 interface NumberTextProps<Thing> {

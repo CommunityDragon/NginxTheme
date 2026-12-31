@@ -48,11 +48,13 @@ export const ChampionNumbers: FunctionComponent<ListNumbersProps> = (props) => {
   const { value: champions } = state.champions;
   const { value: stats } = state.championStats;
   const rows = useMemo(() => championRows(champions, stats, level), [champions, stats, level]);
+  const columns = useMemo(() => telling(championColumns(rows, t), rows), [rows, t]);
   const found = new Set(foundChampions(state).map(({ key }) => key));
+
   return (
     <NumberForms
       {...shared(props, "champions")}
-      {...telling(championColumns(rows, t), rows)}
+      {...columns}
       things={rows}
       found={rows.filter(({ key }) => found.has(key))}
       start="name"
@@ -93,18 +95,21 @@ function cooldownRows(t: Translate, state: NumbersState, compared: ChampionRow[]
 /** those of the shop that is picked */
 export const ItemNumbers: FunctionComponent<ListNumbersProps> = (props) => {
   const { t, state } = props;
-  const { items } = listed(state);
-  const rows = itemRows(items, {
-    lang: textLang,
-    pictureOf: (icon) => pictureOf(state.patch, icon),
-  });
+  const { patch, items: all, listMode } = state;
+  const { items } = useMemo(() => listed(state), [all.value, listMode.value]);
+  const rows = useMemo(
+    () => itemRows(items, { lang: textLang, pictureOf: (icon) => pictureOf(patch, icon) }),
+    [items, patch],
+  );
+  const columns = useMemo(() => telling(itemColumns(rows, t), rows), [rows, t]);
+
   const found = new Set(foundItems(state));
   const basic = [...basicItems(items).values()].map(({ name }) => name);
 
   return (
     <NumberForms
       {...shared(props, "items")}
-      {...telling(itemColumns(rows, t), rows)}
+      {...columns}
       things={rows}
       found={rows.filter(({ item }) => found.has(item))}
       start="price"

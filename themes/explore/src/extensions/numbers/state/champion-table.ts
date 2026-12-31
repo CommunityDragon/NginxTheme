@@ -3,6 +3,7 @@ import { asWritten, written } from "../../../lib/amounts.ts";
 import type { ListedChampion } from "../../../lib/champion-list";
 import type { Translate } from "../../../lib/dict";
 import type { NumberColumn, TableThing } from "../../../lib/number-table.ts";
+import { smallPicture } from "../../../lib/small-picture.ts";
 import { inOrder } from "../../../lib/words.ts";
 import { NO_BUILD } from "./address.ts";
 import type { ListedStats } from "./files";
@@ -99,7 +100,8 @@ export function championRows(
       key,
       name,
       lang,
-      picture: icon,
+      picture: smallPicture(icon, 80),
+      pictureLarge: smallPicture(icon, 160),
       values: valuesAt(own, level),
       resource: own.stats.manaRegen && resource !== usual ? resource : undefined,
     };

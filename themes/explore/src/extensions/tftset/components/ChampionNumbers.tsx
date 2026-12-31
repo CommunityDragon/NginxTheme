@@ -1,8 +1,10 @@
 // All champions of the set with their numbers, in a table to sort or a few of them side by side.
 import type { FunctionComponent } from "preact";
+import { useMemo } from "preact/hooks";
 import { NumberForms } from "../../../components/NumberForms";
 import type { Translate } from "../../../lib/dict";
 import { telling } from "../../../lib/number-table";
+import type { Side } from "../../../lib/small-picture";
 import { championColumns, championRows } from "../state/champion-table";
 import { isFound, pictureOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
@@ -16,12 +18,15 @@ export interface ChampionNumbersProps {
 
 /** with the stars of the bar over it; the cheapest first, like the tiles */
 export const ChampionNumbers: FunctionComponent<ChampionNumbersProps> = ({ t, state }) => {
-  const champions = state.champions.value;
-  const rows = championRows(champions, {
-    stars: state.stars.value,
-    lang: state.textLang,
-    pictureOf: (icon) => pictureOf(state.version, icon),
-  });
+  const { value: champions } = state.champions;
+  const { value: stars } = state.stars;
+  const { version, textLang: lang } = state;
+  const rows = useMemo(() => {
+    const picture = (icon: string, side: Side) => pictureOf(version, icon, side);
+    return championRows(champions, { stars, lang, pictureOf: picture });
+  }, [champions, stars, lang, version]);
+  const columns = useMemo(() => telling(championColumns(rows, t), rows), [rows, t]);
+
   const found = new Set(
     champions.filter((champion) => isFound(state, champion)).map(({ key }) => key),
   );
@@ -34,7 +39,7 @@ export const ChampionNumbers: FunctionComponent<ChampionNumbersProps> = ({ t, st
         add: t("add"),
         best: t("best"),
       }}
-      {...telling(championColumns(rows, t), rows)}
+      {...columns}
       things={rows}
       found={rows.filter(({ key }) => found.has(key))}
       start="cost"

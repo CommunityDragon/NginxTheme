@@ -2,6 +2,7 @@
 import { asWritten, inPercent, written } from "../../../lib/amounts.ts";
 import type { Translate } from "../../../lib/dict";
 import type { NumberColumn, TableThing } from "../../../lib/number-table.ts";
+import type { Side } from "../../../lib/small-picture";
 import { costColor } from "../../../lib/tft-costs.ts";
 import { inOrder, wordFor } from "../../../lib/words.ts";
 import { starOf } from "./amounts.ts";
@@ -76,14 +77,19 @@ function valuesOf(champion: Champion, stars: number) {
 /** the champions of a set */
 export const championRows = (
   champions: Champion[],
-  { stars, lang, pictureOf }: { stars: number; lang?: string; pictureOf: (icon: string) => string },
+  {
+    stars,
+    lang,
+    pictureOf,
+  }: { stars: number; lang?: string; pictureOf: (icon: string, side: Side) => string },
 ): ChampionRow[] =>
   champions
     .map((champion) => ({
       key: champion.key,
       name: champion.name,
       lang,
-      picture: pictureOf(champion.icon),
+      picture: pictureOf(champion.icon, 80),
+      pictureLarge: pictureOf(champion.icon, 160),
       ring: costColor(champion.cost),
       values: valuesOf(champion, stars),
     }))
