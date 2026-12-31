@@ -1,0 +1,23 @@
+{
+  "about": "この 1 行を自分のページの HTML に貼り付けてください。今見えているものが表示されます。",
+  "preview": "プレビュー",
+  "showPreview": "プレビューを表示",
+  "size": "サイズ",
+  "wide": "横長",
+  "square": "正方形",
+  "portrait": "縦長",
+  "width": "幅",
+  "height": "高さ",
+  "fits": "置いた場所の幅いっぱいに広がります。",
+  "limited": "{width} ピクセルより広くなりません。",
+  "controls": "ビューの上のボタン",
+  "turning": "自動でゆっくり回転",
+  "background": "背景",
+  "own": "ここと同じ",
+  "transparent": "透明",
+  "colour": "色",
+  "language": "言語",
+  "visitors": "訪問者の言語",
+  "copy": "コピー",
+  "close": "閉じる"
+}

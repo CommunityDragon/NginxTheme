@@ -1,0 +1,271 @@
+/* the sheet with the line of HTML for a 3D view: a dialog, on a phone a sheet from below */
+.embed-sheet {
+  width: min(860px, calc(100vw - 32px));
+  max-height: calc(100dvh - 64px);
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  color: var(--fg);
+  overflow: hidden;
+}
+.embed-sheet[open] {
+  position: fixed;
+  display: flex;
+}
+.embed-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.embed-sheet__inside {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.embed-sheet__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 14px 10px 20px;
+}
+.embed-sheet__header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+.embed-sheet__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.embed-sheet__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 20px;
+  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.embed-sheet__about,
+.embed-sheet__line {
+  grid-column: 1 / -1;
+}
+.embed-sheet__about {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+/* ---- what it will look like ---- */
+/* as high for every shape, so that nothing under it moves */
+.embed-preview {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  height: 290px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.embed-preview__frame {
+  display: grid;
+  place-items: center;
+  width: min(100cqw, calc(100cqh * var(--shape)));
+  aspect-ratio: var(--shape);
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(80% 60% at 50% 42%, #2b2d35, #17181c);
+}
+.embed-preview__frame.is-clear {
+  background:
+    repeating-conic-gradient(var(--elevated) 0 25%, var(--surface-2) 0 50%) 0 0 / 20px 20px;
+}
+.embed-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  color-scheme: light;
+}
+
+/* ---- what one can pick ---- */
+.embed-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.embed-options fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.embed-options legend {
+  padding: 0;
+}
+.embed-options__size {
+  margin-bottom: 4px;
+}
+.embed-options__size legend {
+  margin-bottom: 6px;
+}
+.embed-options__size small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.embed-options__choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.embed-options .chip[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.embed-options__sides {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.embed-options__side,
+.embed-options__select {
+  height: 32px;
+  border-radius: 9px;
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.embed-options__side {
+  width: 62px;
+  padding: 0 8px;
+  text-align: center;
+  appearance: textfield;
+}
+.embed-options__side::-webkit-inner-spin-button {
+  display: none;
+}
+.embed-options__select {
+  max-width: 60%;
+  padding: 0 8px;
+  border: 0;
+  font: inherit;
+}
+.embed-options__select option {
+  background: var(--elevated);
+}
+:is(.embed-options__side, .embed-options__select):hover {
+  background: var(--surface-2);
+}
+.embed-options__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+/* a fieldset lays out its legend by itself */
+fieldset.embed-options__row {
+  display: block;
+}
+fieldset.embed-options__row legend {
+  margin-bottom: 6px;
+}
+label.embed-options__row {
+  cursor: pointer;
+}
+.embed-options__colour {
+  width: 32px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--hover-strong);
+  cursor: pointer;
+}
+.embed-options__colour:hover {
+  background: var(--surface-2);
+}
+
+/* ---- the line ---- */
+.embed-sheet__line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.embed-sheet__code {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--fg);
+  background: var(--surface);
+  font: 12px / 1.55 var(--mono);
+  word-break: break-all;
+  resize: none;
+}
+/* as wide when it says that it has copied */
+.embed-sheet__copy {
+  min-width: 132px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .embed-sheet[open] {
+    animation: embedSheet 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+@keyframes embedSheet {
+  from {
+    transform: translateY(var(--from, 24px));
+  }
+}
+@media (max-width: 720px) {
+  .embed-sheet {
+    --from: 100%;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 48px);
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+  .embed-sheet__header {
+    padding-left: 14px;
+  }
+  .embed-sheet__body {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 14px;
+  }
+  .embed-preview {
+    height: 220px;
+  }
+  .embed-sheet__line {
+    align-items: stretch;
+  }
+}
+@media (pointer: coarse) {
+  .embed-sheet .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+  .embed-sheet .btn {
+    height: 44px;
+  }
+  .embed-options :is(.chip, .embed-options__side, .embed-options__select, .embed-options__colour) {
+    height: 44px;
+  }
+  .embed-options__colour {
+    width: 44px;
+  }
+  .embed-options__row {
+    min-height: 44px;
+  }
+  /* iPhones zoom in on a smaller text field */
+  .embed-options__side,
+  .embed-options__select {
+    font-size: 16px;
+  }
+}

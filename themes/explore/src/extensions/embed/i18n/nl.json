@@ -1,0 +1,23 @@
+{
+  "about": "Plak deze regel in de HTML van je pagina. Hij toont wat je nu ziet.",
+  "preview": "Voorbeeld",
+  "showPreview": "Voorbeeld tonen",
+  "size": "Formaat",
+  "wide": "Breed",
+  "square": "Vierkant",
+  "portrait": "Staand",
+  "width": "Breedte",
+  "height": "Hoogte",
+  "fits": "Zo breed als de ruimte die er is.",
+  "limited": "Nooit breder dan {width} pixels.",
+  "controls": "Knoppen over het beeld",
+  "turning": "Draait langzaam vanzelf",
+  "background": "Achtergrond",
+  "own": "Zoals hier",
+  "transparent": "Doorzichtig",
+  "colour": "Kleur",
+  "language": "Taal",
+  "visitors": "De taal van de bezoeker",
+  "copy": "Kopiëren",
+  "close": "Sluiten"
+}

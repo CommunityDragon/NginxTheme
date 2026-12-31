@@ -204,7 +204,7 @@ rule throws in development and is logged in production.
 | `notice.actions` | stack | `.notice__actions`      | buttons in the notice, before Hide; not on all pages    |                                   | store, (run-time ones)                                              |
 | `patch.recent`   | owned | `#ppRecent`             | the patch popover's recent list                         |                                   | patch                                                               |
 | `nf.path`        | owned | `#nfPath`               | the 404 page's path                                     | the 404 page                      | nf                                                                  |
-| `overlay`        | stack | `body`                  | dialogs, popovers and palettes over the page            |                                   | navmenu, search, settings, store                                    |
+| `overlay`        | stack | `body`                  | dialogs, popovers and palettes over the page            |                                   | embed, navmenu, search, settings, store                             |
 
 `side`, `view.actions`, `details.top` and the three `.actions` places name nothing of the page's
 own markup, so the extensions a visitor added may draw there too. `store` has a box in each and draws
@@ -225,6 +225,7 @@ command instead. `src/core/ext/tables.ts` has the table.
 | `list.sort`       | `#list thead a`        | fetches |        | sort                        |
 | `list.view`       | `[data-view]`          |         |        | grid                        |
 | `patch.menu`      | `.crumbs .patch`       |         |        | patch                       |
+| `embed.button`    | `[data-embed]`         | fetches |        | embed                       |
 
 ## What it contributes
 

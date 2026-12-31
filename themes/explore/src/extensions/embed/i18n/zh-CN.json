@@ -1,0 +1,23 @@
+{
+  "about": "把这一行粘贴到你网页的 HTML 里，显示的就是你现在看到的内容。",
+  "preview": "预览",
+  "showPreview": "显示预览",
+  "size": "尺寸",
+  "wide": "横向",
+  "square": "方形",
+  "portrait": "纵向",
+  "width": "宽度",
+  "height": "高度",
+  "fits": "和所在位置一样宽。",
+  "limited": "最宽 {width} 像素。",
+  "controls": "画面上的按钮",
+  "turning": "自动缓慢旋转",
+  "background": "背景",
+  "own": "和这里一样",
+  "transparent": "透明",
+  "colour": "颜色",
+  "language": "语言",
+  "visitors": "访客的语言",
+  "copy": "复制",
+  "close": "关闭"
+}

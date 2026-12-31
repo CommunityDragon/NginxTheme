@@ -1,0 +1,23 @@
+{
+  "about": "이 줄을 내 페이지의 HTML에 붙여 넣으세요. 지금 보이는 그대로 표시됩니다.",
+  "preview": "미리보기",
+  "showPreview": "미리보기 표시",
+  "size": "크기",
+  "wide": "가로형",
+  "square": "정사각형",
+  "portrait": "세로형",
+  "width": "너비",
+  "height": "높이",
+  "fits": "들어갈 공간만큼 넓어집니다.",
+  "limited": "{width}픽셀보다 넓어지지 않습니다.",
+  "controls": "화면 위 버튼",
+  "turning": "저절로 천천히 회전",
+  "background": "배경",
+  "own": "여기와 같게",
+  "transparent": "투명",
+  "colour": "색상",
+  "language": "언어",
+  "visitors": "방문자의 언어",
+  "copy": "복사",
+  "close": "닫기"
+}

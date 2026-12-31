@@ -1,0 +1,23 @@
+{
+  "about": "Vlož tento řádek do HTML své stránky. Ukazuje to, co teď vidíš.",
+  "preview": "Náhled",
+  "showPreview": "Zobrazit náhled",
+  "size": "Velikost",
+  "wide": "Na šířku",
+  "square": "Čtverec",
+  "portrait": "Na výšku",
+  "width": "Šířka",
+  "height": "Výška",
+  "fits": "Tak široké, kolik je místa.",
+  "limited": "Nikdy širší než {width} pixelů.",
+  "controls": "Tlačítka přes zobrazení",
+  "turning": "Pomalu se samo otáčí",
+  "background": "Pozadí",
+  "own": "Jako tady",
+  "transparent": "Průhledné",
+  "colour": "Barva",
+  "language": "Jazyk",
+  "visitors": "Jazyk návštěvníka",
+  "copy": "Kopírovat",
+  "close": "Zavřít"
+}

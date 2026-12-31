@@ -1,0 +1,23 @@
+{
+  "about": "Tempel baris ini ke HTML halamanmu. Isinya apa yang kamu lihat sekarang.",
+  "preview": "Pratinjau",
+  "showPreview": "Tampilkan pratinjau",
+  "size": "Ukuran",
+  "wide": "Lebar",
+  "square": "Persegi",
+  "portrait": "Tegak",
+  "width": "Lebar",
+  "height": "Tinggi",
+  "fits": "Selebar ruang yang tersedia.",
+  "limited": "Tidak pernah lebih lebar dari {width} piksel.",
+  "controls": "Tombol di atas tampilan",
+  "turning": "Berputar pelan sendiri",
+  "background": "Latar belakang",
+  "own": "Seperti di sini",
+  "transparent": "Transparan",
+  "colour": "Warna",
+  "language": "Bahasa",
+  "visitors": "Bahasa pengunjung",
+  "copy": "Salin",
+  "close": "Tutup"
+}

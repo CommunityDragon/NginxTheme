@@ -1,0 +1,23 @@
+{
+  "about": "把這一行貼到你網頁的 HTML 裡，顯示的就是你現在看到的內容。",
+  "preview": "預覽",
+  "showPreview": "顯示預覽",
+  "size": "尺寸",
+  "wide": "橫向",
+  "square": "方形",
+  "portrait": "直向",
+  "width": "寬度",
+  "height": "高度",
+  "fits": "和所在位置一樣寬。",
+  "limited": "最寬 {width} 像素。",
+  "controls": "畫面上的按鈕",
+  "turning": "自動緩慢旋轉",
+  "background": "背景",
+  "own": "和這裡一樣",
+  "transparent": "透明",
+  "colour": "顏色",
+  "language": "語言",
+  "visitors": "訪客的語言",
+  "copy": "複製",
+  "close": "關閉"
+}

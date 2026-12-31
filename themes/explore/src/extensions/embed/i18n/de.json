@@ -1,0 +1,23 @@
+{
+  "about": "Füge diese Zeile in das HTML deiner Seite ein. Sie zeigt, was du gerade siehst.",
+  "preview": "Vorschau",
+  "showPreview": "Vorschau anzeigen",
+  "size": "Größe",
+  "wide": "Breit",
+  "square": "Quadrat",
+  "portrait": "Hochformat",
+  "width": "Breite",
+  "height": "Höhe",
+  "fits": "So breit wie der Platz, den es hat.",
+  "limited": "Nie breiter als {width} Pixel.",
+  "controls": "Knöpfe über der Ansicht",
+  "turning": "Dreht sich langsam von selbst",
+  "background": "Hintergrund",
+  "own": "Wie hier",
+  "transparent": "Durchsichtig",
+  "colour": "Farbe",
+  "language": "Sprache",
+  "visitors": "Sprache des Besuchers",
+  "copy": "Kopieren",
+  "close": "Schließen"
+}

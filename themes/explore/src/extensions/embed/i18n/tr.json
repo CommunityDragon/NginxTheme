@@ -1,0 +1,23 @@
+{
+  "about": "Bu satırı sayfanın HTML'ine yapıştır. Şu an gördüğün şeyi gösterir.",
+  "preview": "Önizleme",
+  "showPreview": "Önizlemeyi göster",
+  "size": "Boyut",
+  "wide": "Geniş",
+  "square": "Kare",
+  "portrait": "Dikey",
+  "width": "Genişlik",
+  "height": "Yükseklik",
+  "fits": "Bulunduğu alan kadar geniş.",
+  "limited": "Asla {width} pikselden geniş değil.",
+  "controls": "Görünümün üstünde düğmeler",
+  "turning": "Kendi kendine yavaşça döner",
+  "background": "Arka plan",
+  "own": "Buradaki gibi",
+  "transparent": "Saydam",
+  "colour": "Renk",
+  "language": "Dil",
+  "visitors": "Ziyaretçinin dili",
+  "copy": "Kopyala",
+  "close": "Kapat"
+}
