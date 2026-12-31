@@ -13,6 +13,7 @@ import { History } from "./History";
 import { JumpBar } from "./JumpBar";
 import { MatchNumbers } from "./MatchNumbers";
 import { NewThings } from "./NewThings";
+import { NothingFits } from "./NothingFits";
 import { Notice } from "./Notice";
 import { NumberChanges } from "./NumberChanges";
 import { PatchHeader } from "./PatchHeader";
@@ -66,7 +67,8 @@ function Overview({ t, changes }: ChangesViewProps) {
     <>
       {game === "val" && <MatchNumbers t={t} changes={changes} />}
       <JumpBar t={t} game={game} patch={patch} />
-      {isEmpty && <p class="changes-none">{t(word.trim() ? "noMatch" : "nothingChanged")}</p>}
+      {isEmpty && word.trim() !== "" && <NothingFits t={t} changes={changes} patch={patch} />}
+      {isEmpty && word.trim() === "" && <p class="changes-none">{t("nothingChanged")}</p>}
       {patch ? (
         <>
           <NewThings t={t} game={game} folder={folder} patch={patch} word={word} isFirst />

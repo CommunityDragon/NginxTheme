@@ -9,7 +9,7 @@ import type { AgentsState } from "../state/agents";
 import { thingOf } from "../state/library";
 import type { ChangedThing, PatchNumbers } from "../state/number-files";
 import { patchGroups, patchLabel } from "../state/patches";
-import { patchesFound } from "./found-patches";
+import { nearestInPatches, patchesFound } from "./found-patches";
 import { InNewest } from "./InNewest";
 
 /** PatchList's props */
@@ -40,7 +40,15 @@ export const PatchList: FunctionComponent<PatchListProps> = ({ t, state }) => {
 
   const groups = patchGroups(patchesFound(state));
   if (groups.length === 0) {
-    return <NoMatch text={t("noMatch")} clear={t("clear")} onClear={state.clearFilters} />;
+    return (
+      <NoMatch
+        text={t("noMatch")}
+        nearest={nearestInPatches(state)}
+        onNearest={state.type}
+        clear={t("clear")}
+        onClear={state.clearFilters}
+      />
+    );
   }
   return (
     <>

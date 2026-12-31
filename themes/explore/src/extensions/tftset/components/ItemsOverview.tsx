@@ -8,6 +8,7 @@ import type { Item } from "../state/files";
 import { byItemKind, isFound } from "../state/lists";
 import { nameOf } from "../state/names";
 import type { SetState } from "../state/tftset";
+import { NothingFound } from "./NothingFound";
 import { RecipeTable } from "./RecipeTable";
 import { TileGroup } from "./TileGroup";
 
@@ -37,7 +38,7 @@ export const ItemsOverview: FunctionComponent<ItemsOverviewProps> = ({ t, state 
         }}
       />
       <RecipeTable t={t} state={state} isShown={isShown} />
-      {groups.length === 0 && <p class="numbers-none">{t("noMatch")}</p>}
+      {groups.length === 0 && <NothingFound t={t} state={state} />}
       {groups.map(({ id, things }) => (
         <TileGroup
           key={id}

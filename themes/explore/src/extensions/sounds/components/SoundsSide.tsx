@@ -3,6 +3,8 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
+import { folded } from "../../../lib/fold";
+import { nearestName, spelled } from "../../../lib/nearest-name";
 import type { Sounds } from "../state/sounds";
 
 /** SoundsSide's props */
@@ -21,7 +23,7 @@ export const SoundsSide: FunctionComponent<SoundsSideProps> = ({ t, sounds }) =>
   const [filter, setFilter] = useState("");
   const shown = chosen ?? (isShared ? "others" : "champions");
 
-  const word = filter.trim().toLowerCase();
+  const word = folded(filter.trim());
   return (
     <SideColumn
       lists={LISTS.map((name) => ({ name, title: t(name) }))}
@@ -33,6 +35,7 @@ export const SoundsSide: FunctionComponent<SoundsSideProps> = ({ t, sounds }) =>
       filter={filter}
       onFilter={setFilter}
       find={t(shown === "others" ? "findOther" : "findChampion")}
+      nearest={nearestIn(sounds, shown, filter)}
       // what the others show without a list is up to them
       isListed={shown === "others" || sounds.championList.value.champions.length > 0}
     >
@@ -47,6 +50,24 @@ export const SoundsSide: FunctionComponent<SoundsSideProps> = ({ t, sounds }) =>
 
 if (import.meta.env.MODE === "development") {
   SoundsSide.displayName = "SoundsSide";
+}
+
+/** a name of the list that is nearly what was typed, when nothing is found; "" for none */
+function nearestIn({ championList, bankGroups }: Sounds, shown: List, filter: string) {
+  const rows =
+    shown === "others"
+      ? bankGroups.value.flatMap(({ banks }) =>
+          banks.map(({ title, words }) => ({ name: title, words })),
+        )
+      : championList.value.champions;
+  const word = folded(filter.trim());
+  const isFound = rows.some(({ words }) => words.includes(word));
+  return isFound
+    ? ""
+    : nearestName(
+        filter,
+        rows.map(({ name }) => spelled(name)),
+      );
 }
 
 /** the rows of a list that have the word in them */

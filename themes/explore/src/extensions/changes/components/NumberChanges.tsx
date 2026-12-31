@@ -2,6 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
+import { folded } from "../../../lib/fold";
 import type { Changes } from "../state/changes";
 import { type Entry, type PatchChanges, placeOf } from "../state/files";
 import { isEntryFitting } from "../state/fitting";
@@ -9,6 +10,7 @@ import { modeOfItem } from "../state/names";
 import { isOtherGame, pageOf, titleOf } from "../state/other-games";
 import { entryName } from "../state/values";
 import { EntryCard } from "./EntryCard";
+import { NothingFits } from "./NothingFits";
 import { ThingEntry } from "./ThingEntry";
 
 /** NumberChanges's props */
@@ -28,7 +30,7 @@ const PAGE = 30;
 /** a part per kind that has entries with the word in their name */
 export const NumberChanges: FunctionComponent<NumberChangesProps> = (props) => {
   const { t, changes, folder, patch, word } = props;
-  const needle = word.trim().toLowerCase();
+  const needle = folded(word.trim());
   const groups = patch.numbers
     .map(({ kind, entries }) => ({
       kind,
@@ -42,7 +44,11 @@ export const NumberChanges: FunctionComponent<NumberChangesProps> = (props) => {
       return null;
     }
     const isFiltered = needle !== "" && patch.numbers.length > 0;
-    return <p class="changes-none">{t(isFiltered ? "noMatch" : "noNumbers")}</p>;
+    return isFiltered ? (
+      <NothingFits t={t} changes={changes} patch={patch} />
+    ) : (
+      <p class="changes-none">{t("noNumbers")}</p>
+    );
   }
   return groups.map(({ kind, entries }) => {
     const group = { t, changes, folder, kind, entries };

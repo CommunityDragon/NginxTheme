@@ -9,6 +9,10 @@
     "projects": "Projecten",
     "links": "Links",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "De voorpagina: de games, uitleg en nieuws"
+      },
       "raw": {
         "title": "RAW",
         "description": "Alle ruwe assets uit de LCU en de gameclient van League of Legends"
@@ -121,6 +125,7 @@
     "openJson": "Openen als JSON",
     "copied": "Gekopieerd",
     "empty": "Niets in deze map komt overeen met je filter.",
+    "nearest": "Bedoelde je {name}?",
     "root": "Alle patches",
     "path": "Pad",
     "units": {
@@ -311,7 +316,7 @@
     "fighters": "Champions van 2XKO",
     "fightersDesc": "De moves van elke champion met video's, en de skins.",
     "agents": "VALORANT-agents en -skins",
-    "agentsDesc": "Elke agent met de abilities, en alle wapenskins.",
+    "agentsDesc": "Elke agent met de abilities, alle wapenskins, en wapenstats om te vergelijken.",
     "skins": "League-skins",
     "skinsDesc": "Elke skin met zijn chroma's, en alle icons, emotes en wards.",
     "collection": "TFT-verzameling",

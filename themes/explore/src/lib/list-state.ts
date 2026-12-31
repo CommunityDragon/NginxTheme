@@ -5,6 +5,7 @@ import { type AnyLists, type FileLibrary, lookupKey, type Wanted } from "./file-
 import { createFileLoading } from "./file-loading";
 import { type Entry, filtersAmong } from "./filtered";
 import { createListPages, type ListAddress, type ListPicks } from "./list-pages";
+import { nearestName, spelled } from "./nearest-name";
 import { showSubject, type ViewSubject } from "./view-subject";
 
 /** a thing of any view with lists */
@@ -32,6 +33,8 @@ export interface ListView<Listed extends ListedThing> {
   status: ReadonlySignal<ListStatus>;
   isListed: ReadonlySignal<boolean>;
   found: ReadonlySignal<Listed[]>;
+  /** a name of the list that is nearly what was typed, when nothing is found; "" for none */
+  nearest: ReadonlySignal<string>;
   isFiltered: ReadonlySignal<boolean>;
   type: (text: string) => void;
   clearFilters: () => void;
@@ -144,6 +147,10 @@ export function createListState<
   });
   /** all of the groups, one after the other */
   const found = computed((): Listed[] => groups.value.flatMap(({ things }) => things));
+  const names = computed(() => entries.value.map(({ thing }) => spelled(thing.thing.name)));
+  const nearest = computed(() =>
+    isListed.value && found.value.length === 0 ? nearestName(text.value, names.value) : "",
+  );
   /** something is picked or typed that the list is narrowed down by */
   const isFiltered = computed(() => {
     const picked = filtersAmong(options.filters[picks.value.kind], filters.value);
@@ -170,6 +177,7 @@ export function createListState<
     entries,
     groups,
     found,
+    nearest,
     isFiltered,
     again: loading.load,
   };

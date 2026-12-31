@@ -4,6 +4,7 @@ import type { Translate } from "../../../lib/dict";
 import type { Trait } from "../state/files";
 import { isFound } from "../state/lists";
 import type { SetState } from "../state/tftset";
+import { NothingFound } from "./NothingFound";
 import { TileGroup } from "./TileGroup";
 import { TraitCard } from "./TraitCard";
 
@@ -19,7 +20,7 @@ const byName = (a: Trait, b: Trait) => a.name.localeCompare(b.name, window.CD.la
 export const TraitsOverview: FunctionComponent<TraitsOverviewProps> = ({ t, state }) => {
   const found = state.traits.value.filter((trait) => isFound(state, trait)).sort(byName);
   if (found.length === 0) {
-    return <p class="numbers-none">{t("noMatch")}</p>;
+    return <NothingFound t={t} state={state} />;
   }
   return (
     <>

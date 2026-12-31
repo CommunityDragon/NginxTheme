@@ -5,6 +5,7 @@ import { lookupKey } from "../../../lib/file-library";
 import { createFileLoading } from "../../../lib/file-loading";
 import { createListPages, type ListPicks } from "../../../lib/list-pages";
 import type { ListStatus, ListTargetOf } from "../../../lib/list-state";
+import { nearestName, spelled } from "../../../lib/nearest-name";
 import { cdnHost, isLinked } from "../../../lib/short-links-url";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { showSubject } from "../../../lib/view-subject";
@@ -308,6 +309,13 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
     }));
   });
   const found = computed(() => groups.value.flatMap(({ things }) => things));
+  const known = computed(() =>
+    forList.value.flatMap((kind) => (lists.value.get(kind) ?? []).map(({ name }) => spelled(name))),
+  );
+  /** a name of the lists that is nearly what was typed, when nothing is found; "" for none */
+  const nearest = computed(() =>
+    isListed.value && found.value.length === 0 ? nearestName(text.value, known.value) : "",
+  );
 
   /** the things of another kind that are of the one that shows */
   const ownOf = (kind: string): Listed[] =>
@@ -405,6 +413,7 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
     isListed,
     groups,
     found,
+    nearest,
     isFiltered,
     picked,
     variants,

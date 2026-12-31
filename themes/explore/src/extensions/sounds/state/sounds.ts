@@ -5,6 +5,7 @@ import { computed, effect, signal } from "@preact/signals";
 import { type ChampionList, loadChampionList } from "../../../lib/champion-list";
 import { findSkin, fullName, loadSkins, type SkinList } from "../../../lib/champion-skins";
 import type { Translate } from "../../../lib/dict";
+import { folded } from "../../../lib/fold";
 import { riotLocale } from "../../../lib/localized";
 import { ServiceError } from "../../../lib/service";
 import { showSubject } from "../../../lib/view-subject";
@@ -121,9 +122,9 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
 
   /** the events that fit the filter, by moment */
   const groups = computed<Group[]>(() => {
-    const words = filter.value.toLowerCase().split(/\s+/);
+    const words = folded(filter.value).split(/\s+/);
     const shown = events.value.filter(({ title, label }) => {
-      const text = `${title} ${label}`.toLowerCase();
+      const text = folded(`${title} ${label}`);
       return words.every((word) => text.includes(word));
     });
     return MOMENTS.map((moment) => ({

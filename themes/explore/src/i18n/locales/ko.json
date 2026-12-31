@@ -9,6 +9,10 @@
     "projects": "프로젝트",
     "links": "링크",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "첫 페이지: 게임, 가이드, 소식"
+      },
       "raw": {
         "title": "RAW",
         "description": "리그 오브 레전드 LCU와 게임 클라이언트에서 추출한 모든 원본 에셋"
@@ -119,6 +123,7 @@
     "openJson": "JSON으로 열기",
     "copied": "복사됨",
     "empty": "이 폴더에 일치하는 항목이 없습니다.",
+    "nearest": "{name}을(를) 찾으셨나요?",
     "root": "모든 패치",
     "path": "경로",
     "units": {
@@ -303,7 +308,7 @@
     "fighters": "2XKO 챔피언",
     "fightersDesc": "모든 챔피언의 기술 영상과 스킨.",
     "agents": "발로란트 요원과 스킨",
-    "agentsDesc": "모든 요원의 스킬과 모든 무기 스킨.",
+    "agentsDesc": "모든 요원의 스킬, 모든 무기 스킨, 그리고 무기 성능 비교.",
     "skins": "리그 스킨",
     "skinsDesc": "모든 스킨과 크로마, 그리고 모든 아이콘, 감정 표현, 와드.",
     "collection": "TFT 컬렉션",

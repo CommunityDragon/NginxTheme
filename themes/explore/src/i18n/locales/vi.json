@@ -9,6 +9,10 @@
     "projects": "Dự án",
     "links": "Liên kết",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "Trang chủ: trò chơi, hướng dẫn và tin tức"
+      },
       "raw": {
         "title": "RAW",
         "description": "Mọi tài nguyên gốc trích xuất từ client và trò chơi Liên Minh Huyền Thoại"
@@ -119,6 +123,7 @@
     "openJson": "Mở dạng JSON",
     "copied": "Đã sao chép",
     "empty": "Không có mục nào khớp trong thư mục này.",
+    "nearest": "Ý bạn là {name}?",
     "root": "Mọi phiên bản",
     "path": "Đường dẫn",
     "units": {
@@ -303,7 +308,7 @@
     "fighters": "Tướng 2XKO",
     "fightersDesc": "Chiêu thức của từng tướng kèm video, cùng trang phục.",
     "agents": "Đặc vụ và skin VALORANT",
-    "agentsDesc": "Mọi đặc vụ cùng kỹ năng, và tất cả skin vũ khí.",
+    "agentsDesc": "Mọi đặc vụ cùng kỹ năng, tất cả skin vũ khí và so sánh chỉ số vũ khí.",
     "skins": "Trang phục Liên Minh",
     "skinsDesc": "Mọi trang phục cùng đa sắc, và tất cả biểu tượng, biểu cảm, mẫu mắt.",
     "collection": "Bộ sưu tập ĐTCL",

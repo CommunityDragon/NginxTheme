@@ -4,6 +4,7 @@ import { lookupKey, type Wanted } from "../../../lib/file-library";
 import { createFileLoading } from "../../../lib/file-loading";
 import { filtersAmong } from "../../../lib/filtered";
 import { createListPages, type ListAddress } from "../../../lib/list-pages";
+import { nearestName, spelled } from "../../../lib/nearest-name";
 import { hasCards } from "../../../lib/runeterra";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { showSubject } from "../../../lib/view-subject";
@@ -168,6 +169,14 @@ export function createCards(version: string, ended: AbortSignal) {
     groups.value.flatMap(({ kind, things }) => things.map((thing) => ({ kind, thing }) as Listed)),
   );
 
+  const names = computed(() =>
+    entries.value.flatMap(({ all }) => all.map(({ thing: { name } }) => spelled(name))),
+  );
+  /** a name of the list that is nearly what was typed, when nothing is found; "" for none */
+  const nearest = computed(() =>
+    isListed.value && found.value.length === 0 ? nearestName(text.value, names.value) : "",
+  );
+
   const versionChoice = createVersionChoice(version, hasCards, pages.writeAddress, ended);
 
   // the tab's title says what this is about
@@ -195,6 +204,7 @@ export function createCards(version: string, ended: AbortSignal) {
     isListed,
     isOutlined,
     found,
+    nearest,
     groups,
     pickStar: (node: number) => pages.pickPart(node ? String(node) : ""),
     again: loading.load,

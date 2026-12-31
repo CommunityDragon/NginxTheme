@@ -9,6 +9,10 @@
     "projects": "專案",
     "links": "連結",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "首頁：各款遊戲、教學和新聞"
+      },
       "raw": {
         "title": "RAW",
         "description": "從《英雄聯盟》用戶端（LCU）與遊戲本體擷取的所有原始資源"
@@ -119,6 +123,7 @@
     "openJson": "以 JSON 開啟",
     "copied": "已複製",
     "empty": "此資料夾中沒有符合的項目。",
+    "nearest": "要找的是「{name}」嗎？",
     "root": "所有版本",
     "path": "路徑",
     "units": {
@@ -303,7 +308,7 @@
     "fighters": "2XKO 英雄",
     "fightersDesc": "每位英雄的招式與影片，以及造型。",
     "agents": "特戰英豪特務和造型",
-    "agentsDesc": "每位特務和技能，以及全部武器造型。",
+    "agentsDesc": "每位特務和技能、全部武器造型，還可以比較武器數據。",
     "skins": "英雄聯盟造型",
     "skinsDesc": "每款造型和炫彩，以及所有頭像、表情和守衛。",
     "collection": "聯盟戰棋收藏",

@@ -2,7 +2,7 @@
 import type { FunctionComponent } from "preact";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
-import { rowsOf } from "../state/lists";
+import { nearestIn, rowsOf, wordOf } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
 import { PageLink } from "./PageLink";
 
@@ -16,7 +16,9 @@ export interface NumbersSideProps {
 export const NumbersSide: FunctionComponent<NumbersSideProps> = ({ t, state }) => {
   const { kind, key } = state.picks.value;
   const { rows, lang } = rowsOf(state);
-  const word = state.filter.value.trim().toLowerCase();
+  const word = wordOf(state);
+  const found = rows.filter(({ words }) => words.includes(word));
+
   return (
     <SideColumn
       shown={kind}
@@ -26,36 +28,35 @@ export const NumbersSide: FunctionComponent<NumbersSideProps> = ({ t, state }) =
         state.filter.value = filter;
       }}
       find={t(`find_${kind}`)}
+      nearest={found.length === 0 ? nearestIn(state) : ""}
       isListed={rows.length > 0 || (kind === "units" && state.status.value !== "waiting")}
     >
-      {rows
-        .filter(({ words }) => words.includes(word))
-        .map((row) => (
-          <PageLink
-            key={row.key}
-            state={state}
-            to={{ kind, key: row.key }}
-            class={row.key === key ? "side-list__item on" : "side-list__item"}
-            isCurrent={row.key === key}
-            lang={lang}
-          >
-            {row.icon ? (
-              <img
-                src={row.icon}
-                alt=""
-                width={26}
-                height={26}
-                loading="lazy"
-                class={kind === "augments" ? "is-sign" : undefined}
-              />
-            ) : (
-              <span class="unit-mark" aria-hidden="true">
-                {row.name[0]}
-              </span>
-            )}
-            <span class="side-list__text">{row.name}</span>
-          </PageLink>
-        ))}
+      {found.map((row) => (
+        <PageLink
+          key={row.key}
+          state={state}
+          to={{ kind, key: row.key }}
+          class={row.key === key ? "side-list__item on" : "side-list__item"}
+          isCurrent={row.key === key}
+          lang={lang}
+        >
+          {row.icon ? (
+            <img
+              src={row.icon}
+              alt=""
+              width={26}
+              height={26}
+              loading="lazy"
+              class={kind === "augments" ? "is-sign" : undefined}
+            />
+          ) : (
+            <span class="unit-mark" aria-hidden="true">
+              {row.name[0]}
+            </span>
+          )}
+          <span class="side-list__text">{row.name}</span>
+        </PageLink>
+      ))}
     </SideColumn>
   );
 };

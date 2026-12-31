@@ -9,6 +9,10 @@
     "projects": "项目",
     "links": "链接",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "首页：各款游戏、教程和新闻"
+      },
       "raw": {
         "title": "RAW",
         "description": "从英雄联盟客户端（LCU）和游戏本体中提取的全部原始资源"
@@ -119,6 +123,7 @@
     "openJson": "以 JSON 格式打开",
     "copied": "已复制",
     "empty": "此文件夹中没有匹配项。",
+    "nearest": "要找的是“{name}”吗？",
     "root": "所有版本",
     "path": "路径",
     "units": {
@@ -303,7 +308,7 @@
     "fighters": "2XKO 英雄",
     "fightersDesc": "每位英雄的招式和视频，以及皮肤。",
     "agents": "无畏契约英雄和皮肤",
-    "agentsDesc": "每位英雄和技能，以及全部武器皮肤。",
+    "agentsDesc": "每位英雄和技能、全部武器皮肤，还可以对比武器数据。",
     "skins": "英雄联盟皮肤",
     "skinsDesc": "每款皮肤和炫彩，以及所有头像、表情和守卫。",
     "collection": "云顶之弈收藏",

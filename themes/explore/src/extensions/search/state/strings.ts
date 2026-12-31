@@ -3,6 +3,7 @@
 // English, inline: the build keeps palette.* out of the shared English dictionary (other languages
 // get them from the lazy dictionary, through opts.t). Same text as the "palette" block of en.json
 // (search.in and tools.inside, which the scope row borrows, normally come from the shared one, like
+// list.nearest over a mistyped name,
 // tools.numbers, tools.skins, tools.collection, tools.cards, tools.fighters and tools.agents over what is found
 // by name, and tools.sounds under an agent's or a champion's name; the lines to pages borrow four more).
 import { useMemo } from "preact/hooks";
@@ -30,6 +31,7 @@ export const ENGLISH: Record<string, string> = {
   "palette.folderHint": "Only this folder was searched. The file may be elsewhere in the patch.",
   "search.in": "Search in {scope}",
   "tools.inside": "Search inside files",
+  "list.nearest": "Did you mean {name}?",
   "tools.extensions": "Extensions",
   "settings.moreExtensionsDesc": "Small additions to this site",
   "tools.interface": "Game interface",

@@ -36,6 +36,7 @@ export const CardsSide: FunctionComponent<CardsSideProps> = ({ t, state }) => {
       filter={state.text.value}
       onFilter={state.type}
       find={t(`find_${tabOf(kind)}`)}
+      nearest={state.nearest.value}
       isListed={state.isListed.value}
     >
       <RowsInSight

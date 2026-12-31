@@ -1,11 +1,12 @@
 // What of a patch the filter leaves: things and entries with the word in a name, in whatever language
 // there is one, or in the name of who they belong to.
+import { folded } from "../../../lib/fold.ts";
+import { nearestName, spelled } from "../../../lib/nearest-name.ts";
 import type { Entry, PatchChanges, Text, Thing } from "./files";
 
 const wordsOf = ({ own = "", en = "", zh: chinese = "" }: Text = {}) => `${own} ${en} ${chinese}`;
 
-const fits = (words: string, filter: string) =>
-  words.toLowerCase().includes(filter.trim().toLowerCase());
+const fits = (words: string, filter: string) => folded(words).includes(folded(filter.trim()));
 
 export const isThingFitting = ({ name, about, champion = "" }: Thing, filter: string) =>
   fits(`${wordsOf(name)} ${wordsOf(about)} ${champion}`, filter);
@@ -24,3 +25,18 @@ export const isAnythingFitting = (patch: PatchChanges, filter = "") =>
   patch.new.some(({ list }) => list.some((thing) => isThingFitting(thing, filter))) ||
   patch.numbers.some(({ entries }) => entries.some((entry) => isEntryFitting(entry, filter))) ||
   goneThings(patch, filter).length > 0;
+
+/** a name in the patch that is nearly what was typed, when nothing at all is left; "" for none */
+export function nearestIn(patch: PatchChanges, filter: string) {
+  if (isAnythingFitting(patch, filter)) {
+    return "";
+  }
+  const things: { name?: Text; about?: Text }[] = [
+    ...patch.numbers.flatMap(({ entries }) => entries),
+    ...patch.new.flatMap(({ list, removed = [] }) => [...list, ...removed]),
+  ];
+  const names = things
+    .flatMap(({ name, about }) => [name, about])
+    .flatMap((text) => [text?.own, text?.en, text?.zh]);
+  return nearestName(filter, names.filter((name) => name !== undefined).map(spelled));
+}

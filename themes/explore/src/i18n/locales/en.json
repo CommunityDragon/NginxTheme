@@ -9,6 +9,10 @@
     "projects": "Projects",
     "links": "Links",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "The front page: the games, guides and news"
+      },
       "raw": {
         "title": "RAW",
         "description": "All raw assets extracted from League of Legends LCU and game client"
@@ -121,6 +125,7 @@
     "openJson": "Open as JSON",
     "copied": "Copied",
     "empty": "Nothing in this folder matches.",
+    "nearest": "Did you mean {name}?",
     "root": "All patches",
     "path": "Path",
     "units": {
@@ -311,7 +316,7 @@
     "fighters": "2XKO fighters",
     "fightersDesc": "Every fighter's moves with their videos, and the skins.",
     "agents": "VALORANT agents and skins",
-    "agentsDesc": "Every agent with their abilities, and all weapon skins.",
+    "agentsDesc": "Every agent with their abilities, all weapon skins, and weapon stats to compare.",
     "skins": "League skins",
     "skinsDesc": "Every skin with its chromas, and all icons, emotes and wards.",
     "collection": "TFT collection",

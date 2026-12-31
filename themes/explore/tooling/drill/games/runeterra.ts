@@ -168,6 +168,9 @@ export const RUNETERRA: Game = {
     },
     { path: "?view=cdn&show=card&q=paper", pictures: [CARD] },
     { path: "", search: "vexora", pictures: [CHAMPION] },
+    // mistyped
+    { path: "?view=cards&show=champions&q=vexroa", words: [`Did you mean ${CHAMPION}?`] },
+    { path: "", search: "vexroa", words: [`Did you mean ${CHAMPION}?`] },
     { path: "", search: "paper charm", pictures: ["Paper Charm"] },
   ],
 };

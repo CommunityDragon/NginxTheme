@@ -9,6 +9,10 @@
     "projects": "Projektek",
     "links": "Linkek",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "A kezdőlap: játékok, útmutatók és hírek"
+      },
       "raw": {
         "title": "RAW",
         "description": "A League of Legends LCU-jából és játékklienséből kinyert összes nyers fájl"
@@ -121,6 +125,7 @@
     "openJson": "JSON-nézet",
     "copied": "Másolva",
     "empty": "Ebben a mappában semmi sem felel meg a szűrésnek.",
+    "nearest": "Erre gondoltál: {name}?",
     "root": "Összes frissítés",
     "path": "Útvonal",
     "units": {
@@ -311,7 +316,7 @@
     "fighters": "2XKO-hősök",
     "fightersDesc": "Minden hős mozdulatai videóval, és a skinek.",
     "agents": "VALORANT-ügynökök és -skinek",
-    "agentsDesc": "Minden ügynök a képességeivel, és az összes fegyverskin.",
+    "agentsDesc": "Minden ügynök a képességeivel, az összes fegyverskin és a fegyveradatok összehasonlítása.",
     "skins": "League-kinézetek",
     "skinsDesc": "Minden kinézet a chromáival, és az összes ikon, hangulatjel és őrszem.",
     "collection": "TFT-gyűjtemény",

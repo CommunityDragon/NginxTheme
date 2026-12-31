@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { byCost, isFound } from "../state/lists";
 import type { SetState } from "../state/tftset";
+import { NothingFound } from "./NothingFound";
 import { TileGroup } from "./TileGroup";
 
 /** ChampionsOverview's props */
@@ -15,7 +16,7 @@ export interface ChampionsOverviewProps {
 export const ChampionsOverview: FunctionComponent<ChampionsOverviewProps> = ({ t, state }) => {
   const groups = byCost(state.champions.value.filter((champion) => isFound(state, champion)));
   if (groups.length === 0) {
-    return <p class="numbers-none">{t("noMatch")}</p>;
+    return <NothingFound t={t} state={state} />;
   }
   return groups.map(({ id, things }) => (
     <TileGroup

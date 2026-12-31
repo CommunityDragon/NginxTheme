@@ -69,17 +69,6 @@
   justify-content: space-between;
   min-width: 96px;
 }
-.list-none {
-  display: grid;
-  justify-items: start;
-  gap: 12px;
-  margin: 22px 2px;
-  color: var(--muted);
-}
-.list-none p {
-  margin: 0;
-}
-
 /* ---- the headings of the lists ---- */
 /* one that leads to a list of its own */
 .shelf-link {

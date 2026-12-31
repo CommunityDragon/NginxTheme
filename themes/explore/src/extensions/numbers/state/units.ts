@@ -1,11 +1,12 @@
 import { computed, signal } from "@preact/signals";
+import { folded } from "../../../lib/fold.ts";
 import { hasUnits, loadUnits, type Unit, type UnitList } from "../../../lib/league-units.ts";
 import { inOrder } from "../../../lib/words.ts";
 import { addressOf, type Picks } from "./address.ts";
 
 export const matchesUnit = (unit: Unit, word: string) =>
   [unit.name, unit.englishName, unit.id, unit.key].some((text) =>
-    text?.toLowerCase().includes(word),
+    folded(text ?? "").includes(word),
   );
 
 const FIRST = [

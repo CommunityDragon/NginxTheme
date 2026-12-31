@@ -7,6 +7,7 @@ import { byTier, isFound, NO_TIER } from "../state/lists";
 import { nameOf } from "../state/names";
 import type { SetState } from "../state/tftset";
 import { AugmentList } from "./AugmentList";
+import { NothingFound } from "./NothingFound";
 
 /** AugmentsOverview's props */
 export interface AugmentsOverviewProps {
@@ -32,7 +33,7 @@ export const AugmentsOverview: FunctionComponent<AugmentsOverviewProps> = ({ t, 
           only.value = id;
         }}
       />
-      {groups.length === 0 && <p class="numbers-none">{t("noMatch")}</p>}
+      {groups.length === 0 && <NothingFound t={t} state={state} />}
       {groups.map(({ id, things }) => (
         <AugmentList
           key={id}

@@ -7,7 +7,7 @@ import { changesIn } from "../../../lib/match-numbers";
 import type { AgentsState } from "../state/agents";
 import { patchAt, patchLabel } from "../state/patches";
 import { findOf } from "./FilterBar";
-import { patchesFound } from "./found-patches";
+import { nearestInPatches, patchesFound } from "./found-patches";
 
 /** PatchSide's props */
 export interface PatchSideProps {
@@ -27,6 +27,7 @@ export const PatchSide: FunctionComponent<PatchSideProps> = ({ t, state }) => {
       filter={state.text.value}
       onFilter={state.type}
       find={findOf(t, state)}
+      nearest={nearestInPatches(state)}
       isListed={state.status.value !== "waiting"}
     >
       {patchesFound(state).map((patch) => (

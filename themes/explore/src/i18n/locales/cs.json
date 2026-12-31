@@ -9,6 +9,10 @@
     "projects": "Projekty",
     "links": "Odkazy",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "Úvodní stránka: hry, návody a novinky"
+      },
       "raw": {
         "title": "RAW",
         "description": "Všechny nezpracované soubory vytažené z LCU a herního klienta League of Legends"
@@ -125,6 +129,7 @@
     "openJson": "Otevřít jako JSON",
     "copied": "Zkopírováno",
     "empty": "V této složce filtru nic neodpovídá.",
+    "nearest": "Nemysleli jste {name}?",
     "root": "Všechny patche",
     "path": "Cesta",
     "units": {
@@ -327,7 +332,7 @@
     "fighters": "Šampioni 2XKO",
     "fightersDesc": "Údery každého šampiona s videi a skiny.",
     "agents": "Agenti a skiny z VALORANTu",
-    "agentsDesc": "Všichni agenti a jejich schopnosti a všechny skiny zbraní.",
+    "agentsDesc": "Všichni agenti a jejich schopnosti, všechny skiny zbraní a srovnání hodnot zbraní.",
     "skins": "Skiny v League",
     "skinsDesc": "Každý skin s chroma variantami a všechny ikony, gesta a totemy.",
     "collection": "Sbírka TFT",

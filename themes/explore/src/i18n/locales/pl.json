@@ -9,6 +9,10 @@
     "projects": "Projekty",
     "links": "Linki",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "Strona główna: gry, poradniki i nowości"
+      },
       "raw": {
         "title": "RAW",
         "description": "Wszystkie surowe zasoby rozpakowane z klienta (LCU) i klienta gry League of Legends"
@@ -125,6 +129,7 @@
     "openJson": "Otwórz jako JSON",
     "copied": "Skopiowano",
     "empty": "Nic w tym folderze nie pasuje.",
+    "nearest": "Chodziło Ci o {name}?",
     "root": "Wszystkie patche",
     "path": "Ścieżka",
     "units": {
@@ -327,7 +332,7 @@
     "fighters": "Bohaterowie 2XKO",
     "fightersDesc": "Ciosy każdego bohatera z filmami oraz skórki.",
     "agents": "Agenci i skórki z VALORANT",
-    "agentsDesc": "Wszyscy agenci z umiejętnościami i wszystkie skórki broni.",
+    "agentsDesc": "Wszyscy agenci z umiejętnościami, wszystkie skórki broni i porównanie statystyk broni.",
     "skins": "Skórki z League",
     "skinsDesc": "Wszystkie skórki z barwami oraz wszystkie ikony, emotki i totemy.",
     "collection": "Kolekcja TFT",

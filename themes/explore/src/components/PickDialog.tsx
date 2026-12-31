@@ -3,6 +3,7 @@
 // styles/number-views.css.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { folded } from "../lib/fold";
 import { Icon } from "./Icon";
 
 /** PickDialog's props */
@@ -15,8 +16,8 @@ export interface PickDialogProps {
   find: string;
   /** beside each other over the filter */
   header: ComponentChildren;
-  /** the list for what is typed, in lower case */
-  children: (word: string) => ComponentChildren;
+  /** the list for what is typed, folded (lib/fold), and what types another word */
+  children: (word: string, type: (word: string) => void) => ComponentChildren;
 }
 
 /** Escape and a press beside it close it */
@@ -70,7 +71,7 @@ function Inside({ find, header, children }: PickDialogProps) {
           onInput={(e) => setFilter(e.currentTarget.value)}
         />
       </label>
-      <div class="pick-dialog__list">{children(filter.trim().toLowerCase())}</div>
+      <div class="pick-dialog__list">{children(folded(filter.trim()), setFilter)}</div>
     </div>
   );
 }

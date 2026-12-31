@@ -1,6 +1,7 @@
 // The champions to pick from, with their names in the page's language: League's from the client's own
 // list, those of Teamfight Tactics from the list next to its changes.
 import { isOwnChampion, loadChampionList } from "../../../lib/champion-list";
+import { folded } from "../../../lib/fold";
 import { smallPicture } from "../../../lib/small-picture";
 import { namesOfPatch, tftChampions } from "./files";
 import { nameLang, nameOf } from "./names";
@@ -45,7 +46,7 @@ async function loadTftChampions(signal: AbortSignal): Promise<ChampionList> {
     name: own.get(name.en ?? "") ?? nameOf(name),
     icon: smallPicture(`/${folderOf("tft", patch)}/${picture}`, 80),
     page: setPageOf(folderOf("tft", patch), "champions", key),
-    words: `${name.en ?? ""} ${name.zh ?? ""} ${own.get(name.en ?? "") ?? ""} ${key}`.toLowerCase(),
+    words: folded(`${name.en ?? ""} ${name.zh ?? ""} ${own.get(name.en ?? "") ?? ""} ${key}`),
     oldSet: set === today ? undefined : set,
   }));
   return { list, lang: own.size > 0 ? undefined : nameLang(rows[0]?.name) };

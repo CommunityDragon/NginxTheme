@@ -1,5 +1,7 @@
 // The things of a kind as rows of a list: a picture, a name, and what a filter looks in.
+import { folded } from "../../../lib/fold";
 import { unitIcon } from "../../../lib/league-units";
+import { nearestName, spelled } from "../../../lib/nearest-name";
 import { smallPicture } from "../../../lib/small-picture";
 import type { ListedAugment, ListedItem, Rune } from "./files";
 import { textLang } from "./files";
@@ -13,7 +15,7 @@ export interface Row {
   name: string;
   /** a small picture */
   icon: string;
-  /** the name and more, in lower case */
+  /** the name and more, folded (lib/fold) */
   words: string;
 }
 
@@ -32,7 +34,7 @@ const rowOf = (
   key: String(id),
   name,
   icon: pictureOf(patch, icon),
-  words: `${name} ${summary} ${id}`.toLowerCase(),
+  words: folded(`${name} ${summary} ${id}`),
 });
 
 /** what the mode has of the picked kind */
@@ -47,6 +49,16 @@ export function listed(state: NumbersState) {
   };
 }
 
+/** what is typed in the filter, as the names are compared */
+export const wordOf = (state: NumbersState) => folded(state.filter.value.trim());
+
+/** a name of the list that is nearly what was typed, "" for none */
+export const nearestIn = (state: NumbersState) =>
+  nearestName(
+    state.filter.value,
+    rowsOf(state).rows.map(({ name }) => spelled(name)),
+  );
+
 /** the rows of the kind that shows, by name, and the language of the names */
 export function rowsOf(state: NumbersState): { rows: Row[]; lang?: string } {
   const { kind } = state.picks.value;
@@ -59,7 +71,7 @@ export function rowsOf(state: NumbersState): { rows: Row[]; lang?: string } {
       key: unit.id,
       name: unit.name,
       icon: pictureOf(state.patch, unitIcon(unit)),
-      words: [unit.name, unit.englishName, unit.id].join(" ").toLowerCase(),
+      words: folded([unit.name, unit.englishName, unit.id].join(" ")),
     }));
     return { rows, lang: textLang };
   }

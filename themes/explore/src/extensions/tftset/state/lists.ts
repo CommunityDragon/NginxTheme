@@ -1,4 +1,6 @@
 // The things of a kind as rows of a list and in groups: a picture, a name, and what a filter looks in.
+import { folded } from "../../../lib/fold.ts";
+import { nearestName, spelled } from "../../../lib/nearest-name.ts";
 import { smallPicture } from "../../../lib/small-picture.ts";
 import { type GameWord, inOrder, orderIn } from "../../../lib/words.ts";
 import { listOf } from "./address.ts";
@@ -12,7 +14,7 @@ export interface Row {
   name: string;
   /** a small picture */
   icon: string;
-  /** the name and more, in lower case */
+  /** the name and more, folded (lib/fold) */
   words: string;
   /** in gold, of a champion */
   cost?: number;
@@ -61,15 +63,25 @@ function moreWords(state: SetState, thing: Champion | Trait | Item | Augment) {
   return "tier" in thing ? [thing.description] : [];
 }
 
+/** what is typed in the filter, as the names are compared */
+export const wordOf = (state: SetState) => folded(state.filter.value.trim());
+
+/** a name of the list that is nearly what was typed, "" for none */
+export const nearestIn = (state: SetState) =>
+  nearestName(
+    state.filter.value,
+    rowsOf(state).map(({ name }) => spelled(name)),
+  );
+
 /** whether what is typed in the filter is in its name or what belongs to it */
 export function isFound(state: SetState, thing: Champion | Trait | Item | Augment) {
-  const word = state.filter.value.trim().toLowerCase();
+  const word = wordOf(state);
   return word === "" || wordsOf(state, thing).includes(word);
 }
 
-/** its name and what belongs to it, in lower case */
+/** its name and what belongs to it, folded (lib/fold) */
 export const wordsOf = (state: SetState, thing: Champion | Trait | Item | Augment) =>
-  [thing.name, ...moreWords(state, thing)].join(" ").toLowerCase();
+  folded([thing.name, ...moreWords(state, thing)].join(" "));
 
 /** the rows of the kind that shows, by name; in the shop the champions it can offer */
 export function rowsOf(state: SetState): Row[] {

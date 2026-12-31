@@ -3,6 +3,8 @@ import { Fragment, type FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
+import { folded } from "../../../lib/fold";
+import { nearestName, spelled } from "../../../lib/nearest-name";
 import { historyOf, pageAt } from "../state/address";
 import { type Changes, TEST_SERVER } from "../state/changes";
 import type { PatchInfo } from "../state/files";
@@ -28,7 +30,10 @@ export const ChangesSide: FunctionComponent<ChangesSideProps> = ({ t, changes })
       ? changes.patches.value.length > 0
       : changes.champions.value.list.length > 0;
 
-  const word = filter.trim().toLowerCase();
+  const word = folded(filter.trim());
+  const champions = shown === "champions" ? changes.champions.value.list : [];
+  const isFound = champions.some(({ words }) => words.includes(word));
+  const names = isFound ? [] : champions.map(({ name }) => spelled(name));
   return (
     <SideColumn
       lists={changes.hasChampions ? LISTS.map((name) => ({ name, title: t(name) })) : undefined}
@@ -40,6 +45,7 @@ export const ChangesSide: FunctionComponent<ChangesSideProps> = ({ t, changes })
       filter={filter}
       onFilter={setFilter}
       find={t(shown === "patches" ? "findPatch" : "findChampion")}
+      nearest={nearestName(filter, names)}
       isListed={isListed}
     >
       {shown === "patches" ? (
@@ -66,8 +72,7 @@ function PatchRows({ t, changes, word }: RowsProps & { t: Translate }) {
   const isPatch = historyOf(changes.picks.value) === "" && changes.picks.value.build === "";
   const nameOf = (patch: string) =>
     patch === TEST_SERVER ? t("testServer") : changes.nameOfVersion(patch);
-  const isFitting = ({ patch }: PatchInfo) =>
-    `${patch} ${nameOf(patch)}`.toLowerCase().includes(word);
+  const isFitting = ({ patch }: PatchInfo) => folded(`${patch} ${nameOf(patch)}`).includes(word);
 
   return changes.patches.value.filter(isFitting).map((info) => {
     const { patch } = info;

@@ -3,6 +3,7 @@ import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { ThingTile, type TileThing } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
+import { folded } from "../../../lib/fold";
 import { smallPicture } from "../../../lib/small-picture";
 import { inOrder, wordFor } from "../../../lib/words";
 import type { Kind } from "../state/address";
@@ -14,9 +15,10 @@ import {
   textLang,
 } from "../state/files";
 import { type Group, rarities, shelves, trees } from "../state/groups";
-import { listed, pictureOf } from "../state/lists";
+import { listed, pictureOf, wordOf } from "../state/lists";
 import { laterStats, rarityName, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
+import { NothingFound } from "./NothingFound";
 import { Notice } from "./Notice";
 import { PageLink } from "./PageLink";
 
@@ -109,8 +111,6 @@ function Lanes({ t, state }: OverviewProps) {
   );
 }
 
-const wordOf = (state: NumbersState) => state.filter.value.trim().toLowerCase();
-
 function Champions({ t, state }: OverviewProps) {
   const { champions, lang } = state.champions.value;
   const word = wordOf(state);
@@ -123,7 +123,7 @@ function Champions({ t, state }: OverviewProps) {
       words.includes(word) && (only === "" || roles.includes(only)) && isIn(key),
   );
   if (shown.length === 0) {
-    return <p class="numbers-none">{t("noMatch")}</p>;
+    return <NothingFound t={t} state={state} />;
   }
   return (
     <div class="numbers-faces" lang={lang}>
@@ -154,7 +154,7 @@ function groupsOf(state: NumbersState): Group<ListedItem | Rune | ListedAugment>
   const word = wordOf(state);
   const only = state.only.value;
   const fits = ({ name, summary = "", id }: ListedItem | Rune | ListedAugment) =>
-    `${name} ${summary} ${id}`.toLowerCase().includes(word);
+    folded(`${name} ${summary} ${id}`).includes(word);
   const { items, runes, augments } = listed(state);
   if (kind === "items") {
     return shelves(items.filter((item) => fits(item) && (only === "" || hasStat(item, only))));
@@ -170,7 +170,7 @@ function Things({ t, state }: OverviewProps) {
   const groups = groupsOf(state);
   const headingOf = (id: string) => rarityName(id, t, state.words.value);
   if (groups.length === 0) {
-    return <p class="numbers-none">{t("noMatch")}</p>;
+    return <NothingFound t={t} state={state} />;
   }
 
   return groups.map(({ id, title, rows }) => (

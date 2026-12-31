@@ -1,9 +1,12 @@
 // The items to pick from. Back closes the dialog too, because it has a history entry of its own
 // (state/numbers.ts).
 import type { FunctionComponent } from "preact";
+import { NoMatch } from "../../../components/NoMatch";
 import { PickDialog } from "../../../components/PickDialog";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
+import { folded } from "../../../lib/fold";
+import { nearestName, spelled } from "../../../lib/nearest-name";
 import { SLOTS } from "../state/address";
 import { textLang } from "../state/files";
 import { shelves } from "../state/groups";
@@ -33,7 +36,7 @@ export const ItemPicker: FunctionComponent<ItemPickerProps> = ({ t, state }) => 
       </>
     }
   >
-    {(word) => <Shelves t={t} state={state} word={word} />}
+    {(word, type) => <Shelves t={t} state={state} word={word} onType={type} />}
   </PickDialog>
 );
 
@@ -67,18 +70,30 @@ function Picked({ t, state }: ItemPickerProps) {
   );
 }
 
-function Shelves({ t, state, word }: ItemPickerProps & { word: string }) {
+/** what is typed over the items, and what types another word */
+interface ShelvesProps extends ItemPickerProps {
+  word: string;
+  onType: (word: string) => void;
+}
+
+function Shelves({ t, state, word, onType }: ShelvesProps) {
   const { items } = state.build.value;
   const isFull = items.length >= SLOTS;
-  const offered = state.items.value.filter(
-    (item) => isIn(item, state.mode.value) && item.name.toLowerCase().includes(word),
-  );
+  const all = state.items.value.filter((item) => isIn(item, state.mode.value));
+  const offered = all.filter(({ name }) => folded(name).includes(word));
   const groups = shelves(offered).filter(({ id }) => id !== "consumables");
 
   return (
     <>
       {state.items.value.length > 0 && groups.length === 0 && (
-        <p class="numbers-none">{t("noMatch")}</p>
+        <NoMatch
+          text={t("noMatch")}
+          nearest={nearestName(
+            word,
+            all.map(({ name }) => spelled(name)),
+          )}
+          onNearest={onType}
+        />
       )}
 
       {groups.map(({ id, rows }) => (

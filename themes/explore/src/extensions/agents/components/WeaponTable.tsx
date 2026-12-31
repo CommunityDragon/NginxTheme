@@ -45,7 +45,15 @@ export const WeaponTable: FunctionComponent<WeaponTableProps> = ({ t, state, ord
   const weapons = sortedWeapons(found, order);
   useMovingRows(body, weapons.map(({ id }) => id).join());
   if (isListed && weapons.length === 0) {
-    return <NoMatch text={t("noMatch")} clear={t("clear")} onClear={state.clearFilters} />;
+    return (
+      <NoMatch
+        text={t("noMatch")}
+        nearest={state.nearest.value}
+        onNearest={state.type}
+        clear={t("clear")}
+        onClear={state.clearFilters}
+      />
+    );
   }
 
   const shown = narrowOnes(order.id);

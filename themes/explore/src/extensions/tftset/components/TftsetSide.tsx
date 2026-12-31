@@ -5,7 +5,7 @@ import { SideColumn } from "../../../components/SideColumn";
 import type { Translate } from "../../../lib/dict";
 import { costColor } from "../../../lib/tft-costs";
 import { listOf } from "../state/address";
-import { type Row, rowsOf } from "../state/lists";
+import { nearestIn, type Row, rowsOf, wordOf } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { PageLink } from "./PageLink";
 import { lookOf } from "./signs";
@@ -21,7 +21,7 @@ export const TftsetSide: FunctionComponent<TftsetSideProps> = ({ t, state }) => 
   const { kind, key } = state.picks.value;
   const { filter } = state;
   const rows = rowsOf(state);
-  const word = filter.value.trim().toLowerCase();
+  const word = wordOf(state);
   const listed = rows.filter(({ words }) => words.includes(word));
 
   return (
@@ -33,6 +33,7 @@ export const TftsetSide: FunctionComponent<TftsetSideProps> = ({ t, state }) => 
         filter.value = typed;
       }}
       find={t(`find_${listOf(kind)}`)}
+      nearest={listed.length === 0 ? nearestIn(state) : ""}
       isListed={rows.length > 0}
     >
       {listed.map((row) => (

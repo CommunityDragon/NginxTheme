@@ -9,6 +9,10 @@
     "projects": "Projeler",
     "links": "Bağlantılar",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "Ana sayfa: oyunlar, rehberler ve haberler"
+      },
       "raw": {
         "title": "RAW",
         "description": "League of Legends istemcisinden (LCU) ve oyun istemcisinden çıkarılmış tüm ham dosyalar"
@@ -121,6 +125,7 @@
     "openJson": "JSON olarak aç",
     "copied": "Kopyalandı",
     "empty": "Bu klasörde eşleşen bir şey yok.",
+    "nearest": "Bunu mu demek istediniz: {name}?",
     "root": "Tüm yamalar",
     "path": "Yol",
     "units": {
@@ -311,7 +316,7 @@
     "fighters": "2XKO şampiyonları",
     "fightersDesc": "Her şampiyonun hareketleri videolarıyla, ayrıca kostümler.",
     "agents": "VALORANT ajanları ve kaplamaları",
-    "agentsDesc": "Yetenekleriyle tüm ajanlar ve bütün silah kaplamaları.",
+    "agentsDesc": "Yetenekleriyle tüm ajanlar, bütün silah kaplamaları ve silah değerleri karşılaştırması.",
     "skins": "League kostümleri",
     "skinsDesc": "Tüm kostümler ve renkleri, tüm simgeler, ifadeler ve totemler.",
     "collection": "TFT koleksiyonu",

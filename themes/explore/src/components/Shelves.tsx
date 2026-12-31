@@ -15,7 +15,7 @@ export interface Shelf<Listed extends ListedThing> {
 
 /** Shelves' props */
 export interface ShelvesProps<Listed extends ListedThing> {
-  state: Pick<ListView<Listed>, "isListed" | "clearFilters" | "linkTo">;
+  state: Pick<ListView<Listed>, "isListed" | "nearest" | "type" | "clearFilters" | "linkTo">;
   /** those that are found */
   shelves: Shelf<Listed>[];
   /** those that stand in their place until the list is there */
@@ -40,7 +40,15 @@ export function Shelves<Listed extends ListedThing>(props: ShelvesProps<Listed>)
 
   const shelves = isListed ? props.shelves : blanks();
   if (shelves.length === 0) {
-    return <NoMatch text={none} clear={clear} onClear={state.clearFilters} />;
+    return (
+      <NoMatch
+        text={none}
+        nearest={state.nearest.value}
+        onNearest={state.type}
+        clear={clear}
+        onClear={state.clearFilters}
+      />
+    );
   }
 
   return (

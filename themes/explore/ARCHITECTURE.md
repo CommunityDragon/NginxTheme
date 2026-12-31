@@ -755,6 +755,9 @@ version. The pages with lists read those files through `src/lib/file-library.ts`
   only stand below what is there already.
 - **Without them** nobody notices anything: where a version has no light list, and where the short links do not answer,
   the whole list is read. Try both with every page that is new.
+- **Mistyped names.** Filters compare texts as `src/lib/fold.ts` writes them: without capitals, accents and apostrophes.
+  When nothing is left, a list offers the name that was probably meant, "Did you mean Teemo?"
+  (`src/lib/nearest-name.ts`). A list state has it in `nearest`; give it to `SideColumn` and to `NoMatch`.
 - **A server that stays silent.** What a page waits for is asked with `fetchWatched` (`src/lib/fetch-watched.ts`) instead
   of `fetch`. After half a minute without a byte it fails like a lost connection, and the page can offer to try again.
 - **Words.** A file can say what the ids in it are called, `"words"` (`src/lib/words.ts`): its order and its names come

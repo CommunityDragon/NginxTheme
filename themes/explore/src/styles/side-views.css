@@ -33,6 +33,11 @@
   border-radius: 8px;
   background: var(--hover-strong);
 }
+/* the name that was probably meant, over a list that has nothing for what was typed */
+.side-column__nearest {
+  color: var(--fg);
+  background: var(--hover);
+}
 /* a row that is on its way */
 .side-column__blank::before,
 .side-column__blank::after {

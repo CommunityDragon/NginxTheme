@@ -21,11 +21,13 @@ import {
 } from "./derive";
 import { type KeyContext, keyHandler } from "./keyboard";
 import { send } from "./link";
+import { lists } from "./name-lists";
 import { isSet } from "./pages";
 import { pastedPath } from "./pasted";
 import { normalizePrefix } from "./paths";
 import { loadRecent, type Recent, saveRecent } from "./recent";
 import { useText } from "./strings";
+import { nearestThing } from "./things";
 import type { Row, SearchOpts, ShownResults } from "./types";
 import { useCopyFeedback } from "./use-copy-feedback";
 import { useCut } from "./use-cut";
@@ -110,9 +112,16 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
     chosen,
     facts,
     placeholder,
+    nearest: isWholePatch && bodyOf(facts) === "none" ? nearestIn(opts.patch, asked) : "",
     thingsTitle: thingsTitleFor(opts.patch, things),
     insideUrl: insideUrl(opts.patch, question.query),
   });
+}
+
+/** a champion, an item or the like with nearly that name, "" for none */
+function nearestIn(patch: string, text: string) {
+  const names = lists.get(patch);
+  return names ? nearestThing(names, text) : "";
 }
 
 /** what the field says can be found in the whole patch */
@@ -188,6 +197,8 @@ interface Composed {
   recentSearchCount: number;
   chosen: number;
   facts: PaletteFacts;
+  /** a name that is nearly what was typed, when nothing is found; "" for none */
+  nearest: string;
   /** the key of what the empty field says */
   placeholder: string;
   /** over the things found by name */
@@ -254,6 +265,7 @@ function paletteState(palette: Composed) {
     rowCount: facts.rowCount,
     thingCount: facts.thingCount,
     thingsTitle: palette.thingsTitle,
+    nearest: palette.nearest,
     copied: copyFeedback.copied,
     empty: facts.empty,
     results: facts.results,

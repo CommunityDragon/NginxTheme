@@ -41,6 +41,8 @@ export const ThingLists: FunctionComponent<ThingListsProps> = ({ t, state }) => 
       <>
         <NoMatch
           text={isFiltered ? t("none", { text: state.text.value.trim() }) : t("empty")}
+          nearest={state.nearest.value}
+          onNearest={state.type}
           clear={t("clear")}
           onClear={() => (isFiltered ? state.clearFilters() : state.pick({ kind: START, key: "" }))}
         />

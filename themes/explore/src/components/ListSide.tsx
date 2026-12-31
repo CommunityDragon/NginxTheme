@@ -42,6 +42,7 @@ export function ListSide<Listed extends ListedThing>({
       filter={state.text.value}
       onFilter={state.type}
       find={find}
+      nearest={state.nearest.value}
       isListed={state.isListed.value}
     >
       <RowsInSight

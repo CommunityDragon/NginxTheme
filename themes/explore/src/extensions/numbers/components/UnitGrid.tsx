@@ -3,11 +3,12 @@ import type { Translate } from "../../../lib/dict";
 import { unitIcon } from "../../../lib/league-units";
 import { wordFor } from "../../../lib/words";
 import { textLang } from "../state/files";
-import { pictureOf } from "../state/lists";
+import { pictureOf, wordOf } from "../state/lists";
 import { modeName } from "../state/modes";
 import type { NumbersState } from "../state/numbers";
 import { matchesUnit } from "../state/units";
 import { Choice } from "./Choice";
+import { NothingFound } from "./NothingFound";
 import { PageLink } from "./PageLink";
 import { UnitDrawer } from "./UnitDrawer";
 
@@ -22,7 +23,7 @@ const PLACEHOLDERS = 32;
 export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
   const { units, patch, status } = state;
   const { map, kind, kinds, maps } = units;
-  const word = state.filter.value.trim().toLowerCase();
+  const word = wordOf(state);
   const found = units.listed.value.filter((unit) => matchesUnit(unit, word));
 
   const selected = state.picks.value.key;
@@ -86,7 +87,7 @@ export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
           </a>
         </p>
       )}
-      {status.value === "done" && found.length === 0 && <p class="numbers-none">{t("noMatch")}</p>}
+      {status.value === "done" && found.length === 0 && <NothingFound t={t} state={state} />}
       <div class="unit-grid__tiles" lang={textLang}>
         {found.map((unit) => {
           const icon = unitIcon(unit);

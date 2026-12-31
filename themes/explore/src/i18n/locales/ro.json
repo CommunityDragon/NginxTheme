@@ -9,6 +9,10 @@
     "projects": "Proiecte",
     "links": "Linkuri",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "Pagina principală: jocuri, ghiduri și noutăți"
+      },
       "raw": {
         "title": "RAW",
         "description": "Toate resursele brute extrase din LCU-ul și clientul de joc League of Legends"
@@ -123,6 +127,7 @@
     "openJson": "Deschide ca JSON",
     "copied": "Copiat",
     "empty": "Nimic din acest folder nu se potrivește.",
+    "nearest": "Te-ai referit la {name}?",
     "root": "Toate patch-urile",
     "path": "Cale",
     "units": {
@@ -319,7 +324,7 @@
     "fighters": "Campionii din 2XKO",
     "fightersDesc": "Mișcările fiecărui campion, cu video, și skinurile.",
     "agents": "Agenți și skinuri VALORANT",
-    "agentsDesc": "Toți agenții cu abilitățile lor și toate skinurile de arme.",
+    "agentsDesc": "Toți agenții cu abilitățile lor, toate skinurile de arme și statistici ale armelor de comparat.",
     "skins": "Skin-uri din League",
     "skinsDesc": "Toate skin-urile cu variantele Chroma și toate iconițele, animațiile și gărzile.",
     "collection": "Colecția TFT",

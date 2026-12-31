@@ -69,6 +69,15 @@ function emptyNotice(palette: PaletteState) {
   return (
     <div class="search-results__message">
       <div>{translate("palette.empty", { q: palette.query.trim() })}</div>
+      {palette.nearest ? (
+        <button
+          class="search-results__button"
+          type="button"
+          onClick={() => palette.onType(palette.nearest)}
+        >
+          {translate("list.nearest", { name: palette.nearest })}
+        </button>
+      ) : null}
       {palette.folderFound
         ? [
             <div class="search-results__hint" key="fh">

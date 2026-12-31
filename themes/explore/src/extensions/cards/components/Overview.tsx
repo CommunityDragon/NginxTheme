@@ -53,7 +53,15 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
     );
   }
   if (groups.length === 0) {
-    return <NoMatch text={t("noMatch")} clear={t("clear")} onClear={state.clearFilters} />;
+    return (
+      <NoMatch
+        text={t("noMatch")}
+        nearest={state.nearest.value}
+        onNearest={state.type}
+        clear={t("clear")}
+        onClear={state.clearFilters}
+      />
+    );
   }
 
   return groups.map(({ id, things }) => (

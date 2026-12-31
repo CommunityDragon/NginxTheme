@@ -9,6 +9,10 @@
     "projects": "プロジェクト",
     "links": "リンク",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "トップページ：ゲーム、ガイド、ニュース"
+      },
       "raw": {
         "title": "RAW",
         "description": "リーグ・オブ・レジェンドのクライアント（LCU）とゲームクライアントから抽出した、未加工の全アセット"
@@ -119,6 +123,7 @@
     "openJson": "JSONで開く",
     "copied": "コピーしました",
     "empty": "このフォルダーに一致する項目はありません。",
+    "nearest": "もしかして：{name}",
     "root": "すべてのパッチ",
     "path": "パス",
     "units": {
@@ -303,7 +308,7 @@
     "fighters": "2XKOのチャンピオン",
     "fightersDesc": "全チャンピオンの技を動画つきで。スキンも見られます。",
     "agents": "VALORANTのエージェントとスキン",
-    "agentsDesc": "全エージェントのアビリティーと、すべての武器スキン。",
+    "agentsDesc": "全エージェントのアビリティー、すべての武器スキン、武器の性能の比較。",
     "skins": "LoLのスキン",
     "skinsDesc": "すべてのスキンとクロマ、アイコン、エモート、ワード。",
     "collection": "TFTのコレクション",

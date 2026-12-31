@@ -40,7 +40,15 @@ export const SeasonTimeline: FunctionComponent<SeasonTimelineProps> = ({ t, stat
   const acts = state.found.value.flatMap(({ kind, thing }) => (kind === "seasons" ? [thing] : []));
   const years = yearsOf(acts);
   if (years.length === 0) {
-    return <NoMatch text={t("noMatch")} clear={t("clear")} onClear={state.clearFilters} />;
+    return (
+      <NoMatch
+        text={t("noMatch")}
+        nearest={state.nearest.value}
+        onNearest={state.type}
+        clear={t("clear")}
+        onClear={state.clearFilters}
+      />
+    );
   }
   // it is said once, where the first of them are
   const firstPlanned = years.find(({ planned }) => planned.length > 0);

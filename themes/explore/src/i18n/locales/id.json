@@ -9,6 +9,10 @@
     "projects": "Proyek",
     "links": "Tautan",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "Halaman depan: game, panduan, dan berita"
+      },
       "raw": {
         "title": "RAW",
         "description": "Semua aset mentah yang diekstrak dari LCU dan klien game League of Legends"
@@ -119,6 +123,7 @@
     "openJson": "Buka sebagai JSON",
     "copied": "Disalin",
     "empty": "Tidak ada yang cocok di folder ini.",
+    "nearest": "Maksudmu {name}?",
     "root": "Semua patch",
     "path": "Jalur",
     "units": {
@@ -303,7 +308,7 @@
     "fighters": "Champion 2XKO",
     "fightersDesc": "Jurus setiap champion dengan videonya, serta skin.",
     "agents": "Agen dan skin VALORANT",
-    "agentsDesc": "Semua agen beserta ability-nya, dan semua skin senjata.",
+    "agentsDesc": "Semua agen beserta ability-nya, semua skin senjata, dan perbandingan statistik senjata.",
     "skins": "Skin League",
     "skinsDesc": "Semua skin dengan chroma-nya, serta semua icon, emote, dan ward.",
     "collection": "Koleksi TFT",

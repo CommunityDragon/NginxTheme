@@ -9,6 +9,10 @@
     "projects": "Progetti",
     "links": "Link",
     "projectsMenu": {
+      "site": {
+        "title": "CommunityDragon",
+        "description": "La pagina principale: giochi, guide e novità"
+      },
       "raw": {
         "title": "RAW",
         "description": "Tutti gli asset grezzi estratti dall’LCU e dal client di gioco di League of Legends"
@@ -123,6 +127,7 @@
     "openJson": "Apri come JSON",
     "copied": "Copiato",
     "empty": "Nessun risultato in questa cartella.",
+    "nearest": "Intendevi {name}?",
     "root": "Tutte le patch",
     "path": "Percorso",
     "units": {
@@ -319,7 +324,7 @@
     "fighters": "Campioni di 2XKO",
     "fightersDesc": "Le mosse di ogni campione in video, e le skin.",
     "agents": "Agenti e modelli di VALORANT",
-    "agentsDesc": "Tutti gli agenti con le loro abilità e tutti i modelli delle armi.",
+    "agentsDesc": "Tutti gli agenti con le loro abilità, tutti i modelli delle armi e le statistiche a confronto.",
     "skins": "Aspetti di League",
     "skinsDesc": "Tutti gli aspetti con i loro chroma, e tutte le icone, le emote e i lumi.",
     "collection": "Collezione di TFT",

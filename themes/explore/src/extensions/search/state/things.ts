@@ -13,6 +13,7 @@ import {
   WORDS,
   wordsOf,
 } from "../../../lib/name-fit.ts";
+import { nearestName } from "../../../lib/nearest-name.ts";
 import { withoutLevel } from "../../../lib/tft-collection.ts";
 import { placeIn } from "../../../lib/words.ts";
 import type { Span } from "./types";
@@ -233,3 +234,12 @@ export function thingsFor(names: Names, query: string): Match[] {
     .slice(0, MOST)
     .map(({ entry, fit }) => ({ thing: entry.thing, name: spanOf(entry, fit) }));
 }
+
+/** a name that is nearly what was typed, "" for none */
+export const nearestThing = (names: Names, query: string) =>
+  IS_PATH.test(query)
+    ? ""
+    : nearestName(
+        query,
+        names.map(({ thing, name }) => ({ name: thing.name, folded: name })),
+      );

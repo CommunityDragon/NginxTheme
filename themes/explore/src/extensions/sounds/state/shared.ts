@@ -1,5 +1,6 @@
 // The banks of sounds that are no champion's: announcers, music, monsters, maps, companions. The game
 // has names for the companions and the wards; the other titles are made of the names of their files.
+import { folded } from "../../../lib/fold.ts";
 import { spaced } from "./moments.ts";
 import type { SharedBank } from "./service";
 
@@ -25,7 +26,7 @@ export interface TitledBank extends SharedBank {
   lang?: string;
   /** a companion's or a ward's picture */
   icon?: string;
-  /** what the filter looks in, in lower case */
+  /** what the filter looks in, folded (lib/fold) */
   words: string;
 }
 
@@ -146,7 +147,7 @@ export function banksByGroup(
       const { title = translate?.(ownTitle) ?? ownTitle, icon } = official.get(bank.id) ?? {};
       const ownLang = translate ? undefined : "en";
       const lang = official.has(bank.id) ? officialLang : ownLang;
-      return { ...bank, title, lang, icon, words: `${title} ${bank.id}`.toLowerCase() };
+      return { ...bank, title, lang, icon, words: folded(`${title} ${bank.id}`) };
     })
     .sort((a, b) => a.title.localeCompare(b.title, officialLang, { numeric: true }));
   return BANK_GROUPS.map((group) => ({

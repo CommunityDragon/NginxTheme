@@ -185,6 +185,25 @@
   margin-left: auto;
   color: var(--faint);
 }
+/* a list that the filters leave nothing of (components/NoMatch) */
+.list-none {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin: 22px 2px;
+  color: var(--muted);
+}
+.list-none p {
+  margin: 0;
+}
+.list-none__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.list-none__ways:empty {
+  display: none;
+}
 .numbers-none {
   margin: 22px 2px;
   color: var(--muted);

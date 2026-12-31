@@ -13,24 +13,27 @@ export interface PatchGroup {
   patches: PatchNumbers[];
 }
 
-/** the versions with the typed text in the name of a thing or an ability that they changed, or in their own */
-export function patchesWith(
-  patches: PatchNumbers[],
-  text: string,
-  nameOf: (rule: string) => string | undefined,
-) {
+type NameOfRule = (rule: string) => string | undefined;
+
+/** the version's own, and those of the things and abilities that it changed */
+export const namesIn = (
+  { version, agents, weapons, rules }: PatchNumbers,
+  nameOf: NameOfRule,
+): string[] => [
+  patchLabel(version),
+  ...[...agents, ...weapons].flatMap(({ name, changes }) => [
+    name,
+    ...changes.map(({ ability = "" }) => ability),
+  ]),
+  ...rules.map(({ of }) => (of ? (nameOf(of) ?? of) : "")),
+];
+
+/** the versions with the typed text in one of their names */
+export function patchesWith(patches: PatchNumbers[], text: string, nameOf: NameOfRule) {
   const word = folded(text.trim());
-  return patches.filter(({ version, agents, weapons, rules }) => {
-    const names = [
-      patchLabel(version),
-      ...[...agents, ...weapons].flatMap(({ name, changes }) => [
-        name,
-        ...changes.map(({ ability = "" }) => ability),
-      ]),
-      ...rules.map(({ of }) => (of ? (nameOf(of) ?? of) : "")),
-    ];
-    return names.some((name) => folded(name).includes(word));
-  });
+  return patches.filter((patch) =>
+    namesIn(patch, nameOf).some((name) => folded(name).includes(word)),
+  );
 }
 
 /** the newest first, as they are in the file */

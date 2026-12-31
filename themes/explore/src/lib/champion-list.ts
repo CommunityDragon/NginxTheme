@@ -1,4 +1,5 @@
 // League's champions with their names in the page's language, for the views with a list of them.
+import { folded } from "./fold";
 import { gameDataRoot, lolGameDataUrl } from "./game-data";
 import { getLocalized, langAttributeOf } from "./localized";
 
@@ -12,7 +13,7 @@ export interface ListedChampion {
   name: string;
   /** "the Monkey King" */
   title: string;
-  /** what a filter looks in: the name, the title and the key, in lower case */
+  /** what a filter looks in: the name, the title and the key, folded (./fold) */
   words: string;
   icon: string;
   /** "mage", "support" */
@@ -52,7 +53,7 @@ export async function loadChampionList(patch: string): Promise<ChampionList> {
         key: alias.toLowerCase(),
         name: isSwapped ? description : name,
         title: isSwapped ? name : description,
-        words: `${name} ${description} ${alias}`.toLowerCase(),
+        words: folded(`${name} ${description} ${alias}`),
         icon: lolGameDataUrl(patch, squarePortraitPath),
         roles,
       };
