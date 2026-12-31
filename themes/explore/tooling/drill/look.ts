@@ -19,6 +19,8 @@ export interface Look {
   raw: string[];
   broken: string[];
   wide: string[];
+  /** what a page around this one in a frame would wait for */
+  unfinished: string[];
 }
 
 export async function lookAtPage({
@@ -230,6 +232,12 @@ export async function lookAtPage({
     return [`${document.documentElement.scrollWidth} of ${width}`, ...wide.slice(0, 3).map(nameOf)];
   }
 
+  async function neverLoaded() {
+    const [page] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    const isLoaded = await until(PATIENCE_MS, () => page.loadEventEnd > 0 || undefined);
+    return isLoaded ? [] : [document.readyState];
+  }
+
   const nameOf = (element: Element) =>
     `${element.localName}.${element.getAttribute("class") ?? ""}`.replaceAll(" ", ".");
 
@@ -291,5 +299,6 @@ export async function lookAtPage({
     raw: rawTexts(),
     broken: brokenPictures(),
     wide: tooWide(),
+    unfinished: await neverLoaded(),
   };
 }

@@ -15,10 +15,10 @@ export const embeddedView =
 export const embedLanguage = embeddedView && readEmbedWords(searchParams).lang;
 
 if (embeddedView) {
-  // a browser draws nothing before it has read a body itself. stop() also ends what it has begun to load for the usual
-  // page
-  doc.write("<body>");
-  window.stop();
+  // A browser draws nothing before it has read a body itself. The rest of the usual page becomes one hidden text in it,
+  // which src/embed throws away. stop() would end the page sooner, but a frame that was stopped never tells the page
+  // around it that it has loaded.
+  doc.write("<body><plaintext hidden>");
 }
 
 export function startEmbed() {
