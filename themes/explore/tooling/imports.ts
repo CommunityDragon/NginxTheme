@@ -45,6 +45,15 @@ const RULES: Rule[] = [
     layer === "components" && !edge.isPackage && !["api", "lib", "components"].includes(toLayer)
       ? "a shared component imports only src/api, lib and components"
       : undefined,
+  // the page in a frame on somebody else's page has nothing of the site around it
+  (edge, [layer], [toLayer, , toFile]) =>
+    layer === "embed" &&
+    !edge.isPackage &&
+    !["embed", "lib"].includes(toLayer) &&
+    !(toLayer === "extensions" && toFile === "embed") &&
+    edge.to !== "core/route"
+      ? "src/embed imports only lib, core/route, the extensions' embed.tsx and its own folder"
+      : undefined,
   (_, [layer], [toLayer]) =>
     layer === "core" && (toLayer === "extensions" || toLayer === "components")
       ? "core never imports extensions (virtual:cd-extensions lists them) or components"

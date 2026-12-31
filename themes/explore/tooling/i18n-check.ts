@@ -97,6 +97,12 @@ export async function check() {
       const dir = join(SOURCE_DIR, "extensions", name, "i18n");
       return { name, dir, english: flatten(readJson(join(dir, "en.json"))) };
     }),
+    // the page in a frame on somebody else's page
+    {
+      name: "frame",
+      dir: join(SOURCE_DIR, "embed/i18n"),
+      english: flatten(readJson(join(SOURCE_DIR, "embed/i18n/en.json"))),
+    },
   ];
   for (const { name, dir, english } of dictionaries) {
     for (const tag of tags) {
@@ -133,7 +139,7 @@ export async function check() {
     notKeys,
   );
   for (const { name, dir, english } of dictionaries.slice(1)) {
-    unused.push(...unusedInExtension(name, dir, english));
+    unused.push(...unusedInExtension(name, { dir, sourceDir: SOURCE_DIR }, english));
   }
   out.source = {
     drift,
