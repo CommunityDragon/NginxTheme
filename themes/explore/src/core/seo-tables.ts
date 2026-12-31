@@ -43,6 +43,7 @@ export const VIEW_TITLES: Record<string, [string, string]> = {
 export const GAME_VIEW_TITLES: Record<string, [string, string]> = {
   "val/sounds": ["tools.sounds_val", "Sounds"],
   "tft/sounds": ["tools.sounds_tft", "Sounds"],
+  "lor/sounds": ["tools.sounds_val", "Sounds"],
 };
 
 /** <game>/<view> -> the description, key and English, of a view that has other things in that game */
@@ -70,6 +71,10 @@ export const GAME_VIEW_DESCRIPTIONS: Record<string, [string, string]> = {
   "tft/sounds": [
     "views.sounds_tft",
     "The sounds of champions, Little Legends, arenas and booms, the announcers and the music, to play and download.",
+  ],
+  "lor/sounds": [
+    "views.sounds_lor",
+    "What Runeterra's cards say in every language, the talks between them and their effects, to play and download.",
   ],
   "val/models": [
     "views.models_val",
