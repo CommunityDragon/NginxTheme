@@ -373,7 +373,11 @@ export const LEAGUE: Game = {
     { path: "?view=numbers&augment=9905", pictures: [AUGMENT], words: ["Celestial", "Snow fight"] },
     { path: "?view=skins", pictures: [SKIN], choices: ["Starforged", LINE] },
     { path: "?view=skins&rarity=starforged", pictures: [SKIN] },
-    { path: "?view=skins&skin=990001", pictures: [SKIN], words: ["Starforged", LINE] },
+    {
+      path: "?view=skins&skin=990001",
+      pictures: [SKIN],
+      words: ["Starforged", LINE, "3D model, all animations"],
+    },
     { path: "?view=skins&show=lines", pictures: [LINE] },
     { path: "?view=skins&line=990", pictures: [SKIN], words: [LINE] },
     { path: "?view=skins&show=icons&q=drill", pictures: [ICON] },
