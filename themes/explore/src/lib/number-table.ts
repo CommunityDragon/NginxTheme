@@ -113,15 +113,23 @@ export function behindBest<Thing>(column: NumberColumn<Thing>, value: number, be
 /** what differs in fewer things is not worth a column */
 const A_FEW = 3;
 
-/** the numbers in which a few of the things are not like most of them, also by having none */
-export const telling = <Thing>(columns: NumberColumn<Thing>[], things: Thing[]) =>
-  columns.filter(({ read }) => {
+/** the numbers in which a few of the things are not like most of them, also by having none; and the others, which
+ *  only a comparison of those very things has */
+export function telling<Thing>(all: NumberColumn<Thing>[], things: Thing[]) {
+  const isTelling = ({ read }: NumberColumn<Thing>) => {
     const counts = new Map<number | null, number>();
     for (const value of things.map(read)) {
       counts.set(value, (counts.get(value) ?? 0) + 1);
     }
     return things.length - Math.max(0, ...counts.values()) >= A_FEW;
-  });
+  };
+  const columns = all.filter(isTelling);
+  return { columns, rareColumns: all.filter((column) => !columns.includes(column)) };
+}
+
+/** whether the things do not all have the same */
+export const isDifferentIn = <Thing>({ read }: NumberColumn<Thing>, things: Thing[]) =>
+  new Set(things.map(read)).size > 1;
 
 /** those that stand side by side, without what the version does not have */
 export function comparedIn<Thing extends TableThing>(

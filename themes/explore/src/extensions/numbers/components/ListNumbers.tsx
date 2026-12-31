@@ -52,7 +52,7 @@ export const ChampionNumbers: FunctionComponent<ListNumbersProps> = (props) => {
   return (
     <NumberForms
       {...shared(props, "champions")}
-      columns={telling(championColumns(rows, t), rows)}
+      {...telling(championColumns(rows, t), rows)}
       things={rows}
       found={rows.filter(({ key }) => found.has(key))}
       start="name"
@@ -104,7 +104,7 @@ export const ItemNumbers: FunctionComponent<ListNumbersProps> = (props) => {
   return (
     <NumberForms
       {...shared(props, "items")}
-      columns={telling(itemColumns(rows, t), rows)}
+      {...telling(itemColumns(rows, t), rows)}
       things={rows}
       found={rows.filter(({ item }) => found.has(item))}
       start="price"

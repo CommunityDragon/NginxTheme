@@ -94,7 +94,7 @@ test("a stat that came later is a column of its own, one that is the same for al
     ]),
   );
   const rows = rowsOf(champions, 2);
-  const columns = telling(championColumns(rows, t), rows);
+  const { columns } = telling(championColumns(rows, t), rows);
   assert.deepEqual(
     columns.map(({ id, name }) => [id, name]),
     [["soulPower", "Soul power"]],

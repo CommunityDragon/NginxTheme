@@ -7,6 +7,7 @@ import {
   behindBest,
   bestOf,
   comparedIn,
+  isDifferentIn,
   type NumberColumn,
   nextOrder,
   orderIn,
@@ -104,9 +105,15 @@ test("a number that is the same for all but one or two is no column", () => {
   const nearly = { ...PRICE, id: "nearly", read: ({ key }: Sword) => (key === "old" ? 3 : 2) };
   const rare = { ...PRICE, id: "rare", read: ({ key }: Sword) => (key === "old" ? null : 2) };
   const some = { ...PRICE, id: "some", read: ({ damage }: Sword) => (damage === 10 ? 1 : damage) };
+  const { columns, rareColumns } = telling([same, nearly, rare, some], five);
+  assert.deepEqual(columns, [some]);
+  assert.deepEqual(rareColumns, [same, nearly, rare]);
+  // the comparison has it where it says something
+  const [old] = ALL.filter(({ key }) => key === "old");
+  const [other] = ALL.filter(({ key }) => key !== "old");
   assert.deepEqual(
-    telling([same, nearly, rare, some], five).map(({ id }) => id),
-    ["some"],
+    [isDifferentIn(rare, [old, other]), isDifferentIn(same, [old, other])],
+    [true, false],
   );
 });
 

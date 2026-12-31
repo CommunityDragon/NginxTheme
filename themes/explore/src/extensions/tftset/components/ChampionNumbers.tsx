@@ -34,7 +34,7 @@ export const ChampionNumbers: FunctionComponent<ChampionNumbersProps> = ({ t, st
         add: t("add"),
         best: t("best"),
       }}
-      columns={telling(championColumns(rows, t), rows)}
+      {...telling(championColumns(rows, t), rows)}
       things={rows}
       found={rows.filter(({ key }) => found.has(key))}
       start="cost"

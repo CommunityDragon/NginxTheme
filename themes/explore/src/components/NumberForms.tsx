@@ -6,6 +6,7 @@ import { useNarrow } from "../lib/narrow";
 import { MOST_BESIDE, type TablePicks, toggled } from "../lib/number-pages";
 import {
   comparedIn,
+  isDifferentIn,
   type NumberColumn,
   orderIn,
   sortedBy,
@@ -20,6 +21,8 @@ import { NumberTable, type TableWords } from "./NumberTable";
 export interface NumberFormsProps<Thing extends TableThing> {
   words: TableWords & SideWords;
   columns: NumberColumn<Thing>[];
+  /** in the comparison only, when those that it compares differ in them */
+  rareColumns?: NumberColumn<Thing>[];
   /** all of the list by name; undefined until they are known */
   things?: Thing[];
   /** how many there will be, as far as that is known before */
@@ -58,7 +61,18 @@ const TO_COMPARE = 2;
 /** the table, or the comparison */
 export function NumberForms<Thing extends TableThing>(props: NumberFormsProps<Thing>) {
   const { words, columns, things, expected, found = things, start, picks, onPicks } = props;
-  const { onSides, linkTo, look, atFirst, moreOf, onCompared, filters, nothing, children } = props;
+  const {
+    rareColumns = [],
+    onSides,
+    linkTo,
+    look,
+    atFirst,
+    moreOf,
+    onCompared,
+    filters,
+    nothing,
+    children,
+  } = props;
   const isNarrow = useNarrow();
   const { most = isNarrow ? ON_PHONE : MOST_BESIDE } = props;
   const order = orderIn(columns, picks.sort, start);
@@ -84,7 +98,7 @@ export function NumberForms<Thing extends TableThing>(props: NumberFormsProps<Th
       <>
         <NumberSides
           words={words}
-          columns={columns}
+          columns={[...columns, ...rareColumns.filter((one) => isDifferentIn(one, compared))]}
           things={things ?? []}
           compared={compared}
           // a link can have more than a phone offers

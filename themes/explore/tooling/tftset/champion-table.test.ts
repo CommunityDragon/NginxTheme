@@ -75,7 +75,7 @@ test("a stat that came later is a column of its own, one that is the same for al
       champion(`c${soul}`, 1, { soulPower: [soul, soul * 2] } as Partial<ChampionStats>),
     ),
   );
-  const columns = telling(championColumns(rows, t), rows);
+  const { columns } = telling(championColumns(rows, t), rows);
   assert.deepEqual(
     columns.map(({ id, name }) => [id, name, rows.map(({ values }) => values[id])]),
     [["soulPower", "Soul power", [2, 4, 6, 8]]],
