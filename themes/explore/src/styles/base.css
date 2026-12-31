@@ -83,6 +83,24 @@ html:not(.js) .js-only {
   outline-offset: 2px;
   border-radius: 8px;
 }
+/* the first stop of the Tab key: past the nav and the side column (main.ts) */
+.skip {
+  position: fixed;
+  top: -99px;
+  left: 28px;
+  z-index: 70;
+  padding: 12px 16px;
+  background: var(--elevated);
+}
+.skip:focus {
+  top: 12px;
+}
+:is(#page, #center) {
+  scroll-margin-top: 80px;
+}
+:is(#page, #center):focus {
+  outline: 0;
+}
 .num {
   font-variant-numeric: tabular-nums;
 }

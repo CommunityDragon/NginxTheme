@@ -33,6 +33,18 @@ $("copyBtn")?.addEventListener("click", () => {
   );
 });
 
+// ---- the skip link: a viewer keeps what it shows behind the # of the address, so the link leaves it alone
+$("skip")?.addEventListener("click", (e) => {
+  // the front page starts with the games, over the list of folders
+  const content = $(CD.pageType === "home" ? "page" : "center");
+  if (content) {
+    e.preventDefault();
+    content.tabIndex = -1;
+    content.focus({ preventScroll: true });
+    content.scrollIntoView();
+  }
+});
+
 // ---- donation notice: hidden for 14 days (the boot script reads cd.notice before paint) ---------
 $("noticeX")?.addEventListener("click", () => {
   CD.setStored("cd.notice", String(Date.now()));

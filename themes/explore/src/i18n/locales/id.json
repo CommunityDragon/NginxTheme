@@ -5,6 +5,7 @@
     "discord": "Gabung ke Discord"
   },
   "navbar": {
+    "skip": "Langsung ke konten",
     "home": "Beranda",
     "projects": "Proyek",
     "links": "Tautan",

@@ -5,6 +5,7 @@
     "discord": "Únete al Discord"
   },
   "navbar": {
+    "skip": "Ir al contenido",
     "home": "Inicio",
     "projects": "Proyectos",
     "links": "Enlaces",

@@ -5,6 +5,7 @@
     "discord": "Tham gia Discord"
   },
   "navbar": {
+    "skip": "Đi đến nội dung chính",
     "home": "Trang chủ",
     "projects": "Dự án",
     "links": "Liên kết",

@@ -5,6 +5,7 @@
     "discord": "Doe mee op Discord"
   },
   "navbar": {
+    "skip": "Naar de inhoud",
     "home": "Start",
     "projects": "Projecten",
     "links": "Links",

@@ -5,6 +5,7 @@
     "discord": "Gyere a Discordra"
   },
   "navbar": {
+    "skip": "Ugrás a tartalomhoz",
     "home": "Kezdőlap",
     "projects": "Projektek",
     "links": "Linkek",

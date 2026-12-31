@@ -5,6 +5,7 @@
     "discord": "Intră pe Discord"
   },
   "navbar": {
+    "skip": "Salt la conținut",
     "home": "Acasă",
     "projects": "Proiecte",
     "links": "Linkuri",

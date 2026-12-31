@@ -5,6 +5,7 @@
     "discord": "Discord'a katıl"
   },
   "navbar": {
+    "skip": "İçeriğe geç",
     "home": "Ana sayfa",
     "projects": "Projeler",
     "links": "Bağlantılar",

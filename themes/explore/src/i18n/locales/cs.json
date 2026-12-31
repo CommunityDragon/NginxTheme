@@ -5,6 +5,7 @@
     "discord": "Přidej se na Discord"
   },
   "navbar": {
+    "skip": "Přejít k obsahu",
     "home": "Domů",
     "projects": "Projekty",
     "links": "Odkazy",

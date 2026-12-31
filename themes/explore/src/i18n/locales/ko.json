@@ -5,6 +5,7 @@
     "discord": "Discord 서버 참여"
   },
   "navbar": {
+    "skip": "본문으로 건너뛰기",
     "home": "홈",
     "projects": "프로젝트",
     "links": "링크",

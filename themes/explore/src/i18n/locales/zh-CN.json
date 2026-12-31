@@ -5,6 +5,7 @@
     "discord": "加入 Discord"
   },
   "navbar": {
+    "skip": "跳到正文",
     "home": "首页",
     "projects": "项目",
     "links": "链接",
