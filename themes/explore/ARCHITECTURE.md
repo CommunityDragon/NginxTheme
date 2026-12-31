@@ -63,7 +63,7 @@ importing each other. How to write a function and space it:
 | `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `embed`, `emblem`, `grid`, `inside`, `interface`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
 | `src/embed/`           | the page in a frame on somebody else's page (`?view=model&embed=1`), a bundle of its own without core ([Embedded views](#embedded-views-srcembed))                                                                                                                                                                                     |
 | `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `EmbedChip`, `Icon`, `JsonBlock`, `SkinStrip`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                                   |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/` and `lib/effects/` (what the 3D viewers share) and `lib/search/` (the search engine)                                            |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/`, `lib/effects/` and `lib/snapshot/` (what the 3D viewers share) and `lib/search/` (the search engine)                           |
 | `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                            |
 | `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                                         |
 | `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                                                          |
@@ -121,6 +121,7 @@ extension with no code ([guide](src/extensions/README.md#games)).
 | `tooling/size.ts`          | the size report                                                                                                                                                         |
 | `tooling/i18n-check.ts`    | the translation check                                                                                                                                                   |
 | `tooling/model/`           | the 3D viewer's tests, and the check against Riot's own files ([The 3D viewer](#the-3d-viewer-model))                                                                   |
+| `tooling/snapshot/`        | the tests of the pictures one can take along                                                                                                                            |
 | `tooling/models/`          | the tests of the games' models: reading a `.glb`, names, colours, addresses ([The 3D models of the other games](#the-3d-models-of-the-other-games-models))              |
 | `tooling/map/`             | the map viewer's tests ([The map viewer](#the-map-viewer-map))                                                                                                          |
 | `tooling/embed/`           | the tests of the addresses and the line of HTML of an embedded view ([Embedded views](#embedded-views-srcembed))                                                        |
@@ -603,8 +604,9 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
 ### The 3D viewer (`model`)
 
 `?view=model` on a character's folder (`game/data/characters/<name>/`) shows its model. Everything
-happens in the visitor's browser, from the files Riot ships. `Download .glb` saves a standard
-glTF file for Blender and others. Under `src/extensions/model/state/`:
+happens in the visitor's browser, from the files Riot ships. `Download` saves pictures of it
+([Pictures to take along](#pictures-to-take-along-libsnapshot)) and a standard glTF file (`.glb`) for Blender and
+others. Under `src/extensions/model/state/`:
 
 | Files                    | What they do                                                           |
 | ------------------------ | ---------------------------------------------------------------------- |
@@ -612,12 +614,13 @@ glTF file for Blender and others. Under `src/extensions/model/state/`:
 | `model`                  | `loadModel`: the body of one skin, with everything the page says of it |
 | `pictures`, `lists`      | small pictures first, shorter lists of triangles, see below            |
 | `effects.ts`, `effects/` | which of the game's effects are on the model, see below                |
-| `glb`, `save`            | write the `.glb` and hand it to the browser                            |
+| `glb`, `save`            | write the `.glb`, loaded when somebody wants one                       |
 | `viewer`                 | the state the components read, and the one place that changes it       |
 
 What is on the screen is the same for every game: the stage with its camera, the player under it, the
-animations and the parts. The state of that is in `src/lib/viewer/`, its components are `ModelStage`,
-`PlayerBar`, `PlayRows` and `PartList` in `src/components/`, and its styles are `model-views.css`:
+animations, the parts and the `Download` menu. The state of that is in `src/lib/viewer/`, its components are
+`ModelStage`, `PlayerBar`, `PlayRows`, `PartList` and `TakeMenu` in `src/components/`, and its styles are
+`model-views.css`:
 
 | Files              | What they do                                                              |
 | ------------------ | ------------------------------------------------------------------------- |
@@ -715,6 +718,40 @@ characters too:
   from raw.communitydragon.org at 5 requests a second. Run it when a patch changes a format;
   `--glb <folder>` also saves a `.glb` of each.
 
+#### Pictures to take along (`lib/snapshot`)
+
+The `Download` menu of both viewers (`components/TakeMenu`) makes a picture of what is on the stage with nothing behind
+it, the animation as one file that moves, and the same as single pictures in a zip, for programs that cut videos. Its
+rows (`TakeRows`) are loaded when the pointer comes near the button, and `snapshot` when the first picture is wanted.
+
+| Files          | What they do                                                           |
+| -------------- | ---------------------------------------------------------------------- |
+| `snapshot`     | what is made, how large, and in which steps                            |
+| `studio`       | draws the stage on something nobody sees, in pieces, and reads it back |
+| `cutout`       | which part of what the camera sees is in the picture                   |
+| `pixels`       | the colours as a file has them, and where there is something to see    |
+| `timing`       | which moments of the animation, and how long each stays                |
+| `paper`        | the canvas that the browser makes a still file of                      |
+| `webp`, `apng` | put still files together to one that moves                             |
+| `moving-type`  | which of the two the browser can do: Safari writes no WebP             |
+
+- **The player lends its stage** (`lend` in `lib/viewer/player`). Its clock stands still until it is given back, and
+  whoever has it moves the animation on. What is drawn is what the page draws: the camera, the parts that are on, the
+  colour, the effects. The backdrop is a style of the page and the spot on the ground is left out.
+- **First measured, then drawn.** A small picture says where the figure is, for a moving one all the way round, so its
+  frame never changes. It has to be drawn from as many triangles as the large one (`asLargeAs`): from fewer the figure
+  is thinner, and an arm was cut off. A camera that went closer keeps the edges of the stage.
+- **In pieces.** Each piece of up to 512 pixels, 256 on a phone, is drawn twice as fine and made smaller, which smooths
+  the edges, and is read when the card says it is done. So the page answers all the time, and only one picture is in
+  memory at once. What is finished is a `Blob`, which the browser may keep on the disk.
+- **Light.** What only adds light has colours and no strength, and no file can say that. It gets the strength of its
+  brightest colour: on black it looks as in the game, and on white it is a tint.
+- **Round and round.** Fire does not begin again with the animation. The effects go round once while it is measured, and
+  the first pictures are mixed with those that would come after the last one.
+- **No GIF.** It has 255 colours and no half clear pixels: every edge is a staircase, and a glow is a disc.
+- **Changes in between.** Another skin, animation or part stops what is being made, as its button does.
+- **Tests** are in `tooling/snapshot/`: the colours, the frame, the moments, and every chunk of the two files.
+
 #### On a weak machine
 
 A phone without a graphics card shows the same model. All of this is made in the page from the game's own files, so a
@@ -799,6 +836,7 @@ makes a `.glb` of each, with a list of all in `cdragon/models/models.json` and i
 | `painters`                       | which of the painters draws a model                                                    |
 | `contours`                       | the line around a painted model: the way each vertex goes when the model grows         |
 | `paints`                         | the swatch of a colour that the game has no picture of, from the model's own pictures  |
+| `textures`                       | the folder of the version with the pictures that the model wears                       |
 
 - **Another game** is a file like `valorant` and a line in `games`, its versions in `lib/models-url.ts` and
   the manifest, and texts for its lists and headings. The components ask the game and never which it is.
@@ -828,6 +866,9 @@ makes a `.glb` of each, with a list of all in `cdragon/models/models.json` and i
 - **Links to a model.** `components/ModelLink.tsx` asks whether the file is there before it shows, as the
   list of all models is too large for one link. Runeterra's files are named after the makers' names and not
   after the things: with `isListed` the link looks into its list, which is short.
+- **Textures.** The makers' names of the folders are not the game's: Jett is "Wushu". A model says where its pictures
+  are in the game, and `textures` makes the address of that folder out of it. The page links it once the site says
+  that it is there, so a new thing needs nothing. A game only gives its makers' name for itself (`project`).
 - **What is missing.** What could not be made has no `file` in the list: for TFT the page says so on the
   stage, and the others leave it out.
 

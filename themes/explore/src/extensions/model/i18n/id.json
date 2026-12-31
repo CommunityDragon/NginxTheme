@@ -1,17 +1,22 @@
 {
   "title": "Model 3D",
   "files": "File",
-  "download": "Unduh .glb",
+  "download": "Unduh",
+  "cancelTaking": "Batal ({percent}%)",
+  "picture": "Gambar",
+  "movingPicture": "Gambar bergerak",
+  "videoPictures": "Gambar untuk video",
+  "transparent": "{type}, latar transparan",
+  "model3d": "Model 3D",
   "downloadOne": "Animasi ini",
   "downloadAll": {
     "other": "Semua {n} animasi"
   },
   "downloadAllNote": "Lebih lama dan filenya lebih besar",
-  "saving": "{done} dari {total}",
   "partial": {
     "other": "{n} animasi gagal dimuat dan tidak ada di dalam file."
   },
-  "saveFailed": "File .glb gagal dibuat.",
+  "saveFailed": "File gagal dibuat.",
   "animations": "Animasi",
   "effects": "Efek",
   "filter": "Filter animasi",

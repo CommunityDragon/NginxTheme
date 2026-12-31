@@ -23,7 +23,13 @@ import { askFrame, dropFrame } from "./frames.ts";
 import type { Effort } from "./governor.ts";
 import { createGuard, tabStore, watchStage } from "./guard.ts";
 import { createPace, type Pace } from "./pace.ts";
-import { createRenderer, type EffectLayers, type Painter, type Renderer } from "./renderer.ts";
+import {
+  createRenderer,
+  type EffectLayers,
+  type Frame,
+  type Painter,
+  type Renderer,
+} from "./renderer.ts";
 
 /** the moments of an animation the camera makes room for, from 0 to 1 */
 const MOMENTS = [0, 0.25, 0.5, 0.75];
@@ -119,6 +125,33 @@ export interface ModelPlayerOptions<Model extends StagedFigure> {
   /** what draws the model, for a game that does not look like League. `isLeast` where one was too much for the device */
   createPainter?: (gl: WebGL2RenderingContext, isLeast: boolean) => Painter<Model>;
 }
+
+/** the stage in the hands of somebody who makes pictures of it (lib/snapshot): until it is given back time passes only
+ *  when they say so */
+export interface LentStage {
+  renderer: Renderer<StagedFigure>;
+  camera: Camera;
+  /** the triangles that a sharp picture may have */
+  triangles: number;
+  /** its pictures were too much for the device before */
+  isLeast: boolean;
+  /** what a picture shows of the moment there is */
+  sceneNow(): Scene;
+  /** something moves besides the joints */
+  isLively(): boolean;
+  /** `seconds` pass, up to a time of the clip; `isAgain` when the clip starts over with that */
+  move(seconds: number, to: number, isAgain: boolean): void;
+  /** goes to a time of the clip at once */
+  jump(to: number): void;
+  /** the model on the stage is still the same and does the same, and shows as it did */
+  isSame(): boolean;
+  /** the model wears its sharpest pictures */
+  sharpened: Promise<unknown>;
+  giveBack(): void;
+}
+
+/** a picture, wherever it is looked at from */
+type Scene = Omit<Frame, "view" | "effort">;
 
 /** what the components need of it */
 export type ModelPlayer = Omit<ReturnType<typeof createModelPlayer>, "open">;
@@ -317,6 +350,9 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   let hasJumped = false;
   /** seconds of play since the page opened: flames go on when the animation starts again */
   let clock = 0;
+  /** somebody makes pictures of what is on the stage */
+  let isLent = false;
+  let sharpened: Promise<unknown> = Promise.resolve();
   /** the joints as somebody last asked for them */
   let posed:
     | { skeleton: Skeleton; moved: Motion | undefined; seconds: number; worlds: Matrix[] }
@@ -387,12 +423,14 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     on.setModel(shown);
     isEmpty = false;
     pictures?.release();
-    pictures?.sharpen((old, image) => {
-      if (isStill()) {
-        on.change(old, image);
-        refresh();
-      }
-    });
+    sharpened = Promise.resolve(
+      pictures?.sharpen((old, image) => {
+        if (isStill()) {
+          on.change(old, image);
+          refresh();
+        }
+      }),
+    );
     lists?.(momentAt(time.value).parts).then((made) => {
       if (isStill()) {
         on.addLists(made);
@@ -436,15 +474,16 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       drawNext();
       return;
     }
-    const isRunning = playing.value && isAnythingMoving();
+    const isRunning = playing.value && isAnythingMoving() && !isLent;
+    if (hasJumped) {
+      company?.player()?.replay(time.value, playMomentAt);
+      hasJumped = false;
+    }
     if (isRunning) {
       // a page that was in the background goes on where it was
       const passed = lastTick > 0 ? Math.min(0.1, (now - lastTick) / 1000) : 0;
       moveOn(passed * speed.value);
-    } else if (hasJumped) {
-      company?.player()?.replay(time.value, playMomentAt);
     }
-    hasJumped = false;
     lastTick = isRunning ? now : 0;
     // where a picture takes long, what has changed since the last one is still moving
     const hasChanged = lastChange >= lastDrawn || now - lastChange < STILL;
@@ -463,39 +502,91 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     }
   }
 
-  const isAnythingMoving = () =>
-    duration.value > 0 ||
+  const isAnythingMoving = () => duration.value > 0 || isLively();
+
+  const isLively = () =>
     company?.player()?.isBusy() === true ||
     [...(model.value?.dresses.values() ?? [])].some(({ look, material }) =>
       isMoving(look, material),
     );
 
   function moveOn(seconds: number) {
-    clock += seconds;
     const next = time.value + seconds;
     const isAgain = duration.value > 0 && next >= duration.value;
-    time.value = duration.value > 0 ? next % duration.value : 0;
-    company?.player()?.move(seconds, playMomentAt(time.value), isAgain);
+    move(seconds, duration.value > 0 ? next % duration.value : 0, isAgain);
+  }
+
+  function move(seconds: number, to: number, isAgain: boolean) {
+    clock += seconds;
+    time.value = to;
+    company?.player()?.move(seconds, playMomentAt(to), isAgain);
   }
 
   function draw({ triangles, density }: Effort, isMoving: boolean) {
     if (!renderer || !camera || isEmpty) {
       return;
     }
-    const { parts, now } = momentAt(time.value);
     const { outlook, isHanging } = model.value ?? {};
     const view = camera.look(renderer.resize(density));
     renderer.draw({
-      parts,
-      isModelShown: isModelShown.value,
-      isGrounded: motion.value !== undefined && !isHanging,
-      matrices: matricesAt(time.value),
+      ...sceneNow(),
       view,
       effort: { triangles, isMoving },
-      effects: company?.layers(),
-      now,
       ground: outlook || isHanging ? undefined : { place: ground, tint: [0.1, 0.1, 0.11, 0.1] },
     });
+  }
+
+  function sceneNow(): Scene {
+    const { parts, now } = momentAt(time.value);
+    return {
+      parts,
+      isModelShown: isModelShown.value,
+      isGrounded: motion.value !== undefined && !model.value?.isHanging,
+      matrices: matricesAt(time.value),
+      effects: company?.layers(),
+      now,
+      ground: undefined,
+    };
+  }
+
+  /** undefined while there is nothing on the stage, or while somebody has it */
+  function lend(): LentStage | undefined {
+    if (!renderer || !camera || isEmpty || isLent) {
+      return undefined;
+    }
+    const facts = () => [renderer, model.value, motion.value, switched.value, isModelShown.value];
+    const before = facts();
+    const start = time.value;
+    const companion = company?.player();
+    let hasMoved = false;
+    isLent = true;
+
+    return {
+      renderer: renderer as unknown as Renderer<StagedFigure>,
+      camera,
+      triangles: pace?.triangles ?? 1,
+      isLeast: isLeast(),
+      sharpened,
+      sceneNow,
+      isLively,
+      move,
+      jump(to) {
+        hasMoved = true;
+        time.value = to;
+        company?.player()?.replay(to, playMomentAt);
+      },
+      isSame: () =>
+        facts().every((fact, i) => fact === before[i]) &&
+        (!companion || companion === company?.player()),
+      giveBack() {
+        isLent = false;
+        if (hasMoved && motion.value === before[2]) {
+          time.value = start;
+          hasJumped = true;
+        }
+        redraw();
+      },
+    };
   }
 
   /** what plays along goes by this */
@@ -566,6 +657,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     attach,
     redraw,
     refresh,
+    lend,
     /** the parts that show now */
     partsNow: () => momentAt(time.value).parts,
     /** the model as it stands now */

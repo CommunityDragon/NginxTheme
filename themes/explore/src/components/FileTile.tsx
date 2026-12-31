@@ -11,7 +11,7 @@ export interface FileTileProps {
   title: string;
   /** how wide it is for its height */
   ratio: number;
-  /** the small picture of it; a 3D model has a sign in its place */
+  /** the small picture of it; a 3D model has a sign and its ending in its place */
   source?: string;
 }
 
@@ -25,6 +25,7 @@ export const FileTile: FunctionComponent<FileTileProps> = (props) => {
       ) : (
         <span class="file-tile__sign">
           <Icon name="cube" />
+          <small>{endingOf(fileName)}</small>
         </span>
       )}
       <span>{title}</span>
@@ -36,6 +37,8 @@ if (import.meta.env.MODE === "development") {
   FileTile.displayName = "FileTile";
 }
 
+const endingOf = (path: string) => path.slice(path.lastIndexOf("."));
+
 /** "Star Guardian Ahri - Splash art.jpg" */
 export const fileNameOf = (name: string, title: string, path: string) =>
-  `${name} - ${title}${path.slice(path.lastIndexOf("."))}`;
+  `${name} - ${title}${endingOf(path)}`;

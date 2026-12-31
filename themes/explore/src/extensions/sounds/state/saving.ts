@@ -1,8 +1,8 @@
 // Saving sounds that no link leads to: a place in a zip file, a conversation of two files, or everything that
 // the page shows as one zip file. The browser gets them one by one and puts them together itself.
 import { signal } from "@preact/signals";
+import { type ZipEntry, zipOf } from "../../../lib/zip-file.ts";
 import type { PartFile, SoundGroup, Track } from "./player.ts";
-import { type ZipEntry, zipOf } from "./zip-file.ts";
 
 /** a file and where it stands in the zip */
 interface Wanted {

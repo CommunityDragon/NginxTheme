@@ -27,7 +27,8 @@ in vec2 spot;
 uniform vec3 eye;
 uniform vec3 right;
 uniform vec3 up;
-uniform vec2 canvas;
+/** where the picture begins on the canvas, from the left and from below, and how high that is */
+uniform vec3 canvas;
 uniform float seconds;
 /** 1 draws what is solid, 0 what shines through */
 uniform float isSolid;
@@ -70,7 +71,7 @@ vec4 frameOf(sampler2D picture, vec2 at, vec2 grid, float number) {
 const END = `
 void main() {
   uv = spot;
-  onScreen = gl_FragCoord.xy / canvas.y;
+  onScreen = (gl_FragCoord.xy + canvas.xy) / canvas.z;
   onScreen.y = 1.0 - onScreen.y;
   normal = normalize(gl_FrontFacing ? facing : -facing);
   front = clamp(dot(normal, normalize(eye - place)), 0.0, 1.0);

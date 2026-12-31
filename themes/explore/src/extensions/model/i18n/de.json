@@ -1,19 +1,24 @@
 {
   "title": "3D-Modell",
   "files": "Dateien",
-  "download": ".glb herunterladen",
+  "download": "Herunterladen",
+  "cancelTaking": "Abbrechen ({percent} %)",
+  "picture": "Bild",
+  "movingPicture": "Bewegtes Bild",
+  "videoPictures": "Bilder für ein Video",
+  "transparent": "{type}, durchsichtiger Hintergrund",
+  "model3d": "3D-Modell",
   "downloadOne": "Diese Animation",
   "downloadAll": {
     "one": "{n} Animation",
     "other": "Alle {n} Animationen"
   },
   "downloadAllNote": "Dauert länger und ergibt eine größere Datei",
-  "saving": "{done} von {total}",
   "partial": {
     "one": "{n} Animation konnte nicht geladen werden und fehlt in der Datei.",
     "other": "{n} Animationen konnten nicht geladen werden und fehlen in der Datei."
   },
-  "saveFailed": "Die .glb-Datei konnte nicht erstellt werden.",
+  "saveFailed": "Die Datei konnte nicht erstellt werden.",
   "animations": "Animationen",
   "effects": "Effekte",
   "filter": "Animationen filtern",

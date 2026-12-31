@@ -71,6 +71,7 @@ export const valorantGame: Game = {
     },
     { id: "agents", tile: { width: 158, ratio: 1, look: "art-tile is-square" }, count: 30 },
   ],
+  project: "shootergame",
   hasSurfaces: true,
   openNames,
   linksOf,

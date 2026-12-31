@@ -81,6 +81,8 @@ export interface Camera {
   turnBy(angle: number): boolean;
   /** where it is; undefined while it is at the start */
   spot(): Spot | undefined;
+  /** somebody went closer, or looks past the middle: what is outside the canvas is not meant to be seen */
+  isClose(): boolean;
   shot(aspect: number): Shot;
   look(aspect: number): View;
 }
@@ -207,6 +209,9 @@ export function createCamera(canvas: HTMLElement, onMove: () => void, signal: Ab
       return now.turn !== turn;
     },
     spot: () => (isSame(now, setting.start) ? undefined : now),
+    isClose: () =>
+      now.distance < setting.start.distance ||
+      now.target.some((value, k) => value !== setting.start.target[k]),
     shot,
     look: (aspect) => viewFrom(shot(aspect)),
   };

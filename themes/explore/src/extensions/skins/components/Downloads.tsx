@@ -4,19 +4,17 @@ import type { FunctionComponent } from "preact";
 import { FileTile, fileNameOf } from "../../../components/FileTile";
 import type { Translate } from "../../../lib/dict";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
-import type { Art } from "../state/files";
+import type { Art, Form } from "../state/files";
 import { modelFile } from "../state/patches";
 import type { SkinsState } from "../state/skins";
+import { ModelTiles } from "./ModelTiles";
 
 /** Downloads' props */
 export interface DownloadsProps {
   t: Translate;
   state: SkinsState;
-  art: Art;
-  /** of the skin or of its form */
-  id: string;
-  /** what the files are called with: "Star Guardian Ahri" */
-  name: string;
+  /** the skin or its form. The files are called with its name: "Star Guardian Ahri" */
+  form: Art & Pick<Form, "id" | "name" | "folder">;
 }
 
 interface Download {
@@ -48,37 +46,37 @@ const downloadsOf = ({ splash, centered, tile, loading, loadingOld, borders, ani
   ).filter(({ path }) => path) as (Download & { path: string })[];
 
 /** they lie in rows of the same height */
-export const Downloads: FunctionComponent<DownloadsProps> = ({ t, state, art, id: skin, name }) => (
-  <section class="numbers-group">
-    <h3>{t("download")}</h3>
-    <div class="file-tiles">
-      {downloadsOf(art).map(({ id, path, ratio, poster }) => (
-        <FileTile
-          key={path}
-          href={fileUrl(state.version, path)}
-          fileName={fileNameOf(name, t(id), path)}
-          title={t(id)}
-          ratio={ratio}
-          source={pictureOf(state.version, poster ?? path, 320)}
-        />
-      ))}
-      <ModelFile t={t} state={state} id={skin} name={name} />
-    </div>
-  </section>
-);
-
-/** the model with the animation it stands with, for a page or a program of one's own */
-function ModelFile({ t, state, id, name }: Omit<DownloadsProps, "art">) {
-  const path = modelFile(state.version, id);
-  return path ? (
-    <FileTile
-      href={fileUrl(state.version, path)}
-      fileName={fileNameOf(name, t("in3d"), path)}
-      title={`${t("in3d")} (.glb)`}
-      ratio={LOADING_SCREEN}
-    />
-  ) : null;
-}
+export const Downloads: FunctionComponent<DownloadsProps> = ({ t, state: { version }, form }) => {
+  const { name, folder } = form;
+  const model = modelFile(version, form.id);
+  return (
+    <section class="numbers-group">
+      <h3>{t("download")}</h3>
+      <div class="file-tiles">
+        {downloadsOf(form).map(({ id, path, ratio, poster }) => (
+          <FileTile
+            key={path}
+            href={fileUrl(version, path)}
+            fileName={fileNameOf(name, t(id), path)}
+            title={t(id)}
+            ratio={ratio}
+            source={pictureOf(version, poster ?? path, 320)}
+          />
+        ))}
+        {model && (
+          <ModelTiles
+            t={t}
+            version={version}
+            path={model}
+            folder={folder}
+            name={name}
+            ratio={LOADING_SCREEN}
+          />
+        )}
+      </div>
+    </section>
+  );
+};
 
 if (import.meta.env.MODE === "development") {
   Downloads.displayName = "Downloads";

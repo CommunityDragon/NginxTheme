@@ -63,7 +63,7 @@ function Rest({ t, state, skin }: SkinPartProps) {
       <SkinAbout state={state} skin={skin} text={form.description} />
       <ChromaStage t={t} state={state} skin={skin} />
       <Previews t={t} state={state} skin={skin} />
-      <Downloads t={t} state={state} art={form} id={form.id} name={form.name} />
+      <Downloads t={t} state={state} form={form} />
       <Others t={t} state={state} skin={skin} />
     </>
   );

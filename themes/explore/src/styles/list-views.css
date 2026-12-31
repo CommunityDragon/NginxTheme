@@ -491,7 +491,9 @@ a.name-row:hover {
 }
 .file-tile .file-tile__sign {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
   padding: 0;
 }
 .file-tile__sign .i {

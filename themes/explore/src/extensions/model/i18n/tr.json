@@ -1,19 +1,24 @@
 {
   "title": "3D model",
   "files": "Dosyalar",
-  "download": ".glb indir",
+  "download": "İndir",
+  "cancelTaking": "İptal (%{percent})",
+  "picture": "Resim",
+  "movingPicture": "Hareketli resim",
+  "videoPictures": "Video için resimler",
+  "transparent": "{type}, saydam arka plan",
+  "model3d": "3D model",
   "downloadOne": "Bu animasyon",
   "downloadAll": {
     "one": "{n} animasyon",
     "other": "{n} animasyonun tümü"
   },
   "downloadAllNote": "Daha uzun sürer ve dosya daha büyük olur",
-  "saving": "{done} / {total}",
   "partial": {
     "one": "{n} animasyon yüklenemedi ve dosyada yok.",
     "other": "{n} animasyon yüklenemedi ve dosyada yok."
   },
-  "saveFailed": ".glb dosyası oluşturulamadı.",
+  "saveFailed": "Dosya oluşturulamadı.",
   "animations": "Animasyonlar",
   "effects": "Efektler",
   "filter": "Animasyonları filtrele",

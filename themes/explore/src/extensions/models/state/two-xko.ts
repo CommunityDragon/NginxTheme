@@ -51,6 +51,7 @@ export const twoXkoGame: Game = {
     { id: "fighters", count: 139, ...LOOK },
     { id: "props", count: 83, ...LOOK },
   ],
+  project: "lion",
   hasSurfaces: true,
   openNames,
   linksOf,
