@@ -22,6 +22,7 @@
   "filter_rarity": "Kelangkaan",
   "filter_patch": "Patch",
   "patch": "Patch {n}",
+  "since": "Di file gim sejak {n}",
   "orOlder": "Patch {n} atau lebih lama",
   "newIn": "Baru di {n}",
   "coming": "Hadir di {n}",

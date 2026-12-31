@@ -22,6 +22,7 @@
   "filter_rarity": "Rarità",
   "filter_patch": "Patch",
   "patch": "Patch {n}",
+  "since": "Nei file di gioco dalla {n}",
   "orOlder": "Patch {n} o precedente",
   "newIn": "Novità della {n}",
   "coming": "In arrivo con la {n}",

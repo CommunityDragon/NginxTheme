@@ -22,6 +22,7 @@
   "filter_rarity": "稀有度",
   "filter_patch": "版本",
   "patch": "版本 {n}",
+  "since": "{n} 起出现在游戏文件中",
   "orOlder": "版本 {n} 或更早",
   "newIn": "{n} 新增",
   "coming": "{n} 即将推出",

@@ -22,6 +22,7 @@
   "filter_rarity": "등급",
   "filter_patch": "패치",
   "patch": "{n} 패치",
+  "since": "{n}부터 게임 파일에 있음",
   "orOlder": "{n} 패치 또는 그 이전",
   "newIn": "{n} 신규",
   "coming": "{n} 출시 예정",

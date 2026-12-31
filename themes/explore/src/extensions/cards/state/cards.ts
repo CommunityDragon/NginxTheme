@@ -106,6 +106,9 @@ export function createCards(version: string, ended: AbortSignal) {
       : undefined;
   });
 
+  /** the same, as other lists have it */
+  const shown = computed(() => (thing.value ? { thing: thing.value } : undefined));
+
   /** the list beside a page: the cards for one of a kind that the version does not have */
   const listed = computed((): Kind => (hasList(picks.value.kind) ? picks.value.kind : "cards"));
   /** the filters that the list has */
@@ -185,6 +188,9 @@ export function createCards(version: string, ended: AbortSignal) {
     isListed.value && found.value.length === 0 ? nearestName(text.value, names.value) : "",
   );
 
+  /** something is picked or typed that the list is narrowed down by */
+  const isFiltered = computed(() => text.value !== "" || Object.keys(narrowed.value).length > 0);
+
   const versionChoice = createVersionChoice(version, hasCards, pages.writeAddress, ended);
 
   // the tab's title says what this is about
@@ -207,11 +213,13 @@ export function createCards(version: string, ended: AbortSignal) {
     star,
     asked,
     thing,
+    shown,
     status,
     listed,
     isListed,
     isOutlined,
     found,
+    isFiltered,
     nearest,
     groups,
     pickStar: (node: number) => pages.pickPart(node ? String(node) : ""),

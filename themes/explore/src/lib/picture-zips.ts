@@ -1,5 +1,5 @@
 // All pictures of one kind as one zip, made by the server under /zip/<game>/<version>/pictures/.
-import { signal } from "@preact/signals";
+import { type ReadonlySignal, signal } from "@preact/signals";
 import { askService, ServiceError } from "./service.ts";
 import { serviceUrl } from "./service-url.ts";
 
@@ -25,43 +25,96 @@ export type PictureWord =
 /** the zips of champions, of items and so on */
 export interface PictureGroup {
   title: string;
+  /** the list of the view that shows these things */
+  kind?: string;
   /** the server's name of each zip, and the word for it */
   zips: Record<string, PictureWord>;
 }
 
+/** the pictures of a few things: their ids, "103001,103002" */
+export interface ShownPictures extends Pick<PictureGroup, "zips"> {
+  ids: string;
+  count: number;
+}
+
+/** a list, or the page of one of its things (lib/list-state) */
+interface ListOrPage {
+  picks: ReadonlySignal<{ kind: string; key: string }>;
+  shown: ReadonlySignal<{ thing: { id: string } } | undefined>;
+  found: ReadonlySignal<{ thing: { id: string } }[]>;
+  isFiltered: ReadonlySignal<boolean>;
+}
+
 const NOT_FOUND = 404;
 
+/** servers take no longer addresses */
+const MOST_LETTERS = 6000;
+
+/** what the zips of a kind have of the things that a list is narrowed down to. Undefined for a kind without
+ *  pictures, and for more things than an address can name */
+export function shownPictures(groups: PictureGroup[], kind: string, things: { id: string }[]) {
+  const zips = groups.find((group) => group.kind === kind)?.zips;
+  const ids = things.map(({ id }) => id).join();
+  return zips && ids !== "" && ids.length <= MOST_LETTERS
+    ? { zips, ids, count: things.length }
+    : undefined;
+}
+
+/** the pictures of what shows: a narrowed list, or the thing whose page it is */
+export function picturesHere(groups: PictureGroup[], state: ListOrPage) {
+  const { kind, key } = state.picks.value;
+  if (key !== "") {
+    return shownPictures(groups, kind, state.shown.value ? [state.shown.value.thing] : []);
+  }
+  const things = state.isFiltered.value ? state.found.value : [];
+  return shownPictures(
+    groups,
+    kind,
+    things.map(({ thing }) => thing),
+  );
+}
+
+const addressOf = (folder: string, file: string, query: string, ids = "") =>
+  `${serviceUrl("zip", `${folder}pictures/${file}`)}?${query}${ids && `&ids=${ids}`}`;
+
 /** a zip's address in a version's folder ("/lol/latest/"); its list has the names in `locale` */
-export const pictureZip = (folder: string, zip: string, locale: string) =>
-  `${serviceUrl("zip", `${folder}pictures/${zip}.zip`)}?lang=${locale}`;
+export const pictureZip = (folder: string, zip: string, locale: string, ids?: string) =>
+  addressOf(folder, `${zip}.zip`, `lang=${locale}`, ids);
+
+/** what the size of a zip is kept under */
+export const sizeKey = (zip: string, ids = "") => `${zip}:${ids}`;
 
 /** how large the zips are: undefined until it is known, 0 for one that the version does not have */
 export function createZipSizes(folder: string) {
   const sizes = signal<Record<string, number | undefined>>({});
   const gone = new AbortController();
-  let isAsked = false;
+  const asked = new Set<string>();
+  let last = Promise.resolve();
 
-  /** asks for one after the other: the server looks at every file for it */
-  async function load(zips: string[]) {
-    if (isAsked) {
+  async function loadOne(zip: string, ids?: string) {
+    const key = sizeKey(zip, ids);
+    if (asked.has(key) || gone.signal.aborted) {
       return;
     }
-    isAsked = true;
-    for (const zip of zips) {
-      const address = `${serviceUrl("zip", `${folder}pictures/${zip}.json`)}?only=size`;
-      try {
-        const { bytes } = await askService<{ bytes: number }>(address, gone.signal);
-        sizes.value = { ...sizes.value, [zip]: bytes };
-      } catch (error) {
-        if (gone.signal.aborted) {
-          return;
-        }
-        if (error instanceof ServiceError && error.status === NOT_FOUND) {
-          sizes.value = { ...sizes.value, [zip]: 0 };
-        }
-        // any other: the zip can be there, only its size is not known
+    asked.add(key);
+    try {
+      const address = addressOf(folder, `${zip}.json`, "only=size", ids);
+      const { bytes } = await askService<{ bytes: number }>(address, gone.signal);
+      sizes.value = { ...sizes.value, [key]: bytes };
+    } catch (error) {
+      if (error instanceof ServiceError && error.status === NOT_FOUND) {
+        sizes.value = { ...sizes.value, [key]: 0 };
       }
+      // any other: the zip can be there, only its size is not known
     }
+  }
+
+  /** asks for one after the other: the server looks at every file for it */
+  function load(zips: string[], ids?: string) {
+    for (const zip of zips) {
+      last = last.then(() => loadOne(zip, ids));
+    }
+    return last;
   }
 
   return { sizes, load, stop: () => gone.abort() };

@@ -27,7 +27,8 @@ export function patchSentence(t: Translate, state: SkinsState, of: { kind: Kind;
     case OLDER:
       return t("orOlder", { n: oldestList(kind) });
     default:
-      return t("patch", { n: since });
+      // the shop can have it days later: that is in no file
+      return t("since", { n: since });
   }
 }
 

@@ -6,6 +6,7 @@ import type { PictureGroup } from "../../../lib/picture-zips";
 export const zipsOf = (t: Translate): PictureGroup[] => [
   {
     title: t("skins"),
+    kind: "skins",
     zips: {
       splashes: "splashes",
       "splashes-centered": "centered",
@@ -14,7 +15,7 @@ export const zipsOf = (t: Translate): PictureGroup[] => [
       chromas: "chromas",
     },
   },
-  { title: t("icons"), zips: { "profile-icons": "pictures" } },
-  { title: t("emotes"), zips: { emotes: "pictures" } },
-  { title: t("wards"), zips: { wards: "pictures" } },
+  { title: t("icons"), kind: "icons", zips: { "profile-icons": "pictures" } },
+  { title: t("emotes"), kind: "emotes", zips: { emotes: "pictures" } },
+  { title: t("wards"), kind: "wards", zips: { wards: "pictures" } },
 ];

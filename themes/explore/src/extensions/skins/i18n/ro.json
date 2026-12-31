@@ -22,6 +22,7 @@
   "filter_rarity": "Raritate",
   "filter_patch": "Patch",
   "patch": "Patch {n}",
+  "since": "În fișierele jocului din {n}",
   "orOlder": "Patch {n} sau mai vechi",
   "newIn": "Noi în {n}",
   "coming": "Vine cu {n}",

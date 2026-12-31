@@ -22,6 +22,7 @@
   "filter_rarity": "レアリティー",
   "filter_patch": "パッチ",
   "patch": "パッチ {n}",
+  "since": "{n} からゲームファイルに収録",
   "orOlder": "パッチ {n} 以前",
   "newIn": "{n} の新着",
   "coming": "{n} で登場予定",

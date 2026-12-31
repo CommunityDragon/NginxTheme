@@ -4,19 +4,27 @@ import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { patchRoot, t } from "../api";
 import { closeOutside } from "../lib/close-outside";
-import { createZipSizes, type PictureGroup, pictureZip } from "../lib/picture-zips";
+import {
+  createZipSizes,
+  type PictureGroup,
+  pictureZip,
+  type ShownPictures,
+  sizeKey,
+} from "../lib/picture-zips";
 import { sizeText } from "../lib/rows";
 import { Icon } from "./Icon";
 
 /** PictureMenu's props */
 export interface PictureMenuProps {
   groups: PictureGroup[];
+  /** what the list is narrowed down to: those pictures come first */
+  shown?: ShownPictures;
   /** Riot's code of the language that the names in the zip's list are in */
   locale: string;
 }
 
 /** the sizes come one after the other once it is open; a zip can be picked before */
-export const PictureMenu: FunctionComponent<PictureMenuProps> = ({ groups, locale }) => {
+export const PictureMenu: FunctionComponent<PictureMenuProps> = ({ groups, shown, locale }) => {
   const [isOpen, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const folder = patchRoot(window.CD);
@@ -35,6 +43,9 @@ export const PictureMenu: FunctionComponent<PictureMenuProps> = ({ groups, local
         aria-expanded={isOpen}
         onClick={() => {
           setOpen(!isOpen);
+          if (shown) {
+            files.load(Object.keys(shown.zips), shown.ids);
+          }
           files.load(groups.flatMap(({ zips }) => Object.keys(zips)));
         }}
       >
@@ -43,24 +54,36 @@ export const PictureMenu: FunctionComponent<PictureMenuProps> = ({ groups, local
       </button>
       {isOpen && (
         <div class="picture-menu__list">
+          {shown && (
+            <div class="picture-menu__group">
+              <h3>{t("pictures.shown", { n: shown.count })}</h3>
+              {rowsOf(shown.zips, shown.ids)}
+            </div>
+          )}
           {groups.map(({ title, zips }) => (
             <div key={title} class="picture-menu__group">
               {Object.keys(zips).length > 1 && <h3>{title}</h3>}
-              {Object.entries(zips).map(([zip, word]) => (
-                <Row
-                  key={zip}
-                  name={Object.keys(zips).length > 1 ? t(`pictures.${word}`) : title}
-                  size={files.sizes.value[zip]}
-                  href={pictureZip(folder, zip, locale)}
-                  onPick={() => setOpen(false)}
-                />
-              ))}
+              {rowsOf(zips, undefined, title)}
             </div>
           ))}
         </div>
       )}
     </div>
   );
+
+  /** the zips of a thing; an only one has the thing's name, where that is not said over it */
+  function rowsOf(zips: PictureGroup["zips"], ids?: string, title?: string) {
+    const all = Object.entries(zips);
+    return all.map(([zip, word]) => (
+      <Row
+        key={zip}
+        name={title && all.length === 1 ? title : t(`pictures.${word}`)}
+        size={files.sizes.value[sizeKey(zip, ids)]}
+        href={pictureZip(folder, zip, locale, ids)}
+        onPick={() => setOpen(false)}
+      />
+    ));
+  }
 };
 
 if (import.meta.env.MODE === "development") {

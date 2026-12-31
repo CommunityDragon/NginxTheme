@@ -4,7 +4,9 @@ import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { picturesHere, shownPictures } from "../../../lib/picture-zips";
 import { skinsLocale } from "../../../lib/skins";
+import { skinsOfLine } from "../state/lists";
 import { zipsOf } from "../state/picture-zips";
 import type { SkinsState } from "../state/skins";
 import { CollectiblePage } from "./CollectiblePage";
@@ -24,6 +26,16 @@ export interface SkinsViewProps {
 export const SkinsView: FunctionComponent<SkinsViewProps> = ({ t, state }) => {
   const { kinds } = state;
   const { kind, key } = state.picks.value;
+  const zips = zipsOf(t);
+  const isLine = kind === "lines" && key !== "";
+  const shown = isLine
+    ? shownPictures(
+        zips,
+        "skins",
+        skinsOfLine(state, key).map(({ thing }) => thing),
+      )
+    : picturesHere(zips, state);
+
   return (
     <>
       <KindBar
@@ -31,7 +43,7 @@ export const SkinsView: FunctionComponent<SkinsViewProps> = ({ t, state }) => {
         shown={kind}
         onShow={(id) => state.pick({ kind: kinds.find((one) => one === id) ?? kind, key: "" })}
       >
-        <PictureMenu groups={zipsOf(t)} locale={skinsLocale()} />
+        <PictureMenu groups={zips} shown={shown} locale={skinsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
       <div key={`${kind}/${key}`} class="view-page">

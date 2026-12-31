@@ -22,6 +22,7 @@
   "filter_rarity": "Độ hiếm",
   "filter_patch": "Phiên bản",
   "patch": "Phiên bản {n}",
+  "since": "Có trong tệp trò chơi từ {n}",
   "orOlder": "Phiên bản {n} trở về trước",
   "newIn": "Mới trong {n}",
   "coming": "Sắp có trong {n}",

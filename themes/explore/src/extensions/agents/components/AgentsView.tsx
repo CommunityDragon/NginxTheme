@@ -6,6 +6,7 @@ import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingId } from "../../../components/ThingId";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { picturesHere } from "../../../lib/picture-zips";
 import { agentsLocale } from "../../../lib/valorant";
 import { type Kind, TABS, type Tab, tabOf } from "../state/address";
 import type { AgentsState } from "../state/agents";
@@ -45,6 +46,7 @@ export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => 
   const { kind, key } = state.picks.value;
   const tab = tabOf(kind);
   const lists = state.listsOf(tab);
+  const zips = zipsOf(t);
   return (
     <>
       <KindBar
@@ -52,7 +54,7 @@ export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => 
         shown={tab}
         onShow={(id) => state.pick({ kind: TAB_NAMES.find((one) => one === id) ?? tab, key: "" })}
       >
-        <PictureMenu groups={zipsOf(t)} locale={agentsLocale()} />
+        <PictureMenu groups={zips} shown={picturesHere(zips, state)} locale={agentsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
       <FilterChips

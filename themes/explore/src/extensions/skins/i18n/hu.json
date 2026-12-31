@@ -22,6 +22,7 @@
   "filter_rarity": "Ritkaság",
   "filter_patch": "Frissítés",
   "patch": "Frissítés: {n}",
+  "since": "A játékfájlokban {n} óta",
   "orOlder": "{n}-es vagy régebbi frissítés",
   "newIn": "Új a {n} frissítésben",
   "coming": "A {n} frissítéssel érkezik",

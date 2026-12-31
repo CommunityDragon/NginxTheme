@@ -5,6 +5,7 @@ import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { picturesHere } from "../../../lib/picture-zips";
 import { cardsLocale } from "../../../lib/runeterra";
 import { COLLECTIBLES, isCollectible, TABS, tabOf } from "../state/address";
 import type { CardsState } from "../state/cards";
@@ -33,6 +34,7 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
   const { kind, key } = state.picks.value;
   const tab = tabOf(kind);
   const isCollection = tab === "collection";
+  const zips = zipsOf(t);
   return (
     <>
       <KindBar
@@ -40,7 +42,7 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
         shown={tab}
         onShow={(id) => state.pick({ kind: TABS.find((one) => one === id) ?? "cards", key: "" })}
       >
-        <PictureMenu groups={zipsOf(t)} locale={cardsLocale()} />
+        <PictureMenu groups={zips} shown={picturesHere(zips, state)} locale={cardsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
       {isCollection && (

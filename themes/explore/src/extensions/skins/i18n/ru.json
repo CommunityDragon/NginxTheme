@@ -22,6 +22,7 @@
   "filter_rarity": "Редкость",
   "filter_patch": "Патч",
   "patch": "Патч {n}",
+  "since": "В файлах игры с {n}",
   "orOlder": "Патч {n} или раньше",
   "newIn": "Новое в {n}",
   "coming": "Появится в {n}",

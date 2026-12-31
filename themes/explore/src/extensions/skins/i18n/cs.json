@@ -22,6 +22,7 @@
   "filter_rarity": "Vzácnost",
   "filter_patch": "Patch",
   "patch": "Patch {n}",
+  "since": "V souborech hry od {n}",
   "orOlder": "Patch {n} nebo starší",
   "newIn": "Nové v {n}",
   "coming": "Přijde s {n}",

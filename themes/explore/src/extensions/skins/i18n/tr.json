@@ -22,6 +22,7 @@
   "filter_rarity": "Nadirlik",
   "filter_patch": "Yama",
   "patch": "Yama {n}",
+  "since": "{n} sürümünden beri oyun dosyalarında",
   "orOlder": "Yama {n} veya öncesi",
   "newIn": "{n} ile gelenler",
   "coming": "{n} ile geliyor",

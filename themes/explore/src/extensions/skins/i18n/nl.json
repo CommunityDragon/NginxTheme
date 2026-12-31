@@ -22,6 +22,7 @@
   "filter_rarity": "Zeldzaamheid",
   "filter_patch": "Patch",
   "patch": "Patch {n}",
+  "since": "In de spelbestanden sinds {n}",
   "orOlder": "Patch {n} of ouder",
   "newIn": "Nieuw in {n}",
   "coming": "Komt met {n}",

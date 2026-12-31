@@ -32,7 +32,7 @@ export const FilterBar: FunctionComponent<FilterBarProps> = ({ t, state }) => {
   const names: readonly FilterName[] = FILTERS[kind];
   const picked = Object.keys(state.narrowed.value);
   const find = t(`find_${tabOf(kind)}`);
-  const isFiltered = picked.length > 0 || state.text.value !== "";
+  const isFiltered = state.isFiltered.value;
   // a picked one has the name of what is picked, which comes with the list
   const isNameless = picked.length > 0 && !state.isListed.value;
   return (
