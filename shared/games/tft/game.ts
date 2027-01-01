@@ -24,12 +24,13 @@ export default {
     },
   },
   landHeight: {
-    base: 713,
-    1015: 885,
-    860: 1153,
-    627: 1324,
-    364: 1344,
-    360: 1377,
+    base: 554,
+    1025: 638,
+    860: 730,
+    717: 918,
+    657: 1014,
+    640: 974,
+    497: 1118,
   },
   // its export carries the version only in the pin id (tft-live-windows-rls-18.7.0-…), whose folder is
   // 18.7

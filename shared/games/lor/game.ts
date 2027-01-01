@@ -17,16 +17,13 @@ export default {
     },
   },
   landHeight: {
-    base: 907,
-    1240: 944,
-    963: 968,
-    860: 1619,
-    755: 1698,
-    571: 1776,
-    413: 1795,
-    387: 2188,
-    364: 2207,
-    360: 2224,
+    base: 554,
+    1025: 638,
+    860: 730,
+    717: 918,
+    657: 966,
+    640: 926,
+    497: 1070,
   },
   // its export carries no version: the newest version folder of its root (/json/lor/)
   version: {

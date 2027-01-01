@@ -294,19 +294,19 @@ html.js:not(.p-noart).pt-game #land:empty {
     --landh: 2657px;
   }
 }
-@media (max-width: 353px) {
+@media (max-width: 359px) {
   .pt-home #land {
-    --landh: 2676px;
+    --landh: 2680px;
+  }
+}
+@media (max-width: 357px) {
+  .pt-home #land {
+    --landh: 2699px;
   }
 }
 @media (max-width: 350px) {
   .pt-home #land {
-    --landh: 2696px;
-  }
-}
-@media (max-width: 324px) {
-  .pt-home #land {
-    --landh: 2714px;
+    --landh: 2720px;
   }
 }
 .tools {
