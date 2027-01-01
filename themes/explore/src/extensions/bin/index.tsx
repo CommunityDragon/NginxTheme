@@ -106,7 +106,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
     state,
     bin,
     tree,
-    onCount: (rows) => showCount(frame.bar, viewer, rows),
+    onCount: (rows, hasOpen) => showCount(frame.bar, viewer, rows, hasOpen),
     onSelect: drawDetails,
   });
   const find = createSearch(bin.all, ext.signal);
@@ -268,7 +268,7 @@ function drawDetailsCard({ detailsPane, render }: Frame, viewer: Viewer) {
 }
 
 /** the toolbar's count ("12 of 340" while filtered) and its expand / collapse label */
-function showCount(bar: HTMLElement, { t, bin, state }: Viewer, rows: number) {
+function showCount(bar: HTMLElement, { t, bin, state }: Viewer, rows: number, hasOpen: boolean) {
   const counter = bar.querySelector("#bcnt");
   const total = bin.all.length;
   if (counter) {
@@ -277,7 +277,7 @@ function showCount(bar: HTMLElement, { t, bin, state }: Viewer, rows: number) {
   }
   const expandLabel = bar.querySelector("[data-all] span");
   if (expandLabel) {
-    expandLabel.textContent = t(state.open.size > 1 ? "collapse" : "expand");
+    expandLabel.textContent = t(hasOpen ? "collapse" : "expand");
   }
 }
 
