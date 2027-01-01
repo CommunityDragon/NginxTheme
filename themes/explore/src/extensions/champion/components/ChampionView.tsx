@@ -7,6 +7,7 @@ import { Icon } from "../../../components/Icon";
 import { ViewError } from "../../../components/ViewError";
 import { ViewFrame } from "../../../components/ViewFrame";
 import { ViewLoading } from "../../../components/ViewLoading";
+import { asPlayersSay } from "../../../lib/champion-list";
 import { lolGameDataUrl } from "../../../lib/game-data";
 import { getLocalized, langAttributeOf } from "../../../lib/localized";
 import { heroArt } from "../state/hero";
@@ -96,6 +97,7 @@ function useSummaries() {
 function pickableByName(rows: Summary[], dataLocale: string) {
   return rows
     .filter((row) => row.id > 0 && !row.alias.includes("_"))
+    .map((row) => ({ ...row, name: asPlayersSay(dataLocale, row.name, row.description)[0] }))
     .sort((a, b) => a.name.localeCompare(b.name, langAttributeOf(dataLocale) || window.CD.lang));
 }
 
@@ -126,9 +128,10 @@ function useChampionCard(championId: number) {
 
     let live = true;
     getLocalized<Champion>(`${folder}${championId}.json`)
-      .then(([loaded]) => {
+      .then(([loaded, dataLocale]) => {
         if (live) {
-          setChampion(loaded);
+          const [name, title] = asPlayersSay(dataLocale, loaded.name, loaded.title);
+          setChampion({ ...loaded, name, title });
         }
       })
       .catch((e) => {

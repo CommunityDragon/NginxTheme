@@ -36,8 +36,11 @@ interface Summary {
   roles?: string[];
 }
 
-/** the client in China calls Ahri 九尾妖狐 and has 阿狸 as her title */
 const SWAPPED_LOCALE = "zh_cn";
+
+/** the client in China calls Ahri 九尾妖狐 and has 阿狸 as her title: a name and a title as players have them */
+export const asPlayersSay = (locale: string, name: string, title = ""): [string, string] =>
+  locale === SWAPPED_LOCALE && title !== "" ? [title, name] : [name, title];
 
 /** every champion of a patch, also the copies some modes have of them ("jade_ahri") */
 export async function loadChampionList(patch: string): Promise<ChampionList> {
@@ -47,12 +50,12 @@ export async function loadChampionList(patch: string): Promise<ChampionList> {
   const champions = rows
     .filter(({ id }) => id > 0)
     .map(({ id, alias, name, description = "", squarePortraitPath, roles = [] }) => {
-      const isSwapped = locale === SWAPPED_LOCALE && description !== "";
+      const [ownName, title] = asPlayersSay(locale, name, description);
       return {
         id,
         key: alias.toLowerCase(),
-        name: isSwapped ? description : name,
-        title: isSwapped ? name : description,
+        name: ownName,
+        title,
         words: folded(`${name} ${description} ${alias}`),
         icon: lolGameDataUrl(patch, squarePortraitPath),
         roles,
