@@ -1,5 +1,5 @@
 // What a pass gives, as its page shows it, and which pass a thing is from.
-import type { ListedPass, Reward } from "./files.ts";
+import type { Chapter, ListedPass, PassLevel, Reward } from "./files.ts";
 
 /** the types of passes, in the order of their groups */
 export const PASS_TYPES = ["battlepass", "event", "agent", "newplayer"];
@@ -17,6 +17,21 @@ export interface PassPart {
   isEpilogue: boolean;
   rewards: PassReward[];
 }
+
+/** the first versions have levels that give nothing */
+type MaybeBlank<T> = { [K in keyof T]: T[K] | null };
+
+/** a pass without what gives nothing */
+export const withoutBlanks = (pass: ListedPass): ListedPass => ({
+  ...pass,
+  chapters: pass.chapters.map(
+    (chapter): Chapter => ({
+      ...chapter,
+      levels: chapter.levels.filter(({ reward }: MaybeBlank<PassLevel>) => reward !== null),
+      rewards: chapter.rewards.filter((reward: Reward | null) => reward !== null),
+    }),
+  ),
+});
 
 /** a small pass has one chapter, or a level or two in each: a heading over them would say nothing */
 const isSmall = ({ chapters }: ListedPass) =>

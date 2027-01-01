@@ -31,15 +31,17 @@ if (import.meta.env.MODE === "development") {
   FilterBar.displayName = "FilterBar";
 }
 
-/** one is picked; a skin line that came back is one choice with several ids */
+/** one is picked; a skin line that came back is one choice with several ids, and links have one of them */
 function filterOf(t: Translate, state: AgentsState, name: Narrowing): ListFilter {
   const filters = state.filters.value;
-  const picked = filters[name] ?? [];
+  const ids = filters[name] ?? [];
+  const choices = choicesOf(state, state.entries.value, name, filters);
+  const picked = choices.find(({ id }) => ids.some((one) => id.split(",").includes(one)));
   return {
     id: name,
     label: t(`filter_${name}`),
-    choices: choicesOf(state, state.entries.value, name, filters),
-    picked: picked.length > 0 ? [picked.join(",")] : [],
+    choices,
+    picked: ids.length > 0 ? [picked?.id ?? ids.join(",")] : [],
     onPick: ([ids]) => state.pickFilter(name, ids ? ids.split(",") : []),
   };
 }

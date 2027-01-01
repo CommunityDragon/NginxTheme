@@ -7,6 +7,7 @@ import {
   isFree,
   mainReward,
   partsOf,
+  withoutBlanks,
 } from "../../src/extensions/agents/state/passes.ts";
 
 const reward = (kind: Reward["kind"], id: string | null, isFreeOne = false): Reward => ({
@@ -93,4 +94,11 @@ test("a thing knows the pass it is from, a currency is in all of them", () => {
   assert.equal(passOf("skins", "gilded"), battlePass);
   assert.equal(passOf("cards", "knife"), undefined);
   assert.equal(passOf("currencies", "points"), undefined);
+});
+
+test("a level of the first versions that gives nothing is left out", () => {
+  const first = chapter([reward("cards", "card"), reward("sprays", "spray")]);
+  const blank = { xp: 500, reward: null };
+  const raw = passWith([{ ...first, levels: [blank, ...first.levels] } as unknown as Chapter]);
+  assert.deepEqual(withoutBlanks(raw).chapters, [first]);
 });

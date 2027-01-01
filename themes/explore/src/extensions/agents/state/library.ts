@@ -14,7 +14,7 @@ import { withFullNames } from "../../../lib/valorant-seasons.ts";
 import { PARAMETERS, type ThingKind } from "./address.ts";
 import type { GameEvent, Lists, Whole } from "./files.ts";
 import { createOwners, type Owners } from "./owners.ts";
-import { createPassFinder, type PassFinder } from "./passes.ts";
+import { createPassFinder, type PassFinder, withoutBlanks } from "./passes.ts";
 import { passesOf } from "./seasons.ts";
 import { hasKind } from "./versions.ts";
 
@@ -45,8 +45,16 @@ export const isLight = (kind: string): kind is keyof typeof LIGHT => kind in LIG
 const NOT_FOUND = 404;
 
 /** makes the things of a file what the page works with */
-const prepare = <K extends ThingKind>(kind: K, things: Lists[K]) =>
-  (kind === "seasons" ? withFullNames(things as Lists["seasons"]) : things) as Lists[K];
+function prepare<K extends ThingKind>(kind: K, things: Lists[K]) {
+  switch (kind) {
+    case "seasons":
+      return withFullNames(things as Lists["seasons"]) as Lists[K];
+    case "passes":
+      return (things as Lists["passes"]).map(withoutBlanks) as Lists[K];
+    default:
+      return things;
+  }
+}
 
 /** the lists as signals, empty until they are there */
 export function createLibrary(version: string, ended: AbortSignal): Library {

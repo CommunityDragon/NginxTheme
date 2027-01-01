@@ -1,7 +1,14 @@
 // The tables of the zips of pictures: every zip once, and the sizes the menu asks for (lib/picture-zips).
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { createZipSizes, pictureZip, shownPictures, sizeKey } from "../../src/lib/picture-zips.ts";
+import { signal } from "@preact/signals";
+import {
+  createZipSizes,
+  picturesOfList,
+  pictureZip,
+  shownPictures,
+  sizeKey,
+} from "../../src/lib/picture-zips.ts";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -43,6 +50,21 @@ test("a narrowed list has the zips of its kind, as long as an address can name a
   assert.equal(shownPictures(groups, "skins", []), undefined);
   const all = Array.from({ length: 2000 }, (_, id) => ({ id: String(id) }));
   assert.equal(shownPictures(groups, "skins", all), undefined);
+});
+
+test("a list that found a thing of another kind has the zips of that kind", () => {
+  const groups = [
+    { title: "Skins", kind: "skins", zips: { splashes: "splashes" } as const },
+    { title: "Cards", kind: "cards", zips: { wide: "wide" } as const },
+  ];
+  const state = {
+    shown: signal(undefined),
+    isFiltered: signal(true),
+    found: signal([{ kind: "cards", thing: { id: "7" } }]),
+  };
+  assert.deepEqual(picturesOfList(groups, state), { zips: { wide: "wide" }, ids: "7", count: 1 });
+  state.isFiltered.value = false;
+  assert.equal(picturesOfList(groups, state), undefined);
 });
 
 test("sizes are asked for once, one after the other; what the version lacks is 0", async () => {

@@ -39,9 +39,8 @@ export interface ShownPictures extends Pick<PictureGroup, "zips"> {
 
 /** a list, and the page of one of its things (lib/list-state) */
 interface ListOrPage {
-  list: ReadonlySignal<string>;
   shown: ReadonlySignal<{ kind: string; thing: { id: string } } | undefined>;
-  found: ReadonlySignal<{ thing: { id: string } }[]>;
+  found: ReadonlySignal<{ kind: string; thing: { id: string } }[]>;
   isFiltered: ReadonlySignal<boolean>;
 }
 
@@ -60,13 +59,16 @@ export function shownPictures(groups: PictureGroup[], kind: string, things: { id
     : undefined;
 }
 
-/** the pictures of a list that is narrowed down */
-export const picturesOfList = (groups: PictureGroup[], state: ListOrPage) =>
-  shownPictures(
+/** the pictures of a list that is narrowed down; an id finds things of other lists as well */
+export function picturesOfList(groups: PictureGroup[], { found, isFiltered }: ListOrPage) {
+  const listed = isFiltered.value ? found.value : [];
+  const kind = listed[0]?.kind ?? "";
+  return shownPictures(
     groups,
-    state.list.value,
-    state.isFiltered.value ? state.found.value.map(({ thing }) => thing) : [],
+    kind,
+    listed.flatMap((one) => (one.kind === kind ? [one.thing] : [])),
   );
+}
 
 /** those of the thing whose page shows */
 export const picturesOfThing = (groups: PictureGroup[], { shown }: ListOrPage) =>
