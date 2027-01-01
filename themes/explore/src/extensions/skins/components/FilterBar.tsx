@@ -40,7 +40,7 @@ function ownOf(t: Translate, { version, isListed, entries, filters, pickFilter }
   const shown = isListed.value ? ownAmong(entries.value, kinds) : kinds;
   return {
     id: "own",
-    label: t("filter_own"),
+    label: t("own"),
     look: "chips",
     choices: shown.map((id) => ({ id, name: t(`own_${id}`) })),
     picked: filters.value.own ?? [],

@@ -133,6 +133,10 @@ function PickedOnes({ filters, onClear }: { filters: ListFilter[]; onClear: () =
 function FilterSheet({ state, filters }: Required<Pick<ListFiltersProps, "state" | "filters">>) {
   const { isOpen, close } = state.filterSheet;
   const count = state.found.value.length;
+  // one that this version has nothing for is not there
+  const shown = filters.filter(
+    ({ choices, picked }) => choices.length + picked.length > 0 || !state.isListed.value,
+  );
   return (
     <Tearsheet
       label={t("sheet.filters")}
@@ -157,7 +161,7 @@ function FilterSheet({ state, filters }: Required<Pick<ListFiltersProps, "state"
         </>
       }
     >
-      {filters.map((filter) => (
+      {shown.map((filter) => (
         <div key={filter.id} class={`filter-row is-${filter.look ?? "list"}`}>
           <span class="filter-row__label">{filter.label}</span>
           <FilterControl filter={filter} />

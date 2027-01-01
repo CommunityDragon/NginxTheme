@@ -41,7 +41,7 @@
   padding: 22%;
 }
 /* the files have agents from head to toe with much air around them: here they are seen from the knees up */
-.art-page.is-square .is-figure {
+.art-page.is-square .art-page__picture.is-figure {
   height: 300px;
   aspect-ratio: auto;
 }

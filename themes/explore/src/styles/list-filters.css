@@ -71,7 +71,11 @@
   text-overflow: ellipsis;
 }
 .filter-row .numbers-chips {
+  flex-wrap: wrap;
   margin: 0;
+  padding: 0;
+  overflow: visible;
+  mask-image: none;
 }
 .filter-row .numbers-chips .chip {
   height: 36px;
