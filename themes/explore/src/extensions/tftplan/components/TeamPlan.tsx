@@ -3,9 +3,9 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { t } from "../../../api";
-import { TEAM_SIZE } from "../../../lib/tft-team";
+import { TEAM_SIZE, teamHash } from "../../../lib/tft-team";
 import type { PlannerData } from "../../../workers/tftplan/protocol";
-import { readTeam, teamTraits } from "../state/team";
+import { readTeam, type Team, teamTraits } from "../state/team";
 import { TeamBoard } from "./TeamBoard";
 import { TeamCode } from "./TeamCode";
 import { TeamCount } from "./TeamCount";
@@ -29,34 +29,28 @@ export interface TeamPlanProps {
 /** the board, the team's count and traits, and the unit pool */
 export const TeamPlan: FunctionComponent<TeamPlanProps> = ({ patch, data, cost, toast, lang }) => {
   const unitsByKey = useMemo(() => new Map(data.u.map((unit) => [unit[0], unit])), [data]);
-  const [team, setTeam] = useState(() =>
-    readTeam()
-      .filter((key) => unitsByKey.has(key))
-      .slice(0, TEAM_SIZE),
-  );
+  const [team, setTeam] = useState(() => readTeam(unitsByKey));
   useEffect(() => {
-    const onHashChange = () =>
-      setTeam(
-        readTeam()
-          .filter((key) => unitsByKey.has(key))
-          .slice(0, TEAM_SIZE),
-      );
+    const onHashChange = () => setTeam(readTeam(unitsByKey));
     addEventListener("hashchange", onHashChange);
     return () => removeEventListener("hashchange", onHashChange);
   }, [unitsByKey]);
-  const save = (newTeam: string[]) => {
+  const save = (newTeam: Team) => {
     setTeam(newTeam);
     history.replaceState(
       null,
       "",
-      newTeam.length ? `#team=${newTeam.join(".")}` : location.pathname + location.search,
+      newTeam.keys.length
+        ? teamHash(newTeam.keys, newTeam.group)
+        : location.pathname + location.search,
     );
   };
+  const replaceWith = (keys: string[]) => save({ keys, group: "" });
   const toggleUnit = (key: string) => {
-    if (team.includes(key)) {
-      save(team.filter((member) => member !== key));
-    } else if (team.length < TEAM_SIZE) {
-      save([...team, key]);
+    if (team.keys.includes(key)) {
+      save({ ...team, keys: team.keys.filter((member) => member !== key) });
+    } else if (team.keys.length < TEAM_SIZE) {
+      save({ ...team, keys: [...team.keys, key] });
     } else {
       toast(t("tftplan.full"));
     }
@@ -67,10 +61,16 @@ export const TeamPlan: FunctionComponent<TeamPlanProps> = ({ patch, data, cost, 
   return (
     <div class="team-plan" lang={lang}>
       <div class="team-plan__side">
-        <TeamBoard patch={patch} team={team} unitsByKey={unitsByKey} onToggle={toggleUnit} />
-        <TeamCount count={team.length} onClear={() => save([])} />
+        <TeamBoard patch={patch} team={team.keys} unitsByKey={unitsByKey} onToggle={toggleUnit} />
+        <TeamCount count={team.keys.length} onClear={() => replaceWith([])} />
         {data.u.some((unit) => unit[5]) && (
-          <TeamCode team={team} unitsByKey={unitsByKey} data={data} onTeam={save} toast={toast} />
+          <TeamCode
+            team={team.keys}
+            unitsByKey={unitsByKey}
+            data={data}
+            onTeam={replaceWith}
+            toast={toast}
+          />
         )}
         {traits.length ? (
           traits.map((trait) => <TraitRow patch={patch} trait={trait} />)
@@ -83,7 +83,7 @@ export const TeamPlan: FunctionComponent<TeamPlanProps> = ({ patch, data, cost, 
           <UnitTile
             patch={patch}
             unit={unit}
-            inTeam={team.includes(unit[0])}
+            inTeam={team.keys.includes(unit[0])}
             onToggle={toggleUnit}
           />
         ))}

@@ -3,6 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../api";
 import { gameUrl } from "../../../lib/game-data";
+import { smallPicture } from "../../../lib/small-picture";
 import { costColor } from "../../../lib/tft-costs";
 import { softHyphenate, widthInLetters } from "../../../lib/view-tile-names";
 import type { Unit } from "../../../workers/tftplan/protocol";
@@ -42,7 +43,7 @@ export const UnitTile: FunctionComponent<UnitTileProps> = ({
     aria-pressed={slot ? undefined : inTeam === true}
     onClick={() => onToggle(unit[0])}
   >
-    <img loading="lazy" src={gameUrl(patch, unit[4])} alt="" />
+    <img loading="lazy" src={smallPicture(gameUrl(patch, unit[4]), 160)} alt="" />
     <span>{softHyphenate(unit[1], 9.5)}</span>
   </button>
 );

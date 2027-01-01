@@ -39,7 +39,7 @@ export const LineUps: FunctionComponent<LineUpsProps> = ({ t, state, trait }) =>
             <Faces state={state} champions={championsWith(state, group)} />
             <a
               class="line-up__planner"
-              href={teamUrl(state.version, teamOf(group))}
+              href={teamUrl(state.version, teamOf(group), teamKey(trait.id, state.set.value))}
               title={t("planner")}
               aria-label={t("planner")}
             >

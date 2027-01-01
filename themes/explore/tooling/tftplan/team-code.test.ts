@@ -19,7 +19,15 @@ test("a code gives the same numbers back", () => {
 });
 
 test("another text is no code", () => {
-  for (const text of ["", "TFTSet19", "02TFTSet19", "023fdTFTSet", "https://example.com/023fd"]) {
+  const eleven = `02${"001".repeat(11)}TFTSet19`;
+  for (const text of [
+    eleven,
+    "",
+    "TFTSet19",
+    "02TFTSet19",
+    "023fdTFTSet",
+    "https://example.com/023fd",
+  ]) {
     assert.equal(readTeamCode(text), null, text);
   }
 });
