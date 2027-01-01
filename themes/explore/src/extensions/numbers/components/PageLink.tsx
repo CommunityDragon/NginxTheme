@@ -8,11 +8,14 @@ import type { NumbersState } from "../state/numbers";
 export interface PageLinkProps extends InnerLinkLook {
   state: NumbersState;
   to: Partial<Picks>;
+  /** the page it stands on, without it the one that shows: a list stays under what opens over it */
+  from?: Picks;
 }
 
 /** a link that keeps the page's mode, the patch it compares with and, among one kind, the history */
-export const PageLink: FunctionComponent<PageLinkProps> = ({ state, to, ...look }) => {
-  const href = addressOf(picksFrom(state.picks.value, to));
+export const PageLink: FunctionComponent<PageLinkProps> = (props) => {
+  const { state, to, from = state.picks.value, ...look } = props;
+  const href = addressOf(picksFrom(from, to));
   return <InnerLink href={href} onPick={() => state.pick(to)} {...look} />;
 };
 

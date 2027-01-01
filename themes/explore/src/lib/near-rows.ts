@@ -33,9 +33,10 @@ export function useNearRows(body: RefObject<HTMLElement>, order: string) {
     };
     follow();
     const ended = new AbortController();
-    for (const event of ["scroll", "resize"]) {
-      window.addEventListener(event, follow, { passive: true, signal: ended.signal });
-    }
+    const { signal } = ended;
+    // a sheet scrolls by itself (components/Tearsheet), which is heard only on the way down to it
+    document.addEventListener("scroll", follow, { passive: true, capture: true, signal });
+    window.addEventListener("resize", follow, { passive: true, signal });
     return () => ended.abort();
   }, []);
 

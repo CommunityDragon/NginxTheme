@@ -307,7 +307,7 @@
   /* it stays in sight while another one is picked below it */
   .move-player {
     position: sticky;
-    top: 56px;
+    top: calc(var(--over-page) - 4px);
     z-index: 1;
     padding-top: 6px;
     background: var(--bg);

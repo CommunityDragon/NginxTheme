@@ -81,7 +81,7 @@
 .build-bar {
   position: sticky;
   z-index: 5;
-  top: 68px;
+  top: calc(var(--over-page) + 8px);
   display: flex;
   align-items: center;
   gap: 12px 24px;
@@ -188,7 +188,7 @@
 /* ---- an ability ---- */
 /* below the bar with the level, which stays in sight */
 .ability-card {
-  scroll-margin-top: 140px;
+  scroll-margin-top: calc(var(--over-page) + 80px);
 }
 .ability-card__form + .ability-card__form {
   margin-top: 16px;
@@ -320,7 +320,19 @@
   padding-top: 0;
 }
 
-/* ---- the item picker (components/PickDialog) ---- */
+/* ---- the item picker ---- */
+/* it stays while the items scroll */
+.item-picker__find {
+  position: sticky;
+  z-index: 2;
+  top: var(--over-page);
+  margin-bottom: 18px;
+  background: var(--bg);
+}
+.item-picker__find .view-frame__find {
+  max-width: 340px;
+  height: 40px;
+}
 .item-picker__picked {
   display: flex;
   gap: 6px;
@@ -371,7 +383,7 @@
     height: 44px;
   }
   .ability-card {
-    scroll-margin-top: 188px;
+    scroll-margin-top: calc(var(--over-page) + 128px);
   }
   .numbers .rank-tabs {
     flex: 1 0 100%;

@@ -4,12 +4,13 @@ import { unitIcon } from "../../../lib/league-units";
 import { nearestName, spelled } from "../../../lib/nearest-name";
 import { hasSearchWord } from "../../../lib/search-words.ts";
 import { smallPicture } from "../../../lib/small-picture";
-import { PARAMETERS } from "./address";
+import { type Kind, PARAMETERS } from "./address";
 import type { ListedAugment, ListedItem, Rune } from "./files";
 import { textLang } from "./files";
 import { isCurrent } from "./groups";
 import { isIn } from "./modes";
-import type { NumbersState } from "./numbers";
+import type { PickedState } from "./picked";
+import { matchesUnit } from "./units";
 
 /** one row */
 export interface Row {
@@ -40,8 +41,8 @@ const rowOf = (
   words: folded(`${name} ${summary} ${id}`),
 });
 
-/** what the mode has of the picked kind */
-export function listed(state: NumbersState) {
+/** what the mode of the list has */
+export function listed(state: PickedState) {
   const mode = state.listMode.value;
   // a few that are not finished have no name
   const isOffered = (thing: ListedItem | ListedAugment) => thing.name !== "" && isIn(thing, mode);
@@ -53,10 +54,10 @@ export function listed(state: NumbersState) {
 }
 
 /** what is typed in the filter, as the names are compared */
-export const wordOf = (state: NumbersState) => folded(state.filter.value.trim());
+export const wordOf = (state: PickedState) => folded(state.text.value.trim());
 
-/** the champions that the filter and the chips leave */
-export function foundChampions(state: NumbersState) {
+/** the champions that the filters leave */
+export function foundChampions(state: PickedState) {
   const word = wordOf(state);
   const { only, lane } = state.chips.value;
   const stats = state.championStats.value;
@@ -74,42 +75,47 @@ const hasStat = (item: ListedItem, stat: string) =>
 
 /** whether what is typed in the filter is in a thing's name, its few words or its id */
 export function isFound(
-  state: NumbersState,
+  state: PickedState,
   { name, summary = "", id }: ListedItem | Rune | ListedAugment,
 ) {
   const word = wordOf(state);
   return folded(`${name} ${summary} ${id}`).includes(word) || matchesWord(state, id, word);
 }
 
-/** the items of the shop that the filter and the chips leave */
-export function foundItems(state: NumbersState) {
+/** the items of the shop that the filters leave */
+export function foundItems(state: PickedState) {
   const { only } = state.chips.value;
   return listed(state).items.filter(
     (item) => isFound(state, item) && (only === "" || hasStat(item, only)),
   );
 }
 
+/** the units that the filters leave */
+export function foundUnits(state: PickedState) {
+  const word = wordOf(state);
+  return state.units.listed.value.filter((unit) => matchesUnit(unit, word));
+}
+
 /** a name of the list that is nearly what was typed, "" for none */
-export const nearestIn = (state: NumbersState) =>
+export const nearestIn = (state: PickedState) =>
   nearestName(
-    state.filter.value,
-    rowsOf(state).rows.map(({ name }) => spelled(name)),
+    state.text.value,
+    rowsOf(state, state.list.value.kind).rows.map(({ name }) => spelled(name)),
   );
 
-export function matchesWord(state: NumbersState, key: string | number, word: string) {
-  const kind = PARAMETERS[state.picks.value.kind];
+export function matchesWord(state: PickedState, key: string | number, word: string) {
+  const kind = PARAMETERS[state.list.value.kind];
   return hasSearchWord(state.searchWords(kind, key), word);
 }
 
-/** the rows of the kind that shows, by name, and the language of the names */
-export function rowsOf(state: NumbersState): { rows: Row[]; lang?: string } {
-  const { kind } = state.picks.value;
+/** everything of a kind by name, and the language of the names */
+export function rowsOf(state: PickedState, kind: Kind): { rows: Row[]; lang?: string } {
   if (kind === "champions") {
     const { champions, lang } = state.champions.value;
     return { rows: champions, lang };
   }
   if (kind === "units") {
-    const rows = state.units.listed.value.map((unit) => ({
+    const rows = state.units.all.value.map((unit) => ({
       key: unit.id,
       name: unit.name,
       icon: pictureOf(state.patch, unitIcon(unit)),

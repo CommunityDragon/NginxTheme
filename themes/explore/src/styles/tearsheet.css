@@ -95,6 +95,7 @@
   min-height: 0;
 }
 .tearsheet__body {
+  --over-page: 0px;
   overflow: hidden auto;
   padding: 24px 32px calc(40px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;

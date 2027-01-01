@@ -2,8 +2,15 @@
    the years, and a card for each patch that changed something */
 
 /* ---- its numbers, or its history ---- */
-.numbers .page-tabs {
+.page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
   margin-bottom: 14px;
+}
+.numbers .page-tabs .tabs {
+  margin: 0;
 }
 .numbers .page-tabs a {
   display: flex;
@@ -194,7 +201,7 @@
 .year-bar {
   position: sticky;
   z-index: 5;
-  top: 68px;
+  top: calc(var(--over-page) + 8px);
   margin-bottom: 14px;
   border-radius: 16px;
   background: var(--glass-pop);
@@ -232,7 +239,7 @@
 
 /* ---- what each patch changed ---- */
 .year-notes {
-  scroll-margin-top: 130px;
+  scroll-margin-top: calc(var(--over-page) + 70px);
 }
 .year-notes + .year-notes {
   margin-top: 26px;

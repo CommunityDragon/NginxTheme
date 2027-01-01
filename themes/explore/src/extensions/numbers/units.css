@@ -1,23 +1,15 @@
-/* The grid and its filters stay put behind the details of one unit. */
+/* Units (?view=numbers&show=units): all of them as tiles, and the page of one */
 .unit-grid,
-.unit-drawer {
+.unit-page {
   font-variant-numeric: tabular-nums;
 }
-.unit-grid .numbers-choices {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 460px;
-  margin: 0 0 16px;
-}
-.unit-grid .numbers-choice,
-.unit-drawer .numbers-choice {
+.unit-page .numbers-choice {
+  position: relative;
   min-width: 0;
   max-width: 100%;
   padding: 0;
-  position: relative;
 }
-.unit-grid .numbers-choice select,
-.unit-drawer .numbers-choice select {
+.unit-page .numbers-choice select {
   width: 100%;
   min-width: 0;
   text-overflow: ellipsis;
@@ -50,7 +42,7 @@
 }
 .unit-tile:focus-visible,
 .unit-grid .chip:focus-within,
-.unit-drawer :focus-visible {
+.unit-page :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -68,14 +60,13 @@
   text-overflow: ellipsis;
 }
 .unit-tile small,
-.unit-drawer small {
+.unit-page small {
   font-size: 12px;
   color: var(--muted);
   font-weight: 400;
 }
 .unit-mark,
-.unit-tile img,
-.unit-drawer header img {
+.unit-tile img {
   display: grid;
   place-items: center;
   width: 60px;
@@ -85,87 +76,37 @@
   color: var(--muted);
   font-size: 23px;
 }
-.side-list__item .unit-mark {
-  width: 26px;
-  height: 26px;
-  font-size: 14px;
-  border-radius: 7px;
-  flex: none;
+/* what belongs to one, as cards beside each other where there is room */
+.unit-page {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-items: start;
+  gap: 12px;
 }
-html:has(.unit-drawer[open]) {
-  overflow: hidden;
-}
-.unit-drawer {
-  position: fixed;
-  inset: 0 0 0 auto;
-  margin: 0;
-  width: min(520px, 100%);
-  height: 100dvh;
-  max-height: none;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  color: var(--fg);
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.unit-drawer::backdrop {
-  background: color-mix(in srgb, var(--fg) 20%, transparent);
-}
-.unit-drawer__inside {
-  min-height: 100%;
-  padding: 0 22px 24px;
-  overflow-wrap: anywhere;
-}
-.unit-drawer header {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  background: var(--panel);
-  padding: 18px 0;
-}
-.unit-drawer header div {
-  flex: 1;
-  min-width: 0;
-}
-.unit-drawer :is(h2, h3, p) {
+.unit-page :is(h3, p) {
   margin: 0;
 }
-.unit-drawer h2 {
-  font-size: 21px;
-  line-height: 1.25;
-}
-.unit-drawer h3 {
+.unit-page h3 {
   font-size: 16px;
 }
-.unit-drawer section {
-  border-top: 1px solid var(--hover-strong);
-  margin-top: 16px;
-  padding-top: 14px;
-}
-.unit-drawer__actions {
+.unit-page__row {
   display: flex;
   gap: 6px 10px;
   align-items: center;
   flex-wrap: wrap;
   font-size: 14px;
 }
-.unit-drawer__actions + .unit-drawer__actions,
-.unit-drawer h3 + .unit-drawer__actions {
+.unit-page__row + .unit-page__row,
+.unit-page h3 + .unit-page__row {
   margin-top: 10px;
 }
-.unit-drawer .chip {
+.unit-page .chip {
   max-width: 100%;
   white-space: normal;
   height: auto;
   min-height: 36px;
 }
-.unit-drawer .numbers-choice {
+.unit-page .numbers-choice {
   height: 36px;
   margin-left: auto;
 }
@@ -222,37 +163,21 @@ html:has(.unit-drawer[open]) {
   display: grid;
   place-items: center;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .unit-drawer[open] {
-    animation: unit-slide 180ms ease-out;
-  }
-  @keyframes unit-slide {
-    from {
-      transform: translateX(100%);
-    }
-  }
-}
 @media (max-width: 640px) {
   .unit-grid__tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2px;
   }
-  .unit-drawer__inside {
-    padding-inline: 14px;
-  }
-  .unit-grid select,
-  .unit-drawer select,
-  .unit-grid .chip,
-  .unit-drawer .chip,
-  .numbers:has(.unit-grid) .numbers-bar :is(button, .chip, .numbers-bar__find),
-  .unit-drawer h3 a {
+}
+@media (pointer: coarse) {
+  .unit-page :is(.chip, .numbers-choice, h3 a) {
     min-height: 44px;
   }
-  .unit-drawer h3 a {
+  .unit-page select {
+    font-size: 16px;
+  }
+  .unit-page h3 a {
     display: inline-flex;
     align-items: center;
-  }
-  .numbers:has(.unit-grid) :is(input, select) {
-    font-size: 16px;
   }
 }

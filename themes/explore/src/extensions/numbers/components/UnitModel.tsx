@@ -42,8 +42,8 @@ export const UnitModel: FunctionComponent<UnitModelProps> = ({ unit, t, patch })
   }, [attempt, patch, unit.id]);
 
   return (
-    <section>
-      <div class="unit-drawer__actions">
+    <section class="numbers-card">
+      <div class="unit-page__row">
         <button
           class="chip"
           type="button"

@@ -1,9 +1,11 @@
-import { computed, signal } from "@preact/signals";
+// The units of a patch, from monsters to wards, and what narrows their list down.
+import { computed, type ReadonlySignal, signal } from "@preact/signals";
 import { folded } from "../../../lib/fold.ts";
 import { hasUnits, loadUnits, type Unit, type UnitList } from "../../../lib/league-units.ts";
+import { onceByName } from "../../../lib/once-each.ts";
 import { hasSearchWord } from "../../../lib/search-words.ts";
 import { inOrder } from "../../../lib/words.ts";
-import { addressOf, type Picks } from "./address.ts";
+import type { Chips } from "./address.ts";
 
 export const matchesUnit = (unit: Unit, word: string) =>
   hasSearchWord(unit.search, word) ||
@@ -23,10 +25,8 @@ const FIRST = [
   "other",
 ];
 
-export function createUnits(patch: string, ended: AbortSignal) {
+export function createUnits(patch: string, chips: ReadonlySignal<Chips>, ended: AbortSignal) {
   const file = signal<UnitList>();
-  const map = signal("");
-  const kind = signal("");
   const all = computed(() => file.value?.units ?? []);
   const kinds = computed(() =>
     inOrder(
@@ -48,39 +48,31 @@ export function createUnits(patch: string, ended: AbortSignal) {
     return names;
   });
 
-  const listed = computed(() =>
-    all.value
-      .filter(
-        (unit) =>
-          (!kind.value || kind.value === unit.kind) &&
-          (!map.value || unit.maps.includes(Number(map.value))),
-      )
+  const listed = computed(() => {
+    const { only, map } = chips.value;
+    return all.value
+      .filter((unit) => (!only || only === unit.kind) && (!map || unit.maps.includes(Number(map))))
       .sort(
         (left, right) =>
           kinds.value.indexOf(left.kind) - kinds.value.indexOf(right.kind) ||
           Number(Boolean(left.mode)) - Number(Boolean(right.mode)) ||
           Number(Boolean(right.camps?.length)) - Number(Boolean(left.camps?.length)) ||
           left.name.localeCompare(right.name, window.CD.lang),
-      ),
-  );
+      );
+  });
 
+  const want = onceByName(async (_file: "units") => {
+    file.value = await loadUnits(patch, ended);
+  });
+  /** false for a patch without them */
   async function load() {
     if (!hasUnits(patch)) {
       return false;
     }
-    file.value ??= await loadUnits(patch, ended);
+    await want("units");
     return all.value.length > 0;
   }
-  return { all, listed, repeated, kinds, maps, kind, map, load };
-}
-
-// A shared drawer link also needs a grid immediately behind it.
-export function startUnitDrawer(picks: Picks) {
-  if (picks.kind === "units" && picks.key && !history.state?.unitDrawer) {
-    const link = location.href;
-    history.replaceState(history.state, "", addressOf({ kind: "units" }));
-    history.pushState({ ...history.state, unitDrawer: true }, "", link);
-  }
+  return { all, listed, repeated, kinds, maps, load };
 }
 
 export const campLink = (patch: string, camp: NonNullable<Unit["camps"]>[number]) =>
