@@ -84,6 +84,10 @@ html.js .gamerow :is(.ga, .gi):not(.ok) {
   outline: 1.5px solid var(--gc);
   outline-offset: -1.5px;
 }
+.gamerow a:active,
+.tool:active {
+  opacity: 0.65;
+}
 /* the hairline above outranks the global :focus-visible ring, so a keyboard focus had no ring at all */
 .gamerow a:focus-visible {
   outline: 2px solid var(--accent);

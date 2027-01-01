@@ -386,6 +386,12 @@ html:not(.dark) .home-feed [data-g="__other__"] {
   font-weight: 600;
   cursor: pointer;
 }
+.home-feed .more:hover {
+  background: color-mix(in srgb, var(--fg) 16%, transparent);
+}
+.home-feed :is(a.update-feed__item, .more, .spotlight, a.next-patch-row):active {
+  opacity: 0.65;
+}
 /* next patch: one row per game, soonest first */
 .home-feed .np {
   padding: 6px 26px 20px;
