@@ -1,10 +1,9 @@
-// The text field, and under it what narrows the search: the path, the case and the patch.
+// The text field, and under it what narrows the search: the path and the case.
 import type { FunctionComponent } from "preact";
-import { FilterSelect } from "../../../components/FilterSelect";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
-import { channelsOf, examplesOf, placesOf } from "../state/places";
-import { type Search, searchOn } from "../state/search";
+import { examplesOf } from "../state/places";
+import type { Search } from "../state/search";
 
 /** SearchFields's props */
 export interface SearchFieldsProps {
@@ -17,8 +16,7 @@ export interface SearchFieldsProps {
 /** the search's fields; typing searches after a short pause, Enter at once */
 export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }) => {
   const query = search.query.value;
-  const [game, channel] = search.patch.split("/");
-  const channels = channelsOf(game);
+  const [game] = search.patch.split("/");
   const find = t("find", { example: examplesOf(game, t)[1] });
 
   return (
@@ -72,30 +70,6 @@ export const SearchFields: FunctionComponent<SearchFieldsProps> = ({ t, search }
         >
           Aa
         </button>
-        {channels.length > 1 ? (
-          <nav class="segmented-control inside-fields__patch" aria-label={t("patch")}>
-            {channels.map((name) => (
-              <a
-                href={searchOn(`${game}/${name}`, query)}
-                class={name === channel ? "on" : ""}
-                aria-current={name === channel ? "true" : undefined}
-              >
-                {name}
-              </a>
-            ))}
-          </nav>
-        ) : (
-          <FilterSelect
-            label={t("lookIn")}
-            choices={Object.entries(placesOf(game)).map(([place, path]) => ({
-              id: path,
-              name: t(`in_${place}`),
-            }))}
-            picked={query.path.trim()}
-            onPick={(path) => search.ask({ path })}
-            isAlwaysPicked
-          />
-        )}
       </div>
     </form>
   );
