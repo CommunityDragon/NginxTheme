@@ -11,7 +11,7 @@
   width: 150px;
   height: 36px;
 }
-.set-select .chip:first-child {
+.set-select > .chip {
   width: 220px;
 }
 .set-select .chip > span {
@@ -794,9 +794,15 @@
   .set-select {
     flex: 1 1 100%;
   }
-  .set-select .chip:first-child {
+  .set-select > .chip {
     flex: 1 1 0;
     width: 0;
+  }
+  .set-select .view-version {
+    flex: none;
+  }
+  .set-select .view-version .chip {
+    width: 150px;
   }
   .tftset .is-two-line .numbers-tile__name {
     -webkit-line-clamp: 2;
@@ -879,7 +885,7 @@
   font-size: 13.5px;
   line-height: 20px;
 }
-.number-bar ~ .fourth-star {
+.list-top ~ .fourth-star {
   margin: 0 0 10px;
 }
 .fourth-star > [role="img"] {

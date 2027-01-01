@@ -28,8 +28,10 @@ export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
   const isTable = state.form.value !== "";
   return (
     <>
-      {hasTable(kind) && <FormBar t={t} state={state} />}
-      {!isTable && <FilterBar t={t} state={state} />}
+      <div class="list-top">
+        {!isTable && <FilterBar t={t} state={state} />}
+        {hasTable(kind) && <FormBar t={t} state={state} />}
+      </div>
       {hasAny(state, kind) ? <List t={t} state={state} /> : <Notice t={t} state={state} isOfList />}
     </>
   );

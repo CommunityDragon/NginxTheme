@@ -46,7 +46,12 @@ export const SkinsView: FunctionComponent<SkinsViewProps> = ({ t, state }) => {
       <ThingSheet
         {...sheetOf(state)}
         name={t(state.picks.value.kind)}
-        tools={<Pictures t={t} state={state} />}
+        tools={
+          <>
+            <VersionSelect label={t("version")} state={state} />
+            <Pictures t={t} state={state} />
+          </>
+        }
       >
         <Page t={t} state={state} />
       </ThingSheet>

@@ -79,7 +79,14 @@ export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => 
         {...sheetOf(state)}
         {...(state.picks.value.kind === "patches" && { steps: patchSteps(state) })}
         name={t(state.picks.value.kind)}
-        tools={pictures && <PictureMenu shown={pictures} locale={agentsLocale()} />}
+        tools={
+          <>
+            {state.picks.value.kind !== "patches" && (
+              <VersionSelect label={t("version")} state={state} />
+            )}
+            {pictures && <PictureMenu shown={pictures} locale={agentsLocale()} />}
+          </>
+        }
       >
         <Page t={t} state={state} />
       </ThingSheet>

@@ -48,6 +48,7 @@ export const CatalogView: FunctionComponent<CatalogViewProps> = ({ t, catalog })
         {...sheetOf(catalog)}
         page={key}
         name={t(`g_${kind || group}`)}
+        tools={<VersionSelect label={t("version")} state={catalog} />}
         footer={<Player t={t} catalog={catalog} />}
       >
         <div class={catalog.isWeapon.value ? "sounds-weapon" : undefined}>

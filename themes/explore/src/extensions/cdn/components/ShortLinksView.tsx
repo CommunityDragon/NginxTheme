@@ -41,7 +41,11 @@ export const ShortLinksView: FunctionComponent<ShortLinksViewProps> = ({ t, stat
       <div key={list} class="view-page">
         <List t={t} state={state} />
       </div>
-      <ThingSheet {...sheetOf(state)} name={kindName(t, state.facts, kind)}>
+      <ThingSheet
+        {...sheetOf(state)}
+        name={kindName(t, state.facts, kind)}
+        tools={<VersionSelect label={t("version")} state={state} />}
+      >
         <Notice t={t} state={state} kind={kind}>
           <ThingPage t={t} state={state} />
         </Notice>

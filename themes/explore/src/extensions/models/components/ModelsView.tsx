@@ -39,6 +39,7 @@ export const ModelsView: FunctionComponent<ModelsViewProps> = ({ t, state }) => 
         // the forms of a unit are on one page
         page={sheet.page && (state.shown.value?.thing.id ?? sheet.page)}
         name={t(list)}
+        tools={<VersionSelect label={t("version")} state={state} />}
       >
         <Page t={t} state={state} />
       </ThingSheet>

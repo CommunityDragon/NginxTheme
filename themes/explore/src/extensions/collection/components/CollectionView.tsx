@@ -34,7 +34,11 @@ export const CollectionView: FunctionComponent<CollectionViewProps> = ({ t, stat
       <div key={list} class="view-page">
         <List t={t} state={state} />
       </div>
-      <ThingSheet {...sheetOf(state)} name={t(state.picks.value.kind)}>
+      <ThingSheet
+        {...sheetOf(state)}
+        name={t(state.picks.value.kind)}
+        tools={<VersionSelect label={t("version")} state={state} />}
+      >
         <Page t={t} state={state} />
       </ThingSheet>
     </>

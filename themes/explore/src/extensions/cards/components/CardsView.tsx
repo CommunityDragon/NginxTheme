@@ -63,7 +63,12 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
       <ThingSheet
         {...sheetOf(state)}
         name={t(state.picks.value.kind)}
-        tools={pictures && <PictureMenu shown={pictures} locale={cardsLocale()} />}
+        tools={
+          <>
+            <VersionSelect label={t("version")} state={state} />
+            {pictures && <PictureMenu shown={pictures} locale={cardsLocale()} />}
+          </>
+        }
       >
         <div class={pageLook(state.picks.value.kind)}>
           <Page t={t} state={state} />

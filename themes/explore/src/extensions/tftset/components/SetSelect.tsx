@@ -2,9 +2,9 @@
 import type { FunctionComponent } from "preact";
 import { FilterSelect } from "../../../components/FilterSelect";
 import type { Translate } from "../../../lib/dict";
-import { TEST_SERVER } from "../../../lib/versions";
 import { nameOfSet } from "../state/sets";
 import type { SetState } from "../state/tftset";
+import { PatchSelect } from "./PatchSelect";
 
 /** SetSelect's props */
 export interface SetSelectProps {
@@ -27,23 +27,11 @@ export const SetSelect: FunctionComponent<SetSelectProps> = ({ t, choice }) => {
         onPick={choice.toSet}
         isAlwaysPicked
       />
-      <FilterSelect
-        label={t("patches")}
-        choices={(shown?.versions ?? []).map((id) => ({ id, name: patchName(id, t) }))}
-        picked={choice.versionInUse.value}
-        onPick={choice.toVersion}
-        isAlwaysPicked
-      />
+      <PatchSelect t={t} choice={choice} />
     </div>
   );
 };
 
 if (import.meta.env.MODE === "development") {
   SetSelect.displayName = "SetSelect";
-}
-
-/** "Patch 12.4" of lol/12.4 */
-function patchName(version: string, t: Translate) {
-  const [, patch] = version.split("/");
-  return patch === TEST_SERVER ? "PBE" : t("patch", { patch });
 }

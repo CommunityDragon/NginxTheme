@@ -32,6 +32,8 @@ export const PartPanel: FunctionComponent<PartPanelProps> = ({ state, screen }) 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && screen.picked.peek()) {
+        // the screen's own sheet stays
+        event.preventDefault();
         screen.pick("");
       }
     };

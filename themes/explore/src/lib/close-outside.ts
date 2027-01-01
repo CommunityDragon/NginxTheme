@@ -18,6 +18,8 @@ export function closeOutside(box: HTMLElement | null, close: () => void) {
     "keydown",
     (e) => {
       if (e.key === "Escape") {
+        // a sheet that the box stands in stays
+        e.preventDefault();
         close();
         box?.querySelector("button")?.focus();
       }

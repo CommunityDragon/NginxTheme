@@ -44,7 +44,12 @@ export const SoundsView: FunctionComponent<SoundsViewProps> = ({ t, sounds }) =>
         <Names t={t} sounds={sounds} />
       </div>
       {!key && isPlaying && player}
-      <ThingSheet {...sheetOf(sounds)} name={t(kind)} footer={player}>
+      <ThingSheet
+        {...sheetOf(sounds)}
+        name={t(kind)}
+        tools={<VersionSelect label={t("patch")} state={sounds} />}
+        footer={player}
+      >
         <Sheet t={t} sounds={sounds} />
       </ThingSheet>
     </>

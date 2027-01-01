@@ -21,6 +21,7 @@ import { FormBar } from "./FormBar";
 import { ItemPage } from "./ItemPage";
 import { ItemsOverview } from "./ItemsOverview";
 import { Notice } from "./Notice";
+import { PatchSelect } from "./PatchSelect";
 import { SetSelect } from "./SetSelect";
 import { ShopPage } from "./ShopPage";
 import { TraitPage } from "./TraitPage";
@@ -63,6 +64,7 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
           (one, isBack) => state.pick({ kind: one.kind, key: one.thing.key }, { isBack }),
         )}
         name={t(kind)}
+        tools={<PatchSelect t={t} choice={state.choice} />}
       >
         {state.status.value === "done" ? (
           <>
@@ -110,8 +112,10 @@ function List({ t, state }: TftsetViewProps) {
   const isCompared = list === "champions" && state.table.value.form === "side";
   return (
     <>
-      {list === "champions" && <FormBar t={t} state={state} />}
-      {list !== "shop" && !isCompared && <FilterBar t={t} state={state} />}
+      <div class="list-top">
+        {list !== "shop" && !isCompared && <FilterBar t={t} state={state} />}
+        {list === "champions" && <FormBar t={t} state={state} />}
+      </div>
       {status === "done" || isBlankShop ? (
         <Overview t={t} state={state} />
       ) : (

@@ -13,6 +13,25 @@
   min-height: 36px;
   margin-bottom: 12px;
 }
+/* beside the field that finds something in the list. What it has more in a table comes before the forms, which stay
+   where they were pressed */
+.list-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0 24px;
+}
+.list-top .list-filters {
+  flex: 1 1 360px;
+}
+.list-top .number-bar {
+  flex-direction: row-reverse;
+  min-height: 40px;
+}
+.list-top .number-bar:only-child {
+  flex: 1;
+}
 /* over the table */
 .number-tools {
   display: flex;
@@ -414,6 +433,11 @@
 }
 
 @media (max-width: 640px) {
+  .list-top .number-bar {
+    flex: 1 1 100%;
+    flex-direction: row;
+    order: -1;
+  }
   .number-table {
     --name: 136px;
     --cell: 70px;
