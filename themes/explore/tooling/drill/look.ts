@@ -267,6 +267,15 @@ export async function lookAtPage({
   const nameOf = (element: Element) =>
     `${element.localName}.${element.getAttribute("class") ?? ""}`.replaceAll(" ", ".");
 
+  /** most lists have what there is to pick in a sheet of their own (components/ListFilters) */
+  async function openFilters() {
+    const button = await until(
+      PICTURE_MS,
+      () => document.querySelector<HTMLElement>(".list-filters__open") ?? undefined,
+    );
+    button?.click();
+  }
+
   async function searchFor(text: string) {
     const open = { key: "k", ctrlKey: true, bubbles: true, cancelable: true };
     const field = await until(PATIENCE_MS, () => {
@@ -309,6 +318,9 @@ export async function lookAtPage({
   }
   for (const name of words) {
     await lookFor(name, false);
+  }
+  if (choices.length > 0) {
+    await openFilters();
   }
   for (const name of choices) {
     const isOffered = () => optionsOf().some((option) => option.includes(name)) || undefined;

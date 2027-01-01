@@ -440,7 +440,7 @@ export const LEAGUE: Game = {
       words: [FOLDS, MODE, "Paper kite", "Half folded"],
     },
     // a phone has the champions in a menu
-    { path: "?view=sounds", choices: [CHAMPION.name] },
+    { path: "?view=sounds", pictures: [CHAMPION.name] },
     { path: "?view=sounds&champion=vexora", pictures: [CHAMPION.name] },
     { path: "?view=cdn&show=champion", pictures: [CHAMPION.name] },
     { path: "?view=cdn&show=objective", words: ["Baron"] },

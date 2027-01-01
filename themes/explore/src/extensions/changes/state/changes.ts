@@ -409,7 +409,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
   effect(() => {
     if (champion.value) {
       sayWhat(champion.value.name, { champion: champion.value.key });
-    } else if (subject.value) {
+    } else if (subject.value && historyOf(picks.value)) {
       sayWhat(entryName(subject.value.entry), { of: picks.value.thing });
     } else if (version.value && !historyOf(picks.value)) {
       const { build } = picks.value;

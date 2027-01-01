@@ -41,6 +41,10 @@ export function createLibrary(folder: string, ended: AbortSignal): Library {
   const before = signal("");
 
   async function read(kind: Kind) {
+    if (!folder) {
+      hasNone.value = true;
+      throw new Error("No patch of League has the interface of this version");
+    }
     try {
       return await askService<Lists>(interfaceFile(folder, `${kind}.json`), ended);
     } catch (error) {
@@ -50,8 +54,10 @@ export function createLibrary(folder: string, ended: AbortSignal): Library {
   }
   /** the lists are worth showing without them */
   let changes: Promise<ChangesFile | undefined> | undefined;
-  const readChanges = () =>
-    askService<ChangesFile>(interfaceFile(folder, "changes.json"), ended).catch(() => undefined);
+  const readChanges = async () =>
+    folder
+      ? askService<ChangesFile>(interfaceFile(folder, "changes.json"), ended).catch(() => undefined)
+      : undefined;
 
   const want = onceByName<Kind>(async (kind) => {
     changes ??= readChanges();

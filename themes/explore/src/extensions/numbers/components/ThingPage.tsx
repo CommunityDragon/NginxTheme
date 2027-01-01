@@ -57,8 +57,10 @@ export const ThingPage: FunctionComponent<ThingPageProps> = ({ t, state }) => {
 
   // only the history has something that is no longer there
   const isGone = page === "history" && state.history.versions.value[0]?.data === null;
-  // the table has what the shop sells
-  const isInShop = kind === "items" && listed(state).items.some(({ id }) => String(id) === key);
+  // the table has what the shop sells: until the list is there it is taken to be one of them
+  const { items } = listed(state);
+  const isSold = items.length === 0 || items.some(({ id }) => String(id) === key);
+  const isInShop = kind === "items" && isSold;
   const known = outline && aboutOf(outline, t, state.words.value);
   const about = kind === "items" ? <span class="numbers-price">{known}</span> : known;
   return (

@@ -73,6 +73,16 @@ export async function startServer(site: string, games: Game[], port = 0) {
   const gameOf = (path: string) =>
     games.find(({ id }) => path.split("/").includes(id)) ?? games.find(({ id }) => id === "lol");
 
+  /** the invented version is the live one: its files are in latest/ too. "/sounds/latest/" */
+  const numbered = (path: string) =>
+    games.reduce(
+      (address, { id, version }) =>
+        address
+          .replace(`/${id}/latest/`, `/${id}/${version}/`)
+          .replace(id === "lol" ? /^\/sounds\/latest\// : /$^/, `/sounds/${version}/`),
+      path,
+    );
+
   /** the address of the real file behind one with invented names in it */
   const realOf = (path: string) =>
     gameOf(path)?.moves.reduce((address, [from, to]) => address.replace(from, to), path) ?? path;
@@ -145,7 +155,7 @@ export async function startServer(site: string, games: Game[], port = 0) {
 
   async function serve(request: IncomingMessage, response: ServerResponse) {
     const { pathname, search } = new URL(request.url ?? "/", site);
-    const path = decodeURI(pathname);
+    const path = numbered(decodeURI(pathname));
     if (path === "/find") {
       const sent = await sizeOf(request);
       const { status, headers, body } = answerFind(new URLSearchParams(search), sent, games);
