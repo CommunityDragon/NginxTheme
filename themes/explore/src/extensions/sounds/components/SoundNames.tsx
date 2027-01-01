@@ -1,7 +1,7 @@
 // The names of what has sounds under their headings, each a link to its sounds.
 import type { FunctionComponent } from "preact";
 import { ArtTile, type TileShape, tileHeight } from "../../../components/ArtTile";
-import { NAME_ROW_HEIGHT, NAME_ROW_WIDTH, NameRow } from "../../../components/NameRow";
+import { NAME_ROW_HEIGHT, NameRow } from "../../../components/NameRow";
 import type { ShelfLayout } from "../../../components/ShelfRows";
 import { type Shelf, Shelves, type ShelvesProps } from "../../../components/Shelves";
 
@@ -33,6 +33,8 @@ export interface SoundNamesProps {
 
 /** three beside each other on a phone */
 const TILE: TileShape = { width: 108, ratio: 1, look: "art-tile is-square" };
+/** names such as "Summoner's Rift · Seasonal · 25s 1" end with what tells them apart */
+const NAME_WIDTH = 240;
 /** more than a page has room for */
 const BLANKS = 60;
 
@@ -64,7 +66,7 @@ function layoutOf(things: (Named | undefined)[]): ShelfLayout<Named> {
   if (things.length > 0 && !things.some((one) => one?.thing.picture)) {
     return {
       look: "name-row",
-      columnWidth: NAME_ROW_WIDTH,
+      columnWidth: NAME_WIDTH,
       rowHeight: () => NAME_ROW_HEIGHT,
       inside: (listed) => <NameRow thing={listed?.thing} />,
     };
