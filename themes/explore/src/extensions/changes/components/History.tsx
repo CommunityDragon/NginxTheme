@@ -76,7 +76,8 @@ function ChampionHeader({ t, changes }: HistoryProps) {
       onPick={(picked) => changes.openHistory({ champion: picked })}
       subtitle={moments && t("changedIn", { n: moments.length })}
     >
-      {numbers && (
+      {/* it stands there before the champions are known, and leads nowhere yet */}
+      {(numbers || list.length === 0) && (
         <a class="chip" href={numbers}>
           {t("numbers")}
         </a>

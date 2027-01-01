@@ -6,7 +6,7 @@ import type { Translate } from "../../../lib/dict";
 import { folded } from "../../../lib/fold";
 import type { Changes } from "../state/changes";
 import type { PatchChanges } from "../state/files";
-import { isEntryFitting } from "../state/fitting";
+import { isAnythingFitting, isEntryFitting } from "../state/fitting";
 import { entryName, modeOfItem } from "../state/names";
 import { isOtherGame, pageOf, titleOf } from "../state/other-games";
 import { historyOfEntry } from "../state/parts";
@@ -44,12 +44,10 @@ export const NumberChanges: FunctionComponent<NumberChangesProps> = (props) => {
     if (isOtherGame(changes.game)) {
       return null;
     }
-    const isFiltered = needle !== "" && patch.numbers.length > 0;
-    return isFiltered ? (
-      <NothingFits t={t} changes={changes} />
-    ) : (
-      <p class="changes-none">{t("noNumbers")}</p>
-    );
+    if (needle === "" || patch.numbers.length === 0) {
+      return <p class="changes-none">{t("noNumbers")}</p>;
+    }
+    return isAnythingFitting(patch, word) ? null : <NothingFits t={t} changes={changes} />;
   }
   return groups.map(({ kind, entries }) => {
     const group = { t, changes, folder, kind, entries };
