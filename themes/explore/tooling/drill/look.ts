@@ -127,8 +127,11 @@ export async function lookAtPage({
     }
     const end = performance.now() + (hasWaited ? AFTER_MISS_MS : PATIENCE_MS);
     while (performance.now() < end) {
-      const isAtEnd = scrollY + innerHeight + 2 >= document.documentElement.scrollHeight;
-      window.scrollTo(0, isAtEnd ? 0 : scrollY + innerHeight * 2);
+      // a thing of a list lies in a sheet over it, which scrolls by itself
+      const box =
+        document.querySelector("dialog[open] .tearsheet__body") ?? document.documentElement;
+      const isAtEnd = box.scrollTop + box.clientHeight + 2 >= box.scrollHeight;
+      box.scrollTo(0, isAtEnd ? 0 : box.scrollTop + box.clientHeight * 2);
       await drawn();
       const holders = there();
       if (holders) {
