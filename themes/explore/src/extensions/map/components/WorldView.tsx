@@ -1,5 +1,5 @@
-// The viewer of VALORANT's maps and 2XKO's stages: the stage with its bar, and beside it the maps and the
-// places on the one that shows.
+// The viewer of VALORANT's maps and 2XKO's stages: the stage with its bar, and in a sheet the maps and
+// the places on the one that shows.
 import type { FunctionComponent } from "preact";
 import { EmbedChip } from "../../../components/EmbedChip";
 import { Icon } from "../../../components/Icon";
@@ -38,9 +38,10 @@ export const WorldView: FunctionComponent<WorldViewProps> = ({ t, viewer }) => {
           <EmbedChip name={viewer.name.value} />
         </>
       }
+      sheet={viewer.lists}
+      lists={<WorldSide t={t} viewer={viewer} />}
     >
       <WorldStage t={t} viewer={viewer} />
-      <WorldSide t={t} viewer={viewer} />
     </MapFrame>
   );
 };

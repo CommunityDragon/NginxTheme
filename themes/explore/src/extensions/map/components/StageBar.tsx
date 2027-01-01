@@ -1,8 +1,12 @@
 // The bar under a stage: how to move about, what shows on it, and the buttons of the camera.
 import type { ReadonlySignal } from "@preact/signals";
 import type { FunctionComponent, RefObject } from "preact";
+import { t as siteText } from "../../../api";
+import { Icon } from "../../../components/Icon";
+import { Tearsheet } from "../../../components/Tearsheet";
 import { ToggleSwitch } from "../../../components/ToggleSwitch";
 import type { Translate } from "../../../lib/dict";
+import type { SheetSwitch } from "../../../lib/sheet-switch";
 
 /** something that can be left out of the picture */
 export interface StageSwitch {
@@ -19,6 +23,8 @@ export interface StageBarProps {
   t: Translate;
   hint: string;
   switches: StageSwitch[];
+  /** several of them are in a sheet, one stands in the bar */
+  sheet?: SheetSwitch;
   /** nothing shows yet */
   isIdle: boolean;
   /** back to how the map opened */
@@ -37,6 +43,7 @@ export const StageBar: FunctionComponent<StageBarProps> = ({
   t,
   hint,
   switches,
+  sheet,
   isIdle,
   reset,
   zoomBy,
@@ -60,17 +67,24 @@ export const StageBar: FunctionComponent<StageBarProps> = ({
   ];
 
   return (
-    <div class={`map-bar${switches.length > 2 ? " map-bar--three" : ""}`}>
+    <div class="map-bar">
       <p class="map-bar__hint">{hint}</p>
-      {switches.map(({ text, isOn, isOff, onToggle }) => (
-        <label key={text} class="map-bar__switch">
-          {t(text)}
-          <ToggleSwitch checked={isOn.value} label={t(text)} disabled={isOff} onToggle={onToggle} />
-        </label>
-      ))}
+      {!sheet && <Switches t={t} switches={switches} />}
       <button type="button" class="chip" disabled={isIdle || reset.isOff} onClick={reset.run}>
         {reset.text}
       </button>
+      {sheet && (
+        <button
+          type="button"
+          class="chip map-bar__button"
+          aria-haspopup="dialog"
+          aria-label={siteText("sheet.filters")}
+          title={siteText("sheet.filters")}
+          onClick={sheet.open}
+        >
+          <Icon name="filters" />
+        </button>
+      )}
       {buttons.map(({ text, path, isOff, run }) => (
         <button
           key={text}
@@ -86,12 +100,35 @@ export const StageBar: FunctionComponent<StageBarProps> = ({
           </svg>
         </button>
       ))}
+      {sheet && (
+        <Tearsheet
+          label={siteText("sheet.filters")}
+          size="narrow"
+          isOpen={sheet.isOpen.value}
+          onClose={sheet.close}
+        >
+          <Switches t={t} switches={switches} />
+        </Tearsheet>
+      )}
     </div>
   );
 };
 
 if (import.meta.env.MODE === "development") {
   StageBar.displayName = "StageBar";
+}
+
+function Switches({ t, switches }: Pick<StageBarProps, "t" | "switches">) {
+  return (
+    <>
+      {switches.map(({ text, isOn, isOff, onToggle }) => (
+        <label key={text} class="map-bar__switch">
+          {t(text)}
+          <ToggleSwitch checked={isOn.value} label={t(text)} disabled={isOff} onToggle={onToggle} />
+        </label>
+      ))}
+    </>
+  );
 }
 
 function toggleFull(stage: HTMLElement | null) {

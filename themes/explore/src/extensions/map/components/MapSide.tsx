@@ -1,4 +1,4 @@
-// Beside the stage of a map of League: all its maps, and the places on the one that shows, one list at a time.
+// In the sheet of League's viewer: all its maps, and the places on the one that shows, one list at a time.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
@@ -72,7 +72,7 @@ function PlaceList({ t, viewer }: MapSideProps) {
                     type="button"
                     class={`map-list__row is-text${viewer.mark.value?.id === place.id ? " is-current" : ""}`}
                     disabled={viewer.status.value !== "ready"}
-                    onClick={() => viewer.flyTo(place)}
+                    onClick={() => viewer.lists.leaveFor(() => viewer.flyTo(place))}
                   >
                     <span class="map-list__name" lang={place.lang}>
                       {place.name}

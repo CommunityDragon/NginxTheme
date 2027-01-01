@@ -1,14 +1,22 @@
 /* the map viewer. The stage's height (--stage) is set in layout.css, where the box gets its room before
-   this sheet is there; the list beside it takes its height from it */
+   this sheet is there */
 .map-view__title {
   margin: 0;
   font-size: 15px;
   font-weight: 650;
 }
-.map-view .view-frame__subtitle {
+/* the name of the map that shows, which opens the lists */
+.map-view__pick {
+  min-width: 0;
+  height: 36px;
+}
+.map-view__pick span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.map-view__pick .i {
+  flex: none;
 }
 .map-view .view-frame__tools .chip {
   height: 32px;
@@ -17,11 +25,6 @@
 .map-view__save {
   min-width: 156px;
   font-size: 12.5px;
-}
-.map-view__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 16px;
 }
 .map-view__main {
   min-width: 0;
@@ -259,50 +262,31 @@
   opacity: 0.65;
 }
 
-/* ---- the lists beside it ---- */
-.map-side {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  height: calc(var(--stage) + 46px);
-}
-.map-side__tabs {
-  flex: none;
+/* ---- the switches in their sheet ---- */
+.tearsheet .map-bar__switch {
+  justify-content: space-between;
+  height: 48px;
   margin: 0;
-}
-/* on a narrow page tabs are as wide as their texts elsewhere */
-.map-side .map-side__tabs button {
-  flex: 1;
-  height: 30px;
-}
-.map-side .map-list {
-  flex: 1;
-  height: auto;
-  min-height: 0;
+  font-size: 14px;
 }
 
-/* ---- the maps ---- */
+/* ---- the lists in their sheet, which is as high with and without what is typed ---- */
+.map-side__tabs {
+  margin: 0 0 8px;
+}
+.map-side .map-side__tabs button {
+  flex: 1;
+  height: 36px;
+}
 .map-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  height: calc(var(--stage) + 46px);
+  min-height: 60vh;
 }
 .map-list .view-frame__find {
   flex: none;
-}
-.map-list__rows {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  padding: 4px;
-  border-radius: 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  background: var(--hover);
 }
 .map-list__rows .hint {
   margin: 8px;
@@ -330,8 +314,6 @@
   border-radius: 10px;
   font-size: 13px;
   text-align: left;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 44px;
 }
 .map-list__row:hover {
   background: var(--hover-strong);
@@ -376,39 +358,6 @@
 .map-list__row.is-text {
   height: 36px;
   padding-inline: 10px;
-  contain-intrinsic-size: auto 36px;
-}
-/* a narrow stage has no room for the hint beside three switches */
-@media (max-width: 1100px) {
-  .map-bar--three {
-    flex-wrap: wrap;
-    height: 68px;
-  }
-  .map-bar--three .map-bar__hint {
-    flex: none;
-    display: block;
-    width: 100%;
-    height: 16px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .map-bar--three .map-bar__switch:last-of-type {
-    margin-right: auto;
-  }
-  /* the page keeps the room it had */
-  .map-view:has(.map-bar--three) .map-stage {
-    height: calc(var(--stage) - 22px);
-  }
-}
-@media (max-width: 860px) {
-  .map-view__body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .map-side,
-  .map-list {
-    height: 360px;
-  }
 }
 @media (max-width: 640px) {
   .map-view .view-frame__header {
@@ -422,11 +371,8 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .map-view .view-frame__subtitle {
-    flex: 1;
-    color: var(--fg);
-    font-size: 13.5px;
-    font-weight: 600;
+  .map-view__pick {
+    flex: 0 1 auto;
   }
   .map-view .view-frame__tools {
     flex: none;
@@ -438,8 +384,9 @@
   }
 }
 @media (pointer: coarse) {
-  .map-view .view-frame__tools .chip {
-    height: 40px;
+  .map-view .view-frame__tools .chip,
+  .map-view__pick {
+    height: 44px;
   }
   .map-bar {
     height: 52px;
@@ -455,29 +402,16 @@
   .map-list__row.is-text {
     height: 44px;
   }
-  .map-list__row.is-text {
-    contain-intrinsic-size: auto 44px;
-  }
 }
-@media (pointer: coarse) and (max-width: 1100px) {
-  .map-bar--three {
-    height: 76px;
-  }
-  .map-view:has(.map-bar--three) .map-stage {
-    height: calc(var(--stage) - 24px);
-  }
-}
-/* a phone has three rows: the hint, the switches, the buttons */
+/* a phone has two rows, the hint over the buttons, and one between them for a switch */
 @media (pointer: coarse) and (max-width: 640px) {
   .map-bar {
     flex-wrap: wrap;
     row-gap: 4px;
-    height: 136px;
+    height: 88px;
   }
-  /* what the other rows take, the list gives: the page keeps the room it had */
-  .map-side,
-  .map-list {
-    height: 312px;
+  .map-bar:has(> .map-bar__switch) {
+    height: 136px;
   }
   .map-bar__hint {
     flex: none;
@@ -485,35 +419,13 @@
     width: 100%;
     height: 32px;
   }
-  .map-bar__switch {
-    flex: 1 0 calc(50% - 12px);
+  .map-bar > .map-bar__switch {
+    flex: 1 0 100%;
     justify-content: space-between;
     margin-right: 0;
   }
-  .map-bar__switch + .map-bar__switch {
-    margin-left: 16px;
-  }
-  .map-bar .chip:first-of-type {
+  .map-bar > .chip:first-of-type {
     margin-right: auto;
-  }
-  /* League's maps have a third switch, in a row of its own */
-  .map-bar--three {
-    height: 184px;
-  }
-  .map-bar--three .map-bar__hint {
-    display: -webkit-box;
-    height: 32px;
-    white-space: normal;
-  }
-  .map-view:has(.map-bar--three) .map-stage {
-    height: var(--stage);
-  }
-  .map-bar--three .map-bar__switch:nth-of-type(3) {
-    flex: 0 0 calc(50% - 12px);
-    margin: 0 45% 0 0;
-  }
-  .map-view:has(.map-bar--three) .map-side {
-    height: 264px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
