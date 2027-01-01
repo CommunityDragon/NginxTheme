@@ -86,17 +86,12 @@
   transform: scaleX(-1);
 }
 
-/* ---- what scrolls: the list on the left and the page itself, each on its own ---- */
-.tearsheet__middle {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  min-height: 0;
-}
+/* ---- what scrolls ---- */
 .tearsheet__body {
   /* nothing reaches over it (styles/base.css), and what sticks at its top does so above its padding */
   --over-page: -24px;
+  flex: 1;
+  min-height: 0;
   overflow: hidden auto;
   padding: 24px 32px calc(40px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;
@@ -104,23 +99,6 @@
 }
 .tearsheet--narrow .tearsheet__body {
   padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
-}
-.tearsheet__panel {
-  display: none;
-}
-@media (min-width: 1100px) {
-  .tearsheet__middle.has-panel {
-    grid-template-columns: 264px minmax(0, 1fr);
-  }
-  .tearsheet__panel {
-    display: block;
-    min-height: 0;
-    padding: 16px 12px 0;
-    background: var(--hover);
-  }
-  .tearsheet__panel .side-column {
-    height: 100%;
-  }
 }
 .tearsheet__footer {
   flex: none;
@@ -130,11 +108,24 @@
   padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
   box-shadow: 0 -1px 0 var(--hover-strong);
 }
-.tearsheet__footer .btn:last-child {
+.tearsheet__footer > .btn:last-child {
   margin-left: auto;
 }
 .tearsheet--narrow:has(.tearsheet__footer) .tearsheet__body {
   padding-bottom: 16px;
+}
+
+/* iPhone Safari 26 (html.edge): the backdrop ends under the status bar, which the nav reaches up into (main.css) */
+html.edge:has(.tearsheet[open]) #nav::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--over, 0px)) 0 auto;
+  height: var(--over, 0px);
+  background: rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+}
+html.edge.dark:has(.tearsheet[open]) #nav::after {
+  background: rgba(0, 0, 0, 0.62);
 }
 
 /* ---- phones: as wide as the screen, with a grabber over the bar, which pulls it down (lib/sheet-drag) ---- */
@@ -169,6 +160,9 @@
     touch-action: none;
     -webkit-user-select: none;
     user-select: none;
+  }
+  .tearsheet__bar .tabs :is(button, a) {
+    padding-inline: 7px;
   }
   .tearsheet__bar .iconbtn {
     width: 44px;

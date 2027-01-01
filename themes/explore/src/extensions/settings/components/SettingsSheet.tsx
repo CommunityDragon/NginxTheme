@@ -1,10 +1,12 @@
-// The sheet's content: theme, language, row density, header art, the extension switches, reset.
+// The settings in their sheet: theme, language, row density, header art, the extension switches, reset.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { PageExt } from "../../../api";
 import { t } from "../../../api";
+import { Tearsheet } from "../../../components/Tearsheet";
 import { ToggleSwitch } from "../../../components/ToggleSwitch";
 import { extensionsUrl } from "../../../lib/extensions-url";
+import type { SheetSwitch } from "../../../lib/sheet-switch";
 import { ExtensionSwitches } from "./ExtensionSwitches";
 import { LanguageSelect } from "./LanguageSelect";
 import { SegmentedControl } from "./SegmentedControl";
@@ -14,85 +16,93 @@ import { SettingsRow } from "./SettingsRow";
 export interface SettingsSheetProps {
   /** the Settings extension's ext */
   ext: PageExt;
-  /** slides the sheet out */
-  close: () => void;
+  sheet: SheetSwitch;
 }
 
 /** the theme choice: "system" when none is stored */
 type Theme = "system" | "light" | "dark";
 
-/** the sheet's header and every setting, drawn afresh on each open */
-export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ext, close }) => {
+/** drawn afresh on each open, from what is stored then */
+export const SettingsSheet: FunctionComponent<SettingsSheetProps> = ({ ext, sheet }) => (
+  <Tearsheet
+    label={t("settings.title")}
+    size="narrow"
+    isOpen={sheet.isOpen.value}
+    onClose={sheet.close}
+  >
+    <Settings ext={ext} />
+  </Tearsheet>
+);
+
+if (import.meta.env.MODE === "development") {
+  SettingsSheet.displayName = "SettingsSheet";
+}
+
+function Settings({ ext }: Pick<SettingsSheetProps, "ext">) {
   const { CD } = ext;
   const [theme, pickTheme] = useTheme(CD);
   const [prefs, togglePref] = usePrefs(CD);
 
   return (
     <>
-      <SheetHeader close={close} />
-      <div id="sbody">
-        <SettingsRow label={t("settings.theme")}>
-          <SegmentedControl
-            value={theme}
-            label={t("settings.theme")}
-            onPick={pickTheme}
-            options={[
-              ["system", t("theme.system")],
-              ["light", t("theme.light")],
-              ["dark", t("theme.dark")],
-            ]}
+      <p class="settings-sheet__about">{t("settings.saved")}</p>
+      <SettingsRow label={t("settings.theme")}>
+        <SegmentedControl
+          value={theme}
+          label={t("settings.theme")}
+          onPick={pickTheme}
+          options={[
+            ["system", t("theme.system")],
+            ["light", t("theme.light")],
+            ["dark", t("theme.dark")],
+          ]}
+        />
+      </SettingsRow>
+      {CD.edition === "global" && (
+        <SettingsRow label={t("settings.language.title")} description={t("settings.reload")}>
+          <LanguageSelect
+            value={CD.lang}
+            label={t("settings.language.title")}
+            onPick={(tag) => pickLanguage(CD, tag)}
           />
         </SettingsRow>
-        {CD.edition === "global" && (
-          <SettingsRow label={t("settings.language.title")} description={t("settings.reload")}>
-            <LanguageSelect
-              value={CD.lang}
-              label={t("settings.language.title")}
-              onPick={(tag) => pickLanguage(CD, tag)}
-            />
-          </SettingsRow>
-        )}
-        <SettingsRow label={t("settings.density")}>
-          <SegmentedControl
-            value={prefs.compact ? "compact" : "comfortable"}
-            label={t("settings.density")}
-            onPick={(density) => togglePref("compact", density === "compact")}
-            options={[
-              ["comfortable", t("settings.comfortable")],
-              ["compact", t("settings.compact")],
-            ]}
-          />
+      )}
+      <SettingsRow label={t("settings.density")}>
+        <SegmentedControl
+          value={prefs.compact ? "compact" : "comfortable"}
+          label={t("settings.density")}
+          onPick={(density) => togglePref("compact", density === "compact")}
+          options={[
+            ["comfortable", t("settings.comfortable")],
+            ["compact", t("settings.compact")],
+          ]}
+        />
+      </SettingsRow>
+      <SettingsRow label={t("settings.art")} description={t("settings.artDesc")} toggles>
+        <ToggleSwitch
+          checked={!prefs.noart}
+          label={t("settings.art")}
+          onToggle={() => togglePref("noart", !prefs.noart)}
+        />
+      </SettingsRow>
+      {extensionsUrl() && (
+        <SettingsRow
+          label={t("settings.moreExtensions")}
+          description={t("settings.moreExtensionsDesc")}
+        >
+          <a class="btn" href={extensionsUrl()}>
+            {t("settings.browse")}
+          </a>
         </SettingsRow>
-        <SettingsRow label={t("settings.art")} description={t("settings.artDesc")} toggles>
-          <ToggleSwitch
-            checked={!prefs.noart}
-            label={t("settings.art")}
-            onToggle={() => togglePref("noart", !prefs.noart)}
-          />
-        </SettingsRow>
-        {extensionsUrl() && (
-          <SettingsRow
-            label={t("settings.moreExtensions")}
-            description={t("settings.moreExtensionsDesc")}
-          >
-            <a class="btn" href={extensionsUrl()}>
-              {t("settings.browse")}
-            </a>
-          </SettingsRow>
-        )}
-        <ExtensionSwitches ext={ext} />
-        <div class="settings-sheet__footer">
-          <button type="button" class="btn" onClick={() => resetSettings(CD)}>
-            {t("settings.reset")}
-          </button>
-        </div>
+      )}
+      <ExtensionSwitches ext={ext} />
+      <div class="settings-sheet__footer">
+        <button type="button" class="btn" onClick={() => resetSettings(CD)}>
+          {t("settings.reset")}
+        </button>
       </div>
     </>
   );
-};
-
-if (import.meta.env.MODE === "development") {
-  SettingsSheet.displayName = "SettingsSheet";
 }
 
 /** the theme and its picker. Read on every open (the sheet is drawn afresh): the nav's toggle or
@@ -174,21 +184,4 @@ function resetSettings(CD: CDGlobal) {
     CD.setStored(storageKey, null);
   }
   location.reload();
-}
-
-/** the title, the saved-as-you-go note and the X */
-function SheetHeader({ close }: { close: () => void }) {
-  return (
-    <div class="settings-sheet__header">
-      <div>
-        <h2 id="sheetT">{t("settings.title")}</h2>
-        <p>{t("settings.saved")}</p>
-      </div>
-      <button type="button" class="iconbtn" aria-label={t("settings.close")} onClick={close}>
-        <svg class="i" aria-hidden="true">
-          <use href="#i-x" />
-        </svg>
-      </button>
-    </div>
-  );
 }

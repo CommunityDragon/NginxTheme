@@ -1,11 +1,12 @@
 // The sheet: a tab for each game, and its groups. The page's own game has the version that the page is in.
 import GAMES from "virtual:cd-games-names";
-import type { FunctionComponent, TargetedMouseEvent } from "preact";
+import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { t } from "../../../api";
 import { LibraryGroups } from "../../../components/LibraryGroups";
 import { Tearsheet } from "../../../components/Tearsheet";
 import type { SheetSwitch } from "../../../lib/sheet-switch";
+import { leaveFor } from "../state/leave";
 
 /** LibrarySheet's props */
 export interface LibrarySheetProps {
@@ -60,14 +61,4 @@ export const LibrarySheet: FunctionComponent<LibrarySheetProps> = ({ sheet, vers
 
 if (import.meta.env.MODE === "development") {
   LibrarySheet.displayName = "LibrarySheet";
-}
-
-/** a link takes the place of the sheet in the history: Back then leads to the page under it, and not to the sheet */
-function leaveFor(event: TargetedMouseEvent<HTMLElement>) {
-  const link = (event.target as Element).closest("a");
-  const isPlain = event.button === 0 && !(event.ctrlKey || event.metaKey || event.shiftKey);
-  if (link && isPlain) {
-    event.preventDefault();
-    window.location.replace(link.href);
-  }
 }

@@ -1,9 +1,7 @@
-// The items to pick from, in a sheet over the champion's.
+// The items to pick from.
 import type { FunctionComponent } from "preact";
-import { useState } from "preact/hooks";
-import { Icon } from "../../../components/Icon";
 import { NoMatch } from "../../../components/NoMatch";
-import { Tearsheet } from "../../../components/Tearsheet";
+import { PickDialog } from "../../../components/PickDialog";
 import { ThingTile } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import { folded } from "../../../lib/fold";
@@ -23,15 +21,15 @@ export interface ItemPickerProps {
 
 /** stays open until it is closed, since a build has six of them */
 export const ItemPicker: FunctionComponent<ItemPickerProps> = ({ t, state }) => (
-  <Tearsheet
+  <PickDialog
     label={t("pickItems")}
-    size="short"
     isOpen={state.itemPicker.isOpen.value}
     onClose={state.itemPicker.close}
+    find={t("find_items")}
     bar={<Picked t={t} state={state} />}
   >
-    <Offered t={t} state={state} />
-  </Tearsheet>
+    {(word, type) => <Shelves t={t} state={state} word={word} onType={type} />}
+  </PickDialog>
 );
 
 if (import.meta.env.MODE === "development") {
@@ -61,32 +59,6 @@ function Picked({ t, state }: ItemPickerProps) {
         );
       })}
     </div>
-  );
-}
-
-/** a phone's keyboard would hide the list it is opened for */
-const HAS_KEYBOARD = matchMedia("(pointer: fine)").matches;
-
-/** the field stays over the items; what is typed is gone when the sheet closes */
-function Offered({ t, state }: ItemPickerProps) {
-  const [text, setText] = useState("");
-  return (
-    <>
-      <div class="item-picker__find">
-        <label class="view-frame__find">
-          <Icon name="search" class="sm" />
-          <input
-            type="search"
-            value={text}
-            placeholder={t("find_items")}
-            aria-label={t("find_items")}
-            autofocus={HAS_KEYBOARD}
-            onInput={(e) => setText(e.currentTarget.value)}
-          />
-        </label>
-      </div>
-      <Shelves t={t} state={state} word={folded(text.trim())} onType={setText} />
-    </>
   );
 }
 

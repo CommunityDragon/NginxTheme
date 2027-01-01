@@ -4,19 +4,23 @@ import { signal } from "@preact/signals";
 import { defineExtension } from "../../api";
 import { EmbedSheet } from "./components/EmbedSheet";
 import type manifest from "./manifest";
-import { connectSheet } from "./state/open";
+import { createEmbedSheet } from "./state/open";
+import "../../styles/tearsheet.css";
 import "../../styles/toggle-switch.css";
 import "./embed-sheet.css";
 
 /** the sheet, opened by the Embed buttons */
 export default defineExtension<typeof manifest>((ext) => {
-  /** what the thing on the page is called; undefined while the sheet is closed */
-  const shown = signal<string | undefined>(undefined);
-  const { open, close } = connectSheet(shown, ext.signal);
-  ext.page.render("overlay", <EmbedSheet t={ext.t} shown={shown} close={close} />);
+  /** what the thing on the page is called */
+  const shown = signal("");
+  const sheet = createEmbedSheet(ext.signal);
+  ext.page.render("overlay", <EmbedSheet t={ext.t} shown={shown} sheet={sheet} />);
   return {
     triggers: {
-      "embed.button": (button) => open(button.getAttribute("data-embed") ?? ""),
+      "embed.button": (button) => {
+        shown.value = button.getAttribute("data-embed") ?? "";
+        sheet.open();
+      },
     },
   };
 });

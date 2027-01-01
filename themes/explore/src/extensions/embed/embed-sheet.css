@@ -1,37 +1,4 @@
-/* the sheet with the line of HTML for a 3D view: a dialog, on a phone a sheet from below */
-.embed-sheet {
-  width: min(860px, calc(100vw - 32px));
-  max-height: calc(100dvh - 64px);
-  padding: 0;
-  border: 0;
-  border-radius: 22px;
-  color: var(--fg);
-  overflow: hidden;
-}
-.embed-sheet[open] {
-  position: fixed;
-  display: flex;
-}
-.embed-sheet::backdrop {
-  background: rgba(0, 0, 0, 0.4);
-}
-.embed-sheet__inside {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.embed-sheet__header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 14px 10px 20px;
-}
-.embed-sheet__header h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 650;
-}
+/* what is in the sheet with the line of HTML for a 3D view */
 .embed-sheet__name {
   flex: 1;
   min-width: 0;
@@ -44,11 +11,7 @@
 .embed-sheet__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px 20px;
-  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
+  gap: 16px 24px;
 }
 .embed-sheet__about,
 .embed-sheet__line {
@@ -213,31 +176,9 @@ label.embed-options__row {
   min-width: 132px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .embed-sheet[open] {
-    animation: embedSheet 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-}
-@keyframes embedSheet {
-  from {
-    transform: translateY(var(--from, 24px));
-  }
-}
 @media (max-width: 720px) {
-  .embed-sheet {
-    --from: 100%;
-    width: 100%;
-    max-width: none;
-    max-height: calc(100dvh - 48px);
-    margin: auto 0 0;
-    border-radius: 22px 22px 0 0;
-  }
-  .embed-sheet__header {
-    padding-left: 14px;
-  }
   .embed-sheet__body {
     grid-template-columns: minmax(0, 1fr);
-    padding-inline: 14px;
   }
   .embed-preview {
     height: 220px;
@@ -247,11 +188,7 @@ label.embed-options__row {
   }
 }
 @media (pointer: coarse) {
-  .embed-sheet .iconbtn {
-    width: 44px;
-    height: 44px;
-  }
-  .embed-sheet .btn {
+  .embed-sheet__line .btn {
     height: 44px;
   }
   .embed-options :is(.chip, .embed-options__side, .embed-options__select, .embed-options__colour) {

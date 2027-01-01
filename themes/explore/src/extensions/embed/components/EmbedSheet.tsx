@@ -1,10 +1,11 @@
-// The sheet: a dialog, on a phone one from below. What is picked in it starts anew each time it opens.
+// The sheet for the line of HTML. What is picked in it starts anew each time it opens.
 import type { ReadonlySignal } from "@preact/signals";
 import type { FunctionComponent } from "preact";
-import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
+import { useMemo } from "preact/hooks";
 import { t as siteText } from "../../../api";
-import { Icon } from "../../../components/Icon";
+import { Tearsheet } from "../../../components/Tearsheet";
 import type { Translate } from "../../../lib/dict";
+import type { SheetSwitch } from "../../../lib/sheet-switch";
 import { createFrame } from "../state/frame";
 import { CodeLine } from "./CodeLine";
 import { FrameOptions } from "./FrameOptions";
@@ -13,52 +14,28 @@ import { FramePreview } from "./FramePreview";
 /** EmbedSheet's props */
 export interface EmbedSheetProps {
   t: Translate;
-  /** the name of what shows; undefined while the sheet is closed */
-  shown: ReadonlySignal<string | undefined>;
-  close(): void;
+  /** the name of what shows */
+  shown: ReadonlySignal<string>;
+  sheet: SheetSwitch;
 }
 
-/** Escape, Back and a press beside it close it */
-export const EmbedSheet: FunctionComponent<EmbedSheetProps> = ({ t, shown, close }) => {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const { value: name } = shown;
-  const isOpen = name !== undefined;
-
-  useLayoutEffect(() => {
-    if (isOpen) {
-      dialog.current?.showModal();
-    } else {
-      dialog.current?.close();
+/** for what the page under it shows */
+export const EmbedSheet: FunctionComponent<EmbedSheetProps> = ({ t, shown, sheet }) => (
+  <Tearsheet
+    label={siteText("tools.embed")}
+    size="short"
+    isOpen={sheet.isOpen.value}
+    onClose={sheet.close}
+    bar={
+      <>
+        <h2>{siteText("tools.embed")}</h2>
+        <span class="embed-sheet__name">{shown.value}</span>
+      </>
     }
-  }, [isOpen]);
-
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a press beside the dialog; Esc and a button in it close it for keyboards
-    <dialog
-      ref={dialog}
-      class="embed-sheet glass"
-      aria-labelledby="embedSheetTitle"
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => e.target === dialog.current && close()}
-    >
-      {isOpen && (
-        <div class="embed-sheet__inside">
-          <header class="embed-sheet__header">
-            <h2 id="embedSheetTitle">{siteText("tools.embed")}</h2>
-            <span class="embed-sheet__name">{name}</span>
-            <button type="button" class="iconbtn" aria-label={t("close")} onClick={close}>
-              <Icon name="x" />
-            </button>
-          </header>
-          <Inside t={t} name={name} />
-        </div>
-      )}
-    </dialog>
-  );
-};
+  >
+    <Inside t={t} name={shown.value} />
+  </Tearsheet>
+);
 
 if (import.meta.env.MODE === "development") {
   EmbedSheet.displayName = "EmbedSheet";

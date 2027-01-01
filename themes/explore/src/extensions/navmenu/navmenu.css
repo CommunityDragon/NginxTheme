@@ -340,6 +340,10 @@
     height: 18px;
     color: var(--muted);
   }
+  /* under the games, as far from them as they are from each other */
+  .phone-menu__tools {
+    margin-top: 8px;
+  }
   .phone-menu__footer {
     display: grid;
     gap: 10px;

@@ -1,4 +1,5 @@
-// The Tools sheet's manifest: the button that opens it, and the one on a version's own folder.
+// The manifest of the Tools sheet and of the one for a folder: the buttons that open them, and the one on a version's
+// own folder.
 import type { Manifest } from "../../api";
 
 /** everything there is to see of a game, from any page (contributes.library of every view). Off, its buttons are plain
@@ -9,8 +10,11 @@ export default {
   page: true,
   contributes: {
     places: { overlay: true },
-    triggers: { "library.button": { run: "library.open" } },
-    commands: { "library.open": {} },
+    triggers: {
+      "library.button": { run: "library.open" },
+      "folder.button": { run: "library.folder" },
+    },
+    commands: { "library.open": {}, "library.folder": {} },
     folderActions: [
       {
         match: "^(?:lol|tft|val|2xko|lor)/[^/]+/$",

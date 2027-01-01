@@ -218,15 +218,17 @@ A trigger is a button of core's markup that an extension handles, named in
 then gets every press, the held first one included. With `{run: "<command>"}` every press runs that
 command instead. `src/core/ext/tables.ts` has the table.
 
-| Trigger           | Element                | Hover   | Focus  | Used by                     |
-| ----------------- | ---------------------- | ------- | ------ | --------------------------- |
-| `search.button`   | `[data-search]`        | fetches | starts | search (runs `search.open`) |
-| `settings.button` | `[data-set=""]`        | fetches |        | settings                    |
-| `nav.menu`        | `#nav [popovertarget]` | starts  |        | navmenu                     |
-| `list.sort`       | `#list thead a`        | fetches |        | sort                        |
-| `list.view`       | `[data-view]`          |         |        | grid                        |
-| `patch.menu`      | `.crumbs .patch`       |         |        | patch                       |
-| `embed.button`    | `[data-embed]`         | fetches |        | embed                       |
+| Trigger           | Element                  | Hover   | Focus  | Used by                         |
+| ----------------- | ------------------------ | ------- | ------ | ------------------------------- |
+| `search.button`   | `[data-search]`          | fetches | starts | search (runs `search.open`)     |
+| `settings.button` | `[data-set=""]`          | fetches |        | settings                        |
+| `nav.menu`        | `#nav [popovertarget]`   | starts  |        | navmenu                         |
+| `library.button`  | `[data-opens="library"]` | fetches |        | library (runs `library.open`)   |
+| `folder.button`   | `[data-opens="folder"]`  | fetches |        | library (runs `library.folder`) |
+| `list.sort`       | `#list thead a`          | fetches |        | sort                            |
+| `list.view`       | `[data-view]`            |         |        | grid                            |
+| `patch.menu`      | `.crumbs .patch`         |         |        | patch                           |
+| `embed.button`    | `[data-embed]`           | fetches |        | embed                           |
 
 ## What it contributes
 
@@ -244,7 +246,8 @@ Besides `places`, `triggers` and `view: true` (above):
   can have `{name}`, a group of the regex as `{1}`, and for a page about the file `{patch}` and `{folder}`.
 - **`folderActions`:** a button in the bar above the list, before "Copy URL", in the folders whose path
   matches a regex. The boot script draws it, so it is there from the first paint, also when the
-  details panel is closed.
+  details panel is closed. With more than two buttons for a folder one button, "This folder", stands for all of
+  them and opens them as a sheet (`src/extensions/library`).
 - **`reserve`:** `<html>` classes boot sets before the first paint to keep the extension's space (a
   column, a spacer). They are dropped when the extension is off, so nothing is left empty.
 - **`provides`:** the services it provides ([below](#hooks-and-services)).

@@ -97,7 +97,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     ended,
   );
   /** the list of champions to look for is open over the shop */
-  const isPicking = signal(false);
+  const picker = createSheetSwitch("champions", ended, () => lookFor(chosen));
   /** picked in that list, which is still open */
   let chosen = "";
   let depth = pageDepth();
@@ -323,20 +323,16 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     writeAddress();
   }
 
-  /** the list has an entry of its own, so that Back closes it on a phone */
   function openPicker() {
     leave();
     chosen = "";
-    window.history.pushState({ ...window.history.state, isPicking: true }, "");
-    isPicking.value = true;
+    picker.open();
   }
 
   /** with the champion that was picked in it, if one was */
   function closePicker(key = "") {
-    if (isPicking.peek()) {
-      chosen = key;
-      window.history.back();
-    }
+    chosen = key;
+    picker.close();
   }
 
   /** what the list and the thing over it need */
@@ -356,11 +352,6 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   }
 
   const onBack = (event: PopStateEvent) => {
-    if (isPicking.peek()) {
-      isPicking.value = false;
-      lookFor(chosen);
-      return;
-    }
     // the entry that shows now has an address of its own
     window.clearTimeout(writing);
     writing = 0;
@@ -482,7 +473,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     sought,
     limits,
     roll,
-    isPicking,
+    isPicking: picker.isOpen,
     pick,
     close,
     type,
