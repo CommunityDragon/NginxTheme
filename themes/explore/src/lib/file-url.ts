@@ -12,11 +12,12 @@ export function splitPath(path: string) {
 /** the file itself, on a patch ("lol/latest") */
 export const fileUrl = (patch: string, path: string) => `/${patch}/${encodePath(path)}`;
 
+/** a folder's plain listing, also of one with a view of its own */
+export const listingUrl = (folderUrl: string) =>
+  PATH_VIEW_FOLDERS.test(folderUrl) ? `${folderUrl}?view=files` : folderUrl;
+
 /** the file in its folder's listing, with the details panel open on it */
 export function inFolderUrl(patch: string, path: string) {
   const { folder, name } = splitPath(path);
-  const url = fileUrl(patch, folder);
-  // a folder with a view of its own shows its plain listing
-  const listing = PATH_VIEW_FOLDERS.test(url) ? "?view=files" : "";
-  return `${url}${listing}#f=${encodeURIComponent(name)}`;
+  return `${listingUrl(fileUrl(patch, folder))}#f=${encodeURIComponent(name)}`;
 }
