@@ -1,5 +1,5 @@
 // Dev server that works like production: nginx-before.html + fancyindex listing + nginx-after.html.
-//   npm run dev                  -> http://localhost:5173/lol/latest/
+//   npm run dev                  -> http://localhost:5173/lol/
 //   UPSTREAM=http://127.0.0.1:8080 npm run dev  (a local nginx/fancyindex instead of the live site)
 //   PORT=5180 npm run dev
 //   TILES=/path/to/tiles npm run dev  (tiles of maps and light models from a folder, local-tiles.ts)
@@ -26,6 +26,7 @@ import { gzipSync } from "node:zlib";
 import { build } from "vite";
 import { CN } from "../../../shared/tooling/editions.ts";
 import { STATUS_PAGES } from "../../../shared/tooling/pages.ts";
+import { isPageView, viewRoot } from "../src/lib/view-root.ts";
 import { gameList } from "./extensions/games.ts";
 import { readManifests } from "./extensions/manifests.ts";
 import { serveTiles } from "./local-tiles.ts";
@@ -41,8 +42,9 @@ const GAMES_UPSTREAM = (
 const src = join(root, "src");
 // ... and so do the search inside files (/inside/), the voice lines (/sounds/), the folders as zip
 // files (/zip/) and the small pictures (/thumb/)
+const games = gameList(src, await readManifests(src));
 const ON_EXPLORE_ONLY = new RegExp(
-  `^/((json/)?(${gameList(src, await readManifests(src))
+  `^/((json/)?(${games
     .filter((game) => !game.main)
     .map((game) => game.id)
     .join("|")})(/|$)|(inside|sounds|changes|zip|thumb)/)`,
@@ -224,6 +226,14 @@ async function answer(request: IncomingMessage, response: ServerResponse) {
     // a view in a frame has a page of its own around the listing, as the vhost has it (ARCHITECTURE.md); the upstream
     // would answer with its own one, which has no listing to cut out
     const isFramed = /^[^?]*\/\?(?:.*&)?embed=1(?:&|$)/.test(url);
+    const live = /^\/(\w+)\/latest\/(\?.*)$/.exec(url);
+    if (live && !isFramed && games.some(({ id }) => id === live[1])) {
+      const view = new URLSearchParams(live[2]).get("view") || "";
+      if (isPageView(view)) {
+        const location = base + viewRoot(`${live[1]}/latest`) + live[2];
+        return response.writeHead(301, { location }).end();
+      }
+    }
     const fromUpstream = await upstream(
       (isFramed ? url.split("?")[0] : url)
         .replace(/^\/lol(?=\/|$)/, "")
@@ -272,5 +282,5 @@ createServer((request, response) => {
   }
   answer(request, response);
 }).listen(PORT, () =>
-  console.log(`cdragon theme dev: http://localhost:${PORT}/lol/latest/  (upstream ${UPSTREAM})`),
+  console.log(`cdragon theme dev: http://localhost:${PORT}/lol/  (upstream ${UPSTREAM})`),
 );

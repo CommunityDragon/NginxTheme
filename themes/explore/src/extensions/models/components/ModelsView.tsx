@@ -55,7 +55,7 @@ function List({ t, state }: ModelsViewProps) {
     return (
       <CardsNotice>
         <p>{t("noModels")}</p>
-        <a class="btn" href={`/${state.version.split("/")[0]}/latest/?view=models`}>
+        <a class="btn" href={`/${state.version.split("/")[0]}/?view=models`}>
           {t("newest")}
         </a>
       </CardsNotice>

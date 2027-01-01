@@ -70,6 +70,7 @@
     "label": "Ara",
     "loading": "Yükleniyor…",
     "game": "LoL dosyalarında ara, ör. ahri.bin",
+    "byGame": "{scope} içinde ara",
     "in": "{scope} içinde ara",
     "ctrlK": "Ctrl K",
     "loadFail": "Arama yüklenemedi. Bağlantını kontrol edip tekrar dene."

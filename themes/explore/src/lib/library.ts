@@ -2,6 +2,7 @@
 // manifests (contributes.library). The games' home pages and the Tools sheet show it (components/LibraryGroups).
 import LIBRARY from "virtual:cd-library";
 import type { LibraryGroup } from "../api/types";
+import { viewRoot } from "./view-root";
 
 const GROUPS: LibraryGroup[] = ["play", "collect", "watch", "patches", "files"];
 
@@ -17,12 +18,10 @@ export interface LibraryShelf {
   links: LibraryLink[];
 }
 
-/** the address of a version's folder: the one that is live now is the game itself ("/tft/") */
-export const versionUrl = (version: string) => `/${version.replace(/\/latest$/, "")}/`;
 
 /** where a link leads: what lies deeper in the version's folder is under its own name ("/lol/latest/game/…") */
 const addressOf = (version: string, href: string) =>
-  href.startsWith("?") ? versionUrl(version) + href : `/${version}/${href}`;
+  href.startsWith("?") ? viewRoot(version) + href : `/${version}/${href}`;
 
 /** all there is to see of a version ("tft/latest"), without the views that the visitor turned off */
 export function shelvesOf(version: string): LibraryShelf[] {

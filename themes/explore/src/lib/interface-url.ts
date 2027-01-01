@@ -1,6 +1,8 @@
 // The interface of League and of Teamfight Tactics in files (cdragon/interface/ below a patch of League): which
 // versions have them, and where they lie. The pages about them are in src/extensions/interface.
+
 import { byVersion } from "./versions.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** the first patch whose files say where the parts of a screen stand */
 export const FIRST_PATCH = "12.12";
@@ -25,7 +27,7 @@ export const hasInterface = (version: string) =>
 /** the page of a picture or a screen: ("lol/16.24", "screen", "itemshop"). An id has slashes, which an address can have
  *  after its question mark as they are */
 export const interfacePageUrl = (version: string, kind: "picture" | "screen", id: string) =>
-  `/${version}/?view=interface&${kind}=${encodeURIComponent(id).replaceAll("%2F", "/")}`;
+  `${viewRoot(version)}?view=interface&${kind}=${encodeURIComponent(id).replaceAll("%2F", "/")}`;
 
 /** where a file of it is: ("lol/latest", "screens/itemshop.json") */
 export const interfaceFile = (folder: string, name: string) =>

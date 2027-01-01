@@ -1,9 +1,11 @@
 // The address of what patches changed (src/extensions/changes), for the pages that link to it.
+
 import { tftFolder } from "./tft-old-sets.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** everything patches did to a champion: `alias` is its name in the files ("MonkeyKing") */
 export const championChangesUrl = (alias: string) =>
-  `/lol/latest/?view=changes&champion=${alias.toLowerCase()}`;
+  `/lol/?view=changes&champion=${alias.toLowerCase()}`;
 
 /** the folder of a version: "lol/16.24", "tft/19.2", and "lol/12.4" for Teamfight Tactics too */
 export const folderOf = (game: string, version: string) =>
@@ -17,7 +19,7 @@ export const isGuestIn = (folder: string, game: string) => !folder.startsWith(`$
 export function changesUrl(game: string, version: string, place = "") {
   const folder = folderOf(game, version);
   const guest = isGuestIn(folder, game) ? `&game=${game}` : "";
-  return `/${folder}/?view=changes${guest}${place && pickOf(game, place)}`;
+  return `${viewRoot(folder)}?view=changes${guest}${place && pickOf(game, place)}`;
 }
 
 /** the champions of these two are picked from a list of their own on that page */

@@ -343,7 +343,7 @@ export const TEAMFIGHT_TACTICS: Game = {
     { path: "?view=tftplan", pictures: [CHAMPION] },
     { path: "?view=tftplan#team=Vexora", pictures: [CHAMPION, TRAIT] },
     // the interface is tied to League's newest patch, and to no version with a number
-    { path: "/tft/latest/?view=interface", words: ["Teamfight Tactics"] },
+    { path: "/tft/?view=interface", words: ["Teamfight Tactics"] },
     { path: "?view=interface", words: ["newest version", "See the newest one"] },
     { path: "?view=collection", pictures: [LEGEND], words: ["Origamic"], choices: ["Paper Fox"] },
     { path: "?view=collection&of=species_paperfox", pictures: [LEGEND], words: ["Origamic"] },

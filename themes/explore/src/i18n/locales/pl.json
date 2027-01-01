@@ -70,6 +70,7 @@
     "label": "Szukaj",
     "loading": "Wczytywanie…",
     "game": "Szukaj plików LoL, np. ahri.bin",
+    "byGame": "Szukaj w {scope}",
     "in": "Szukaj w {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Nie udało się wczytać wyszukiwarki. Sprawdź połączenie i spróbuj ponownie."

@@ -9,6 +9,7 @@ import {
   disabledExtensions,
   displayMode,
   game,
+  hasNoList,
   isRedirecting,
   otherGameRoot,
   pageType,
@@ -26,7 +27,7 @@ if (view) {
 }
 
 // a view folded to its Files tab (components/ViewFrame.tsx) shows the listing under its tabs
-if (view && getStored(`cd.vw.${view}`) === "files") {
+if (view && !hasNoList && getStored(`cd.vw.${view}`) === "files") {
   htmlClasses.push("is-view-folded");
 }
 

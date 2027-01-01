@@ -1,8 +1,10 @@
 // The search as signals: what is asked, what was found and how it stands. The answer before stays up
 // until the next one is in, so the page does not jump while someone types.
+
 import { signal } from "@preact/signals";
 import { pageUrl } from "../../../lib/page-url";
 import { ServiceError } from "../../../lib/service";
+import { viewRoot } from "../../../lib/view-root.ts";
 import { addressOf, isTooShort, type Query, queryInAddress } from "./query";
 import { type FoundPage, find } from "./service";
 
@@ -99,4 +101,5 @@ function statusOf(error: unknown): Status {
 }
 
 /** the same search on another patch ("lol/pbe") */
-export const searchOn = (patch: string, query: Query) => pageUrl(`/${patch}/${addressOf(query)}`);
+export const searchOn = (patch: string, query: Query) =>
+  pageUrl(`${viewRoot(patch)}${addressOf(query)}`);

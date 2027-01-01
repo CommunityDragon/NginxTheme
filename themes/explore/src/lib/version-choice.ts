@@ -1,7 +1,9 @@
 // The versions of a game that a view can show, and the way from one to another.
+
 import { computed, signal } from "@preact/signals";
 import { pageUrl } from "./page-url";
 import { versionShown, versionsOf } from "./versions";
+import { viewRoot } from "./view-root.ts";
 
 /** `version` is the one the page is about ("lor/latest"), `isShown` says which have the view; `leaving`
  *  runs before the page goes to another one */
@@ -28,7 +30,7 @@ export function createVersionChoice(
     toVersion(picked: string) {
       const newest = versionShown(versions.peek(), "latest");
       leaving();
-      const folder = `/${game}/${picked === newest ? "latest" : picked}/`;
+      const folder = viewRoot(`${game}/${picked === newest ? "latest" : picked}`);
       window.location.assign(pageUrl(folder) + window.location.search);
     },
   };

@@ -64,7 +64,7 @@ test("a skin keeps its chroma, and what it looks like later in a game", () => {
 });
 
 test("the addresses that other pages link to are read", () => {
-  const [, plain] = skinsPageUrl("lol/latest", "line", "91").split("/latest/");
+  const [, plain] = skinsPageUrl("lol/latest", "line", "91").split("/lol/");
   assert.equal(placeAt(plain).kind, "lines");
   for (const one of Object.values(PARAMETERS)) {
     assert.equal(placeAt(skinsPageUrl("lol/pbe", one, "5").slice(9)).key, "5");
@@ -80,7 +80,7 @@ test("every patch of League has the page, and what a game mode copied has none",
   for (const patch of ["lol", "lol/6.24", "tft/latest", "val/latest", "lol/16.24/game"]) {
     assert.ok(!hasSkins(patch), patch);
   }
-  assert.equal(skinPageOf("lol/latest", 103015), "/lol/latest/?view=skins&skin=103015");
+  assert.equal(skinPageOf("lol/latest", 103015), "/lol/?view=skins&skin=103015");
   assert.equal(skinPageOf("lol/latest", 3103015), undefined);
   assert.equal(skinPageOf("tft/latest", 103015), undefined);
 });

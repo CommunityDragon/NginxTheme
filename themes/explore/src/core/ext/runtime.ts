@@ -47,9 +47,9 @@ interface Returned {
   commands?: Record<string, ((e?: Event, from?: Element | null) => void) | undefined>;
 }
 
-// Under /cn/ every link an extension renders keeps to the Chinese edition: components write the
-// address as the global site has it, and it gets the base here, before the link is drawn.
-if (window.CD.base) {
+// An extension may still write a live page with its version folder. Keep its links in
+// this edition and point them straight at the page, before the link is drawn.
+{
   const before = options.vnode;
   options.vnode = (vnode: VNode) => {
     const props = vnode.props as { href?: unknown };

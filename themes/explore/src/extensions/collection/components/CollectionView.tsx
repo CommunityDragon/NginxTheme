@@ -50,7 +50,7 @@ function List({ t, state }: CollectionViewProps) {
     return (
       <CardsNotice>
         <p>{t("tooOld")}</p>
-        <a class="btn" href="/tft/latest/?view=collection">
+        <a class="btn" href="/tft/?view=collection">
           {t("newest")}
         </a>
       </CardsNotice>

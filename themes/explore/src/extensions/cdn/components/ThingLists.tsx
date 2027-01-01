@@ -110,7 +110,7 @@ function GameRow({ t, state }: ThingListsProps) {
           <a
             key={game}
             class="chip"
-            href={`/${game}/latest/?view=cdn${query}`}
+            href={`/${game}/?view=cdn${query}`}
             aria-current={game === state.game ? "page" : undefined}
           >
             {name}

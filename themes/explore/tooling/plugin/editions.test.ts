@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { linksUnder, splitEdition } from "../../../../shared/tooling/editions.ts";
 
 test("links to a page of the site go under the base, quoted or not", () => {
-  assert.equal(linksUnder("<a href=/lol/latest/>", "/cn"), "<a href=/cn/lol/latest/>");
+  assert.equal(linksUnder("<a href=/lol/>", "/cn"), "<a href=/cn/lol/>");
   assert.equal(linksUnder('<a class="x" href="/tft/">', "/cn"), '<a class="x" href="/cn/tft/">');
 });
 

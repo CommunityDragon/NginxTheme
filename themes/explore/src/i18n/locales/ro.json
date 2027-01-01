@@ -70,6 +70,7 @@
     "label": "Caută",
     "loading": "Se încarcă…",
     "game": "Caută fișiere LoL, de ex. ahri.bin",
+    "byGame": "Caută în {scope}",
     "in": "Caută în {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Căutarea nu s-a putut încărca. Verifică-ți conexiunea și încearcă din nou."

@@ -1,6 +1,8 @@
 // The address of the voice lines and sounds (src/extensions/sounds), for the pages that link to them, and
 // what has them.
+
 import { numberOf } from "./valorant.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** the channels of League that always have them; a page of an older patch links to latest */
 const CHANNELS = /^lol\/(?:latest|pbe)$/;
@@ -8,7 +10,7 @@ const CHANNELS = /^lol\/(?:latest|pbe)$/;
 /** the page with a skin's voice lines: `alias` is the champion's ("Ahri"), `skinId` the skin's (103014) */
 export function soundsUrl(patch: string, alias: string, skinId = 0) {
   const skin = skinId % 1000;
-  return `/${CHANNELS.test(patch) ? patch : "lol/latest"}/?view=sounds&champion=${alias.toLowerCase()}${skin ? `&skin=${skin}` : ""}`;
+  return `${viewRoot(CHANNELS.test(patch) ? patch : "lol/latest")}?view=sounds&champion=${alias.toLowerCase()}${skin ? `&skin=${skin}` : ""}`;
 }
 
 /** the games with files that list the sounds of each version; Runeterra's have been in a form that browsers play
@@ -32,7 +34,7 @@ export const hasSoundLists = (version: string) =>
 /** the page of a list: an agent, a fighter, a champion or a card by the id in the files, a little legend or an
  *  arena by its number */
 export const soundListUrl = (version: string, id: string | number) =>
-  `/${version}/?view=sounds&list=${id}`;
+  `${viewRoot(version)}?view=sounds&list=${id}`;
 
 /** All skins of a weapon share a file. */
 export function weaponSoundsUrl(version: string, weapon: string, skin?: string) {

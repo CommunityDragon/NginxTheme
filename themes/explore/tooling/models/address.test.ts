@@ -13,7 +13,7 @@ const { kinds, read, write: addressOf } = createModelAddress(LISTS);
 const guns = createModelAddress([{ id: "guns", filter: "weapon" }, { id: "buddies" }]);
 
 const goTo = (link: string) => {
-  const { search, hash } = new URL(link, "https://explore.example/tft/latest/");
+  const { search, hash } = new URL(link, "https://explore.example/tft/");
   Object.assign(address, { search, hash });
 };
 
@@ -86,7 +86,7 @@ test("the versions with models have links to them", () => {
   for (const version of WITHOUT) {
     assert.equal(hasModels(version), false, version);
   }
-  assert.equal(modelPageUrl("tft/latest", "elise"), "/tft/latest/?view=models&model=elise");
+  assert.equal(modelPageUrl("tft/latest", "elise"), "/tft/?view=models&model=elise");
 });
 
 test("a page that is turned off has no links to it", () => {

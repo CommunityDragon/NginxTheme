@@ -46,7 +46,7 @@ const near = (value: number, wanted: number) =>
 
 test("the address has the map in its query, and in the hash where the camera is", () => {
   const read = (address: string) => {
-    const { search, hash } = new URL(address, "https://example.com/val/latest/");
+    const { search, hash } = new URL(address, "https://example.com/val/");
     return readAddress({ search, hash });
   };
   assert.deepEqual(read("?view=map"), { map: "", spot: undefined, eyes: undefined });
@@ -142,7 +142,7 @@ test("the versions with maps have links to them", () => {
   ]) {
     assert.equal(hasMaps(version), false, version);
   }
-  assert.equal(mapPageUrl("val/latest", "ascent"), "/val/latest/?view=map&map=ascent");
+  assert.equal(mapPageUrl("val/latest", "ascent"), "/val/?view=map&map=ascent");
 
   const { CD } = window;
   Object.assign(CD.disabledExtensions, { map: true });

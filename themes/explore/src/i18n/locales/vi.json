@@ -70,6 +70,7 @@
     "label": "Tìm kiếm",
     "loading": "Đang tải…",
     "game": "Tìm tệp LMHT, vd. ahri.bin",
+    "byGame": "Tìm trong {scope}",
     "in": "Tìm trong {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Không tải được tìm kiếm. Vui lòng kiểm tra kết nối và thử lại."

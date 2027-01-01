@@ -2,6 +2,8 @@
 // say how that looks. The boot script and the embedded page (src/embed) read them, and the sheet that hands out the
 // line of HTML writes them. Anybody can write such an address, so a value that is not one of these counts as not said.
 
+import { isPageView, viewPath } from "./view-root.ts";
+
 /** what the words say */
 export interface EmbedWords {
   /** without them there is nothing over the stage but the link */
@@ -35,10 +37,19 @@ export function readEmbedWords(search: URLSearchParams): EmbedWords {
 }
 
 /** the address of the full page: the same without our words */
-export function fullPageOf(address: string) {
+function withoutEmbedWords(address: string) {
   const url = new URL(address);
   for (const word of WORDS) {
     url.searchParams.delete(word);
+  }
+  return url;
+}
+
+/** A link out of a frame can use the live page even when the frame uses its older address. */
+export function fullPageOf(address: string) {
+  const url = withoutEmbedWords(address);
+  if (isPageView(url.searchParams.get("view") || "")) {
+    url.pathname = viewPath(url.pathname);
   }
   return url.href;
 }
@@ -46,7 +57,7 @@ export function fullPageOf(address: string) {
 /** the embedded page that shows what the full one at `address` does */
 export function embedAddress(address: string, words: Partial<EmbedWords> = {}) {
   const { hasControls = true, background, isTurning, lang } = words;
-  const url = new URL(fullPageOf(address));
+  const url = withoutEmbedWords(address);
   const said = {
     embed: "1",
     controls: hasControls ? "" : "0",

@@ -288,8 +288,8 @@ export const VALORANT: Game = {
     { path: "?view=agents&show=rules", words: [MODE] },
     { path: "?view=agents&show=missions", words: [MISSION] },
     // the newest version has the changes of all
-    { path: "/val/latest/?view=agents&show=patches", words: ["14.01", WEAPON] },
-    { path: `/val/latest/?view=agents&patch=${VERSION}`, words: [WEAPON, "Arc", "Lanterns", MODE] },
+    { path: "/val/?view=agents&show=patches", words: ["14.01", WEAPON] },
+    { path: `/val/?view=agents&patch=${VERSION}`, words: [WEAPON, "Arc", "Lanterns", MODE] },
     { path: "?view=models&show=agents", pictures: [AGENT], words: [ROLE.name] },
     { path: "?view=models&of=halberd", pictures: [SKIN] },
     { path: "?view=models&model=halberd_cinder", words: [SKIN] },

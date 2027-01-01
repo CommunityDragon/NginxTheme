@@ -70,6 +70,7 @@
     "label": "Zoeken",
     "loading": "Laden…",
     "game": "Zoek in LoL-bestanden, bijv. ahri.bin",
+    "byGame": "Zoeken in {scope}",
     "in": "Zoeken in {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Zoeken kon niet worden geladen. Controleer je verbinding en probeer het opnieuw."

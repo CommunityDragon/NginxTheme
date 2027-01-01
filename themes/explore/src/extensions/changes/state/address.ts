@@ -5,6 +5,7 @@
 // those of items that changed and have "boots" in them, &generated=1 adds those the game puts together.
 
 import { folderOf, isGuestIn } from "../../../lib/changes-url.ts";
+import { viewRoot } from "../../../lib/view-root.ts";
 import { isOtherGame } from "./other-games.ts";
 import { TEXT_GROUPS } from "./text-keys.ts";
 import { TEXT_FATES, type TextFilters } from "./texts.ts";
@@ -108,5 +109,5 @@ export function addressOf(picks: Partial<Picks>, word = "", guest = "") {
 /** the page of a version with the picks */
 export function pageAt(game: string, version: string, picks: Partial<Picks> = {}, word = "") {
   const folder = folderOf(game, version);
-  return `/${folder}/${addressOf(picks, word, isGuestIn(folder, game) ? game : "")}`;
+  return `${viewRoot(folder)}${addressOf(picks, word, isGuestIn(folder, game) ? game : "")}`;
 }

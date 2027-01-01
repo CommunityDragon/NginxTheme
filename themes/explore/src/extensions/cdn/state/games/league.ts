@@ -1,9 +1,11 @@
 // League of Legends: champions with their skins, items, runes, what players collect, and the signs of a match.
 // Its older patches have no lists of names; those are read from the client's own files then.
+
 import { hasUnits } from "../../../../lib/league-units.ts";
 import { hasNumbers } from "../../../../lib/numbers-url.ts";
 import { hasSkins, skinsLocale, skinsPageUrl } from "../../../../lib/skins.ts";
 import { byVersion } from "../../../../lib/versions.ts";
+import { viewRoot } from "../../../../lib/view-root.ts";
 import type { Data, GameFacts, Variant } from "./facts.ts";
 
 /** a skin's id is its champion's times this, plus its number: 103007 */
@@ -264,11 +266,11 @@ export const LEAGUE: GameFacts = {
       : undefined,
   pageUrl: (version, kind, key) => {
     if (kind === "unit" && hasUnits(version)) {
-      return `/${version}/?view=numbers&unit=${key}`;
+      return `${viewRoot(version)}?view=numbers&unit=${key}`;
     }
     if (COLLECTED.includes(kind)) {
       return hasSkins(version) ? skinsPageUrl(version, kind, key) : undefined;
     }
-    return hasNumbers(version) ? `/${version}/?view=numbers&${kind}=${key}` : undefined;
+    return hasNumbers(version) ? `${viewRoot(version)}?view=numbers&${kind}=${key}` : undefined;
   },
 };

@@ -217,7 +217,7 @@ const problemsIn = (
   }).flatMap(([what, all]) => (all.length > 0 ? [`${what}: ${all.join(" | ")}`] : []));
 
 /** false while nobody has started the site, and while a dev server builds it */
-const isUp = await fetch(`${SITE}/lol/latest/`).then(
+const isUp = await fetch(`${SITE}/lol/`).then(
   ({ ok }) => ok,
   () => false,
 );

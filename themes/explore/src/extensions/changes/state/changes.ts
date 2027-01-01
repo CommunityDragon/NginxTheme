@@ -65,11 +65,8 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
   let running: AbortController | undefined;
 
   /** the patch's number: latest is the newest one that is live */
-  const version = computed(() =>
-    channel === "latest"
-      ? (patches.value.find((one) => one.patch !== TEST_SERVER)?.patch ?? "")
-      : channel,
-  );
+  const live = computed(() => patches.value.find((one) => one.patch !== TEST_SERVER)?.patch);
+  const version = computed(() => (channel === "latest" ? (live.value ?? "") : channel));
   /** how the game writes a version of the list */
   const nameOfVersion = (one: string) =>
     versionName(
@@ -276,9 +273,10 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     /** the same page of another patch: its texts stay narrowed down */
     pageOfPatch(patchNumber: string) {
       const { texts: filters } = picks.value;
+      const picked = patchNumber === live.value ? "latest" : patchNumber;
       return filters
-        ? pageAt(game, patchNumber, { texts: filters }, filter.value)
-        : pageAt(game, patchNumber);
+        ? pageAt(game, picked, { texts: filters }, filter.value)
+        : pageAt(game, picked);
     },
     type,
     pick,

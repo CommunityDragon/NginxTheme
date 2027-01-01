@@ -156,7 +156,7 @@ function Notice({ t, catalog, status }: CatalogViewProps & { status: CatalogStat
     <div class="empty sounds-notice" role="status">
       <p>{t(REASONS[status] ?? "failed")}</p>
       {status === "noVersion" && (
-        <a class="btn" href={`/${game}/latest/${window.location.search}`}>
+        <a class="btn" href={`/${game}/${window.location.search}`}>
           {t("onLatest")}
         </a>
       )}

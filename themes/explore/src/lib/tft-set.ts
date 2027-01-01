@@ -1,9 +1,11 @@
 // Where the champions, traits, items and augments of a Teamfight Tactics set are (src/extensions/tftset),
 // for the pages that link to them, and the language of their texts.
+
 import { localeIn } from "./game-language.ts";
 import { langAttributeOf, riotLocale } from "./localized.ts";
 import { oldSetOf } from "./tft-old-sets.ts";
 import { byVersion } from "./versions.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** the versions of its own client that have them; the extension's manifest has the same list */
 const VERSIONS = /^tft\/(?:latest|pbe|18\.7|(?:19|[2-9]\d)\.\d+)$/;
@@ -18,7 +20,7 @@ export const hasOldSet = (version: string) =>
 
 /** the page of one of them */
 export const setPageUrl = (version: string, kind: string, key: string) =>
-  `/${version}/?view=tftset&${kind}=${key}`;
+  `${viewRoot(version)}?view=tftset&${kind}=${key}`;
 
 /** the languages of the site that the client of Teamfight Tactics has had texts in for long */
 const WITH_TEXTS = /^(?!el_gr|ro_ro|id_id)/;

@@ -21,7 +21,7 @@ test("only League and Teamfight Tactics can search the PBE", () => {
   for (const game of ["val", "2xko", "lor"]) {
     assert.deepEqual(channelsOf(game), ["latest"]);
     assert.equal(insideUrl(`${game}/pbe`), "");
-    assert.equal(insideUrl(`${game}/latest`, " A&B "), `/${game}/latest/?view=inside&q=A%26B`);
+    assert.equal(insideUrl(`${game}/latest`, " A&B "), `/${game}/?view=inside&q=A%26B`);
   }
 });
 

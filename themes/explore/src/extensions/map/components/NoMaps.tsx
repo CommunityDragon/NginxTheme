@@ -13,7 +13,7 @@ export interface NoMapsProps {
 /** says so, and leads to the version that has them */
 export const NoMaps: FunctionComponent<NoMapsProps> = ({ t, game }) => (
   <StageMessage text={t("noMaps")}>
-    <a class="chip" href={`/${game}/latest/?view=map`}>
+    <a class="chip" href={`/${game}/?view=map`}>
       {t("newest")}
     </a>
   </StageMessage>

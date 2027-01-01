@@ -2,6 +2,8 @@
 // (src/extensions/collection): which lists there are, since when, and what the keys in them say. lib/tft-owned.ts has
 // the names for other pages.
 
+import { viewRoot } from "./view-root.ts";
+
 /** the lists by their names, each with what one of its things is called in an address */
 export const COLLECTION = {
   legends: "legend",
@@ -29,7 +31,7 @@ export const hasCollection = (version: string) =>
 
 /** the page of one of them: ("tft/latest", "arena", "ionicspark") */
 export const collectionPageUrl = (version: string, kind: CollectionWord, key: string) =>
-  `/${version}/?view=collection&${kind}=${encodeURIComponent(key)}`;
+  `${viewRoot(version)}?view=collection&${kind}=${encodeURIComponent(key)}`;
 
 /** the key of a legend or a boom without that of its level, whose number is not always that of its stars */
 export const withoutLevel = (key: string) => key.replace(/_tier\d+$/, "");

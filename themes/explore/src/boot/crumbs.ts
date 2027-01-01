@@ -1,7 +1,9 @@
 // The bar above the list: the breadcrumbs, folded to one line, the buttons of extensions for this
 // folder, and the links to it as JSON and as a zip file.
+
 import { addedRoomKey } from "../lib/added-room";
 import { serviceUrl } from "../lib/service-url";
+import { isPageView, viewLink } from "../lib/view-root.ts";
 import { zipUrl } from "../lib/zip-url";
 import { $, escapeHtml, getStored } from "./dom";
 import { base, pathname } from "./edition";
@@ -52,7 +54,9 @@ export function crumbs() {
   }
   foldedWidth = nav.clientWidth;
   refoldOnResize(nav);
-  ($("jsonA") as HTMLAnchorElement).href = serviceUrl("json", pathname);
+  const files =
+    gameRoot && isPageView(view) && segments.length === 1 ? `/${gameRoot}/latest/` : pathname;
+  ($("jsonA") as HTMLAnchorElement).href = serviceUrl("json", files);
   const zipLink = $("zipA") as HTMLAnchorElement;
   zipLink.href = zipUrl(pathname);
   zipLink.hidden = zipUrl(pathname) === "";
@@ -70,15 +74,20 @@ function addFolderActions() {
     .filter(({ owner, match }) => !disabledExtensions[owner] && new RegExp(match).test(folder))
     .map(
       ({ label, en, icon, href, opens = "" }) =>
-        `<a class="toolbar-button is-offer" href="${href}" data-opens="${opens}"><svg class="i sm"><use href="#i-${icon}"/></svg><span>${escapeHtml(t(label, en))}</span></a>`,
+        `<a class="toolbar-button is-offer" href="${actionLink(href)}" data-opens="${opens}"><svg class="i sm"><use href="#i-${icon}"/></svg><span>${escapeHtml(t(label, en))}</span></a>`,
     );
   copyButton.insertAdjacentHTML("beforebegin", html.join(""));
+}
+
+function actionLink(href: string) {
+  const link = viewLink(href, pathname);
+  return link.startsWith("/") ? base + link : link;
 }
 
 /** Draws the crumbs with one more folder folded while the last crumb is cut; returns whether it
  *  still is. Past the folders, the patch's version hides, then the game crumb. */
 function fold(nav: HTMLElement, hasEmptyVersionSlot: boolean): boolean {
-  const canHideGame = gameRoot !== "" && segments.length > 1;
+  const canHideGame = gameRoot !== "" && (segments.length > 1 || isPageView(view));
   const mostFolds = maxFold() + (canHideGame ? 2 : 1);
   let foldCount = 0;
   draw(nav, foldCount, hasEmptyVersionSlot);
@@ -109,6 +118,7 @@ function isLastCut(nav: HTMLElement): boolean {
  *  and the BIN viewer's file */
 function crumbsHtml(foldCount: number, hasEmptyVersionSlot: boolean): string {
   const segmentCount = segments.length;
+  const viewAtRoot = gameRoot && isPageView(view) && segmentCount === 1;
   const channelIndex = gameRoot ? 1 : 0;
   let html = "";
   if (!segmentCount) {
@@ -131,7 +141,7 @@ function crumbsHtml(foldCount: number, hasEmptyVersionSlot: boolean): string {
       html += SEPARATOR;
     }
     // the BIN viewer is a file inside the folder: the folder isn't the last crumb then
-    const isLast = i === segmentCount - 1 && !bin;
+    const isLast = i === segmentCount - 1 && !bin && !viewAtRoot;
     if (i === channelIndex && CHANNEL_PATTERN.test(segment)) {
       html += patchButton(segment, isLast, hasEmptyVersionSlot);
     } else if (isLast) {
@@ -141,6 +151,9 @@ function crumbsHtml(foldCount: number, hasEmptyVersionSlot: boolean): string {
     }
   }
 
+  if (viewAtRoot && !bin) {
+    html += SEPARATOR + patchButton("latest", true, hasEmptyVersionSlot);
+  }
   if (bin) {
     html += `${SEPARATOR}<span class="seg cur">${escapeHtml(bin)}</span>`;
   }
@@ -159,7 +172,8 @@ function patchButton(segment: string, isLast: boolean, hasEmptyVersionSlot: bool
     versionSlot = `<span class="v${fadeIn}">${escapeHtml(version)}</span>`;
   }
   const current = isLast ? " cur" : "";
-  return `<button class="patch${current}" popovertarget="patchpop" aria-haspopup="true">${escapeHtml(segment)}${versionSlot}<svg class="i sm"><use href="#i-down"/></svg></button>`;
+  const label = segment === "latest" && segments.length === 1 ? t("games.live", "Live") : segment;
+  return `<button class="patch${current}" popovertarget="patchpop" aria-haspopup="true">${escapeHtml(label)}${versionSlot}<svg class="i sm"><use href="#i-down"/></svg></button>`;
 }
 
 function refoldOnResize(nav: HTMLElement) {

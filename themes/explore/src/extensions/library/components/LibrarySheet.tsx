@@ -5,7 +5,6 @@ import { useState } from "preact/hooks";
 import { t } from "../../../api";
 import { LibraryGroups } from "../../../components/LibraryGroups";
 import { Tearsheet } from "../../../components/Tearsheet";
-import { versionUrl } from "../../../lib/library";
 import type { SheetSwitch } from "../../../lib/sheet-switch";
 
 /** LibrarySheet's props */
@@ -50,7 +49,7 @@ export const LibrarySheet: FunctionComponent<LibrarySheetProps> = ({ sheet, vers
         <LibraryGroups
           version={shown}
           more={{
-            patches: <a href={versionUrl(`${game}/latest`)}>{t("library.versions")}</a>,
+            patches: <a href={`/${game}/`}>{t("library.versions")}</a>,
             files: <a href={`/${shown}/`}>{t("library.browse")}</a>,
           }}
         />

@@ -70,6 +70,7 @@
     "label": "Hledat",
     "loading": "Načítání…",
     "game": "Hledat v souborech LoL, např. ahri.bin",
+    "byGame": "Hledat v {scope}",
     "in": "Hledat v {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Vyhledávání se nepodařilo načíst. Zkontroluj připojení a zkus to znovu."

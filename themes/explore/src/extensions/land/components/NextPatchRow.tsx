@@ -116,7 +116,7 @@ function noPaceRow(estimate: DatedEstimate, lang: string) {
   return (
     <a
       class="next-patch-row one"
-      href={`/${estimate.game}/latest/`}
+      href={`/${estimate.game}/`}
       style={gameColor(estimate.game)}
       data-g={estimate.game}
     >
@@ -163,7 +163,7 @@ function countdownRow(estimate: PacedEstimate, lang: string) {
   return (
     <a
       class={track.late ? "next-patch-row late" : "next-patch-row"}
-      href={`/${estimate.game}/latest/`}
+      href={`/${estimate.game}/`}
       style={gameColor(estimate.game)}
       data-g={estimate.game}
     >

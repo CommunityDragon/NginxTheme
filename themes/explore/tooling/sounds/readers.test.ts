@@ -203,12 +203,12 @@ test("what players own is found by its number, or by the folder of its picture",
   assert.deepEqual(
     names.entries.map(({ name, page }) => [name, page]),
     [
-      ["FOX_A_TIER1", "/tft/latest/?view=collection&legend=fox_a_tier1"],
-      ["DEN", "/tft/latest/?view=collection&arena=den"],
-      ["DONUTS_TIER1", "/tft/latest/?view=collection&boom=donuts_tier1"],
-      ["SUN", "/tft/latest/?view=collection&portal=sun"],
+      ["FOX_A_TIER1", "/tft/?view=collection&legend=fox_a_tier1"],
+      ["DEN", "/tft/?view=collection&arena=den"],
+      ["DONUTS_TIER1", "/tft/?view=collection&boom=donuts_tier1"],
+      ["SUN", "/tft/?view=collection&portal=sun"],
       ["Shared", undefined],
-      ["Nameless", "/tft/latest/?view=collection&boom=star_tier3"],
+      ["Nameless", "/tft/?view=collection&boom=star_tier3"],
     ],
   );
 });

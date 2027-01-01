@@ -1,8 +1,10 @@
 // Where the 3D models of a game are (src/extensions/models), and its maps, which are in the same folder and
 // have another page (src/extensions/map), for the pages that link to them. League's have pages of their own
 // (src/extensions/model, and map too).
+
 import { askFirst, isMissing } from "./service.ts";
 import { isLinked } from "./short-links-url.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** the versions that have them; the extension's manifest has the same lists */
 const VERSIONS: Record<string, RegExp> = {
@@ -32,11 +34,11 @@ export const hasMaps = (version: string) =>
 
 /** the page of one of them: of a model by its key, or of a thing by the one it has on the game's other pages */
 export const modelPageUrl = (version: string, key: string) =>
-  `/${version}/?view=models&model=${encodeURIComponent(key)}`;
+  `${viewRoot(version)}?view=models&model=${encodeURIComponent(key)}`;
 
 /** the page of a map */
 export const mapPageUrl = (version: string, key: string) =>
-  `/${version}/?view=map&map=${encodeURIComponent(key)}`;
+  `${viewRoot(version)}?view=map&map=${encodeURIComponent(key)}`;
 
 /** the list with everything about each model */
 export const wholeModelList = (version: string) => `/${version}/cdragon/models/models.json`;

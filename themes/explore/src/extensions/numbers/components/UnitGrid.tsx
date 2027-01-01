@@ -82,7 +82,7 @@ export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
       {status.value === "none" && (
         <p class="numbers-none">
           {t("notHere")}{" "}
-          <a class="chip" href="/lol/latest/?view=numbers&show=units">
+          <a class="chip" href="/lol/?view=numbers&show=units">
             {t("all_units")}
           </a>
         </p>

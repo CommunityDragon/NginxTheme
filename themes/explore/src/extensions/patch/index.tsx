@@ -7,8 +7,10 @@
 // 2. fills the popover on every open (beforetoggle);
 // 3. fills it now when it is already open.
 // Turned off, the links it rewrote point where core's markup had them.
+
 import { defineExtension } from "../../api";
 import { pageUrl } from "../../lib/page-url";
+import { isPageView, viewRoot } from "../../lib/view-root.ts";
 import type manifest from "./manifest";
 
 /** the most recent patches listed */
@@ -117,8 +119,14 @@ function linkBaseOf(CD: CDGlobal): LinkBase {
 
 /** the anchor goes to this folder in channel (a patch is one too), marked when it is the one shown */
 function pointAt(base: LinkBase, anchor: HTMLAnchorElement, channel: string) {
-  anchor.href = pageUrl(`${base.root}/${channel}/${base.subPath}`);
-  anchor.classList.toggle("on", channel === base.CD.segments[base.channelIndex]);
+  const { CD, root, subPath } = base;
+  const version = `${root.slice(1)}/${channel}`;
+  const isPage = !subPath && isPageView(CD.view);
+  const target = isPage
+    ? viewRoot(version) + location.search + location.hash
+    : `/${version}/${subPath}`;
+  anchor.href = pageUrl(target);
+  anchor.classList.toggle("on", channel === (CD.segments[base.channelIndex] || "latest"));
 }
 
 /** recent patch folders and their release dates, cached by the feed extension on the home page

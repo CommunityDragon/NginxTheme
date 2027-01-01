@@ -1,6 +1,8 @@
 // Where VALORANT's agents, skins and collectibles are (src/extensions/agents), for the pages that link to
 // them, what each version has, and the language of their texts.
+
 import { localeIn } from "./game-language.ts";
+import { viewRoot } from "./view-root.ts";
 
 const VERSIONS = /^val\/(?:latest|\d+\.\d+\.\d+\.\d+)$/;
 
@@ -26,7 +28,7 @@ export function agentsPageUrl(version: string, kind: string, key: string) {
   const [first, second] = key.split("/").map(encodeURIComponent);
   const owner = OWNERS[kind];
   const thing = owner ? `${owner}=${first}&${kind}=${second}` : `${kind}=${first}`;
-  return `/${version}/?view=agents&${thing}`;
+  return `${viewRoot(version)}?view=agents&${thing}`;
 }
 
 /** what has no page of its own, and whose page it is on */

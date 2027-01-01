@@ -90,7 +90,7 @@ function mainLiveItem({ live, home }: Digest, version: string, time: number): Fe
   return {
     time,
     game: MAIN,
-    href: `/${MAIN}/latest/`,
+    href: `/${MAIN}/`,
     title: t("land.fLive", { v: version }),
     meta: [`latest/ → ${version}`, buildText(live.build)].filter(Boolean).join(" · "),
     champions: home && [home.newOnLive, "latest"],
@@ -138,7 +138,7 @@ function otherLiveItem(digest: Digest, game: string, [folderName, publishedAt]: 
   return {
     time: publishedAt,
     game,
-    href: `/${game}/latest/`,
+    href: `/${game}/`,
     title: t("land.fUpd", { v: patchOf(game, folderName) }),
     meta: liveFolderMeta(folderName, build),
     stats,

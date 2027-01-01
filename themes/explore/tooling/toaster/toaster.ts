@@ -4,7 +4,7 @@
 //
 //   npm run toaster                                    the map of a dev server on PORT (or 5173)
 //   npm run toaster -- https://explore.communitydragon.org
-//   npm run toaster -- http://localhost:5173 --page='/2xko/latest/?view=map&map=tav_tavern'
+//   npm run toaster -- http://localhost:5173 --page='/2xko/?view=map&map=tav_tavern'
 //   npm run toaster -- --page='/lol/latest/game/data/maps/mapgeometry/map11/?view=map#map=map11/base_srx'
 //     --cores=0,1  the processors   --card  with the graphics card   --shots=<folder>  a picture at each place
 //     --density=1  pixels of the screen for a CSS pixel   --places=6  so many places to walk at
@@ -21,7 +21,7 @@ const flag = (name: string) =>
   args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 const SITE =
   args.find((arg) => !arg.startsWith("--")) ?? `http://localhost:${process.env.PORT || 5173}`;
-const PAGE = flag("page") ?? "/val/latest/?view=map&map=ascent";
+const PAGE = flag("page") ?? "/val/?view=map&map=ascent";
 /** the same page with a map that is not there: one of League says which folder it is in as well */
 const NO_MAP = PAGE.replace(/map=(\w+\/)?[\w-]+$/, "map=$1none");
 const SHOTS = flag("shots");

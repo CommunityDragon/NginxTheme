@@ -86,8 +86,8 @@ test("a list is called as its card, its first look or what it is", async () => {
     ],
   );
   const [vexora, , , poro, city] = names.entries;
-  assert.equal(vexora.page, "/lor/latest/?view=cards&card=19PL002");
-  assert.equal(poro.page, "/lor/latest/?view=cards&guardian=plain");
+  assert.equal(vexora.page, "/lor/?view=cards&card=19PL002");
+  assert.equal(poro.page, "/lor/?view=cards&guardian=plain");
   assert.equal(city.page, undefined);
   // the address can have any of its cards, or the champion of The Path of Champions
   assert.ok(vexora.aliases?.includes("19PL002T3"));
@@ -193,7 +193,7 @@ test("a line about several cards is there for each, with the list that has the r
 test("the page of a card leads to its sounds", () => {
   const urlOf = (kind: "cards" | "champions" | "guardians" | "relics", thing: object) =>
     soundsOf("lor/latest", LISTS, kind, thing as never);
-  const list = "/lor/latest/?view=sounds&list=";
+  const list = "/lor/?view=sounds&list=";
   assert.equal(urlOf("cards", { id: "19PL002" }), `${list}19PL002`);
   assert.equal(urlOf("champions", { id: "Vexora", card: "19PL002" }), `${list}19PL002`);
   assert.equal(urlOf("cards", { id: "19PL002T3" }), `${list}19PL002&skin=19PL002T3`);

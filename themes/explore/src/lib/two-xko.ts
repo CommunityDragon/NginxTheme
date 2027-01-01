@@ -1,6 +1,8 @@
 // Where 2XKO's fighters, skins and collectibles are (src/extensions/fighters), for the pages that link to
 // them, and the language of their texts.
+
 import { localeIn } from "./game-language.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** every version has them; the extension's manifest has the same */
 const VERSIONS = /^2xko\/(?:latest|\d+\.\d+\.\d+)$/;
@@ -14,7 +16,7 @@ export const hasFighters = (version: string) =>
 export function fightersPageUrl(version: string, kind: string, key: string) {
   const [first, second] = key.split("/").map(encodeURIComponent);
   const thing = kind === "move" ? `fighter=${first}&move=${second}` : `${kind}=${first}`;
-  return `/${version}/?view=fighters&${thing}`;
+  return `${viewRoot(version)}?view=fighters&${thing}`;
 }
 
 /** the languages of the site that 2XKO has had texts in for long, besides English */

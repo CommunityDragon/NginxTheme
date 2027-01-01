@@ -157,6 +157,7 @@ export const TWO_XKO: Game = {
   ],
   pages: [
     { path: "/2xko/", words: [VERSION] },
+    { path: "/2xko/?view=fighters", pictures: [FIGHTER, FUSE] },
     { path: "?view=fighters", pictures: [FIGHTER, FUSE] },
     {
       path: "?view=fighters&fighter=vexora",
