@@ -144,6 +144,12 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
 }
 
 /* ---- phones: as wide as the screen, with a grabber over the bar, which pulls it down (lib/sheet-drag) ---- */
+@media (pointer: coarse) {
+  .tearsheet__bar .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+}
 @media (max-width: 860px) {
   .tearsheet,
   .tearsheet--narrow {
