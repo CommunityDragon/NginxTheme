@@ -100,9 +100,17 @@ function scrollToResults(input: HTMLInputElement) {
   if (!toolbar || !list) {
     return;
   }
-  const y = rectOf(list).top - rectOf(toolbar).bottom - RESULTS_GAP;
+  const y = rectOf(list).top - bottomOf(toolbar) - RESULTS_GAP;
   // scrollTo: iPhone Safari 26 applies an instant scrollBy of #sc a second time, later
   if (y < 0) {
     scroller().scrollTo({ top: scrollTop() + y, behavior: "instant" });
   }
+}
+
+/** where the toolbar ends on screen. One that rides under the nav is pushed off by the end of a short list, so it
+ *  is measured from where it rides */
+function bottomOf(toolbar: Element) {
+  const { position, top } = getComputedStyle(toolbar);
+  const box = rectOf(toolbar);
+  return position === "sticky" ? Number.parseFloat(top) + box.height : box.bottom;
 }
