@@ -99,7 +99,7 @@ function Downloads({ t, viewer, name }: Pick<ModelViewProps, "t" | "viewer"> & {
       player={viewer}
       toast={viewer.toast}
       names={[name, form]}
-      models={count > 0 ? [one, all] : [one]}
+      models={viewer.partsNow().length > 0 ? [one, ...(count > 0 ? [all] : [])] : []}
     />
   );
 }

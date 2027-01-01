@@ -73,10 +73,10 @@ export function sheetMarkup(mount: PageExt["page"]["mount"]): SheetMarkup {
     section(word("footer.community", "Community"), "phone-menu__links", communityLinks),
   );
 
-  // this page: only where the listing has its Copy URL / JSON buttons
+  // this page: only where the listing has its Copy URL / JSON buttons, and is there
   const copyButton = doc.getElementById("copyBtn");
   const jsonLink = doc.getElementById("jsonA") as HTMLAnchorElement | null;
-  if (copyButton && jsonLink && CD?.pageType !== "home") {
+  if (copyButton && jsonLink && !["home", "nf"].includes(CD?.pageType ?? "")) {
     const pageButtons = doc.createElement("div");
     pageButtons.innerHTML = `<button type=button class=phone-menu__copy>${icon("link")}<span>${escapeHtml(word("list.copy", "Copy URL"))}</span></button><a class=phone-menu__json href="${escapeHtml(jsonLink.href)}">${icon("braces")}<span>${escapeHtml(word("list.openJson", "Open as JSON"))}</span></a>`;
     (pageButtons.firstChild as HTMLElement).onclick = () => copyButton.click();

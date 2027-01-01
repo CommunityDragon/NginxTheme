@@ -111,7 +111,7 @@ function Row({ name, size, href, onPick }: RowProps) {
     );
   }
   return (
-    <a class="picture-menu__row" href={href} download onClick={onPick}>
+    <a class="picture-menu__row" href={href} download="" onClick={onPick}>
       {name}
       <small class="num">{size ? window.CD.formatSize(sizeText(size)) : ""}</small>
     </a>

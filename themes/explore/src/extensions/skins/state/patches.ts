@@ -78,11 +78,6 @@ export const ownKindsIn = (version: string) =>
     .filter(([, first]) => numberOf(version) >= first)
     .map(([kind]) => kind);
 
-/** the patches before it have no models to look at (extensions/model has the same) */
-const FIRST_MODELS = 1012;
-
-export const hasModels = (version: string) => numberOf(version) >= FIRST_MODELS;
-
 /** the .glb of a skin or a chroma, which the server makes from what a patch has. Before 9.7 that is nothing */
 const FIRST_MODEL_FILES = 907;
 

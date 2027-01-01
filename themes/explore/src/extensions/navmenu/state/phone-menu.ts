@@ -133,10 +133,8 @@ function updateRole(menuButton: HTMLElement | null, phone: MediaQueryList) {
     return;
   }
   if (phone.matches) {
-    menuButton.setAttribute("aria-label", word("navbar.menu", "Menu"));
     menuButton.setAttribute("aria-controls", "mm");
   } else {
-    menuButton.removeAttribute("aria-label");
     menuButton.setAttribute("aria-controls", "ppop");
   }
 }

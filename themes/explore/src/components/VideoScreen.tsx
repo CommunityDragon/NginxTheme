@@ -26,7 +26,7 @@ export const VideoScreen: FunctionComponent<VideoScreenProps> = (props) => {
       <div class="video-screen">
         <div class="video-screen__failed" role="alert">
           <p>{t("details.noVideo")}</p>
-          <a class="text-link" href={source} download>
+          <a class="text-link" href={source} download="">
             {t("details.download")}
           </a>
         </div>

@@ -1,11 +1,12 @@
 // The chromas of a skin to choose from by their colours: the picture changes in its place.
+
 import type { FunctionComponent } from "preact";
 import { partOf } from "../../../lib/list-address";
+import { hasSkinModels } from "../../../lib/skins";
 import { fileUrl, pictureOf } from "../../../lib/version-pictures";
 import type { Chroma } from "../state/files";
 import { langOf } from "../state/library";
 import { sinceOf } from "../state/lists";
-import { hasModels } from "../state/patches";
 import type { SkinsState } from "../state/skins";
 import type { SkinPartProps } from "./SkinPage";
 import { modelUrl } from "./SkinTools";
@@ -64,7 +65,7 @@ function ChromaHead({ t, state, skin, chroma }: SkinPartProps & { chroma?: Chrom
         <h4 lang={langOf(state, name)}>{name}</h4>
         <p>{patchSentence(t, state, { kind: "skins", since: sinceOf(chroma ?? skin) })}</p>
       </div>
-      {hasModels(version) && (
+      {hasSkinModels(version) && (
         <a class="chip" href={modelUrl(version, skin.champion, chroma?.id ?? skin.id)}>
           {t("in3d")}
         </a>

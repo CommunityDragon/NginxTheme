@@ -5,7 +5,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
 import { gameDataRoot, patchOrLatest, smallClientPicture } from "../../../lib/game-data";
-import { skinPageOf } from "../../../lib/skins";
+import { hasSkinModels, skinPageOf } from "../../../lib/skins";
 import type { Champion, Skin } from "../state/types";
 
 /** SkinPicker's props */
@@ -129,7 +129,7 @@ function SkinHeader({ patch, champion, skin, number, total, lang }: SkinHeaderPr
           {t("champion.skin")}
         </a>
       )}
-      {skin && (
+      {skin && hasSkinModels(patchOrLatest(patch)) && (
         <a
           class="chip skin-picker__chip skin-picker__model"
           title={t("details.model")}

@@ -1,5 +1,6 @@
 /* ==== mobile:chrome ==== */
-.site-nav__burger-icon {
+.site-nav__burger-icon,
+.site-nav__menu-name {
   display: none;
 }
 @media (max-width: 860px) {
@@ -45,6 +46,13 @@
     font-size: 0;
     order: 2;
     opacity: 1;
+  }
+  /* it is the menu here, not Projects */
+  #projBtn [data-i="navbar.projects"] {
+    display: none;
+  }
+  #projBtn .site-nav__menu-name {
+    display: inline;
   }
   #projBtn .site-nav__burger-icon {
     display: block;

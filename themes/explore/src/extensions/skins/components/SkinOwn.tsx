@@ -1,12 +1,13 @@
 // What a skin has of its own, and what it has from another one: its voice lines, sounds, effects and animations, each a
 // link to where they can be heard or seen.
+
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import { PageLink } from "../../../components/PageLink";
+import { hasSkinModels } from "../../../lib/skins";
 import { soundsUrl } from "../../../lib/sounds-url";
 import { fileUrl } from "../../../lib/version-pictures";
 import { thingOf } from "../state/library";
-import { hasModels } from "../state/patches";
 import { type AssetGroup, groupsOfAssets, type SkinAssets } from "../state/skin-assets";
 import type { SkinPartProps } from "./SkinPage";
 import { formOf } from "./SkinSplash";
@@ -47,7 +48,11 @@ function Group({ t, state, skin, assets, group }: GroupProps) {
   const { version } = state;
   const { champion } = skin;
   // as with the sounds, the page of an older patch leads to latest
-  const model = modelUrl(hasModels(version) ? version : "lol/latest", champion, String(assets.id));
+  const model = modelUrl(
+    hasSkinModels(version) ? version : "lol/latest",
+    champion,
+    String(assets.id),
+  );
   const sounds = soundsUrl(version, champion, assets.id);
   const [icon] = assets.icons;
   const pages: Record<string, string | undefined> = {

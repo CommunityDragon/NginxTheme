@@ -35,8 +35,9 @@ $("copyBtn")?.addEventListener("click", () => {
 
 // ---- the skip link: a viewer keeps what it shows behind the # of the address, so the link leaves it alone
 $("skip")?.addEventListener("click", (e) => {
-  // the front page starts with the games, over the list of folders
-  const content = $(CD.pageType === "home" ? "page" : "center");
+  // the home pages and the one for what is not there have no list of folders
+  const list = $("center");
+  const content = list?.offsetHeight ? list : $("page");
   if (content) {
     e.preventDefault();
     content.tabIndex = -1;

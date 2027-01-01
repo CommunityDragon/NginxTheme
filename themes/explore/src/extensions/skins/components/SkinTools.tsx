@@ -1,8 +1,9 @@
 // What else the site has about a skin: its model, its voice lines and its files.
+
 import type { FunctionComponent } from "preact";
+import { hasSkinModels } from "../../../lib/skins";
 import { soundsUrl } from "../../../lib/sounds-url";
 import type { Form } from "../state/files";
-import { hasModels } from "../state/patches";
 import { formOf, type SkinSplashProps } from "./SkinSplash";
 
 /** the page with a champion in 3D, in the skin or the chroma with this number (extensions/model) */
@@ -16,7 +17,7 @@ export const SkinTools: FunctionComponent<SkinSplashProps> = ({ t, state, skin }
   const { id = skin.id, folder }: Partial<Form> = formOf(state, skin);
   return (
     <>
-      {hasModels(version) && (
+      {hasSkinModels(version) && (
         <a class="chip" href={modelUrl(version, champion, id)}>
           {t("in3d")}
         </a>

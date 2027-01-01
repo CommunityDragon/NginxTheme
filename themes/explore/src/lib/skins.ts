@@ -16,6 +16,18 @@ export const hasSkins = (patch: string) =>
 export const skinsPageUrl = (patch: string, kind: string, key: string) =>
   `${viewRoot(patch)}?view=skins&${kind === "chroma" ? "skin" : kind}=${encodeURIComponent(key)}`;
 
+/** the first patch of which the 3D viewer (src/extensions/model) can read the models */
+const FIRST_MODELS = 1012;
+
+/** whether the patch's skins can be looked at in 3D */
+export function hasSkinModels(patch: string) {
+  const [season, number] = patch
+    .slice(patch.indexOf("/") + 1)
+    .split(".")
+    .map(Number);
+  return Number.isNaN(season) || season * 100 + number >= FIRST_MODELS;
+}
+
 /** the numbers of the skins that game modes have copies of, which have no page */
 const COPIES_FROM = 1_000_000;
 

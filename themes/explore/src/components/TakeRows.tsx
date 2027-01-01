@@ -114,7 +114,7 @@ function ModelRow({ model: { title, note, href, make, clip }, onPick, onClose }:
       <small>{note}</small>
     </button>
   ) : (
-    <a href={href} download onClick={onClose}>
+    <a href={href} download="" onClick={onClose}>
       {title}
       <small>{note}</small>
     </a>

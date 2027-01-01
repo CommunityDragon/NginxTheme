@@ -6,6 +6,7 @@ import { t } from "../../../api";
 import { Tearsheet } from "../../../components/Tearsheet";
 import { ToggleSwitch } from "../../../components/ToggleSwitch";
 import { extensionsUrl } from "../../../lib/extensions-url";
+import { showTheme } from "../../../lib/page-theme";
 import type { SheetSwitch } from "../../../lib/sheet-switch";
 import { ExtensionSwitches } from "./ExtensionSwitches";
 import { LanguageSelect } from "./LanguageSelect";
@@ -117,19 +118,9 @@ function useTheme(CD: CDGlobal) {
     const isDark =
       choice === "dark" ||
       (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-    setDark(isDark);
+    showTheme(isDark);
   };
   return [theme, pickTheme] as const;
-}
-
-/** dark on or off at once: no transition may run (the nav's colour fade would trail the page) */
-function setDark(enabled: boolean) {
-  const root = document.documentElement;
-  root.classList.add("is-switching-theme");
-  root.classList.toggle("dark", enabled);
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => root.classList.remove("is-switching-theme")),
-  );
 }
 
 /** the stored switches and their toggle, which applies a switch live */

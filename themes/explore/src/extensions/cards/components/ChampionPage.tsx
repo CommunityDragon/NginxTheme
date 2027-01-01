@@ -102,7 +102,11 @@ function Rest({ t, state, champion }: ChampionPartProps) {
   );
 }
 
+/** the first versions say none */
 function StarPowers({ t, state, champion }: ChampionPartProps) {
+  if (champion.starPowers.length === 0) {
+    return null;
+  }
   return (
     <section class="numbers-group">
       <h3>
