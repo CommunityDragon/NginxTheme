@@ -1,12 +1,14 @@
-// The view's main column: all things of a kind or one of them, or the shop.
+// The view: a list with its filters or the shop, and one of the set's things in a sheet over it.
 import type { FunctionComponent } from "preact";
 import { AugmentTints } from "../../../components/AugmentTints";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingChanges } from "../../../components/ThingChanges";
+import { ThingSheet } from "../../../components/ThingSheet";
 import type { Translate } from "../../../lib/dict";
 import { setLocale } from "../../../lib/tft-set";
-import { KINDS, listOf } from "../state/address";
+import { stepsIn } from "../../../lib/thing-steps";
+import { isList, KINDS } from "../state/address";
 import { historyPlace } from "../state/history-place";
 import { zipsOf } from "../state/picture-zips";
 import type { SetState } from "../state/tftset";
@@ -14,6 +16,7 @@ import { AugmentPage } from "./AugmentPage";
 import { AugmentsOverview } from "./AugmentsOverview";
 import { ChampionPage } from "./ChampionPage";
 import { ChampionsOverview } from "./ChampionsOverview";
+import { FilterBar } from "./FilterBar";
 import { FormBar } from "./FormBar";
 import { ItemPage } from "./ItemPage";
 import { ItemsOverview } from "./ItemsOverview";
@@ -29,30 +32,18 @@ export interface TftsetViewProps {
   state: SetState;
 }
 
-/** everything in #center; what is under the names of the lists slides from page to page */
+/** everything in #center; the lists and the shop slide from one to the next */
 export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => {
+  const list = state.list.value;
   const { kind, key } = state.picks.value;
-  const { filter, status } = state;
-  // the shop of an old set has fewer cards, so its blank page would not be as high
-  const isBlankShop = kind === "shop" && status.value === "waiting" && !state.isOld;
-  const hasFilter = key === "" && kind !== "shop";
-  const inBar = {
-    value: filter.value,
-    hint: t(`find_${listOf(kind)}`),
-    onInput: (value: string) => {
-      filter.value = value;
-    },
-  };
-
   return (
     <>
       <KindBar
         kinds={state.kinds.value.map((id) => ({ id, title: t(id) }))}
-        shown={kind}
+        shown={list}
         onShow={(id) =>
           state.pick({ kind: KINDS.find((one) => one === id) ?? "champions", key: "" })
         }
-        filter={hasFilter ? inBar : undefined}
       >
         {/* the sets of when it was a part of League have no zips */}
         {!state.isOld && <PictureMenu groups={zipsOf(t)} locale={setLocale(state.version)} />}
@@ -60,17 +51,28 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
       </KindBar>
 
       <AugmentTints />
-      <div key={kind === "shop" ? kind : `${kind}/${key}`} class="view-page">
-        {kind === "champions" && key === "" && <FormBar t={t} state={state} />}
-        {status.value === "done" || isBlankShop ? (
+      <div key={list} class="view-page">
+        <List t={t} state={state} />
+      </div>
+      <ThingSheet
+        page={isList({ kind, key }) ? "" : `${kind}/${key}`}
+        onClose={state.close}
+        steps={stepsIn(
+          state.found.value,
+          (one) => one.kind === kind && one.thing.key === key,
+          (one, isBack) => state.pick({ kind: one.kind, key: one.thing.key }, { isBack }),
+        )}
+        name={t(kind)}
+      >
+        {state.status.value === "done" ? (
           <>
             <Page t={t} state={state} />
             <Changes state={state} />
           </>
         ) : (
-          <Notice t={t} state={state} />
+          <Notice t={t} state={state} kind={kind} status={state.status.value} />
         )}
-      </div>
+      </ThingSheet>
     </>
   );
 };
@@ -99,8 +101,33 @@ const OVERVIEWS = {
   augments: AugmentsOverview,
 };
 
+function List({ t, state }: TftsetViewProps) {
+  const list = state.list.value;
+  const status = state.listStatus.value;
+  // the shop of an old set has fewer cards, so its blank page would not be as high
+  const isBlankShop = list === "shop" && status === "waiting" && !state.isOld;
+  // a comparison has those that were picked for it
+  const isCompared = list === "champions" && state.table.value.form === "side";
+  return (
+    <>
+      {list === "champions" && <FormBar t={t} state={state} />}
+      {list !== "shop" && !isCompared && <FilterBar t={t} state={state} />}
+      {status === "done" || isBlankShop ? (
+        <Overview t={t} state={state} />
+      ) : (
+        <Notice t={t} state={state} kind={list} status={status} />
+      )}
+    </>
+  );
+}
+
+function Overview({ t, state }: TftsetViewProps) {
+  const list = state.list.value;
+  const Shown = list === "shop" ? ShopPage : OVERVIEWS[list];
+  return <Shown t={t} state={state} />;
+}
+
 function Page({ t, state }: TftsetViewProps) {
-  const { kind } = state.picks.value;
   const { champion, trait, item, augment } = state;
   if (champion.value) {
     return <ChampionPage t={t} state={state} champion={champion.value} />;
@@ -111,12 +138,5 @@ function Page({ t, state }: TftsetViewProps) {
   if (item.value) {
     return <ItemPage t={t} state={state} item={item.value} />;
   }
-  if (augment.value) {
-    return <AugmentPage t={t} state={state} augment={augment.value} />;
-  }
-  if (kind === "shop") {
-    return <ShopPage t={t} state={state} />;
-  }
-  const Overview = OVERVIEWS[kind];
-  return <Overview t={t} state={state} />;
+  return augment.value ? <AugmentPage t={t} state={state} augment={augment.value} /> : null;
 }

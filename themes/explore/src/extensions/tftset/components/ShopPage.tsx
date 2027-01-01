@@ -21,7 +21,7 @@ export interface ShopPageProps {
 
 /** the same cards before the files are there, empty and as high */
 export const ShopPage: FunctionComponent<ShopPageProps> = ({ t, state }) => {
-  const isThere = state.status.value === "done";
+  const isThere = state.listStatus.value === "done";
   const rules = (isThere && state.rules.value) || BLANK_RULES;
   const { level } = state.roll.value;
   const cost = state.sought.value?.cost;

@@ -7,6 +7,8 @@
   "find_traits": "Find a trait or champion",
   "find_items": "Find an item",
   "find_augments": "Find an augment",
+  "filter_stat": "Stats",
+  "filter_tier": "Tier",
   "all_champions": "All champions",
   "all_traits": "All traits",
   "all_items": "All items",

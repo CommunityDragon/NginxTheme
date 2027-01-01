@@ -1,27 +1,29 @@
-// The things of a kind as rows of a list and in groups: a picture, a name, and what a filter looks in.
+// The things of a kind in groups: what the text and the filter leave of them, in the order that the page shows.
+import type { ReadonlySignal } from "@preact/signals";
 import { folded } from "../../../lib/fold.ts";
 import { nearestName, spelled } from "../../../lib/nearest-name.ts";
 import { hasSearchWord } from "../../../lib/search-words.ts";
 import { type Side, smallPicture } from "../../../lib/small-picture.ts";
 import { type GameWord, inOrder, orderIn } from "../../../lib/words.ts";
-import { listOf, PARAMETERS } from "./address.ts";
+import { type Kind, type ListKind, listOf, PARAMETERS } from "./address.ts";
+import { statOf } from "./amounts.ts";
 import type { Augment, Champion, Item, Trait } from "./files";
-import { isInShop } from "./rules.ts";
-import type { SetState } from "./tftset";
+import type { Library } from "./library";
 
-/** one row */
-export interface Row {
-  key: string;
-  name: string;
-  /** a small picture */
-  icon: string;
-  /** the name and more, folded (lib/fold) */
-  words: string;
-  /** in gold, of a champion */
-  cost?: number;
-  /** of an augment */
-  tier?: string | null;
+export type SetThing = Champion | Trait | Item | Augment;
+
+/** the files of a set, and what the visitor narrows its lists down with */
+export interface Narrowed extends Library {
+  /** from when the game was a part of League */
+  isOld: boolean;
+  list: ReadonlySignal<Kind>;
+  text: ReadonlySignal<string>;
+  /** the stat of an item or the tier of an augment, "" for all */
+  only: ReadonlySignal<string>;
+  searchWords: (kind: string, key: string) => string[] | undefined;
 }
+
+type Known = Pick<Library, "byKey">;
 
 const PICTURE = 80;
 
@@ -33,28 +35,27 @@ const byName = (one: { name: string }, other: { name: string }) =>
   one.name.localeCompare(other.name, window.CD.lang);
 
 /** the names of a champion's traits, or of those an augment is for */
-export const traitNames = (state: SetState, keys: string[]) =>
+export const traitNames = (state: Known, keys: string[]) =>
   keys.flatMap((key) => state.byKey.traits.value.get(key)?.name ?? []);
 
 /** the gold for a champion */
 export const priceOfChampion = ({ price, cost }: Champion) => price ?? cost;
 
 /** the champions with these keys, the cheapest first */
-export const championsWith = (state: SetState, keys: string[]) =>
+export const championsWith = (state: Known, keys: string[]) =>
   keys
     .flatMap((key) => state.byKey.champions.value.get(key) ?? [])
     .sort((a, b) => a.cost - b.cost || byName(a, b));
 
 /** the champions of a trait, the cheapest first */
-export const championsOf = (state: SetState, { champions }: Trait) =>
-  championsWith(state, champions);
+export const championsOf = (state: Known, { champions }: Trait) => championsWith(state, champions);
 
 /** the breakpoints of a trait: "2 / 4 / 6". Some have two levels at the same one */
 export const stepsOf = ({ levels }: Trait) =>
   [...new Set(levels.map(({ units }) => units))].join(" / ");
 
 /** what the filter looks in, besides the name */
-function moreWords(state: SetState, thing: Champion | Trait | Item | Augment) {
+function moreWords(state: Known, thing: SetThing) {
   if ("cost" in thing) {
     return traitNames(state, thing.traits);
   }
@@ -64,47 +65,31 @@ function moreWords(state: SetState, thing: Champion | Trait | Item | Augment) {
   return "tier" in thing ? [thing.description] : [];
 }
 
-/** what is typed in the filter, as the names are compared */
-export const wordOf = (state: SetState) => folded(state.filter.value.trim());
+/** the things of a list by name */
+export const thingsOf = (state: Library, kind: ListKind): SetThing[] =>
+  [...state[kind].value].sort(byName);
 
 /** a name of the list that is nearly what was typed, "" for none */
-export const nearestIn = (state: SetState) =>
+export const nearestIn = (state: Narrowed) =>
   nearestName(
-    state.filter.value,
-    rowsOf(state).map(({ name }) => spelled(name)),
+    state.text.value,
+    thingsOf(state, listOf(state.list.value)).map(({ name }) => spelled(name)),
   );
 
-/** whether what is typed in the filter is in its name or what belongs to it */
-export function isFound(state: SetState, thing: Champion | Trait | Item | Augment) {
-  const word = wordOf(state);
-  return word === "" || wordsOf(state, thing).includes(word) || matchesWord(state, thing.key, word);
-}
-
-export function matchesWord(state: SetState, key: string, word: string) {
-  const kind = PARAMETERS[listOf(state.picks.value.kind)];
-  return hasSearchWord(state.searchWords(kind, key), word);
+/** whether what is typed is in its name or what belongs to it */
+export function isFound(state: Narrowed, thing: SetThing) {
+  const word = folded(state.text.value.trim());
+  const kind = PARAMETERS[listOf(state.list.value)];
+  return (
+    word === "" ||
+    wordsOf(state, thing).includes(word) ||
+    hasSearchWord(state.searchWords(kind, thing.key), word)
+  );
 }
 
 /** its name and what belongs to it, folded (lib/fold) */
-export const wordsOf = (state: SetState, thing: Champion | Trait | Item | Augment) =>
+export const wordsOf = (state: Known, thing: SetThing) =>
   folded([thing.name, ...moreWords(state, thing)].join(" "));
-
-/** the rows of the kind that shows, by name; in the shop the champions it can offer */
-export function rowsOf(state: SetState): Row[] {
-  const { kind } = state.picks.value;
-  const things: (Champion | Trait | Item | Augment)[] =
-    kind === "shop" && state.hasCopies.value
-      ? state.champions.value.filter(isInShop)
-      : state[listOf(kind)].value;
-  return [...things].sort(byName).map((thing) => ({
-    key: thing.key,
-    name: thing.name,
-    icon: pictureOf(state.version, thing.icon),
-    words: wordsOf(state, thing),
-    cost: "cost" in thing ? thing.cost : undefined,
-    tier: "tier" in thing ? thing.tier : undefined,
-  }));
-}
 
 /** things under a heading */
 export interface Group<T> {
@@ -159,3 +144,35 @@ export function byTier(augments: Augment[], { isOld = false, words = [] as GameW
   );
   return isOld && without.length > 0 ? [...groups, { id: NO_TIER, things: without }] : groups;
 }
+
+/** the stats that an item gives */
+export const statsIn = ({ stats }: Item) => Object.keys(stats).map(statOf);
+
+/** whether the text and the picked stat leave an item */
+export const isItemLeft = (state: Narrowed, item: Item) =>
+  isFound(state, item) && (state.only.value === "" || statsIn(item).includes(state.only.value));
+
+/** the trait of a single champion is not one that a team is built around */
+export const UNIQUE = "unique";
+
+/** what the text and the filter leave of each list, under its headings */
+export const groupsIn = {
+  champions: (state: Narrowed) =>
+    byCost(state.champions.value.filter((champion) => isFound(state, champion))),
+  traits: (state: Narrowed) =>
+    grouped(
+      ["traits", UNIQUE],
+      state.traits.value.filter((trait) => isFound(state, trait)),
+      ({ isUnique }) => (isUnique ? UNIQUE : "traits"),
+    ),
+  items: (state: Narrowed) =>
+    byItemKind(
+      state.items.value.filter((item) => isItemLeft(state, item)),
+      state.words.value,
+    ),
+  augments: (state: Narrowed) =>
+    byTier(
+      state.augments.value.filter((augment) => isFound(state, augment)),
+      { isOld: state.isOld, words: state.words.value },
+    ).filter(({ id }) => state.only.value === "" || id === state.only.value),
+};

@@ -3,6 +3,7 @@
 // is for a champion's numbers, and for those of all champions: in a table with &as=table&sort=-health, or
 // a few of them side by side with &as=side&compare=elise,vi (lib/number-pages.ts).
 // &show=shop&champion=elise is the shop with the champion to look for, and what with (state/roll.ts).
+// &stat=health narrows the items down, &tier=gold the augments, and &q= any list.
 import { addTable, NO_TABLE, type TablePicks } from "../../../lib/number-pages.ts";
 import { type Roll, rollParams } from "./roll.ts";
 
@@ -29,6 +30,12 @@ export interface Picks {
   /** its key in the files, "" for all of the kind; in the shop the champion to look for */
   key: string;
 }
+
+/** a page that others come up over in a sheet: a list, or the shop, whichever champion is looked for */
+export const isList = ({ kind, key }: Picks) => kind === "shop" || key === "";
+
+/** what the address calls the filter of a list, besides the text */
+const FILTERS: Partial<Record<Kind, string>> = { items: "stat", augments: "tier" };
 
 /** the list a page's key is from */
 export const listOf = (kind: Kind): ListKind => (kind === "shop" ? "champions" : kind);
@@ -59,8 +66,14 @@ export function starsInAddress() {
   return stars >= 1 && stars <= MOST_STARS + 1 ? Math.round(stars) : 1;
 }
 
+/** what the list is narrowed down to, "" for all */
+export const onlyInAddress = (kind: Kind) =>
+  new URLSearchParams(location.search).get(FILTERS[kind] ?? "") ?? "";
+
 /** what a page has besides its picks */
 interface Settings {
+  /** the stat or the tier that the list is narrowed down to */
+  only?: string;
   /** of a champion, or of all in a table */
   stars?: number;
   /** how the list of champions shows */
@@ -71,7 +84,8 @@ interface Settings {
 
 /** the address of the picks on this page's folder, without the site */
 export function addressOf({ kind, key }: Picks, settings: Settings = {}) {
-  const { stars = 1, roll, table = NO_TABLE } = settings;
+  const { only, stars = 1, roll, table = NO_TABLE } = settings;
+  const filter = FILTERS[kind];
   const params = new URLSearchParams({ view: "tftset" });
 
   if (kind === "shop" || (key === "" && kind !== "champions")) {
@@ -85,6 +99,9 @@ export function addressOf({ kind, key }: Picks, settings: Settings = {}) {
     if (stars > 1 && (key || table.form !== "")) {
       params.set("stars", String(stars));
     }
+  }
+  if (filter && only) {
+    params.set(filter, only);
   }
   if (kind === "shop" && roll) {
     for (const [name, value] of rollParams(roll)) {

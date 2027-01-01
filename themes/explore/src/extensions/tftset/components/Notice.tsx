@@ -1,21 +1,24 @@
-// What is in the place of the set while there is nothing to show.
+// What is in the place of a list or of one of its things while there is nothing to show.
 import type { FunctionComponent } from "preact";
 import { CardsNotice } from "../../../components/CardsNotice";
 import type { Translate } from "../../../lib/dict";
-import { listOf } from "../state/address";
-import type { SetState } from "../state/tftset";
+import { type Kind, listOf } from "../state/address";
+import type { SetState, Status } from "../state/tftset";
 import { PageLink } from "./PageLink";
 
 /** Notice's props */
 export interface NoticeProps {
   t: Translate;
   state: SetState;
+  /** what is not there */
+  kind: Kind;
+  status: Status;
 }
 
 /** empty cards while the files are on their way, or why there is nothing and what helps */
-export const Notice: FunctionComponent<NoticeProps> = ({ t, state }) => {
-  const list = listOf(state.picks.value.kind);
-  switch (state.status.value) {
+export const Notice: FunctionComponent<NoticeProps> = ({ t, state, kind, status }) => {
+  const list = listOf(kind);
+  switch (status) {
     case "failed":
       return (
         <CardsNotice>

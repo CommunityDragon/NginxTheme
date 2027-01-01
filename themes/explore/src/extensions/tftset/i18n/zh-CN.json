@@ -7,6 +7,8 @@
   "find_traits": "查找羁绊或英雄",
   "find_items": "查找装备",
   "find_augments": "查找强化符文",
+  "filter_stat": "属性",
+  "filter_tier": "品质",
   "all_champions": "全部英雄",
   "all_traits": "全部羁绊",
   "all_items": "全部装备",

@@ -1,17 +1,15 @@
-// The page's state as signals: what is picked, how many stars a champion's numbers are for, what a
-// champion is looked for with in the shop, and what the files have about them.
+// The page's state as signals: the list or the shop, the thing that is open in a sheet over it, how many stars a
+// champion's numbers are for, what a champion is looked for with in the shop, and what the files have about them.
 import { batch, computed, effect, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
 import { type Form, type TablePicks, tableInAddress, withOne } from "../../../lib/number-pages";
-import {
-  createSearchFilter,
-  createSearchWords,
-  queryInAddress,
-  withQuery,
-} from "../../../lib/search-words";
+import { createSearchWords, queryInAddress, withQuery } from "../../../lib/search-words";
+import { createSheetSwitch } from "../../../lib/sheet-switch";
 import { oldSetOf } from "../../../lib/tft-old-sets";
 import { hasSet, setLocale, setTextLang } from "../../../lib/tft-set";
 import {
+  directionOf,
+  leaveSheet,
   newPage,
   pageDepth,
   scrollBack,
@@ -22,21 +20,32 @@ import {
 import { showSubject } from "../../../lib/view-subject";
 import {
   addressOf,
+  isList,
   isSamePage,
   KINDS,
   type Kind,
   type ListKind,
   listOf,
+  onlyInAddress,
   PARAMETERS,
   type Picks,
   picksInAddress,
   starsInAddress,
 } from "./address";
+import { createFound } from "./found";
 import { waysOf } from "./fourth-star";
 import { createLibrary } from "./library";
 import { limitsFor, NOTHING_GONE, possible, type Roll, rollInAddress } from "./roll";
 import { isInShop } from "./rules";
 import { createSetChoice, kindsOf, nameOfSet } from "./sets";
+
+/** what a page starts with */
+interface PickOptions {
+  /** how the list of champions shows */
+  table?: TablePicks;
+  /** it comes before the one that shows */
+  isBack?: boolean;
+}
 
 /** `none`: the set has no such champion, trait, item or augment, or no numbers of a match */
 export type Status = "waiting" | "done" | "none" | "failed";
@@ -55,9 +64,12 @@ const SHOWN_WITH: Record<Kind, ListKind[]> = {
 /** whether the page has something of the numbers of a match */
 const hasRules = ({ kind, key }: Picks) => kind === "shop" || (kind === "champions" && key !== "");
 
-/** the lists lie beside each other as their names do; one thing lies behind them */
+/** the lists lie beside each other as their names do */
 const isTowardsStart = (before: Picks, after: Picks) =>
-  after.key === "" && KINDS.indexOf(after.kind) <= KINDS.indexOf(before.kind);
+  isList(after) && KINDS.indexOf(after.kind) < KINDS.indexOf(before.kind);
+
+/** the shop has no sheet for the champion that is looked for in it */
+const inSheet = (picks: Picks) => ({ key: isList(picks) ? "" : picks.key });
 
 /** how long after the last change the address has it: browsers refuse one for every press */
 const ADDRESS_AFTER_MS = 300;
@@ -68,24 +80,29 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   const possibleKinds = kindsOf(version);
   const oldSet = oldSetOf(version);
   const picks = signal<Picks>(picksHere());
+  /** the list that shows, or the shop, also under a thing of another one */
+  const list = signal<Kind>(picks.peek().kind);
+  /** the key of the champion to look for in the shop, "" for none */
+  const soughtKey = signal(ownKey("shop"));
   const stars = signal(starsInAddress());
   /** how the list of champions shows, also while one of them does: the way back leads to the same */
   const table = signal<TablePicks>(tableInAddress());
   const asked = signal<Roll>(rollInAddress());
   const isFailed = signal(false);
-  const filter = createSearchFilter(ended);
+  const text = signal(queryInAddress());
+  /** a stat or a tier the list is narrowed down to, "" for all */
+  const only = signal(onlyInAddress(list.peek()));
   const searchWords = createSearchWords(
-    { version, locale: setLocale(version), text: filter, folder: oldSet ? "tft/names" : "names" },
+    { version, locale: setLocale(version), text, folder: oldSet ? "tft/names" : "names" },
     ended,
   );
-  /** a stat or a tier the overview is narrowed down to, "" for all */
-  const only = signal("");
   /** the list of champions to look for is open over the shop */
   const isPicking = signal(false);
   /** picked in that list, which is still open */
   let chosen = "";
   let depth = pageDepth();
   let writing = 0;
+  let loads = 0;
 
   const champion = computed(() => library.byKey.champions.value.get(ownKey("champions")));
   const trait = computed(() => library.byKey.traits.value.get(ownKey("traits")));
@@ -98,7 +115,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   const hasCopies = computed(() => library.champions.value.some(isInShop));
   /** the champion to look for in the shop */
   const sought = computed(() => {
-    const picked = library.byKey.champions.value.get(ownKey("shop"));
+    const picked = library.byKey.champions.value.get(soughtKey.value);
     return picked && isInShop(picked) ? picked : undefined;
   });
   /** what the numbers to look for it with can be, once the files are there */
@@ -112,18 +129,23 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     ended,
   );
 
-  const status = computed<Status>(() => {
-    const { kind, key } = picks.value;
-    const isListed = listsFor(kind).every((one) => library[one].value.length > 0);
-    const isReady = isListed && (!hasRules(picks.value) || library.rules.value !== undefined);
-    if (isReady && kind === "shop") {
-      return library.rules.value ? "done" : "none";
-    }
-    if (isReady) {
-      return key === "" || thing.value ? "done" : "none";
+  const isReady = (shown: Picks) =>
+    listsFor(shown.kind).every((one) => library[one].value.length > 0) &&
+    (!hasRules(shown) || library.rules.value !== undefined);
+
+  function statusOf(shown: Picks, isThere: boolean): Status {
+    if (isReady(shown)) {
+      return isThere ? "done" : "none";
     }
     return isFailed.value ? "failed" : "waiting";
-  });
+  }
+
+  /** of the list or the shop */
+  const listStatus = computed(() =>
+    statusOf({ kind: list.value, key: "" }, list.value !== "shop" || library.rules.value !== null),
+  );
+  /** of the thing in the sheet */
+  const status = computed(() => statusOf(picks.value, thing.value !== undefined));
 
   /** a page waits for all it shows, so that nothing moves later */
   function listsFor(kind: Kind) {
@@ -149,17 +171,30 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     window.clearTimeout(writing);
     writing = 0;
     if (!ended.aborted) {
+      // a thing of another list than the one under it has nothing to do with its filters
+      const isOfList = picks.peek().kind === list.peek();
       const url = addressOf(picks.peek(), {
+        only: isOfList ? only.peek() : "",
         stars: stars.peek(),
         roll: roll.peek(),
         table: table.peek(),
       });
-      window.history.replaceState(window.history.state, "", withQuery(url, filter.peek()));
+      window.history.replaceState(
+        window.history.state,
+        "",
+        withQuery(url, isOfList ? text.peek() : ""),
+      );
     }
   }
 
+  /** the same a moment later */
+  function writeSoon() {
+    window.clearTimeout(writing);
+    writing = window.setTimeout(writeAddress, ADDRESS_AFTER_MS);
+  }
+
   /** goes to a page; the way back leads to the same place on this one */
-  function pick(picked: Picks, pickedTable = table.peek()) {
+  function pick(picked: Picks, { table: pickedTable, isBack = false }: PickOptions = {}) {
     const before = picks.peek();
     if (isSamePage(before, picked)) {
       lookFor(picked.key);
@@ -173,17 +208,35 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     const change = () => {
       batch(() => {
         picks.value = picked;
-        table.value = pickedTable;
-        asked.value = { ...asked.peek(), ...NOTHING_GONE };
-        if (picked.kind !== before.kind) {
-          filter.value = "";
-          only.value = "";
+        // the list under a thing stays as it is
+        if (isList(picked)) {
+          showList(picked);
+          table.value = pickedTable ?? table.peek();
         }
       });
       writeAddress();
       load();
     };
-    slideTo(isTowardsStart(before, picked) ? "back" : "forward", change, toTop);
+    const isBefore = isBack || isTowardsStart(before, picked);
+    slideTo(directionOf(inSheet(before), inSheet(picked), isBefore), change, toTop);
+  }
+
+  function showList({ kind, key }: Picks) {
+    if (kind !== list.peek()) {
+      text.value = "";
+      only.value = "";
+    }
+    list.value = kind;
+    if (kind === "shop") {
+      soughtKey.value = key;
+      asked.value = { ...asked.peek(), ...NOTHING_GONE };
+    }
+  }
+
+  /** from a thing to what it came up over, or to its list when its address was opened */
+  function close() {
+    leave();
+    leaveSheet(() => pick({ kind: list.peek(), key: "" }));
   }
 
   /** the entry of a page that is left has what was changed on it last */
@@ -223,7 +276,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     };
     return {
       href: addressOf(to, { stars: stars.value, table: beside }),
-      onPick: () => pick(to, beside),
+      onPick: () => pick(to, { table: beside }),
     };
   }
 
@@ -240,6 +293,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     }
     batch(() => {
       picks.value = { kind, key };
+      soughtKey.value = key;
       asked.value = { ...asked.peek(), ...NOTHING_GONE };
     });
     writeAddress();
@@ -247,8 +301,26 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
 
   function setRoll(change: Partial<Roll>) {
     asked.value = { ...roll.peek(), ...change };
-    window.clearTimeout(writing);
-    writing = window.setTimeout(writeAddress, ADDRESS_AFTER_MS);
+    writeSoon();
+  }
+
+  function type(typed: string) {
+    text.value = typed;
+    writeSoon();
+  }
+
+  /** a stat or a tier, "" for all */
+  function pickOnly(id: string) {
+    only.value = id;
+    writeAddress();
+  }
+
+  function clearFilters() {
+    batch(() => {
+      text.value = "";
+      only.value = "";
+    });
+    writeAddress();
   }
 
   /** the list has an entry of its own, so that Back closes it on a phone */
@@ -267,16 +339,19 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     }
   }
 
+  /** what the list and the thing over it need */
   async function load() {
-    const { kind } = picks.peek();
-    const lists = listsFor(kind).map(library.want);
+    loads += 1;
+    const turn = loads;
+    const shown = [picks.peek(), { kind: list.peek(), key: "" }];
+    const wantLists = () => shown.flatMap(({ kind }) => listsFor(kind)).map(library.want);
     isFailed.value = false;
     try {
-      await Promise.all(hasRules(picks.peek()) ? [...lists, library.want("rules")] : lists);
+      await Promise.all([...wantLists(), ...(shown.some(hasRules) ? [library.want("rules")] : [])]);
       // the champions can name more
-      await Promise.all(listsFor(kind).map(library.want));
+      await Promise.all(wantLists());
     } catch {
-      isFailed.value = !ended.aborted && picks.peek().kind === kind;
+      isFailed.value = !ended.aborted && turn === loads;
     }
   }
 
@@ -286,22 +361,31 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
       lookFor(chosen);
       return;
     }
+    // the entry that shows now has an address of its own
+    window.clearTimeout(writing);
+    writing = 0;
     const before = picks.peek();
     const after = picksHere();
     const show = () => {
       batch(() => {
         picks.value = after;
-        filter.value = queryInAddress();
         stars.value = starsInAddress();
-        asked.value = rollInAddress();
-        // the page of one says nothing about the list of all
+        // the address of a thing says nothing about the list under it
+        if (isList(after)) {
+          showList(after);
+          text.value = queryInAddress();
+          only.value = onlyInAddress(after.kind);
+        }
+        if (after.kind === "shop") {
+          asked.value = rollInAddress();
+        }
         if (after.kind === "champions" && after.key === "") {
           table.value = tableInAddress();
         }
       });
       load();
     };
-    const direction = pageDepth() < depth ? "back" : "forward";
+    const direction = directionOf(inSheet(before), inSheet(after), pageDepth() < depth);
     depth = pageDepth();
 
     if (isSamePage(before, after)) {
@@ -317,12 +401,29 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
       slideTo(direction, show, scrollBack);
     }
   };
+  const filterSheet = createSheetSwitch("filters", ended, writeAddress);
   window.addEventListener("popstate", onBack, { signal: ended });
 
   /** those that are picked to stand side by side, as far as the set has them */
   const besideEachOther = computed(() =>
     table.value.compare.flatMap((key) => library.byKey.champions.value.get(key) ?? []),
   );
+
+  const narrowed = {
+    ...library,
+    version,
+    /** from when Teamfight Tactics was a part of League */
+    isOld: oldSet !== "",
+    /** the lang attribute of the game's texts when they are not in the page's language */
+    textLang: setTextLang(version),
+    list,
+    text,
+    only,
+    searchWords,
+    stars,
+    table,
+    besideEachOther,
+  };
 
   /** the table of all champions has a title of its own, and so has a comparison */
   function subjectOfTable() {
@@ -358,25 +459,20 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   library.want("rules").catch(() => undefined);
 
   return {
-    ...library,
-    version,
-    /** from when Teamfight Tactics was a part of League */
-    isOld: oldSet !== "",
-    /** the lang attribute of the game's texts when they are not in the page's language */
-    textLang: setTextLang(version),
+    ...narrowed,
+    ...createFound(narrowed, t),
     choice,
     /** what the page has: some versions have no numbers of a match */
     kinds: computed(() =>
       possibleKinds.filter((kind) => kind !== "shop" || library.rules.value !== null),
     ),
     picks,
-    stars,
-    table,
-    besideEachOther,
     status,
-    filter,
-    searchWords,
-    only,
+    listStatus,
+    isListed: computed(() => listStatus.value === "done"),
+    /** something is typed or picked that the list is narrowed down by */
+    isFiltered: computed(() => text.value !== "" || only.value !== ""),
+    filterSheet,
     champion,
     trait,
     item,
@@ -388,6 +484,10 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     roll,
     isPicking,
     pick,
+    close,
+    type,
+    pickOnly,
+    clearFilters,
     pickStars,
     pickForm,
     pickInTable,

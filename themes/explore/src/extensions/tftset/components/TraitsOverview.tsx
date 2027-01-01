@@ -2,7 +2,7 @@
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import type { Trait } from "../state/files";
-import { isFound } from "../state/lists";
+import { groupsIn, UNIQUE } from "../state/lists";
 import type { SetState } from "../state/tftset";
 import { NothingFound } from "./NothingFound";
 import { TileGroup } from "./TileGroup";
@@ -14,25 +14,18 @@ export interface TraitsOverviewProps {
   state: SetState;
 }
 
-const byName = (a: Trait, b: Trait) => a.name.localeCompare(b.name, window.CD.lang);
-
 /** the filter finds a champion's traits too */
 export const TraitsOverview: FunctionComponent<TraitsOverviewProps> = ({ t, state }) => {
-  const found = state.traits.value.filter((trait) => isFound(state, trait)).sort(byName);
-  if (found.length === 0) {
+  const groups = groupsIn.traits(state);
+  if (groups.length === 0) {
     return <NothingFound t={t} state={state} />;
   }
-  return (
-    <>
-      <Cards state={state} title={t("traits")} traits={found.filter((one) => !one.isUnique)} />
-      <TileGroup
-        t={t}
-        state={state}
-        title={t("unique")}
-        kind="traits"
-        things={found.filter((one) => one.isUnique)}
-      />
-    </>
+  return groups.map(({ id, things }) =>
+    id === UNIQUE ? (
+      <TileGroup key={id} t={t} state={state} title={t(id)} kind="traits" things={things} />
+    ) : (
+      <Cards key={id} state={state} title={t(id)} traits={things} />
+    ),
   );
 };
 

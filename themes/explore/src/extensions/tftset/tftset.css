@@ -24,7 +24,6 @@
   flex: none;
   width: 8px;
   height: 8px;
-  margin-left: auto;
   border-radius: 50%;
 }
 .tftset .numbers-tile.is-two-line {
@@ -382,9 +381,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.cost-sign .cost-dot {
-  margin: 0;
 }
 
 /* ---- its tables ---- */
