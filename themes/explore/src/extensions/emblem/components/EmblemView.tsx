@@ -125,6 +125,13 @@ interface TierLadderProps {
   onPick: (rung: string) => void;
 }
 
+/** the mini crests of older patches are PNG files */
+function showPng(crest: HTMLImageElement) {
+  if (crest.src.endsWith(".svg")) {
+    crest.src = crest.src.replace(/svg$/, "png");
+  }
+}
+
 /** a mini crest per tier, the shown one selected */
 function TierLadder({ shownTiers, tier, assetRoot, onPick }: TierLadderProps) {
   return (
@@ -139,7 +146,11 @@ function TierLadder({ shownTiers, tier, assetRoot, onPick }: TierLadderProps) {
           aria-label={tierName(t, rung)}
           onClick={() => onPick(rung)}
         >
-          <img src={`${assetRoot}images/ranked-mini-crests/${rung}.svg`} alt="" />
+          <img
+            src={`${assetRoot}images/ranked-mini-crests/${rung}.svg`}
+            alt=""
+            onError={({ currentTarget }) => showPng(currentTarget)}
+          />
           <span aria-hidden="true">{tierName(t, rung)}</span>
         </button>
       ))}

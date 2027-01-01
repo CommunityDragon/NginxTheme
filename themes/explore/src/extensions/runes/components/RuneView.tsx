@@ -71,12 +71,14 @@ function useRuneData(src: string) {
   const [error, setError] = useState<unknown>(null);
   useEffect(() => {
     Promise.all([
-      getLocalized<{ styles: Style[] }>(`${src}perkstyles.json`),
+      getLocalized<Style[] | { styles: Style[] }>(`${src}perkstyles.json`),
       getLocalized<Perk[]>(`${src}perks.json`),
     ])
       .then(([[styleData, locale], [perkList]]) => {
         const runesById = new Map(perkList.map((perk) => [perk.id, perk]));
-        setData([orderedPaths(styleData.styles), runesById, locale]);
+        // patch 8.1 has the bare list
+        const styles = Array.isArray(styleData) ? styleData : styleData.styles;
+        setData([orderedPaths(styles), runesById, locale]);
       })
       .catch(setError);
   }, []);
