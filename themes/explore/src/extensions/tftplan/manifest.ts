@@ -14,9 +14,7 @@ export default {
         match: "^tft/(?:latest|pbe)/$",
         group: "play",
         order: 20,
-        links: [
-          { label: "tools.tftplan", href: "?view=tftplan" },
-        ],
+        links: [{ label: "tools.tftplan", href: "?view=tftplan" }],
       },
     ],
   },

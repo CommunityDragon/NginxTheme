@@ -18,7 +18,6 @@ export interface LibraryShelf {
   links: LibraryLink[];
 }
 
-
 /** where a link leads: what lies deeper in the version's folder is under its own name ("/lol/latest/game/…") */
 const addressOf = (version: string, href: string) =>
   href.startsWith("?") ? viewRoot(version) + href : `/${version}/${href}`;

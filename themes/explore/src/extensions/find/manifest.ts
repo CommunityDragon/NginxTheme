@@ -14,9 +14,7 @@ export default {
         match: "^(?:lol|tft|val|2xko|lor)/[^/]+/$",
         group: "files",
         order: 20,
-        links: [
-          { label: "tools.find", href: "?view=find" },
-        ],
+        links: [{ label: "tools.find", href: "?view=find" }],
       },
     ],
     provides: ["find:picture"],

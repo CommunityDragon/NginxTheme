@@ -38,9 +38,7 @@ export const releasesOfMain = (digest: Digest): Releases => ({
 /** another game's */
 export function releasesOf(id: string, game: Game): Releases {
   const liveFolder = liveDir(game, game.e)?.[0];
-  const pbeFolder = game.p.find(
-    ([folder, time]) => time === game.pt && folder !== liveFolder,
-  )?.[0];
+  const pbeFolder = game.p.find(([folder, time]) => time === game.pt && folder !== liveFolder)?.[0];
   const hasPbe = game.pt !== undefined || game.pe !== undefined;
   return {
     live: channelOf(game.e, game.lt, liveFolder),

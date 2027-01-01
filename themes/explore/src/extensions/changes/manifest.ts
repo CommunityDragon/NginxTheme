@@ -12,12 +12,11 @@ export default {
     places: { "view.center": true, "view.side": true },
     library: [
       {
-        match: "^(?:(?:lol|tft)/(?:latest|pbe|\\d+\\.\\d+)|(?:val|2xko|lor)/latest|val/\\d+(?:\\.\\d+){3}|2xko/\\d+(?:\\.\\d+){2}|lor/(?:1\\.1[2-9]|\\d{2,}\\.\\d+|[2-9]\\.\\d+)\\.\\d+)/$",
+        match:
+          "^(?:(?:lol|tft)/(?:latest|pbe|\\d+\\.\\d+)|(?:val|2xko|lor)/latest|val/\\d+(?:\\.\\d+){3}|2xko/\\d+(?:\\.\\d+){2}|lor/(?:1\\.1[2-9]|\\d{2,}\\.\\d+|[2-9]\\.\\d+)\\.\\d+)/$",
         group: "patches",
         order: 10,
-        links: [
-          { label: "tools.changes", href: "?view=changes" },
-        ],
+        links: [{ label: "tools.changes", href: "?view=changes" }],
       },
     ],
   },

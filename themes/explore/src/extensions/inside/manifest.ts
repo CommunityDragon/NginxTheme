@@ -15,9 +15,7 @@ export default {
         match: "^(?:(?:lol|tft)/(?:latest|pbe)|(?:val|2xko|lor)/latest)/$",
         group: "files",
         order: 10,
-        links: [
-          { label: "tools.inside", href: "?view=inside" },
-        ],
+        links: [{ label: "tools.inside", href: "?view=inside" }],
       },
     ],
   },
