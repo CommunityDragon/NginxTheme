@@ -176,7 +176,6 @@
     "gModes": "Maps and modes",
     "gTft": "Teamfight Tactics",
     "gText": "Text, voice and file lists",
-    "versions": "Versions",
     "liveOnly": "Only the live client is exported, so there is no test server channel.",
     "noExport": "Nothing is exported yet. The first version appears here once it is published.",
     "notYet": "Not published yet",

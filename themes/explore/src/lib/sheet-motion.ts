@@ -1,7 +1,7 @@
 // A sheet (components/Tearsheet) comes up from below and goes down again, over a page that stands still. Only the
 // sheet itself moves, so a list of any length under it costs nothing.
 
-const UP: KeyframeAnimationOptions = { duration: 360, easing: "cubic-bezier(0.32, 0.72, 0, 1)" };
+const RISE: KeyframeAnimationOptions = { duration: 360, easing: "cubic-bezier(0.32, 0.72, 0, 1)" };
 const DOWN: KeyframeAnimationOptions = {
   duration: 220,
   easing: "cubic-bezier(0.4, 0, 0.9, 0.7)",
@@ -19,7 +19,7 @@ function move(sheet: HTMLDialogElement, isUp: boolean) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     return [];
   }
-  const options = isUp ? UP : DOWN;
+  const options = isUp ? RISE : DOWN;
   const frames = isUp ? [BELOW, IN_PLACE] : [IN_PLACE, BELOW];
   const shades = isUp ? [BRIGHT, DARK] : [DARK, BRIGHT];
   return [

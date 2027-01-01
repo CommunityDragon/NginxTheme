@@ -68,7 +68,7 @@ const UNDERSCORE = /^_/;
 const FIXED: { file: string; names: string[]; why: string }[] = [
   {
     file: "src/extensions/land/state/stored-digest.ts",
-    names: "v p f lt lv lb lr pt pv pb pr c hm u n s nl np b d".split(" "),
+    names: "v p f lt lv lb lr pt pv pb pr c hm u n nl np b d".split(" "),
     why: "localStorage cd.feed (the digest, its patch lists and the export stats): stored in users' browsers",
   },
   {
