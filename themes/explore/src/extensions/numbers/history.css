@@ -239,7 +239,8 @@
 
 /* ---- what each patch changed ---- */
 .year-notes {
-  scroll-margin-top: calc(var(--over-page) + 70px);
+  /* what a sheet has around it does not count here, as it does for what sticks */
+  scroll-margin-top: calc(max(var(--over-page), 0px) + 70px);
 }
 .year-notes + .year-notes {
   margin-top: 26px;

@@ -86,11 +86,13 @@ export function createSheetDrag(sheet: HTMLDialogElement, close: () => void, sig
     }
     const { distance, velocity, lastTime } = drag;
     drag = undefined;
+
     const isFlick =
       event.type === "pointerup" &&
       velocity > FLICK_SPEED &&
       event.timeStamp - lastTime < FLICK_PAUSE_MAX_MS &&
       distance > FLICK_DISTANCE_MIN;
+
     if (distance > sheet.offsetHeight / 4 || isFlick) {
       close();
     } else if (distance > 0 && !CALM.matches) {

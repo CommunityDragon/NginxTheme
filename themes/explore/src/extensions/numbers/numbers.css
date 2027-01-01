@@ -188,7 +188,7 @@
 /* ---- an ability ---- */
 /* below the bar with the level, which stays in sight */
 .ability-card {
-  scroll-margin-top: calc(var(--over-page) + 80px);
+  scroll-margin-top: calc(max(var(--over-page), 0px) + 80px);
 }
 .ability-card__form + .ability-card__form {
   margin-top: 16px;
@@ -383,7 +383,7 @@
     height: 44px;
   }
   .ability-card {
-    scroll-margin-top: calc(var(--over-page) + 128px);
+    scroll-margin-top: calc(max(var(--over-page), 0px) + 128px);
   }
   .numbers .rank-tabs {
     flex: 1 0 100%;

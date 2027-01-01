@@ -52,6 +52,7 @@ export function newPage() {
 
 /** on the way back from a sheet, which takes the browser a moment: a second press would go back further */
 let isLeaving = false;
+
 const stayHere = () => {
   isLeaving = false;
 };

@@ -34,6 +34,7 @@ export const UnitPage: FunctionComponent<UnitPageProps> = ({ t, state }) => {
     unit.mode && modeName(unit.mode, t, state.words.value),
     unit.key,
   ];
+
   return (
     <>
       <PageHeader t={t} state={state} subtitle={about.filter(Boolean).join(" · ")}>
