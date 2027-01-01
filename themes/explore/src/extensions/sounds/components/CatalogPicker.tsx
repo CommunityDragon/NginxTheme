@@ -18,14 +18,6 @@ export const CatalogPicker: FunctionComponent<CatalogPickerProps> = ({ t, catalo
     isOpen={catalog.isPicking.value}
     onClose={() => catalog.closePicker()}
     find={t("findList")}
-    header={
-      <>
-        <h3>{t("owner")}</h3>
-        <button type="button" class="btn" onClick={() => catalog.closePicker()}>
-          {t("close")}
-        </button>
-      </>
-    }
   >
     {(word) => (
       <div class="sounds-picker">

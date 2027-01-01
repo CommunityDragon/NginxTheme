@@ -13,14 +13,39 @@ export interface SheetSwitch {
   close: () => void;
 }
 
+/** for a sheet whose code comes with the first press: a page that was loaded anew with it open starts without it */
+export function forgetSheet(name: string) {
+  const { history } = window;
+  if (openHere().includes(name)) {
+    const sheets = openHere().filter((one) => one !== name);
+    history.replaceState({ ...history.state, sheets }, "");
+  }
+}
+
+/** the entry of a sheet that opens now. The phone's menu (src/extensions/navmenu), when that was pressed in it,
+ *  leaves its own to it */
+function takeEntry(name: string) {
+  const { history } = window;
+  const { mm: isFromMenu, ...state } = history.state ?? {};
+  const entry = { ...state, sheets: [...openHere(), name] };
+  if (isFromMenu) {
+    history.replaceState(entry, "");
+  } else {
+    history.pushState(entry, "");
+  }
+}
+
 /** `name` is its own among the sheets of a page. `keepAddress` writes the page's address once more when it closes,
- *  for a sheet in which that changed: the entry under it has the one from before */
+ *  for a sheet in which that changed: the entry under it has the one from before. Without it the page under the sheet
+ *  hears nothing of the two entries, whose address is the same */
 export function createSheetSwitch(
   name: string,
   ended: AbortSignal,
   keepAddress?: () => void,
 ): SheetSwitch {
   const isOpen = signal(openHere().includes(name));
+  /** the address it was opened at */
+  let openedAt = location.href;
 
   window.addEventListener(
     "popstate",
@@ -32,6 +57,9 @@ export function createSheetSwitch(
       const change = () => {
         isOpen.value = isWanted;
       };
+      if (!keepAddress && location.href === openedAt) {
+        event.stopImmediatePropagation();
+      }
       if (!isWanted) {
         keepAddress?.();
       }
@@ -49,8 +77,11 @@ export function createSheetSwitch(
   return {
     isOpen,
     open() {
-      const { history } = window;
-      history.pushState({ ...history.state, sheets: [...openHere(), name] }, "");
+      if (isOpen.peek() || openHere().includes(name)) {
+        return;
+      }
+      openedAt = location.href;
+      takeEntry(name);
       slideTo("up", () => {
         isOpen.value = true;
       });

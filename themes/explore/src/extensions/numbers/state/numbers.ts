@@ -9,6 +9,7 @@ import {
   queryInAddress,
   withQuery,
 } from "../../../lib/search-words";
+import { createSheetSwitch } from "../../../lib/sheet-switch";
 import { versionBefore, versionShown } from "../../../lib/versions";
 import { newPage, scrollBack, slideTo, toTop, toWhereItWas } from "../../../lib/view-pages";
 import { showSubject } from "../../../lib/view-subject";
@@ -77,7 +78,8 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   const ranks = signal<Record<string, number>>({});
   /** what no build says, by the formulas' name for it: "target's health", "Q stacks" */
   const given = signal<Record<string, number>>({});
-  const isPicking = signal(false);
+  /** the items to pick from; the entry behind it has the build from before it */
+  const picker = createSheetSwitch("items", ended, writeAddress);
   let running: AbortController | undefined;
 
   /** what the list says of the picked item, rune or augment */
@@ -262,17 +264,9 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     }
   }
 
-  /** the picker has an entry of its own, so that Back closes it on a phone */
   function openPicker() {
-    window.history.pushState({ ...window.history.state, isPicking: true }, "");
-    isPicking.value = true;
     want("items").catch(() => undefined);
-  }
-
-  function closePicker() {
-    if (isPicking.value) {
-      window.history.back();
-    }
+    picker.open();
   }
 
   async function loadPicked(stopped: AbortSignal) {
@@ -343,11 +337,6 @@ export function createNumbers(patch: string, ended: AbortSignal) {
   }
 
   const onBack = () => {
-    if (isPicking.value) {
-      isPicking.value = false;
-      writeAddress(); // the entry behind the picker has the build from before it
-      return;
-    }
     const before = picks.value;
     const said = picksInAddress();
     // the page of one says nothing about the list of all
@@ -426,7 +415,7 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     modes,
     mode,
     listMode,
-    isPicking,
+    picker,
     pick,
     pickPage,
     pickOfHistory,
@@ -440,7 +429,6 @@ export function createNumbers(patch: string, ended: AbortSignal) {
     setBuild,
     toggleItem,
     openPicker,
-    closePicker,
     again: load,
   };
 }

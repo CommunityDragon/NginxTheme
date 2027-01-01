@@ -9,6 +9,7 @@ import { languageName } from "../../../lib/language-name";
 import { createListPages } from "../../../lib/list-pages";
 import { riotLocale } from "../../../lib/localized";
 import { ServiceError } from "../../../lib/service";
+import { createSheetSwitch } from "../../../lib/sheet-switch";
 import { hasSoundLists } from "../../../lib/sounds-url";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { showSubject } from "../../../lib/view-subject";
@@ -84,7 +85,8 @@ export function createCatalog(version: string, ext: PageExt) {
   const names = signal<Names | undefined>(undefined);
   const lists = signal<ReadonlyMap<string, SoundList>>(new Map());
   const failure = signal<CatalogStatus | undefined>(undefined);
-  const isPicking = signal(false);
+  /** the list of all lists */
+  const picker = createSheetSwitch("lists", ended);
   const recordings = createRecordings(version, ended);
   const saving = createSaving((key) => ext.toast(t(key)), ended);
 
@@ -415,32 +417,23 @@ export function createCatalog(version: string, ext: PageExt) {
   }
 
   let chosen = "";
-  /** the list of all lists has an entry of the history, so that Back closes it on a phone */
   function openPicker() {
     chosen = "";
-    window.history.pushState({ ...window.history.state, isPicking: true }, "");
-    isPicking.value = true;
+    picker.open();
   }
 
   /** with what was picked in it, if something was */
   function closePicker(id = "") {
-    if (isPicking.peek()) {
-      chosen = id;
-      window.history.back();
-    }
+    chosen = id;
+    picker.close();
   }
-  window.addEventListener(
-    "popstate",
-    () => {
-      if (isPicking.peek()) {
-        isPicking.value = false;
-        if (chosen) {
-          pickList(chosen);
-        }
-      }
-    },
-    { signal: ended },
-  );
+  effect(() => {
+    if (!picker.isOpen.value && chosen) {
+      const id = chosen;
+      chosen = "";
+      untracked(() => pickList(id));
+    }
+  });
 
   /** the line that is up stays up, in the other language */
   function pickLanguage(locale: string) {
@@ -602,7 +595,7 @@ export function createCatalog(version: string, ext: PageExt) {
     isFiltered,
     player,
     saving,
-    isPicking,
+    isPicking: picker.isOpen,
     openPicker,
     closePicker,
     pickList,

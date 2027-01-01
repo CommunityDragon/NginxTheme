@@ -54,6 +54,7 @@ export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => 
   const lists = state.listsOf(tab);
   const zips = zipsOf(t);
   const pictures = picturesOfThing(zips, state);
+
   return (
     <>
       <KindBar

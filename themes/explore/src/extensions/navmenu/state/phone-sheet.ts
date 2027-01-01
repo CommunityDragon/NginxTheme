@@ -39,8 +39,8 @@ export interface SheetDeps {
 const SEARCH_WAIT_MS = 1500;
 /** under a full-screen palette: until its backdrop is opaque */
 const BACKDROP_MS = 120;
-/** the most frames the menu waits for the settings sheet before it goes anyway */
-const SETTINGS_WAIT_FRAMES = 180;
+/** the most the menu waits for a sheet before it goes anyway */
+const SHEET_WAIT_MS = 3000;
 
 /** builds the sheet and wires its buttons, links and Tab */
 export function phoneSheet(deps: SheetDeps): PhoneSheet {
@@ -62,7 +62,16 @@ export function phoneSheet(deps: SheetDeps): PhoneSheet {
     markTheme();
   };
   (sheet.querySelector(".phone-menu__settings") as HTMLElement).onclick = () => {
-    openSettings(deps);
+    openSheet("setBtn", deps);
+  };
+  (sheet.querySelector(".phone-menu__tools") as HTMLElement).onclick = (e) => {
+    const isPlain = !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+    // off, or in another tab: it is the link that it says
+    if (isPlain && !window.CD.disabledExtensions.library) {
+      e.preventDefault();
+      e.stopPropagation();
+      openSheet("toolsBtn", deps);
+    }
   };
   (sheet.querySelector(".phone-menu__theme") as HTMLElement).onclick = (e) => {
     pickTheme(e.target as Element);
@@ -130,24 +139,35 @@ function refreshSheet({ sheet, search: searchButton, pins: pinsSection }: SheetM
   drawPins(pinsSection);
 }
 
-// the gear leaves the nav on phones; this opens the same settings sheet (loading it the first
-// time). The menu stays until the sheet is up, then goes at once under it: no gap, no flash.
-function openSettings({ menuButton, toggle }: SheetDeps) {
-  // the dialog gives focus back on close to what had it when it opened: the menu button, not
+// The gear and the Tools button leave the nav on phones; these open the same sheets (loading them the
+// first time). The menu stays until the sheet is there, then goes at once under it, and its entry of
+// the history is the sheet's (lib/sheet-switch).
+function openSheet(buttonId: string, { menuButton, toggle }: SheetDeps) {
+  // the sheet gives focus back on close to what had it when it opened: the menu button, not
   // this row (hidden by then, so focus would fall to <body>)
   menuButton?.focus({ preventScroll: true });
-  document.getElementById("setBtn")?.click();
-  closeUnderSettings(toggle, SETTINGS_WAIT_FRAMES);
+  document.getElementById(buttonId)?.click();
+  closeUnderSheet(toggle);
 }
 
-/** closes the menu once the settings sheet is open, checking each frame for framesLeft more */
-function closeUnderSettings(toggle: Toggle, framesLeft: number) {
-  const settings = document.getElementById("sheet") as HTMLDialogElement | null;
-  if (settings?.open || framesLeft === 0) {
+/** closes the menu as soon as a sheet is open: a Back after that is the sheet's */
+function closeUnderSheet(toggle: Toggle) {
+  const close = () => {
+    observer.disconnect();
+    clearTimeout(fallbackTimer);
     toggle(false, false, true);
-  } else {
-    requestAnimationFrame(() => closeUnderSettings(toggle, framesLeft - 1));
-  }
+  };
+  const observer = new MutationObserver(() => {
+    if (document.querySelector("dialog.tearsheet[open]")) {
+      close();
+    }
+  });
+  observer.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["open"],
+  });
+  const fallbackTimer = setTimeout(close, SHEET_WAIT_MS);
 }
 
 /** a press on the other theme's button: core's own button switches it (and stores the choice) */

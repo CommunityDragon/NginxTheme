@@ -9,6 +9,7 @@ import {
   queryInAddress,
   withQuery,
 } from "../../../lib/search-words";
+import { createSheetSwitch } from "../../../lib/sheet-switch";
 import { oldSetOf } from "../../../lib/tft-old-sets";
 import { hasSet, setLocale, setTextLang } from "../../../lib/tft-set";
 import {
@@ -81,7 +82,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   /** a stat or a tier the overview is narrowed down to, "" for all */
   const only = signal("");
   /** the list of champions to look for is open over the shop */
-  const isPicking = signal(false);
+  const picker = createSheetSwitch("champions", ended, () => lookFor(chosen));
   /** picked in that list, which is still open */
   let chosen = "";
   let depth = pageDepth();
@@ -251,20 +252,16 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     writing = window.setTimeout(writeAddress, ADDRESS_AFTER_MS);
   }
 
-  /** the list has an entry of its own, so that Back closes it on a phone */
   function openPicker() {
     leave();
     chosen = "";
-    window.history.pushState({ ...window.history.state, isPicking: true }, "");
-    isPicking.value = true;
+    picker.open();
   }
 
   /** with the champion that was picked in it, if one was */
   function closePicker(key = "") {
-    if (isPicking.peek()) {
-      chosen = key;
-      window.history.back();
-    }
+    chosen = key;
+    picker.close();
   }
 
   async function load() {
@@ -281,11 +278,6 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
   }
 
   const onBack = (event: PopStateEvent) => {
-    if (isPicking.peek()) {
-      isPicking.value = false;
-      lookFor(chosen);
-      return;
-    }
     const before = picks.peek();
     const after = picksHere();
     const show = () => {
@@ -386,7 +378,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
     sought,
     limits,
     roll,
-    isPicking,
+    isPicking: picker.isOpen,
     pick,
     pickStars,
     pickForm,

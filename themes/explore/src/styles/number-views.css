@@ -447,59 +447,17 @@
   font-weight: 620;
 }
 
-/* ---- a list to pick from over the page (components/PickDialog) ---- */
-.pick-dialog {
-  width: min(860px, calc(100vw - 32px));
-  height: min(760px, calc(100dvh - 64px));
-  padding: 0;
-  border: 0;
-  border-radius: 22px;
-  color: var(--fg);
+/* ---- a list to pick from over the page (components/PickDialog): its field stays in sight ---- */
+.view-frame__find.pick-dialog__find {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  height: 44px;
+  background: var(--surface);
 }
-.pick-dialog[open] {
-  position: fixed;
-}
-.pick-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
-}
-.pick-dialog__inside {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 18px 20px 0;
-}
-.pick-dialog__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.pick-dialog .view-frame__find {
-  flex: none;
-  height: 40px;
-}
-.pick-dialog__list {
-  flex: 1;
-  min-height: 0;
-  margin: 10px -20px 0;
-  padding: 0 20px calc(20px + env(safe-area-inset-bottom));
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.pick-dialog__list .numbers-group {
+.pick-dialog__find ~ .numbers-group {
   margin: 18px 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pick-dialog[open] {
-    animation: pickDialog 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-}
-@keyframes pickDialog {
-  from {
-    transform: translateY(var(--from, 24px));
-  }
 }
 
 @media (max-width: 860px) {
@@ -563,22 +521,6 @@
   .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .pick-dialog {
-    --from: 100%;
-    width: 100%;
-    max-width: none;
-    height: calc(100dvh - 48px);
-    max-height: none;
-    margin: auto 0 0;
-    border-radius: 22px 22px 0 0;
-  }
-  .pick-dialog__inside {
-    padding: 14px 14px 0;
-  }
-  .pick-dialog__list {
-    margin-inline: -14px;
-    padding-inline: 14px;
-  }
 }
 @media (pointer: coarse) {
   /* a finger needs more room than the name takes */
@@ -596,9 +538,6 @@
   }
   .fold summary {
     padding: 10px 0;
-  }
-  .pick-dialog__header .btn {
-    min-height: 44px;
   }
 }
 

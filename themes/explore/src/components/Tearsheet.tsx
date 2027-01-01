@@ -21,8 +21,6 @@ export interface TearsheetProps {
   size?: "wide" | "short" | "narrow";
   /** in the bar beside the cross */
   bar?: ComponentChildren;
-  /** beside what it is about, on a wide window */
-  panel?: ComponentChildren;
   /** under it, always in sight */
   footer?: ComponentChildren;
   children?: ComponentChildren;
@@ -30,7 +28,7 @@ export interface TearsheetProps {
 
 /** the part that scrolls has the class tearsheet__body */
 export const Tearsheet: FunctionComponent<TearsheetProps> = (props) => {
-  const { label, isOpen, onClose, size = "wide", bar, panel, footer, children } = props;
+  const { label, isOpen, onClose, size = "wide", bar, footer, children } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -83,10 +81,7 @@ export const Tearsheet: FunctionComponent<TearsheetProps> = (props) => {
               <Icon name="x" />
             </button>
           </div>
-          <div class={panel ? "tearsheet__middle has-panel" : "tearsheet__middle"}>
-            {panel && <div class="tearsheet__panel">{panel}</div>}
-            <div class="tearsheet__body">{children}</div>
-          </div>
+          <div class="tearsheet__body">{children}</div>
           {footer && <div class="tearsheet__footer">{footer}</div>}
         </>
       )}

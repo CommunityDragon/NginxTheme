@@ -23,14 +23,6 @@ export const ChampionPicker: FunctionComponent<ChampionPickerProps> = ({ t, stat
     isOpen={state.isPicking.value}
     onClose={() => state.closePicker()}
     find={t("find_champions")}
-    header={
-      <>
-        <h3>{t("pickChampion")}</h3>
-        <button type="button" class="btn" onClick={() => state.closePicker()}>
-          {t("close")}
-        </button>
-      </>
-    }
   >
     {(word, type) => <Offered t={t} state={state} word={word} onType={type} />}
   </PickDialog>

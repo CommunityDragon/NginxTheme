@@ -1,5 +1,4 @@
-// The items to pick from. Back closes the dialog too, because it has a history entry of its own
-// (state/numbers.ts).
+// The items to pick from.
 import type { FunctionComponent } from "preact";
 import { NoMatch } from "../../../components/NoMatch";
 import { PickDialog } from "../../../components/PickDialog";
@@ -24,17 +23,10 @@ export interface ItemPickerProps {
 export const ItemPicker: FunctionComponent<ItemPickerProps> = ({ t, state }) => (
   <PickDialog
     label={t("pickItems")}
-    isOpen={state.isPicking.value}
-    onClose={state.closePicker}
+    isOpen={state.picker.isOpen.value}
+    onClose={state.picker.close}
     find={t("find_items")}
-    header={
-      <>
-        <Picked t={t} state={state} />
-        <button type="button" class="btn primary" onClick={state.closePicker}>
-          {t("done")}
-        </button>
-      </>
-    }
+    bar={<Picked t={t} state={state} />}
   >
     {(word, type) => <Shelves t={t} state={state} word={word} onType={type} />}
   </PickDialog>

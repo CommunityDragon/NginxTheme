@@ -26,12 +26,12 @@ const section = (title: string, className: string, children: Node[]) => {
   return element;
 };
 
-/** what opens the Tools sheet (src/extensions/library), as the nav's button does */
+/** opens the Tools sheet (src/extensions/library), as the nav's button does (phone-sheet.ts) */
 function toolsRow() {
   const row = document.createElement("section");
   row.className = "phone-menu__tools";
   const href = (document.getElementById("toolsBtn") as HTMLAnchorElement | null)?.href ?? "/";
-  row.innerHTML = `<div class=phone-menu__projects><a data-opens=library href="${escapeHtml(href)}">${icon("layers")}<span class=tx><span>${escapeHtml(word("footer.tools", "Tools"))}</span></span></a></div>`;
+  row.innerHTML = `<div class=phone-menu__projects><a href="${escapeHtml(href)}">${icon("layers")}<span class=tx><span>${escapeHtml(word("footer.tools", "Tools"))}</span></span></a></div>`;
   return row;
 }
 
