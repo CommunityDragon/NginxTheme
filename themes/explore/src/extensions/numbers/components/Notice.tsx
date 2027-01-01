@@ -30,6 +30,8 @@ export const Notice: FunctionComponent<NoticeProps> = ({ t, state, isOfList }) =
         </CardsNotice>
       );
     case "none":
+    // the patch has the list, and nothing in it
+    case "done":
       return <NotHere t={t} state={state} />;
     default:
       return <CardsNotice loading={t("loading")} />;

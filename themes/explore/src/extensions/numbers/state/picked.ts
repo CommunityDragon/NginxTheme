@@ -405,6 +405,11 @@ export function createPicked(patch: string, ended: AbortSignal) {
       batch(() => {
         picks.value = after;
         build.value = buildAfter(after);
+        // another champion's are its own
+        if (after.key !== before.key) {
+          ranks.value = {};
+          given.value = {};
+        }
         // the page of one says nothing about the list under it
         if (after.key === "") {
           text.value = queryInAddress();
@@ -433,7 +438,9 @@ export function createPicked(patch: string, ended: AbortSignal) {
   effect(() => {
     const { items: ids } = build.value;
     const rest = ids.flatMap((id) => restOf("items", String(id)));
-    Promise.all(rest.map(want)).catch(() => undefined);
+    // its pictures are in the list
+    const list = ids.length > 0 ? (["items"] as const) : [];
+    Promise.all([...list, ...rest].map(want)).catch(() => undefined);
   });
   // the tab's title says whose numbers these are
   effect(() => {

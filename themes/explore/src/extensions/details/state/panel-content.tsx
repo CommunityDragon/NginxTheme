@@ -88,6 +88,18 @@ export function panelContent({
     const kind = kindOf(row.name);
     const action = actions.forFile(row.name);
     const sound = kind === "audio" ? playableOf(row, rows) : undefined;
+    const preview = (
+      <FilePreview
+        kind={kind}
+        url={url}
+        sound={sound && absoluteUrl(sound.href)}
+        icons={/icons/i.test(route.prefix)}
+        text={kind === "text" || binJsonOf(row) !== undefined}
+        loaded={loaded()}
+        viewer={action}
+        lang={CD.lang}
+      />
+    );
 
     return [
       <PanelBar
@@ -104,18 +116,7 @@ export function panelContent({
         modified={CD.formatDate(row.date, 1)}
         action={action}
         extras={actions.extrasForFile(row.name)}
-        preview={
-          <FilePreview
-            kind={kind}
-            url={url}
-            sound={sound && absoluteUrl(sound.href)}
-            icons={/icons/i.test(route.prefix)}
-            text={kind === "text" || binJsonOf(row) !== undefined}
-            loaded={loaded()}
-            viewer={action}
-            lang={CD.lang}
-          />
-        }
+        preview={preview}
         link={linkBlock(url)}
         cdn={cdn.canHave(row.name, kind) && <CdnLink url={cdn.linkOf(row.name)} />}
       />,

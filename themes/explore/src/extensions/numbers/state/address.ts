@@ -131,7 +131,7 @@ const within = (value: number, least: number, most: number) =>
   Number.isFinite(value) ? Math.min(Math.max(value, least), most) : least;
 
 /** more than any champion can have */
-const MOST_EXTRA = 9999;
+const MOST_EXTRA = 99999;
 
 /** the build in the page's address */
 export function buildInAddress(): Build {
