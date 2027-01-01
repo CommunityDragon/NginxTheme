@@ -64,10 +64,10 @@ const byKey = <T extends { key: string }>(things: T[]) => ({
   value: new Map(things.map((thing) => [thing.key, thing])),
 });
 
-const stateWith = (filter: string) =>
+const stateWith = (text: string) =>
   ({
-    filter: { value: filter },
-    picks: { value: { kind: "champions" } },
+    text: { value: text },
+    list: { value: "champions" },
     searchWords: (kind: string, key: string) =>
       kind === "champion" && key === "elise" ? ["yilisi"] : undefined,
     byKey: { champions: byKey([elise, akali]), traits: byKey([spark]) },

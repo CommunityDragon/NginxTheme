@@ -7,6 +7,8 @@
   "find_traits": "特性かチャンピオンを探す",
   "find_items": "アイテムを探す",
   "find_augments": "オーグメントを探す",
+  "filter_stat": "ステータス",
+  "filter_tier": "ティア",
   "all_champions": "すべてのチャンピオン",
   "all_traits": "すべての特性",
   "all_items": "すべてのアイテム",

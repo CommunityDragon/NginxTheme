@@ -7,6 +7,8 @@
   "find_traits": "Trouver un type ou un champion",
   "find_items": "Trouver un objet",
   "find_augments": "Trouver une optimisation",
+  "filter_stat": "Statistiques",
+  "filter_tier": "Palier",
   "all_champions": "Tous les champions",
   "all_traits": "Tous les types",
   "all_items": "Tous les objets",

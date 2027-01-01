@@ -7,6 +7,8 @@
   "find_traits": "특성 또는 챔피언 찾기",
   "find_items": "아이템 찾기",
   "find_augments": "증강 찾기",
+  "filter_stat": "능력치",
+  "filter_tier": "등급",
   "all_champions": "모든 챔피언",
   "all_traits": "모든 특성",
   "all_items": "모든 아이템",

@@ -7,6 +7,8 @@
   "find_traits": "ค้นหาคุณสมบัติหรือแชมเปี้ยน",
   "find_items": "ค้นหาไอเทม",
   "find_augments": "ค้นหา Augment",
+  "filter_stat": "ค่าสถานะ",
+  "filter_tier": "ระดับ",
   "all_champions": "แชมเปี้ยนทั้งหมด",
   "all_traits": "คุณสมบัติทั้งหมด",
   "all_items": "ไอเทมทั้งหมด",
