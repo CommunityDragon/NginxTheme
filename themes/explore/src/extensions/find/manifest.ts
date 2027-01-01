@@ -8,7 +8,7 @@ export default {
   page: true,
   contributes: {
     view: true,
-    places: { "view.center": true, "view.side": true, page: { class: "find-page" } },
+    places: { "view.center": true, page: { class: "find-page" } },
     library: [
       {
         match: "^(?:lol|tft|val|2xko|lor)/[^/]+/$",

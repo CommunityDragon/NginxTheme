@@ -1,9 +1,9 @@
 // Find a picture (?view=find): somebody shows a picture or describes one, and the page shows which of our files it is
 // or looks like. A service on this site under /find looks through the pictures (state/service.ts).
 //
-// The setup makes the page's state (state/finder.ts, signals) and renders its two parts: the games in #side
-// (view.side), and the field, the picture and the answer in #center (view.center). A picture can be pasted or dropped
-// anywhere on the page (state/incoming.ts). "/" goes to the field.
+// The setup makes the page's state (state/finder.ts, signals) and renders it in #center (view.center): the games as
+// tabs, the field, the picture and the answer. A picture can be pasted or dropped anywhere on the page
+// (state/incoming.ts). "/" goes to the field.
 // On every other page it waits for a picture from the site's search (FIND_PICTURE), and is then over that page
 // (state/over-page.ts).
 import { defineExtension, FIND_PICTURE, t as siteText } from "../../api";
@@ -14,7 +14,6 @@ import "../../styles/number-views.css";
 import "../../styles/list-views.css";
 import "./find.css";
 import { toTop } from "../../lib/view-pages";
-import { FindSide } from "./components/FindSide";
 import { FindView } from "./components/FindView";
 import { OverPage } from "./components/OverPage";
 import type manifest from "./manifest";
@@ -71,7 +70,6 @@ export default defineExtension<typeof manifest>((ext) => {
     },
     { signal },
   );
-  page.render("view.side", <FindSide t={t} finder={finder} />);
   const center = page.render(
     "view.center",
     <FindView t={t} finder={finder} isDragged={isDragged} />,
