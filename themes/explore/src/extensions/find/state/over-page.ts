@@ -1,8 +1,10 @@
 // The page over another one. A picture from the site's search is in no address, so no page can be loaded with it: the
 // one that is there is put away as it is (find.css), and the browser's Back brings it back. The entries of the
 // history say in which load they were made: after another one, core loads them (src/core/main.ts).
+
 import { pageUrl } from "../../../lib/page-url";
 import { newPage, scrollBack } from "../../../lib/view-pages";
+import { viewPath } from "../../../lib/view-root.ts";
 import type { Finder } from "./finder";
 
 const { documentElement: root } = document;
@@ -49,7 +51,7 @@ export function createOverPage({ box, title, finder, ended }: OverPageOptions) {
   function open(picture: File) {
     newPage();
     // what is under an address that does not exist has no page of its own
-    const folder = window.CD.status ? pageUrl("/") : location.pathname;
+    const folder = window.CD.status ? pageUrl("/") : viewPath(location.pathname);
     const entry = { ...history.state, pageOver: performance.timeOrigin };
     history.replaceState(entry, "", `${folder}?view=find`);
 

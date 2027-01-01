@@ -17,7 +17,7 @@ export const Notice: FunctionComponent<NoticeProps> = ({ t, sounds }) => {
     <div class="empty sounds-notice" role="status">
       <p>{t(textOf(sounds))}</p>
       {status === "noPatch" && (
-        <a class="btn" href={`/lol/latest/${addressOf(sounds.picks.value)}`}>
+        <a class="btn" href={`/lol/${addressOf(sounds.picks.value)}`}>
           {t("onLatest")}
         </a>
       )}

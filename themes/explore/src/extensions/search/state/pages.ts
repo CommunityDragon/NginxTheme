@@ -1,5 +1,6 @@
 // Where the things that a search finds by name lead: to their page, and one of a kind that a game got later, which
 // no page of ours knows yet, to its picture.
+
 import { TWO_XKO_KINDS, VALORANT_KINDS } from "../../../lib/kind-words.ts";
 import { abilityId, championNumbersUrl } from "../../../lib/numbers-url.ts";
 import { cardsPageUrl } from "../../../lib/runeterra.ts";
@@ -8,6 +9,7 @@ import { COLLECTION, type CollectionWord, collectionPageUrl } from "../../../lib
 import { setPageUrl } from "../../../lib/tft-set.ts";
 import { fightersPageUrl } from "../../../lib/two-xko.ts";
 import { agentsPageUrl } from "../../../lib/valorant.ts";
+import { viewRoot } from "../../../lib/view-root.ts";
 import type { Thing } from "./things.ts";
 
 export const isSet = (patch: string) => patch.startsWith("tft/");
@@ -76,7 +78,7 @@ function numbersPageUrl(patch: string, { kind, key, slot = "" }: Thing) {
   }
   return kind === "ability"
     ? `${championNumbersUrl(patch, key)}#${abilityId(slot)}`
-    : `/${patch}/?view=numbers&${kind}=${key}`;
+    : `${viewRoot(patch)}?view=numbers&${kind}=${key}`;
 }
 
 /** Runeterra's words for what cards do and are, and how much skins of VALORANT cost, which its files say of no skin */

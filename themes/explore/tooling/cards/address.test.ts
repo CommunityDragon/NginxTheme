@@ -121,5 +121,5 @@ test("a language without texts reads English", () => {
   window.CD.lang = "es-MX";
   assert.equal(cardsLocale(), "es_mx");
   window.CD.lang = "en";
-  assert.equal(cardsPageUrl("lor/latest", "power", "A/B"), "/lor/latest/?view=cards&power=A%2FB");
+  assert.equal(cardsPageUrl("lor/latest", "power", "A/B"), "/lor/?view=cards&power=A%2FB");
 });

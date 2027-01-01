@@ -98,15 +98,15 @@ test("a broken address is read as far as it goes", () => {
 });
 
 test("links to the page", () => {
-  assert.equal(findUrl("lol/latest"), "/lol/latest/?view=find");
-  assert.equal(findUrl("lol/latest", " red & blue "), "/lol/latest/?view=find&q=red%20%26%20blue");
+  assert.equal(findUrl("lol/latest"), "/lol/?view=find");
+  assert.equal(findUrl("lol/latest", " red & blue "), "/lol/?view=find&q=red%20%26%20blue");
   assert.equal(
     similarUrl("/tft/latest/a%20b/x.png?v=1#f"),
-    "/tft/latest/?view=find&like=tft/latest/a%20b/x.png",
+    "/tft/?view=find&like=tft/latest/a%20b/x.png",
   );
   assert.equal(
     similarUrl("/tft/latest/a%E0%A4%A/x.png"),
-    "/tft/latest/?view=find&like=tft/latest/a%25E0%25A4%25A/x.png",
+    "/tft/?view=find&like=tft/latest/a%25E0%25A4%25A/x.png",
   );
   assert.equal(similarUrl("https://example.com/x.png"), "");
   assert.equal(similarUrl("/lol/latest/sound.ogg"), "");

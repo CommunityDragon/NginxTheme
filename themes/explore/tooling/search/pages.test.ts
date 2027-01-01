@@ -18,15 +18,15 @@ const thing = (kind: string, more: Partial<Thing> = {}): Thing => ({
 });
 
 test("a thing leads to its page, an ability to that of its champion", () => {
-  assert.equal(urlOf("lol/latest", thing("champion")), "/lol/latest/?view=numbers&champion=one");
+  assert.equal(urlOf("lol/latest", thing("champion")), "/lol/?view=numbers&champion=one");
   assert.equal(
     urlOf("lol/latest", thing("ability", { slot: "Q" })),
-    "/lol/latest/?view=numbers&champion=one#ability-q",
+    "/lol/?view=numbers&champion=one#ability-q",
   );
-  assert.equal(urlOf("tft/latest", thing("ability")), "/tft/latest/?view=tftset&champion=one");
+  assert.equal(urlOf("tft/latest", thing("ability")), "/tft/?view=tftset&champion=one");
   assert.equal(
     urlOf("lol/latest", thing("icon", { isCollected: true })),
-    "/lol/latest/?view=skins&icon=one",
+    "/lol/?view=skins&icon=one",
   );
 });
 
@@ -34,7 +34,7 @@ test("what players of Teamfight Tactics collect leads to its page, all of its le
   const collected = (kind: string, key: string) => thing(kind, { key, isCollected: true });
   assert.equal(
     urlOf("tft/latest", collected("legend", "fox_red")),
-    "/tft/latest/?view=collection&legend=fox_red",
+    "/tft/?view=collection&legend=fox_red",
   );
   const levels = [1, 2, 3].map((tier) => collected("legend", `fox_red_tier${tier}`));
   const things = withoutLevels([

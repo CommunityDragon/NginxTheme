@@ -236,8 +236,5 @@ test("a unit has the same name on the planner in every set", () => {
     ["TFT18_Ornn", "DA_18_Ornn", "DA_Ornn19"].map((id, index) => teamKey(id, [18, 18, 19][index])),
     ["Ornn", "Ornn", "Ornn"],
   );
-  assert.equal(
-    teamUrl("tft/latest", ["Ornn", "Xayah"]),
-    "/tft/latest/?view=tftplan#team=Ornn.Xayah",
-  );
+  assert.equal(teamUrl("tft/latest", ["Ornn", "Xayah"]), "/tft/?view=tftplan#team=Ornn.Xayah");
 });

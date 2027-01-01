@@ -1,7 +1,9 @@
 // What a champion or a thing was in every patch since 11.1, and what each of them changed.
+
 import { computed, effect, type ReadonlySignal, signal } from "@preact/signals";
 import { langAttributeOf } from "../../../lib/localized";
 import { byVersion, TEST_SERVER } from "../../../lib/versions";
+import { viewRoot } from "../../../lib/view-root.ts";
 import { addressOf, type Picks } from "./address";
 import {
   type Augment,
@@ -108,7 +110,7 @@ export function createHistory(
   /** the page of the same champion or thing in another patch */
   function pageIn(patch: string) {
     const { kind, key } = picks.value;
-    return `/${game}/${patch}/${addressOf({ kind, key })}`;
+    return `${viewRoot(`${game}/${patch}`)}${addressOf({ kind, key })}`;
   }
 
   function again() {

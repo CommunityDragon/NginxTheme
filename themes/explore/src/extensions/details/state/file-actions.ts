@@ -1,6 +1,8 @@
 // The buttons other extensions add for a file (contributes.fileActions).
+
 import type { FileAction, PageExt } from "../../../api";
 import { inQuery } from "../../../lib/find-url.ts";
+import { viewLink } from "../../../lib/view-root.ts";
 
 /** a file action's link, its label translated */
 export interface FileActionLink {
@@ -36,13 +38,14 @@ export function fileActions(ext: Pick<PageExt, "contributions" | "CD" | "route">
         }
         const valueFor = (group: string) =>
           group === "name" ? match.input : (folders[group] ?? match[+group] ?? "");
+        const href = action.href.replace(/\{(name|patch|folder|\d+)\}/g, (_, group) =>
+          inQuery(valueFor(group)),
+        );
         return [
           {
             icon: action.icon,
             label: ext.CD.t(action.label, action.en),
-            href: action.href.replace(/\{(name|patch|folder|\d+)\}/g, (_, group) =>
-              inQuery(valueFor(group)),
-            ),
+            href: viewLink(href, `/${folders.folder}`),
           },
         ];
       });

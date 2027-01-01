@@ -40,7 +40,7 @@ test("a picture can be compared, and leads to those like it", () => {
     actions.extrasForFile("x&y.png").map(({ label, href }) => [label, href]),
     [
       ["Compare", "?file=x%26y.png"],
-      ["Similar pictures", "/lol/latest/?view=find&like=lol/latest/game/a%20b/x%26y.png"],
+      ["Similar pictures", "/lol/?view=find&like=lol/latest/game/a%20b/x%26y.png"],
     ],
   );
 });

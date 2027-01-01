@@ -89,7 +89,7 @@ test("every kind belongs to one of the three names on top", () => {
 test("a link to a move leads to its fighter, with the move open", () => {
   assert.equal(
     fightersPageUrl("2xko/latest", "move", "ahri/foxfire_blast"),
-    "/2xko/latest/?view=fighters&fighter=ahri&move=foxfire_blast",
+    "/2xko/?view=fighters&fighter=ahri&move=foxfire_blast",
   );
   assert.equal(
     fightersPageUrl("2xko/1.0.1", "clothes", "hat_ahri"),

@@ -63,8 +63,8 @@ test("the page of a thing links to its history", () => {
   for (const [game, version, place, folder] of [
     ["lol", "12.4", "items/3153", "/lol/12.4/"],
     ["tft", "12.4", "champions/camille6", "/lol/12.4/"],
-    ["tft", "latest", "traits/arcanist19", "/tft/latest/"],
-    ["lor", "latest", "champions/lee sin", "/lor/latest/"],
+    ["tft", "latest", "traits/arcanist19", "/tft/"],
+    ["lor", "latest", "champions/lee sin", "/lor/"],
     ["lor", "7.11.16", "powers/dragon's rage", "/lor/7.11.16/"],
     ["lor", "7.11.16", "powers/50% + 1|a: b", "/lor/7.11.16/"],
   ]) {

@@ -178,7 +178,7 @@ test("a board is seen from its front, and both lead back to the page about them"
     return runeterraGame.linksOf("lor/latest", unit, unit.forms[0]);
   };
   assert.deepEqual(linksOf("board_glade"), [
-    { href: "/lor/latest/?view=cards&board=id-glade", text: "board" },
+    { href: "/lor/?view=cards&board=id-glade", text: "board" },
   ]);
   assert.deepEqual(linksOf("guardian_teapot"), []);
 });

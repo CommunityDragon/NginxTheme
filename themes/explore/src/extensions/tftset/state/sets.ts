@@ -1,5 +1,6 @@
 // The sets of Teamfight Tactics and their patches, and the way from one to another. The versions of its own
 // client are on the server, those from its time in League's do not change any more (lib/tft-old-sets).
+
 import { computed, type ReadonlySignal, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
 import { pageUrl } from "../../../lib/page-url.ts";
@@ -7,6 +8,7 @@ import { askService } from "../../../lib/service.ts";
 import { OLD_SETS, oldSetOf } from "../../../lib/tft-old-sets.ts";
 import { setLocale } from "../../../lib/tft-set.ts";
 import { byVersion, TEST_SERVER, versionShown, versionsOf } from "../../../lib/versions.ts";
+import { viewRoot } from "../../../lib/view-root.ts";
 import { addressOf, KINDS, type Kind, type Picks } from "./address.ts";
 
 /** a set with the folders of its versions, the newest first: "tft/19.2", "lol/12.4" */
@@ -117,7 +119,7 @@ export function createSetChoice(page: Page, ended: AbortSignal) {
     const newest = `tft/${versionShown(ownVersions.peek(), "latest")}`;
     page.leaving();
     window.location.assign(
-      `${pageUrl(`/${version === newest ? "tft/latest" : version}/`)}${search}`,
+      `${pageUrl(viewRoot(version === newest ? "tft/latest" : version))}${search}`,
     );
   }
 

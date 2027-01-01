@@ -48,7 +48,7 @@ function Page({ state }: InterfaceViewProps) {
     return (
       <CardsNotice>
         <p>{t(folder ? "noFiles" : `tooOld_${game}`)}</p>
-        <a class="btn" href={`/${game}/latest/?view=interface`}>
+        <a class="btn" href={`/${game}/?view=interface`}>
           {t("newest")}
         </a>
       </CardsNotice>

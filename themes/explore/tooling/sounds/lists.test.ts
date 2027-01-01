@@ -53,7 +53,7 @@ test("only versions with lists have the page", () => {
   for (const [version, has] of cases) {
     assert.equal(hasSoundLists(version), has, version);
   }
-  assert.equal(soundListUrl("tft/latest", 20001), "/tft/latest/?view=sounds&list=20001");
+  assert.equal(soundListUrl("tft/latest", 20001), "/tft/?view=sounds&list=20001");
 });
 
 test("the makers' names become words", () => {

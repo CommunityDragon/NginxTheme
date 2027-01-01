@@ -1,9 +1,12 @@
 // The other patches there are, and what is different since the one the visitor compares with.
+
 import { computed, effect, type ReadonlySignal, signal } from "@preact/signals";
 import { hasUnits } from "../../../lib/league-units";
 import { langAttributeOf } from "../../../lib/localized";
 import { hasNumbers } from "../../../lib/numbers-url";
+import { pageUrl } from "../../../lib/page-url";
 import { releaseTimes, TEST_SERVER, versionFoldersOf, versionShown } from "../../../lib/versions";
+import { viewRoot } from "../../../lib/view-root.ts";
 import type { Picks } from "./address";
 import {
   type Augment,
@@ -167,7 +170,8 @@ export function createOlder(
       params.delete("number");
       params.delete("rank");
     }
-    location.assign(`/${game}/${version === newest ? "latest" : version}/?${params}`);
+    const folder = viewRoot(`${game}/${version === newest ? "latest" : version}`);
+    location.assign(`${pageUrl(folder)}?${params}`);
   }
 
   return { versions, times, isListed, shown, before, sinceStatus: status, compared, toPatch };
