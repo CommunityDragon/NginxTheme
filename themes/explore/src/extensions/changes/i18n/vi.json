@@ -1,7 +1,6 @@
 {
   "patches": "Phiên bản",
   "champions": "Tướng",
-  "findPatch": "Tìm phiên bản",
   "findChampion": "Tìm tướng",
   "testServer": "Máy chủ thử nghiệm",
   "set": "Mùa {n}",
@@ -21,7 +20,6 @@
   "findPlain": "Lọc",
   "allPatches": "Mọi phiên bản",
   "wholePatch": "Cả phiên bản",
-  "toPatch": "Về phiên bản",
   "numbers": "Chỉ số trong game",
   "changedIn": {
     "other": "Thay đổi ở {n} phiên bản"

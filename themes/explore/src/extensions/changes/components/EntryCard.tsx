@@ -1,6 +1,7 @@
 // One champion or item with everything that changed on it, ability by ability.
 import type { FunctionComponent } from "preact";
 import { ChangedParts } from "../../../components/ChangedParts";
+import { InnerLink } from "../../../components/InnerLink";
 import type { Part } from "../../../lib/changes/files";
 import { modeName } from "../../../lib/changes/names";
 import { signClass } from "../../../lib/changes/signs";
@@ -19,8 +20,8 @@ export interface EntryCardProps {
   picture?: string;
   /** the mode it is a copy for, or the ones it is in */
   modes?: string[];
-  /** the address of its history */
-  history?: string;
+  /** the way to its history */
+  history?: { href: string; onPick: () => void };
   parts: Part[];
 }
 
@@ -46,9 +47,9 @@ export const EntryCard: FunctionComponent<EntryCardProps> = (props) => {
             </span>
           ))}
           {history && (
-            <a class="text-link" href={history}>
+            <InnerLink {...history} class="text-link">
               {t("allPatches")}
-            </a>
+            </InnerLink>
           )}
         </header>
       )}

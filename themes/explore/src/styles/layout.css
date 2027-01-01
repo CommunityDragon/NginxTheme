@@ -19,8 +19,6 @@
 :is(
     .has-view-cdn,
     .has-view-docs,
-    .has-view-find,
-    .has-view-inside,
     .has-view-sounds,
     .has-view-changes,
     .has-view-numbers,
@@ -45,6 +43,8 @@
 :is(
     .has-view-agents,
     .has-view-cards,
+    .has-view-cdn,
+    .has-view-changes,
     .has-view-collection,
     .has-view-fighters,
     .has-view-interface,
@@ -59,6 +59,8 @@
 :is(
     .has-view-agents,
     .has-view-cards,
+    .has-view-cdn,
+    .has-view-changes,
     .has-view-collection,
     .has-view-fighters,
     .has-view-interface,

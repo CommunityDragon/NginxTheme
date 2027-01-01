@@ -9,8 +9,8 @@ export interface FilterSelectProps {
   label: string;
   /** what stands there while nothing is picked, when the name is beside it */
   none?: string;
-  /** an empty list while the choices are on their way */
-  choices: { id: string; name: string }[];
+  /** an empty list while the choices are on their way; what one is about stands in the open list only */
+  choices: { id: string; name: string; about?: string }[];
   /** "" for all */
   picked: string;
   onPick: (id: string) => void;
@@ -36,7 +36,7 @@ export const FilterSelect: FunctionComponent<FilterSelectProps> = (props) => {
         {!isAlwaysPicked && <option value="">{none}</option>}
         {choices.map((choice) => (
           <option key={choice.id} value={choice.id}>
-            {choice.name}
+            {choice.about ? `${choice.name} · ${choice.about}` : choice.name}
           </option>
         ))}
       </select>

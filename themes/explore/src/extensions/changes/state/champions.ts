@@ -14,6 +14,8 @@ export interface Champion {
   key: string;
   name: string;
   icon: string;
+  /** a larger one, for a tile */
+  tile: string;
   /** what the filter looks in */
   words: string;
   /** League's, which the ids of its skins begin with */
@@ -35,7 +37,8 @@ export const loadChampions = (game: string, signal: AbortSignal) =>
 
 async function loadLolChampions(): Promise<ChampionList> {
   const { champions, lang } = await loadChampionList("lol/latest");
-  return { list: champions.filter(isOwnChampion), lang };
+  const own = champions.filter(isOwnChampion);
+  return { list: own.map((champion) => ({ ...champion, tile: champion.icon })), lang };
 }
 
 /** today's set first; every set has champions of its own */
@@ -46,6 +49,7 @@ async function loadTftChampions(signal: AbortSignal): Promise<ChampionList> {
     key,
     name: own.get(name.en ?? "") ?? nameOf(name),
     icon: smallPicture(`/${folderOf("tft", patch)}/${picture}`, 80),
+    tile: smallPicture(`/${folderOf("tft", patch)}/${picture}`, 320),
     page: setPageOf(folderOf("tft", patch), "champions", key),
     words: folded(`${name.en ?? ""} ${name.zh ?? ""} ${own.get(name.en ?? "") ?? ""} ${key}`),
     oldSet: set === today ? undefined : set,

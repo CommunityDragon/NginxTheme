@@ -1,7 +1,6 @@
 {
   "patches": "Patch",
   "champions": "Campioni",
-  "findPatch": "Trova una patch",
   "findChampion": "Trova un campione",
   "testServer": "Server di prova",
   "set": "Set {n}",
@@ -25,7 +24,6 @@
   "findPlain": "Filtra",
   "allPatches": "Tutte le patch",
   "wholePatch": "Tutta la patch",
-  "toPatch": "Torna alla patch",
   "numbers": "Valori di gioco",
   "changedIn": {
     "one": "Cambiato in {n} patch",

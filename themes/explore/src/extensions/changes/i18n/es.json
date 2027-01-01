@@ -1,7 +1,6 @@
 {
   "patches": "Versiones",
   "champions": "Campeones",
-  "findPatch": "Buscar versión",
   "findChampion": "Buscar campeón",
   "testServer": "Servidor de pruebas",
   "set": "Set {n}",
@@ -25,7 +24,6 @@
   "findPlain": "Filtrar",
   "allPatches": "Todas las versiones",
   "wholePatch": "Toda la versión",
-  "toPatch": "Volver a la versión",
   "numbers": "Valores del juego",
   "changedIn": {
     "one": "Cambió en {n} versión",

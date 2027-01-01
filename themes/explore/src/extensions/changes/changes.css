@@ -1,60 +1,35 @@
 /* What changed in a patch (?view=changes) */
-.changes {
-  max-width: 1000px;
-  margin: 0 auto;
-}
 .changes a[aria-disabled="true"] {
   opacity: 0.45;
   pointer-events: none;
 }
 
-.side-column .side-list__hint {
+/* ---- which patch ---- */
+.changes-patch {
+  display: flex;
+  gap: 8px;
   margin-left: auto;
-  overflow: hidden;
-  font-size: 12px;
-  font-weight: 450;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.side-column .side-list__item:has(.side-list__hint) .side-list__text {
-  flex: none;
-}
-/* the builds of the test server hang below it */
-.side-column .changes-side__build {
-  width: calc(100% - 14px);
-  min-height: 32px;
-  margin-left: 14px;
-}
-.side-column .changes-side__build .side-list__hint:first-child {
-  margin-left: 0;
-}
-.changes-side__build .side-list__text {
+.changes-compared {
+  min-height: 20px;
+  margin: -4px 2px 14px;
   color: var(--muted);
-  font-weight: 450;
+  font-size: 13.5px;
+  line-height: 20px;
 }
-.changes-side__build.on .side-list__text {
-  color: inherit;
-}
-
-/* ---- which patch, or which champion ---- */
-.changes-header__step {
+.changes-step {
   width: 36px;
   padding: 0;
   justify-content: center;
 }
 /* read out, not drawn */
-.changes-header__label {
+.changes-unseen {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
 }
-.changes-header .view-frame__find {
-  width: 240px;
-  height: 36px;
-}
-
 /* the way to the numbers of a version of VALORANT; its room is there before anybody knows whether it has some */
 .match-numbers {
   height: 48px;
@@ -98,31 +73,9 @@
   color: var(--faint);
 }
 
-.changes-jumps {
-  display: flex;
-  gap: 6px;
-  height: 38px;
-  margin: 0 -4px 10px;
-  padding: 0 4px;
-  overflow: auto hidden;
-  scrollbar-width: none;
-}
-.changes-jumps .chip {
-  flex: none;
-}
-.changes-jumps .num,
-.changes-fate .num {
-  opacity: 0.6;
-  font-weight: 450;
-}
-
 /* ---- cards ---- */
 section.changes-card {
   margin-bottom: 12px;
-}
-/* a jump stops under the top bar */
-.changes [id] {
-  scroll-margin-top: 84px;
 }
 .changes-card--empty {
   height: 210px;
@@ -143,7 +96,7 @@ section.changes-card {
   letter-spacing: -0.01em;
 }
 .changes h3 .num {
-  margin-left: 3px;
+  margin-left: 6px;
   color: var(--faint);
   font-weight: 450;
 }
@@ -328,35 +281,13 @@ section.changes-card {
   background: #26262c;
 }
 /* ---- files ---- */
-.changes-files {
-  margin-top: 26px;
-}
-.changes-files__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.changes-files__header .view-frame__find {
-  width: 220px;
-  margin-left: auto;
-}
-.changes-fates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.changes-fate[aria-pressed="true"] {
-  background: var(--fg);
-  color: var(--bg);
-}
 .changes-files__note {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 13px;
 }
 .changes-crumbs {
-  margin: 12px 0 6px;
+  margin: 0 0 6px;
   color: var(--faint);
   font-size: 13px;
   line-height: 20px;
@@ -443,25 +374,6 @@ section.changes-card {
 .changes-texts {
   min-height: 100vh;
 }
-.changes-texts > .changes-jumps + .changes-group {
-  margin-top: 14px;
-}
-/* every filter is always there, and has room for its number: nothing moves when that comes */
-.changes-texts > .changes-jumps {
-  flex-wrap: wrap;
-  height: auto;
-  margin-bottom: 14px;
-  overflow: visible;
-}
-.changes-texts > .changes-jumps .num {
-  display: inline-block;
-  min-width: 3ch;
-  text-align: center;
-}
-.changes-jumps .chip:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 .changes-texts__blank {
   height: 22px;
 }
@@ -540,9 +452,6 @@ section.changes-card {
   border-radius: 50%;
   background: var(--fate);
 }
-.chip.changes-fate::before {
-  margin-right: 0;
-}
 .changes .is-added {
   --fate: #22a06b;
 }
@@ -561,9 +470,11 @@ section.changes-card {
     flex: 1 1 0;
     max-width: max-content;
   }
-  .changes-header .view-frame__find {
+  .changes-patch {
+    flex: 1 1 100%;
+  }
+  .changes-patch .view-version {
     flex: 1;
-    width: auto;
   }
   .changes-skins,
   .changes-tiles {
@@ -576,11 +487,6 @@ section.changes-card {
   .changes-skin--cutout:has(.changes-skin__rarity) {
     aspect-ratio: 1;
   }
-  .changes-texts > .changes-jumps {
-    flex-wrap: nowrap;
-    margin-bottom: 10px;
-    overflow: auto hidden;
-  }
   .changes-text + .changes-text {
     margin-top: 12px;
   }
@@ -590,10 +496,6 @@ section.changes-card {
   .changes-text__far::after {
     content: " … ";
   }
-  .changes-files__header .view-frame__find {
-    flex: 1 1 100%;
-    margin: 0;
-  }
   .changes-file__pictures img:first-child:not(:only-child) {
     display: none;
   }
@@ -602,25 +504,12 @@ section.changes-card {
   .changes-file {
     min-height: 44px;
   }
-  .changes-header__step,
-  .changes-header .view-frame__find,
-  .changes-header .btn {
-    height: 44px;
-  }
-  .changes-header__step {
+  .changes-step {
     width: 44px;
-  }
-  .changes-header kbd {
-    display: none;
+    height: 44px;
   }
   .changes .text-link {
     padding: 12px 0;
-  }
-  .changes-jumps,
-  .changes-jumps .chip,
-  .changes .numbers-bar .tabs button,
-  .changes-texts .btn {
-    height: 44px;
   }
   .changes-text__key .i {
     opacity: 1;

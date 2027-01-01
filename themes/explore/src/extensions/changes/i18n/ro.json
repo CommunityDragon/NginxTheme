@@ -1,7 +1,6 @@
 {
   "patches": "Patch-uri",
   "champions": "Campioni",
-  "findPatch": "Caută un patch",
   "findChampion": "Caută un campion",
   "testServer": "Server de test",
   "set": "Setul {n}",
@@ -25,7 +24,6 @@
   "findPlain": "Filtrează",
   "allPatches": "Toate patch-urile",
   "wholePatch": "Tot patch-ul",
-  "toPatch": "Înapoi la patch",
   "numbers": "Valori din joc",
   "changedIn": {
     "one": "Modificat în {n} patch",

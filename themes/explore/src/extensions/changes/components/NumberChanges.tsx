@@ -1,7 +1,7 @@
 // The numbers and texts a patch changed: a card per champion, item, rune …
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
-import { type Entry, placeOf } from "../../../lib/changes/files";
+import type { Entry } from "../../../lib/changes/files";
 import type { Translate } from "../../../lib/dict";
 import { folded } from "../../../lib/fold";
 import type { Changes } from "../state/changes";
@@ -9,6 +9,7 @@ import type { PatchChanges } from "../state/files";
 import { isEntryFitting } from "../state/fitting";
 import { entryName, modeOfItem } from "../state/names";
 import { isOtherGame, pageOf, titleOf } from "../state/other-games";
+import { historyOfEntry } from "../state/parts";
 import { EntryCard } from "./EntryCard";
 import { NothingFits } from "./NothingFits";
 import { ThingEntry } from "./ThingEntry";
@@ -45,7 +46,7 @@ export const NumberChanges: FunctionComponent<NumberChangesProps> = (props) => {
     }
     const isFiltered = needle !== "" && patch.numbers.length > 0;
     return isFiltered ? (
-      <NothingFits t={t} changes={changes} patch={patch} />
+      <NothingFits t={t} changes={changes} />
     ) : (
       <p class="changes-none">{t("noNumbers")}</p>
     );
@@ -59,12 +60,6 @@ export const NumberChanges: FunctionComponent<NumberChangesProps> = (props) => {
 if (import.meta.env.MODE === "development") {
   NumberChanges.displayName = "NumberChanges";
 }
-
-/** the page with everything patches did to a thing of League or TFT; their champions have one of their own */
-const historyOf = (kind: string, entry: Entry) =>
-  kind === "champions" && entry.key
-    ? { champion: entry.key.toLowerCase() }
-    : { thing: placeOf(kind, entry) };
 
 /** the mode an item is a copy for, and the ones an augment is in */
 function modesOf(kind: string, entry: Entry) {
@@ -85,6 +80,7 @@ function EntryGroup({ t, changes, folder, kind, entries }: EntryGroupProps) {
   const [shown, setShown] = useState(PAGE);
   const { game } = changes;
   const left = entries.length - shown;
+  const linkOf = (entry: Entry) => changes.linkToHistory(historyOfEntry(game, kind, entry));
   return (
     <section class="changes-group" id={`changed-${kind}`}>
       <h3>
@@ -95,7 +91,14 @@ function EntryGroup({ t, changes, folder, kind, entries }: EntryGroupProps) {
           .slice(0, shown)
           .map((entry) =>
             isOtherGame(game) && kind !== "rules" ? (
-              <ThingEntry key={entry.key} t={t} folder={folder} kind={kind} entry={entry} />
+              <ThingEntry
+                key={entry.key}
+                t={t}
+                folder={folder}
+                kind={kind}
+                entry={entry}
+                history={linkOf(entry)}
+              />
             ) : (
               <EntryCard
                 key={`${entry.key ?? ""}${entry.id ?? ""}`}
@@ -105,7 +108,7 @@ function EntryGroup({ t, changes, folder, kind, entries }: EntryGroupProps) {
                 page={pageOf(folder, kind, entry.key, game)}
                 picture={entry.picture}
                 modes={modesOf(kind, entry)}
-                history={changes.addressHere(historyOf(kind, entry))}
+                history={linkOf(entry)}
                 parts={entry.parts}
               />
             ),

@@ -1,7 +1,6 @@
 {
   "patches": "Atualizações",
   "champions": "Campeões",
-  "findPatch": "Encontrar uma atualização",
   "findChampion": "Encontrar um campeão",
   "testServer": "Servidor de teste",
   "set": "Set {n}",
@@ -25,7 +24,6 @@
   "findPlain": "Filtrar",
   "allPatches": "Todas as atualizações",
   "wholePatch": "Atualização inteira",
-  "toPatch": "Voltar à atualização",
   "numbers": "Valores do jogo",
   "changedIn": {
     "one": "Mudou em {n} atualização",

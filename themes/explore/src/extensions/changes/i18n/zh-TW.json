@@ -1,7 +1,6 @@
 {
   "patches": "版本",
   "champions": "英雄",
-  "findPatch": "尋找版本",
   "findChampion": "尋找英雄",
   "testServer": "測試伺服器",
   "set": "S{n}",
@@ -21,7 +20,6 @@
   "findPlain": "篩選",
   "allPatches": "所有版本",
   "wholePatch": "整個版本",
-  "toPatch": "返回版本",
   "numbers": "真實數值",
   "changedIn": {
     "other": "在 {n} 個版本中有變動"

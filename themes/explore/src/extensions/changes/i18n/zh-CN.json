@@ -1,7 +1,6 @@
 {
   "patches": "版本",
   "champions": "英雄",
-  "findPatch": "查找版本",
   "findChampion": "查找英雄",
   "testServer": "测试服",
   "set": "第 {n} 赛季",
@@ -21,7 +20,6 @@
   "findPlain": "筛选",
   "allPatches": "全部版本",
   "wholePatch": "查看整个版本",
-  "toPatch": "返回版本",
   "numbers": "真实数值",
   "changedIn": {
     "other": "在 {n} 个版本中有改动"

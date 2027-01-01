@@ -20,6 +20,9 @@ test("an address opens what it was made from", () => {
     "?view=changes",
     "?view=changes&champion=ahri",
     "?view=changes&build=2026-12-18&files=game/assets",
+    "?view=changes&show=files",
+    "?view=changes&show=champions",
+    "?view=changes&part=new-skins",
     "?view=changes&texts=all",
     "?view=changes&texts=items&fate=changed&generated=1&find=boots",
   ]) {

@@ -1,7 +1,6 @@
 {
   "patches": "Yamalar",
   "champions": "Şampiyonlar",
-  "findPatch": "Yama bul",
   "findChampion": "Şampiyon bul",
   "testServer": "Test sunucusu",
   "set": "{n}. Set",
@@ -23,7 +22,6 @@
   "findPlain": "Filtrele",
   "allPatches": "Tüm yamalar",
   "wholePatch": "Tüm yama",
-  "toPatch": "Yamaya dön",
   "numbers": "Oyun içi değerler",
   "changedIn": {
     "one": "{n} yamada değişti",

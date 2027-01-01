@@ -1,5 +1,6 @@
 // What the page shows, and its address: ?view=changes for a patch, and &game=tft for Teamfight Tactics in a
-// patch of League (places.ts). &champion=ahri has everything patches did to a champion, &of=items/3153 what
+// patch of League (places.ts). &show=files and &show=champions are its other lists, and &part=new-skins one part
+// of the first one. &champion=ahri has everything patches did to a champion, &of=items/3153 what
 // they did to anything else, &build=2026-12-18 one build of the test server, &files=game/assets a folder of
 // changed files, and &texts=all the new, changed and removed texts: &texts=items&fate=changed&find=boots are
 // those of items that changed and have "boots" in them, &generated=1 adds those the game puts together.
@@ -23,7 +24,17 @@ export interface Picks {
   files: string;
   /** the filters of the texts, while those show in place of everything else */
   texts?: TextFilters;
+  /** another list in the place of what changed */
+  list?: "files" | "champions";
+  /** the only part that shows of what changed: "new-skins" */
+  part?: string;
 }
+
+/** the lists of a patch, in the order of their names on the page */
+export const TABS = ["overview", "texts", "files", "champions"] as const;
+export type Tab = (typeof TABS)[number];
+
+export const tabOf = ({ texts, list }: Picks): Tab => (texts ? "texts" : (list ?? "overview"));
 
 /** all groups, in the address */
 const ALL = "all";
@@ -39,22 +50,29 @@ export const gameHasChampions = (game: string) => !isOtherGame(game);
 export function picksInAddress(game: string): Picks {
   const params = new URLSearchParams(location.search);
   const thing = thingIn(params.get("of") ?? "");
+  const part = params.get("part") ?? undefined;
   if (!gameHasChampions(game)) {
-    return { champion: "", thing, build: "", files: "" };
+    return { champion: "", thing, build: "", files: "", part };
   }
 
   const champion = (params.get("champion") ?? "").toLowerCase();
   const build = params.get("build") ?? "";
   // a build of the test server has no list of its texts
   const hasTexts = gameHasTexts(game) && params.has("texts") && !champion && !thing && !build;
+  const files = params.get("files") ?? "";
+  const shown = files ? "files" : params.get("show");
   return {
     champion,
     thing: champion ? "" : thing,
     build,
-    files: params.get("files") ?? "",
+    files,
     texts: hasTexts ? textsIn(params) : undefined,
+    list: hasTexts ? undefined : LISTS.find((one) => one === shown),
+    part,
   };
 }
+
+const LISTS = ["files", "champions"] as const;
 
 const textsIn = (params: URLSearchParams): TextFilters => ({
   group: TEXT_GROUPS.find((one) => one === params.get("texts")) ?? "",
@@ -72,7 +90,7 @@ export const wordInAddress = () => new URLSearchParams(location.search).get("fin
 /** the address of the picks on a page's folder, without the site; `word` is looked for in the texts, and
  *  `guest` is the game when the folder is another one's */
 export function addressOf(picks: Partial<Picks>, word = "", guest = "") {
-  const { champion, thing, build, files, texts } = picks;
+  const { champion, thing, build, files, texts, list, part } = picks;
   const params = new URLSearchParams({ view: "changes" });
   if (guest) {
     params.set("game", guest);
@@ -99,6 +117,10 @@ export function addressOf(picks: Partial<Picks>, word = "", guest = "") {
     }
     if (files) {
       params.set("files", files);
+    } else if (list) {
+      params.set("show", list);
+    } else if (part) {
+      params.set("part", part);
     }
   }
 

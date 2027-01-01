@@ -1,7 +1,6 @@
 {
   "patches": "แพตช์",
   "champions": "แชมเปี้ยน",
-  "findPatch": "ค้นหาแพตช์",
   "findChampion": "ค้นหาแชมเปี้ยน",
   "testServer": "เซิร์ฟเวอร์ทดสอบ",
   "set": "เซ็ต {n}",
@@ -21,7 +20,6 @@
   "findPlain": "กรอง",
   "allPatches": "ทุกแพตช์",
   "wholePatch": "ทั้งแพตช์",
-  "toPatch": "กลับไปที่แพตช์",
   "numbers": "ตัวเลขจริง",
   "changedIn": {
     "other": "เปลี่ยนใน {n} แพตช์"

@@ -7,7 +7,7 @@ import { smallPicture } from "../../../lib/small-picture";
 import { modeOfItem } from "../state/names";
 import { firstRows, type TextCard, type TextPart, type TextSection } from "../state/text-sections";
 import { ChangedText } from "./ChangedText";
-import { groupTitle } from "./TextFilterBar";
+import { groupTitle } from "./FilterBar";
 
 /** TextGroupSection's props */
 export interface TextGroupSectionProps extends TextLook {
