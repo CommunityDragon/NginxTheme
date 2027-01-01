@@ -86,6 +86,7 @@ export function createSheetDrag(sheet: HTMLDialogElement, close: () => void, sig
     }
     const { distance, velocity, lastTime } = drag;
     drag = undefined;
+
     const isFlick =
       event.type === "pointerup" &&
       velocity > FLICK_SPEED &&

@@ -51,6 +51,7 @@ export const ListFilters: FunctionComponent<ListFiltersProps> = (props) => {
   const [first] = filters;
   const isAlone = filters.length === 1 && (first.look ?? "list") === "list";
   const count = filters.reduce((sum, { picked }) => sum + picked.length, 0);
+
   return (
     <div class="list-filters">
       <label class="view-frame__find list-filters__find">
