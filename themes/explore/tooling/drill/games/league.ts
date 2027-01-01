@@ -42,7 +42,8 @@ const file = filesOf("lol", VERSION);
 /** a file of the interface, which is not there once for each language */
 const drawn = (name: string) =>
   new RegExp(`^/lol/(?:latest|17\\.2)/cdragon/interface/${name}\\.json$`);
-const client = (name: string) => new RegExp(`^/lol/17\\.2/plugins/.*/v1/${name}\\.json$`);
+const client = (name: string) =>
+  new RegExp(`^/lol/(?:latest|17\\.2)/plugins/.*/v1/${name}\\.json$`);
 
 const MONSTER = "Frost Fox";
 const MOUNTAIN = "White Peak";
