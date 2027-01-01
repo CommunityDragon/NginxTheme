@@ -4,7 +4,7 @@
 //                           (scripts/page/nav/games-menu.ts fills it in)
 //   <!-- games: footer -->  the footer's links to every game
 // alone in a page or a part is replaced by its list, at its indentation. Raw is the main game's
-// site, so that game links to raw's home and every other one to its live pages on explore. A badge
+// site, so that game links to raw's home and every other one to its home page on explore. A badge
 // is a "/shared/" URL, which sharedFiles() (shared-files.ts) then resolves.
 import type { Plugin } from "vite";
 import { type GameFolder, readGames } from "../../../../shared/tooling/games.ts";
@@ -17,8 +17,7 @@ const escapeHtml = (text: string) =>
 
 const badge = (game: GameFolder) => `/shared/games/${game.id}/badge.webp`;
 
-const link = (game: GameFolder) =>
-  game.game.main ? "/" : `${EXPLORE}/${game.id}/${game.game.channels[0]}/`;
+const link = (game: GameFolder) => (game.game.main ? "/" : `${EXPLORE}/${game.id}/`);
 
 /** each list's lines, by the name in its marker */
 const LISTS: Record<string, (games: GameFolder[]) => string[]> = {
