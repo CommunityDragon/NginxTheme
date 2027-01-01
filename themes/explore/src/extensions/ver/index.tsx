@@ -3,9 +3,10 @@
 // channel, its fields tried in turn, else the newest version folder of /json/<game>/).
 // Loaded on idle only when the cache is older than 6 hours or lacks the page's game (see meta.ts).
 // The setup reads every channel's version at once, writes the cache and, when a version changed,
-// fills the pills and the crumbs again.
+// fills the pills and the crumbs again and tells the details panel.
 import GAMES from "virtual:cd-games-ver";
 import { defineExtension } from "../../api";
+import { sendEvent, VERSIONS_EVENT } from "../../lib/events";
 import { serviceUrl } from "../../lib/service-url";
 import type manifest from "./manifest";
 
@@ -32,6 +33,7 @@ export default defineExtension<typeof manifest>(async ({ CD, signal }) => {
     if (document.getElementById("crumbs")) {
       CD.fillCrumbs();
     }
+    sendEvent(VERSIONS_EVENT);
   }
 });
 

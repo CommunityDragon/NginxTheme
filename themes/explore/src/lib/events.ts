@@ -25,6 +25,9 @@ export const PINS_EVENT = "cd:pins";
 export const ROWS_EVENT = "cd:rows";
 /** the listing's rows were reordered. Sent by sort; vlist and grid repaint. */
 export const SORT_EVENT = "cd:sort";
+/** the versions that the channels are on changed (lib/stored-versions.ts). Sent by ver; the details panel
+ *  offers links to them. */
+export const VERSIONS_EVENT = "cd:versions";
 /** the toolbar filter changed on a big listing. Sent by core/filter.ts; vlist filters. */
 export const FILTER_EVENT = "cd:filter";
 /** the search palette is up. Sent by search; the phone menu's sheet closes behind it. */
@@ -42,6 +45,7 @@ interface DocumentEvents {
   [PINS_EVENT]: undefined;
   [ROWS_EVENT]: HTMLTableRowElement[];
   [SORT_EVENT]: undefined;
+  [VERSIONS_EVENT]: undefined;
   /** the trimmed, lowercased query */
   [FILTER_EVENT]: string;
   [SEARCH_OPEN_EVENT]: undefined;

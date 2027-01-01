@@ -27,6 +27,7 @@ import type { PageExt, Route } from "../../api";
 import { defineExtension, t } from "../../api";
 import { onEvent, SELECTION_EVENT, SORT_EVENT } from "../../lib/events";
 import { onFindInPage } from "../../lib/find-in-page";
+import { writeListingUrl } from "../../lib/listing-url";
 import { scroller, scrollTop } from "../../lib/scroll";
 import "./grid.css";
 import { type Row, readyRows, settle, sheetTop, shownRows } from "../../lib/rows";
@@ -80,7 +81,7 @@ export default defineExtension<typeof manifest>((ext) => {
         } else {
           url.searchParams.set("view", originalView);
         }
-        history.replaceState(history.state, "", url);
+        writeListingUrl(url);
       }
     },
     { once: true },
@@ -110,7 +111,7 @@ function setMode(mode: string, buildOnce: () => void) {
   html.classList.toggle("is-grid-view", isGrid);
   const url = new URL(location.href);
   url.searchParams.set("view", mode);
-  history.replaceState(history.state, "", url);
+  writeListingUrl(url);
   if (isGrid) {
     buildOnce();
   }

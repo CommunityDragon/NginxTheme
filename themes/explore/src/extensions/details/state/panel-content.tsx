@@ -4,7 +4,7 @@
 import type { PageExt, Route } from "../../../api";
 import { t } from "../../../api";
 import { pageUrl } from "../../../lib/page-url";
-import { kindOf, type Row } from "../../../lib/rows";
+import { kindOf, playableOf, type Row } from "../../../lib/rows";
 import { zipUrl } from "../../../lib/zip-url";
 import { CdnLink } from "../components/CdnLink";
 import { FileBody } from "../components/FileBody";
@@ -37,7 +37,7 @@ export interface ContentOptions {
   /** the files' short links (state/cdn-link.ts) */
   cdn: CdnLinks;
   /** the version the route's patch is on now, "" when unknown */
-  version: string;
+  version: () => string;
   /** the link's tab: "latest", or "patch" while it is pinned to that version */
   tab: () => string;
   /** the selected text file's preview: undefined while it loads, null when it failed */
@@ -64,7 +64,7 @@ export function panelContent({
       ? rows.find((candidate) => candidate.name === `${row.name}.json`)
       : undefined;
   const linkBlock = (url: string) => (
-    <LinkBlock url={url} patch={route.patch} version={version} tab={tab()} />
+    <LinkBlock url={url} patch={route.patch} version={version()} tab={tab()} />
   );
 
   // "This folder": [bar, body]
@@ -87,6 +87,7 @@ export function panelContent({
     const url = absoluteUrl(row.href);
     const kind = kindOf(row.name);
     const action = actions.forFile(row.name);
+    const sound = kind === "audio" ? playableOf(row, rows) : undefined;
     return [
       <PanelBar
         title={t("details.file")}
@@ -106,6 +107,7 @@ export function panelContent({
           <FilePreview
             kind={kind}
             url={url}
+            sound={sound && absoluteUrl(sound.href)}
             icons={/icons/i.test(route.prefix)}
             text={kind === "text" || binJsonOf(row) !== undefined}
             loaded={loaded()}

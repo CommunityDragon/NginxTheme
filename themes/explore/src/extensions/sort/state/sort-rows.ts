@@ -1,6 +1,7 @@
 // One sort of the listing: the rows (or vlist's arrays) reordered as nginx orders them, the heads'
 // links flipped, the query written into the URL
 import { SORT_EVENT, sendEvent } from "../../../lib/events";
+import { writeListingUrl } from "../../../lib/listing-url";
 import {
   bytesOf,
   decodeSafely,
@@ -151,7 +152,7 @@ export function captureOrder(list: HTMLElement, virtualRows: ListRows | undefine
         url.searchParams.set(key, value);
       }
     }
-    history.replaceState(history.state, "", url);
+    writeListingUrl(url);
   };
 
   return function restore() {
@@ -338,5 +339,5 @@ function writeOrderIntoUrl(order: SortOrder) {
   if (url.hash === "#list") {
     url.hash = "";
   }
-  history.replaceState(history.state, "", url);
+  writeListingUrl(url);
 }

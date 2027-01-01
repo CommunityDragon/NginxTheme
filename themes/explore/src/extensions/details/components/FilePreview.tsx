@@ -2,7 +2,6 @@
 // way into its viewer.
 import type { FunctionComponent } from "preact";
 import { t, tn } from "../../../api";
-import { playableOf } from "../../../lib/rows";
 import type { FileActionLink } from "../state/file-actions";
 import type { Preview } from "../state/preview";
 import { FontSample } from "./FontSample";
@@ -14,6 +13,8 @@ export interface FilePreviewProps {
   kind: string;
   /** its raw URL */
   url: string;
+  /** the raw URL of what a browser plays for a sound, undefined when there is nothing it can play */
+  sound?: string;
   /** the folder holds icons: an image is drawn small, with room around it */
   icons: boolean;
   /** it has a text preview: a text file, or a .bin with its .bin.json */
@@ -38,14 +39,14 @@ export const FilePreview: FunctionComponent<FilePreviewProps> = (props) => (
 );
 
 /** what the box shows for the file's kind */
-function previewContent({ kind, url, text, loaded, viewer, lang }: FilePreviewProps) {
+function previewContent({ kind, url, sound, text, loaded, viewer, lang }: FilePreviewProps) {
   if (kind === "image") {
     return <img alt="" decoding="async" src={url} />;
   }
 
-  if (kind === "audio") {
+  if (kind === "audio" && sound) {
     // biome-ignore lint/a11y/useMediaCaption: a preview of a game file, which has no captions
-    return <audio controls preload="none" src={playableOf(url)} />;
+    return <audio controls preload="none" src={sound} />;
   }
   if (kind === "video") {
     // biome-ignore lint/a11y/useMediaCaption: as above
