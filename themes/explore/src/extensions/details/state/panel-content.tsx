@@ -88,6 +88,7 @@ export function panelContent({
     const kind = kindOf(row.name);
     const action = actions.forFile(row.name);
     const sound = kind === "audio" ? playableOf(row, rows) : undefined;
+
     return [
       <PanelBar
         title={t("details.file")}

@@ -115,6 +115,8 @@ function fillCounter(folderCount: number, fileCount: number) {
  *  The active column is marked and its label flips the order (the sort extension sorts in
  *  place). */
 function labelColumnHeads() {
+  // nginx only reads an address with the order alone: beside ?view= the sort extension orders the rows
+  html.classList.toggle("is-unordered", searchParams.has("C") && searchParams.size > 2);
   const isDescending = searchParams.get("O") === "D";
   const sortedBy = `C=${searchParams.get("C") || "N"}`;
   doc.querySelectorAll<HTMLElement>("#list th").forEach((headCell, i) => {
