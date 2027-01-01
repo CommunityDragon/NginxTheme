@@ -381,9 +381,12 @@ folder and change:
 - `i18n/<tag>.json`: `{"games": {"<id>": "Name", "<id>Short": "Short"}, "hero": {"<id>": "…"}}`;
 - `badge.webp` (icon), `tile.webp` (home tile), `art.webp` (hero art), `card.webp` (live card).
 
-The landing heights (`landHeight`) are measured: open the game's root in Chromium, in English, at
-each width where the block's height changes, and write them down. They keep the page from moving
-when the landing block arrives.
+The landing heights (`landHeight`) are measured: open the game's root in Chromium, in English and with a
+mouse, at each width from 1500 to 320 px where the height of `#land` changes, and write them down. They
+keep the page from moving when the landing block arrives. Measure again when the game gets a view that adds
+a row to one of its groups, or when `styles/library.css` or `land/land.css` change. The front page's own are
+`--landh` in `styles/home.css`: as high as its bars while nothing has been read yet, so hold back `/json/`
+when you measure those.
 
 Turned off, a game's links leave the nav, picker, home tiles and footer from the next page on. Its
 own pages keep working.

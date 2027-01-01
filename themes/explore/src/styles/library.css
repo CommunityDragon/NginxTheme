@@ -27,10 +27,12 @@
 }
 .library__links {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  /* two in a row at least */
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 50% - 1px), 1fr));
   gap: 2px;
 }
-.library__links > :is(a, button) {
+/* what stands in for one until it is read is as high */
+.library__links > * {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -52,21 +54,21 @@
 .library__links > :is(a, button):active {
   opacity: 0.65;
 }
-@media (max-width: 640px) {
+@media (max-width: 860px) {
   .library {
     gap: 10px;
   }
+}
+@media (max-width: 640px) {
   .library__group {
     flex-basis: 100%;
     padding: 14px 8px 8px;
     border-radius: 18px;
   }
-  .library__links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
-@media (pointer: coarse) {
-  .library__links > :is(a, button) {
+/* a phone's width too, so that the page is as high there with a mouse (landHeight) */
+@media (max-width: 860px), (pointer: coarse) {
+  .library__links > * {
     min-height: 46px;
   }
 }

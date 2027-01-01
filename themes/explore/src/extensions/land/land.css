@@ -66,6 +66,15 @@
 .channel-card:hover::before {
   transform: scale(1.05);
 }
+.channel-card:active,
+.tile:active,
+.own:active,
+.versions-json:active,
+.timeline summary:active,
+.timeline__patches a:active,
+.popular-index__links a:active {
+  opacity: 0.65;
+}
 .channel-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -452,6 +461,16 @@ html:not(.dark) .popular-index__links a:hover {
   box-shadow: var(--edge);
 }
 
+/* without a test server the live card gives the patches beside it the room that a long version needs */
+@media (min-width: 861px) and (max-width: 1060px) {
+  .game-home__now--live {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .game-home__now--live .channel-card {
+    grid-column: auto;
+  }
+}
+
 /* ---- phones ---- */
 @media (max-width: 860px) {
   .game-home {
@@ -508,6 +527,7 @@ html:not(.dark) .popular-index__links a:hover {
   }
   .channel-card:hover::before {
     transform: none;
+    filter: brightness(1.2);
   }
 }
 @media (pointer: coarse) {
@@ -515,8 +535,12 @@ html:not(.dark) .popular-index__links a:hover {
     min-height: 44px;
     padding: 0 10px;
   }
-  .popular-index__links a {
+  .popular-index__links a,
+  .popular-index__links .popular-index__placeholder {
     height: 44px;
+  }
+  .timeline__patches a {
+    padding-block: 11px;
   }
 }
 /* the narrowest phones: LoR's "6.x" label at its own width (LoL's year keeps 44px) and closer columns fit the whole range */
