@@ -50,18 +50,26 @@ export function newPage() {
   history.pushState({ ...history.state, viewScroll: 0, viewDepth, viewUnder }, "");
 }
 
+/** on the way back from a sheet, which takes the browser a moment: a second press would go back further */
+let isLeaving = false;
+const stayHere = () => {
+  isLeaving = false;
+};
+
 /** closes a sheet: back to the page it came up over, however many were opened in it; `openList` shows the list
  *  when there is none, as its address was opened */
 export function leaveSheet(openList: () => void) {
   const { viewDepth = 0, viewUnder } = entryNow();
-  if (isLowering()) {
+  if (isLeaving || isLowering()) {
     return;
   }
   if (viewUnder === undefined) {
     openList();
-  } else {
-    window.history.go(viewUnder - viewDepth);
+    return;
   }
+  isLeaving = true;
+  window.addEventListener("popstate", stayHere, { once: true });
+  window.history.go(viewUnder - viewDepth);
 }
 
 /** up to the start of the view, when the page is further down than that */

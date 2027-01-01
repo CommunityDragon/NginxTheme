@@ -313,6 +313,9 @@ export function createPicked(patch: string, ended: AbortSignal) {
     }
   }
 
+  // both are there before the view listens for Back: they write into the address what it then reads
+  /** the filters have a sheet of their own (components/ListFilters) */
+  const filterSheet = createSheetSwitch("filters", ended, writeAddress);
   const itemPicker = createSheetSwitch("items", ended, writeAddress);
   /** the items to pick from, over the champion */
   function openPicker() {
@@ -451,8 +454,6 @@ export function createPicked(patch: string, ended: AbortSignal) {
       showSubject({ name, params });
     }
   });
-  /** the filters have a sheet of their own (components/ListFilters) */
-  const filterSheet = createSheetSwitch("filters", ended, writeAddress);
   return {
     ...library,
     units,

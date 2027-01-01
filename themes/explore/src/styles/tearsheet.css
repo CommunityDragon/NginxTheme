@@ -95,7 +95,8 @@
   min-height: 0;
 }
 .tearsheet__body {
-  --over-page: 0px;
+  /* nothing reaches over it (styles/base.css), and what sticks at its top does so above its padding */
+  --over-page: -24px;
   overflow: hidden auto;
   padding: 24px 32px calc(40px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;
@@ -174,6 +175,7 @@
     height: 44px;
   }
   .tearsheet__body {
+    --over-page: -16px;
     padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
   }
   .tearsheet--narrow .tearsheet__body {

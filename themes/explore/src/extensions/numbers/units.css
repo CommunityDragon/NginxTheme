@@ -83,6 +83,11 @@
   align-items: start;
   gap: 12px;
 }
+.unit-page__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
 .unit-page :is(h3, p) {
   margin: 0;
 }

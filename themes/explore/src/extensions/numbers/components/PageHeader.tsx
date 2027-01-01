@@ -42,7 +42,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
       subtitle={subtitle}
     >
       {children}
-      {!isCopy(key) && (
+      {(kind === "units" || !isCopy(key)) && (
         <ShortLinksChip
           version={state.patch}
           kind={kind === "runes" ? RUNE : PARAMETERS[kind]}

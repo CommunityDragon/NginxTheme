@@ -28,7 +28,10 @@ export const NumbersView: FunctionComponent<NumbersViewProps> = ({ t, state }) =
       <div key={kind} class="view-page">
         {kind === "units" ? <UnitGrid t={t} state={state} /> : <Overview t={t} state={state} />}
       </div>
-      <ThingSheet {...sheetOf<Kind>({ ...state, shown: state.inSheet })} name={t(state.picks.value.kind)}>
+      <ThingSheet
+        {...sheetOf<Kind>({ ...state, shown: state.inSheet })}
+        name={t(state.picks.value.kind)}
+      >
         <Page t={t} state={state} />
       </ThingSheet>
       <ItemPicker t={t} state={state} />

@@ -49,9 +49,11 @@ export const UnitPage: FunctionComponent<UnitPageProps> = ({ t, state }) => {
       </PageHeader>
       <div class="unit-page">
         <UnitStats unit={unit} t={t} />
-        <UnitMaps unit={unit} t={t} state={state} />
-        {unit.model && <UnitModel t={t} unit={unit} patch={patch} />}
-        <UnitChanges unit={unit} t={t} patch={patch} />
+        <div class="unit-page__side">
+          <UnitMaps unit={unit} t={t} state={state} />
+          {unit.model && <UnitModel t={t} unit={unit} patch={patch} />}
+          <UnitChanges unit={unit} t={t} patch={patch} />
+        </div>
       </div>
     </>
   );
