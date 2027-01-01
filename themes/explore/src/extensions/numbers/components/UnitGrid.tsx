@@ -1,18 +1,17 @@
+// All units of a patch: monsters, minions, turrets and what else stands on a map.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import { unitIcon } from "../../../lib/league-units";
 import { wordFor } from "../../../lib/words";
 import { textLang } from "../state/files";
-import { pictureOf, wordOf } from "../state/lists";
+import { foundUnits, pictureOf } from "../state/lists";
 import { modeName } from "../state/modes";
 import type { NumbersState } from "../state/numbers";
-import { matchesUnit } from "../state/units";
-import { Choice } from "./Choice";
+import { FilterBar } from "./FilterBar";
 import { NothingFound } from "./NothingFound";
 import { PageLink } from "./PageLink";
-import { UnitDrawer } from "./UnitDrawer";
 
-/** The filters stay in the grid behind the drawer. */
+/** UnitGrid's props */
 export interface UnitGridProps {
   t: Translate;
   state: NumbersState;
@@ -20,48 +19,16 @@ export interface UnitGridProps {
 
 const PLACEHOLDERS = 32;
 
+/** the filters stand there before the units do */
 export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
-  const { units, patch, status } = state;
-  const { map, kind, kinds, maps } = units;
-  const word = wordOf(state);
-  const found = units.listed.value.filter((unit) => matchesUnit(unit, word));
-
-  const selected = state.picks.value.key;
-  const current = units.all.value.find((unit) => unit.id === selected);
-  const waiting = status.value === "waiting" && units.all.value.length === 0;
+  const { units, patch, listStatus } = state;
+  const { maps } = units;
+  const found = foundUnits(state);
+  const waiting = listStatus.value === "waiting" && units.all.value.length === 0;
 
   return (
     <section class="unit-grid">
-      <div class="numbers-choices">
-        <Choice
-          label={t("all_units")}
-          value={kind.value}
-          onPick={(value) => {
-            kind.value = value;
-          }}
-        >
-          <option value="">{t("all_units")}</option>
-          {kinds.value.map((id) => (
-            <option key={id} value={id}>
-              {wordFor(t, "unit", id)}
-            </option>
-          ))}
-        </Choice>
-        <Choice
-          label={t("allMaps")}
-          value={map.value}
-          onPick={(value) => {
-            map.value = value;
-          }}
-        >
-          <option value="">{t("allMaps")}</option>
-          {Object.entries(maps.value).map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </Choice>
-      </div>
+      <FilterBar t={t} state={state} />
       {waiting && (
         <div class="unit-grid__tiles" role="status" aria-label={t("loading")} aria-busy="true">
           {Array.from({ length: PLACEHOLDERS }, (_, index) => (
@@ -71,15 +38,15 @@ export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
           ))}
         </div>
       )}
-      {status.value === "failed" && (
+      {listStatus.value === "failed" && (
         <p role="alert">
           {t("failed")}{" "}
-          <button type="button" class="chip" onClick={state.again}>
+          <button type="button" class="chip" onClick={state.listAgain}>
             {t("again")}
           </button>
         </p>
       )}
-      {status.value === "none" && (
+      {listStatus.value === "none" && (
         <p class="numbers-none">
           {t("notHere")}{" "}
           <a class="chip" href="/lol/?view=numbers&show=units">
@@ -87,7 +54,7 @@ export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
           </a>
         </p>
       )}
-      {status.value === "done" && found.length === 0 && <NothingFound t={t} state={state} />}
+      {listStatus.value === "done" && found.length === 0 && <NothingFound t={t} state={state} />}
       <div class="unit-grid__tiles" lang={textLang}>
         {found.map((unit) => {
           const icon = unitIcon(unit);
@@ -100,6 +67,7 @@ export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
               key={unit.id}
               class="unit-tile"
               state={state}
+              from={state.list.value}
               to={{ kind: "units", key: unit.id }}
             >
               {icon ? (
@@ -122,7 +90,6 @@ export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
           );
         })}
       </div>
-      {selected && !waiting && <UnitDrawer key={selected} t={t} state={state} unit={current} />}
     </section>
   );
 };

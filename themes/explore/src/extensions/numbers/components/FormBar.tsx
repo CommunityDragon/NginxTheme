@@ -15,7 +15,7 @@ export interface FormBarProps {
 
 /** it is there before the list and does not move */
 export const FormBar: FunctionComponent<FormBarProps> = ({ t, state }) => {
-  const { kind, table } = state.picks.value;
+  const { kind, table } = state.list.value;
   const { length } = state.besideEachOther.value;
   // how many the table has put side by side
   const count = length > 0 ? ` (${length})` : "";
@@ -28,7 +28,9 @@ export const FormBar: FunctionComponent<FormBarProps> = ({ t, state }) => {
         picked={table.form}
         onPick={(id) => state.pickForm(FORMS.find((form) => form === id) ?? "")}
       />
-      {kind === "champions" && table.form !== "" && <LevelField t={t} state={state} />}
+      {kind === "champions" && table.form !== "" && (
+        <LevelField t={t} state={state} level={state.listLevel.value} />
+      )}
     </div>
   );
 };

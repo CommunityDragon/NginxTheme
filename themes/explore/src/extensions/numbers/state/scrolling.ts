@@ -13,8 +13,8 @@ export function useAbilityInAddress() {
 /** the id of a year's part of the list */
 export const yearId = (year: number) => `year-${year}`;
 
-/** the strip just below the bars that stay at the top */
-const READING_LINE = "-150px 0px -70% 0px";
+/** the strip just below the bar with the years, which stays at the top of the sheet */
+const READING_LINE = "-80px 0px -60% 0px";
 
 /** the newest of the years that are being read, as the page scrolls */
 export function useYearInSight(years: number[]) {
@@ -34,7 +34,10 @@ export function useYearInSight(years: number[]) {
         }
         setInSight(seen.size > 0 ? Math.max(...seen) : undefined);
       },
-      { rootMargin: READING_LINE },
+      {
+        root: document.querySelector(".tearsheet[open] .tearsheet__body"),
+        rootMargin: READING_LINE,
+      },
     );
 
     for (const year of all.split(",")) {

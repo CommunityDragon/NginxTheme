@@ -57,7 +57,7 @@
 .number-table thead {
   position: sticky;
   z-index: 3;
-  top: 60px;
+  top: var(--over-page);
   background: var(--bg);
   scrollbar-width: thin;
   scrollbar-color: var(--hover-strong) transparent;

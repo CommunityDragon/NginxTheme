@@ -1,31 +1,28 @@
 // All champions or items with their numbers, in a table to sort or a few of them side by side.
-import type { ComponentChildren, FunctionComponent } from "preact";
-import { useMemo } from "preact/hooks";
+import type { FunctionComponent } from "preact";
 import { NumberForms } from "../../../components/NumberForms";
 import type { SideRow } from "../../../components/NumberSides";
 import { written } from "../../../lib/amounts";
 import type { Translate } from "../../../lib/dict";
 import { nameList } from "../../../lib/name-list";
-import { NO_NUMBER, telling } from "../../../lib/number-table";
-import type { Kind } from "../state/address";
-import { type ChampionRow, championColumns, championRows } from "../state/champion-table";
-import { textLang } from "../state/files";
-import { basicItems, combineColumn, itemColumns, itemRows } from "../state/item-table";
-import { foundChampions, foundItems, listed, pictureOf } from "../state/lists";
+import { NO_NUMBER } from "../../../lib/number-table";
+import type { ChampionRow } from "../state/champion-table";
+import { STARTS } from "../state/found";
+import { basicItems, combineColumn } from "../state/item-table";
+import { foundChampions, foundItems } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
 import { atRank, has, highestRank } from "../state/work-out";
+import { FilterBar } from "./FilterBar";
 import { NothingFound } from "./NothingFound";
 
 /** ChampionNumbers' and ItemNumbers' props */
 export interface ListNumbersProps {
   t: Translate;
   state: NumbersState;
-  /** what narrows the list down */
-  filters: ComponentChildren;
 }
 
 /** what both tables have in common */
-const shared = ({ t, state, filters }: ListNumbersProps, kind: Kind) => ({
+const shared = ({ t, state }: ListNumbersProps, kind: keyof typeof STARTS) => ({
   words: {
     name: t("name"),
     sideBySide: t("sideBySide"),
@@ -33,22 +30,19 @@ const shared = ({ t, state, filters }: ListNumbersProps, kind: Kind) => ({
     add: t("add"),
     best: t("best"),
   },
-  picks: state.picks.value.table,
+  start: STARTS[kind],
+  picks: state.list.value.table,
   onPicks: state.pickInTable,
   onSides: () => state.pickForm("side"),
-  linkTo: (key: string) => state.linkTo({ kind, key }),
-  filters,
+  linkTo: (key: string) => state.linkTo({ kind, key }, state.list.value),
+  filters: <FilterBar t={t} state={state} />,
   nothing: <NothingFound t={t} state={state} />,
 });
 
 /** at the level of the bar over it, without items */
 export const ChampionNumbers: FunctionComponent<ListNumbersProps> = (props) => {
   const { t, state } = props;
-  const { level } = state.build.value;
-  const { value: champions } = state.champions;
-  const { value: stats } = state.championStats;
-  const rows = useMemo(() => championRows(champions, stats, level), [champions, stats, level]);
-  const columns = useMemo(() => telling(championColumns(rows, t), rows), [rows, t]);
+  const { rows, ...columns } = state.championTable.value;
   const found = new Set(foundChampions(state).map(({ key }) => key));
 
   return (
@@ -57,7 +51,6 @@ export const ChampionNumbers: FunctionComponent<ListNumbersProps> = (props) => {
       {...columns}
       things={rows}
       found={rows.filter(({ key }) => found.has(key))}
-      start="name"
       moreOf={(compared) => cooldownRows(t, state, compared)}
       onCompared={state.wantBeside}
     >
@@ -74,7 +67,7 @@ const SLOTS = ["Q", "W", "E", "R"];
 
 /** how long each ability takes at the highest rank of the level; none of them is better than the others for that */
 function cooldownRows(t: Translate, state: NumbersState, compared: ChampionRow[]): SideRow[] {
-  const { level } = state.build.value;
+  const level = state.listLevel.value;
   const cooldownOf = (key: string, slot: string) => {
     const champion = state.beside.value.get(key);
     if (!champion) {
@@ -95,16 +88,9 @@ function cooldownRows(t: Translate, state: NumbersState, compared: ChampionRow[]
 /** those of the shop that is picked */
 export const ItemNumbers: FunctionComponent<ListNumbersProps> = (props) => {
   const { t, state } = props;
-  const { patch, items: all, listMode } = state;
-  const { items } = useMemo(() => listed(state), [all.value, listMode.value]);
-  const rows = useMemo(
-    () => itemRows(items, { lang: textLang, pictureOf: (icon) => pictureOf(patch, icon) }),
-    [items, patch],
-  );
-  const { columns, rareColumns } = useMemo(() => telling(itemColumns(rows, t), rows), [rows, t]);
-
+  const { rows, columns, rareColumns } = state.itemTable.value;
   const found = new Set(foundItems(state));
-  const basic = [...basicItems(items).values()].map(({ name }) => name);
+  const basic = [...basicItems(rows.map(({ item }) => item)).values()].map(({ name }) => name);
 
   return (
     <NumberForms
@@ -113,7 +99,6 @@ export const ItemNumbers: FunctionComponent<ListNumbersProps> = (props) => {
       rareColumns={[combineColumn(t), ...rareColumns]}
       things={rows}
       found={rows.filter(({ item }) => found.has(item))}
-      start="price"
     >
       {basic.length > 0 && (
         <p class="about-text is-small">{t("worthAbout", { items: nameList(basic) })}</p>

@@ -25,7 +25,7 @@ const RUNE = "perk";
 export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
   const { t, state, subtitle, children } = props;
   const { kind, key } = state.picks.value;
-  const { rows, lang } = rowsOf(state);
+  const { rows, lang } = rowsOf(state, kind);
   const listed = rows.find((row) => row.key === key);
   const own = kind === "champions" ? state.champion.value : state.outline.value;
 
@@ -42,7 +42,7 @@ export const PageHeader: FunctionComponent<PageHeaderProps> = (props) => {
       subtitle={subtitle}
     >
       {children}
-      {!isCopy(key) && (
+      {(kind === "units" || !isCopy(key)) && (
         <ShortLinksChip
           version={state.patch}
           kind={kind === "runes" ? RUNE : PARAMETERS[kind]}

@@ -17,7 +17,6 @@ import { AbilityCard } from "./AbilityCard";
 import { BesideLink } from "./BesideLink";
 import { BuildBar } from "./BuildBar";
 import { HistoryPage } from "./HistoryPage";
-import { ItemPicker } from "./ItemPicker";
 import { Notice } from "./Notice";
 import { PageHeader } from "./PageHeader";
 import { PageTabs } from "./PageTabs";
@@ -72,7 +71,6 @@ function NumbersPage({ t, state }: ChampionPageProps) {
       ) : (
         <Notice t={t} state={state} />
       )}
-      <ItemPicker t={t} state={state} />
     </>
   );
 }

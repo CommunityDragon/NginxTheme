@@ -41,7 +41,7 @@ export const UnitChanges: FunctionComponent<UnitChangesProps> = ({ unit, t, patc
     .filter(({ lines }) => lines.length > 0);
 
   return (
-    <section>
+    <section class="numbers-card">
       <h3>
         <a href={`/${patch}/?view=changes&of=units/${unit.id}`}>{t("changes")} ↗</a>
       </h3>

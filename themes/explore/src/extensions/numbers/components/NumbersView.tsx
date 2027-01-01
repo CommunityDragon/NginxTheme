@@ -1,12 +1,17 @@
-// The view's main column: all things of a kind, a champion, or one item, rune or augment.
+// The view's column: a list of champions, items, runes, augments or units, and one of them in a sheet over it.
 import type { FunctionComponent } from "preact";
+import { ThingSheet } from "../../../components/ThingSheet";
 import type { Translate } from "../../../lib/dict";
+import { sheetOf } from "../../../lib/thing-steps";
+import type { Kind } from "../state/address";
 import type { NumbersState } from "../state/numbers";
 import { ChampionPage } from "./ChampionPage";
+import { ItemPicker } from "./ItemPicker";
 import { Overview } from "./Overview";
 import { ThingPage } from "./ThingPage";
 import { TopBar } from "./TopBar";
 import { UnitGrid } from "./UnitGrid";
+import { UnitPage } from "./UnitPage";
 
 /** NumbersView's props */
 export interface NumbersViewProps {
@@ -14,29 +19,37 @@ export interface NumbersViewProps {
   state: NumbersState;
 }
 
-/** everything in #center */
-export const NumbersView: FunctionComponent<NumbersViewProps> = ({ t, state }) => (
-  <>
-    <TopBar t={t} state={state} />
-    <Page t={t} state={state} />
-  </>
-);
+/** everything in #center; the lists slide from one to the next */
+export const NumbersView: FunctionComponent<NumbersViewProps> = ({ t, state }) => {
+  const { kind } = state.list.value;
+  return (
+    <>
+      <TopBar t={t} state={state} />
+      <div key={kind} class="view-page">
+        {kind === "units" ? <UnitGrid t={t} state={state} /> : <Overview t={t} state={state} />}
+      </div>
+      <ThingSheet
+        {...sheetOf<Kind>({ ...state, shown: state.inSheet })}
+        name={t(state.picks.value.kind)}
+      >
+        <Page t={t} state={state} />
+      </ThingSheet>
+      <ItemPicker t={t} state={state} />
+    </>
+  );
+};
 
 if (import.meta.env.MODE === "development") {
   NumbersView.displayName = "NumbersView";
 }
 
 function Page({ t, state }: NumbersViewProps) {
-  const { kind, key } = state.picks.value;
-  if (kind === "units") {
-    return <UnitGrid t={t} state={state} />;
+  switch (state.picks.value.kind) {
+    case "champions":
+      return <ChampionPage t={t} state={state} />;
+    case "units":
+      return <UnitPage t={t} state={state} />;
+    default:
+      return <ThingPage t={t} state={state} />;
   }
-  if (key === "") {
-    return <Overview t={t} state={state} />;
-  }
-  return kind === "champions" ? (
-    <ChampionPage t={t} state={state} />
-  ) : (
-    <ThingPage t={t} state={state} />
-  );
 }

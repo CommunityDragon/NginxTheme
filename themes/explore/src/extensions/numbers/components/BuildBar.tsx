@@ -18,7 +18,7 @@ export interface BuildBarProps {
 export const BuildBar: FunctionComponent<BuildBarProps> = ({ t, state }) => {
   return (
     <div class="build-bar">
-      <LevelField t={t} state={state} />
+      <LevelField t={t} state={state} level={state.build.value.level} />
       <button
         type="button"
         class="build-bar__slots"

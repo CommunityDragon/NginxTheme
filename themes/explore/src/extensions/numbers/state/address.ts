@@ -2,7 +2,7 @@
 // &champion=ahri or &item=3078 for one of them, &mode=ARAM for a game mode, and what a champion is
 // worked out with: &level=11&items=3089,3157&ap=40. With &since=14.1 the page also says what is
 // different from that patch. &as=table has all champions or items in a table and &as=side a few of
-// them side by side (lib/number-pages.ts), &only=tank and &lane=TOP narrow them down.
+// them side by side (lib/number-pages.ts), &only=tank, &lane=TOP and &map=11 narrow them down.
 // &show=history is what every patch changed about one of them: &of=q only about an ability (or
 // stats), and &number=q.cooldown&rank=1 is the number whose line shows.
 
@@ -34,7 +34,7 @@ export interface Picks {
   /** the older patch to compare with, "14.1", "" for none */
   since: string;
   page: Page;
-  /** how the list shows, also while one of it does: the way back leads to the same */
+  /** how the list shows */
   table: TablePicks;
   /** the part its history is narrowed down to: an ability's key or "stats", "" for all */
   part: string;
@@ -106,19 +106,25 @@ const WITH_TABLE: Kind[] = ["champions", "items"];
 
 export const hasTable = (kind: Kind) => WITH_TABLE.includes(kind);
 
-/** what a list is narrowed down to by the chips over it, "" for all */
+/** what a list is narrowed down to, "" for all */
 export interface Chips {
-  /** a role of the champions or a stat of the items */
+  /** a role of the champions, a stat of the items or a kind of units */
   only: string;
   lane: string;
+  /** the id of a map that has the units */
+  map: string;
 }
 
-export const NO_CHIPS: Chips = { only: "", lane: "" };
+export const NO_CHIPS: Chips = { only: "", lane: "", map: "" };
 
 /** the chips in the page's address */
 export function chipsInAddress(): Chips {
   const params = new URLSearchParams(location.search);
-  return { only: params.get("only") ?? "", lane: params.get("lane") ?? "" };
+  return {
+    only: params.get("only") ?? "",
+    lane: params.get("lane") ?? "",
+    map: params.get("map") ?? "",
+  };
 }
 
 const within = (value: number, least: number, most: number) =>
@@ -153,10 +159,9 @@ export function addressOf(picks: Partial<Picks & Chips>, build = NO_BUILD) {
   } else if (kind !== "champions") {
     params.set("show", kind);
   }
-  if (kind === "units") {
-    return `?${params}`;
+  if (kind !== "units") {
+    addKnown(params, { mode, since });
   }
-  addKnown(params, { mode, since });
   if (key) {
     addHistory(params, picks);
   } else {
@@ -188,11 +193,11 @@ function addHistory(params: URLSearchParams, { page, part, number, rank }: Parti
 }
 
 function addList(params: URLSearchParams, picks: Partial<Picks & Chips>) {
-  const { kind = "champions", table = NO_TABLE, only, lane } = picks;
+  const { kind = "champions", table = NO_TABLE, only, lane, map } = picks;
   if (hasTable(kind)) {
     addTable(params, table);
   }
-  addKnown(params, { only, lane });
+  addKnown(params, { only, lane, map });
 }
 
 /** a champion that a game mode has of its own: "jade_ahri" */

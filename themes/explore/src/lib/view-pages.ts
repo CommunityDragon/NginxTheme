@@ -50,18 +50,27 @@ export function newPage() {
   history.pushState({ ...history.state, viewScroll: 0, viewDepth, viewUnder }, "");
 }
 
+/** on the way back from a sheet, which takes the browser a moment: a second press would go back further */
+let isLeaving = false;
+
+const stayHere = () => {
+  isLeaving = false;
+};
+
 /** closes a sheet: back to the page it came up over, however many were opened in it; `openList` shows the list
  *  when there is none, as its address was opened */
 export function leaveSheet(openList: () => void) {
   const { viewDepth = 0, viewUnder } = entryNow();
-  if (isLowering()) {
+  if (isLeaving || isLowering()) {
     return;
   }
   if (viewUnder === undefined) {
     openList();
-  } else {
-    window.history.go(viewUnder - viewDepth);
+    return;
   }
+  isLeaving = true;
+  window.addEventListener("popstate", stayHere, { once: true });
+  window.history.go(viewUnder - viewDepth);
 }
 
 /** up to the start of the view, when the page is further down than that */
@@ -90,8 +99,8 @@ export function scrollBack() {
 export const toWhereItWas = () => requestAnimationFrame(scrollBack);
 
 /** the page that shows, which slides beside another: the one in the sheet, when there is one */
-const pageNow = () =>
-  (scrollBox() ?? document).querySelector<HTMLElement>(".view-page") ?? undefined;
+const pageNow = (selector: string) =>
+  (scrollBox() ?? document).querySelector<HTMLElement>(selector) ?? undefined;
 
 /** how far its top is below the window's */
 const topOf = (page?: HTMLElement) => page?.getBoundingClientRect().top ?? BAR;
@@ -118,8 +127,13 @@ let lowering: Promise<void> | undefined;
 
 /** one page takes the place of another, and the rest of the view stands still: both slide (the class view-page),
  *  or a sheet comes up over the page or goes down. `change` shows the new one, `drawn` runs once it is there,
- *  before it is seen */
-export async function slideTo(direction: Direction, change: () => void, drawn?: () => void) {
+ *  before it is seen. `page` is another selector when only a part of the page has others beside it */
+export async function slideTo(
+  direction: Direction,
+  change: () => void,
+  drawn?: () => void,
+  page = ".view-page",
+) {
   const show = async () => {
     change();
     await isDrawn();
@@ -138,7 +152,7 @@ export async function slideTo(direction: Direction, change: () => void, drawn?: 
     return;
   }
 
-  const oldTop = topOf(pageNow());
+  const oldTop = topOf(pageNow(page));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) {
     await show();
     return;
@@ -146,15 +160,15 @@ export async function slideTo(direction: Direction, change: () => void, drawn?: 
 
   const { dataset, style } = document.documentElement;
   dataset.viewSlide = direction;
-  setMoving(pageNow());
+  setMoving(pageNow(page));
   const transition = document.startViewTransition(async () => {
     setMoving(undefined);
     await show();
-    const newTop = topOf(pageNow());
+    const newTop = topOf(pageNow(page));
     // the old one leaves from where it was seen, however far either is scrolled
     style.setProperty("--slide-from", `${oldTop - newTop}px`);
     style.setProperty("--slide-under", `${barBottom() - newTop}px`);
-    setMoving(pageNow());
+    setMoving(pageNow(page));
   });
   running = transition;
   transition.ready.catch(() => undefined); // the next one can start before this one is ready

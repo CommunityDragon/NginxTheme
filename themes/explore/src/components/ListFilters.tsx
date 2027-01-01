@@ -17,6 +17,8 @@ export interface FilterChoice {
   picture?: string;
   /** what stands there without a picture, when that is shorter than the name */
   sign?: string;
+  /** of a chip: the address of a picture that is drawn in the colour of the text */
+  icon?: string;
 }
 
 /** a filter of a list */

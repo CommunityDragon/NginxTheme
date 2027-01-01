@@ -8,11 +8,11 @@ import type { NumbersState } from "../state/numbers";
 export interface LevelFieldProps {
   t: Translate;
   state: NumbersState;
+  level: number;
 }
 
 /** a slider, with the level in front of it */
-export const LevelField: FunctionComponent<LevelFieldProps> = ({ t, state }) => {
-  const { level } = state.build.value;
+export const LevelField: FunctionComponent<LevelFieldProps> = ({ t, state, level }) => {
   const done = ((level - 1) / (MAX_LEVEL - 1)) * 100;
   return (
     <label class="level-field">

@@ -12,16 +12,19 @@ import { PageLink } from "./PageLink";
 export interface NoticeProps {
   t: Translate;
   state: NumbersState;
+  /** in the place of a list, and not of a thing */
+  isOfList?: boolean;
 }
 
 /** empty cards while they are on their way, or why there are none and what helps */
-export const Notice: FunctionComponent<NoticeProps> = ({ t, state }) => {
-  switch (state.status.value) {
+export const Notice: FunctionComponent<NoticeProps> = ({ t, state, isOfList }) => {
+  const status = isOfList ? state.listStatus : state.status;
+  switch (status.value) {
     case "failed":
       return (
         <CardsNotice>
           <p>{t("failed")}</p>
-          <button type="button" class="btn" onClick={state.again}>
+          <button type="button" class="btn" onClick={isOfList ? state.listAgain : state.again}>
             {t("again")}
           </button>
         </CardsNotice>

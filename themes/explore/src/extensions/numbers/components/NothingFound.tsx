@@ -1,5 +1,6 @@
-// What stands in the place of the champions, items, runes, augments or units when the filter leaves nothing of them.
+// What stands in the place of the champions, items, runes, augments or units when the filters leave nothing of them.
 import type { FunctionComponent } from "preact";
+import { t as core } from "../../../api";
 import { NoMatch } from "../../../components/NoMatch";
 import type { Translate } from "../../../lib/dict";
 import { nearestIn } from "../state/lists";
@@ -16,9 +17,9 @@ export const NothingFound: FunctionComponent<NothingFoundProps> = ({ t, state })
   <NoMatch
     text={t("noMatch")}
     nearest={nearestIn(state)}
-    onNearest={(name) => {
-      state.filter.value = name;
-    }}
+    onNearest={state.type}
+    clear={core("sheet.clear")}
+    onClear={state.clearFilters}
   />
 );
 
