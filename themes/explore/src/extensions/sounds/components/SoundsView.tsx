@@ -30,6 +30,7 @@ export const SoundsView: FunctionComponent<SoundsViewProps> = ({ t, sounds }) =>
   const { kind, key } = sounds.picks.value;
   const isPlaying = sounds.player.track.value !== null;
   const player = <PlayerBar t={t} player={sounds.player} />;
+
   return (
     <>
       <KindBar
@@ -86,6 +87,7 @@ function Sheet({ t, sounds }: SoundsViewProps) {
   }
   const skins = sounds.skins.value;
   const { bank, skin } = sounds.picked.value;
+
   return (
     <>
       <SoundsHeader t={t} sounds={sounds} />

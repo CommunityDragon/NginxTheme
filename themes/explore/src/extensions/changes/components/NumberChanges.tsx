@@ -81,6 +81,7 @@ function EntryGroup({ t, changes, folder, kind, entries }: EntryGroupProps) {
   const { game } = changes;
   const left = entries.length - shown;
   const linkOf = (entry: Entry) => changes.linkToHistory(historyOfEntry(game, kind, entry));
+
   return (
     <section class="changes-group" id={`changed-${kind}`}>
       <h3>

@@ -35,6 +35,7 @@ export const ChangesView: FunctionComponent<ChangesViewProps> = ({ t, changes })
   const tabs = changes.tabs.value;
   const { champion, thing } = changes.picks.value;
   const [kind] = champion ? ["champions"] : thing.split("/");
+
   return (
     <>
       <KindBar
