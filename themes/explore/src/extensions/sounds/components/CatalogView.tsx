@@ -47,16 +47,21 @@ export const CatalogView: FunctionComponent<CatalogViewProps> = ({ t, catalog })
       <ThingSheet
         {...sheetOf(catalog)}
         page={key}
-        name={t(`g_${kind || group}`)}
+        name={kind || group ? t(`g_${kind || group}`) : ""}
         tools={<VersionSelect label={t("version")} state={catalog} />}
         footer={<Player t={t} catalog={catalog} />}
       >
         <div class={catalog.isWeapon.value ? "sounds-weapon" : undefined}>
           <Notice t={t} catalog={catalog}>
             <CatalogHeader t={t} catalog={catalog} />
-            <Skins t={t} catalog={catalog} />
-            <CatalogToolbar t={t} catalog={catalog} />
-            <Sounds t={t} catalog={catalog} />
+            {/* whether it has skins is not known before */}
+            {catalog.entry.value && (
+              <>
+                <Skins t={t} catalog={catalog} />
+                <CatalogToolbar t={t} catalog={catalog} />
+                <Sounds t={t} catalog={catalog} />
+              </>
+            )}
           </Notice>
         </div>
       </ThingSheet>

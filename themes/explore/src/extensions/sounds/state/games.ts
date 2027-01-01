@@ -106,7 +106,7 @@ interface Game {
 const GAMES: Record<string, Game> = {
   val: {
     loadNames: loadValorantNames,
-    groups: ["weapons", "agents", "announcers", "maps", "others"],
+    groups: ["agents", "weapons", "announcers", "maps", "others"],
     talking: ["agents"],
     kinds: SOUND_KINDS,
     moments: [
