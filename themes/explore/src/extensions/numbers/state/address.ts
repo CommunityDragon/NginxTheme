@@ -88,9 +88,13 @@ export function picksInAddress(): Picks {
   };
 }
 
+/** units have names of their own for the game modes */
+const hasSameModes = (one: Kind, other: Kind) => (one === "units") === (other === "units");
+
 /** the picks of another page: from one champion to the next, both show their history or their numbers */
 export const picksFrom = (before: Picks, to: Partial<Picks>): Picks => ({
   ...before,
+  mode: hasSameModes(before.kind, to.kind ?? before.kind) ? before.mode : "",
   ...WHOLE_HISTORY,
   key: "",
   page: to.key && (to.kind ?? before.kind) === before.kind ? before.page : "",
@@ -159,9 +163,7 @@ export function addressOf(picks: Partial<Picks & Chips>, build = NO_BUILD) {
   } else if (kind !== "champions") {
     params.set("show", kind);
   }
-  if (kind !== "units") {
-    addKnown(params, { mode, since });
-  }
+  addKnown(params, { mode, since: kind === "units" ? "" : since });
   if (key) {
     addHistory(params, picks);
   } else {

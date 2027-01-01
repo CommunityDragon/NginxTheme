@@ -1,6 +1,5 @@
 // A unit: its numbers, where it stands, its model and what the patches changed.
 import type { FunctionComponent } from "preact";
-import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
 import type { Unit } from "../../../lib/league-units";
 import { modeName as nameOfMode } from "../../../lib/mode-names";
@@ -49,7 +48,7 @@ export const UnitPage: FunctionComponent<UnitPageProps> = ({ t, state }) => {
         </a>
       </PageHeader>
       <div class="unit-page">
-        <UnitStats unit={unit} t={t} />
+        <UnitStats unit={unit} t={t} state={state} />
         <div class="unit-page__side">
           <UnitMaps unit={unit} t={t} state={state} />
           {unit.model && <UnitModel t={t} unit={unit} patch={patch} />}
@@ -100,8 +99,8 @@ function UnitMaps({ unit, t, state: { patch, units } }: OfUnit) {
 const display = (amount: number) =>
   amount.toLocaleString(window.CD.lang, { maximumFractionDigits: 3 });
 
-function UnitStats({ unit, t }: Pick<OfUnit, "unit" | "t">) {
-  const [variant, setVariant] = useState("");
+function UnitStats({ unit, t, state: { picks, pickMode } }: OfUnit) {
+  const variant = picks.value.mode in (unit.variants ?? {}) ? picks.value.mode : "";
   const stats = unit.variants?.[variant] ?? unit.stats;
 
   const names = Object.keys(stats).filter(
@@ -113,7 +112,7 @@ function UnitStats({ unit, t }: Pick<OfUnit, "unit" | "t">) {
       <div class="unit-page__row">
         <h3>{t(unit.variants ? "numbers" : "baseStats")}</h3>
         {unit.variants && (
-          <Choice label={t("mode")} value={variant} onPick={setVariant}>
+          <Choice label={t("mode")} value={variant} onPick={pickMode}>
             <option value="">{t("baseStats")}</option>
             {Object.keys(unit.variants).map((id) => (
               <option key={id} value={id}>

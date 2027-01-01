@@ -54,6 +54,21 @@ test("the next champion shows its history too, with all of it", () => {
   assert.equal(addressOf(picksFrom(ahri, { kind: "units" })), "?view=numbers&show=units");
 });
 
+test("a unit has the game mode in its address, by a name that only units know", () => {
+  const baron = picksOf("?view=numbers&unit=sru_baron&mode=urf");
+  assert.equal(addressOf(baron), "?view=numbers&unit=sru_baron&mode=urf");
+  assert.equal(
+    addressOf(picksFrom(baron, { key: "sru_dragon" })),
+    "?view=numbers&unit=sru_dragon&mode=urf",
+  );
+  assert.equal(addressOf(picksFrom(baron, { kind: "champions" })), "?view=numbers");
+  const arena = picksOf("?view=numbers&champion=ahri&mode=CHERRY");
+  assert.equal(
+    addressOf(picksFrom(arena, { kind: "units", key: "sru_baron" })),
+    "?view=numbers&unit=sru_baron",
+  );
+});
+
 test("the table keeps its level and what narrows it down", () => {
   const address = "?view=numbers&as=table&only=tank&lane=TOP&level=11";
   const picks = picksOf(address);
