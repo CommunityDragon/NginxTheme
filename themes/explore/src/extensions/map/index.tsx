@@ -28,6 +28,7 @@ import type manifest from "./manifest";
 import { createMapViewer } from "./state/viewer";
 import { WITH_WORLDS } from "./state/world/with-worlds";
 import "../../styles/game-views.css";
+import "../../styles/tearsheet.css";
 import "../../styles/toggle-switch.css";
 import "./map.css";
 

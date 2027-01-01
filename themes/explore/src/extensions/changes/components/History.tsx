@@ -45,7 +45,7 @@ export const History: FunctionComponent<HistoryProps> = ({ t, changes }) => {
           ))}
         </div>
       ) : (
-        <Notice t={t} changes={changes} />
+        <Notice t={t} changes={changes} isHistory />
       )}
     </>
   );
@@ -73,15 +73,14 @@ function ChampionHeader({ t, changes }: HistoryProps) {
       lang={lang}
       picked={key}
       rows={list}
-      onPick={(picked) => changes.pick({ champion: picked })}
+      onPick={(picked) => changes.openHistory({ champion: picked })}
       subtitle={moments && t("changedIn", { n: moments.length })}
     >
       {numbers && (
-        <a class="btn" href={numbers}>
+        <a class="chip" href={numbers}>
           {t("numbers")}
         </a>
       )}
-      <ToPatch t={t} changes={changes} />
     </ThingHeader>
   );
 }
@@ -108,16 +107,15 @@ function OtherHeader({ t, changes }: HistoryProps) {
       subtitle={moments && `${title} · ${t("changedIn", { n: moments.length })}`}
     >
       {page && (
-        <a class="btn" href={page}>
+        <a class="chip" href={page}>
           {t(changes.game === "tft" ? "numbers" : "overview")}
         </a>
       )}
       {numbers && (
-        <a class="btn" href={numbers}>
+        <a class="chip" href={numbers}>
           {t("numbers")}
         </a>
       )}
-      <ToPatch t={t} changes={changes} />
     </ThingHeader>
   );
 }
@@ -131,20 +129,4 @@ function numbersOf(game: string, kind: string, id: string) {
     return thingNumbersUrl("item", id);
   }
   return kind === "runes" ? thingNumbersUrl("rune", id) : undefined;
-}
-
-/** back to what the patch changed */
-function ToPatch({ t, changes }: HistoryProps) {
-  return (
-    <a
-      class="btn"
-      href={changes.addressHere({})}
-      onClick={(e) => {
-        e.preventDefault();
-        changes.pick({});
-      }}
-    >
-      {t("toPatch")}
-    </a>
-  );
 }

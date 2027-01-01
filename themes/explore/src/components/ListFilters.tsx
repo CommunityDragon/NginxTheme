@@ -1,5 +1,6 @@
 // What narrows a list of a view down (lib/list-state): the text, and a button to a sheet with everything else. What
 // is picked there stands beside it. Its styles are in styles/list-filters.css.
+import type { ReadonlySignal } from "@preact/signals";
 import type { FunctionComponent } from "preact";
 import { t } from "../api";
 import type { ListedThing, ListView } from "../lib/list-state";
@@ -40,8 +41,8 @@ export interface ListFilter {
 export interface ListFiltersProps {
   state: Pick<
     ListView<ListedThing>,
-    "text" | "type" | "isFiltered" | "clearFilters" | "filterSheet" | "found" | "isListed"
-  >;
+    "text" | "type" | "isFiltered" | "clearFilters" | "filterSheet" | "isListed"
+  > & { found: ReadonlySignal<readonly unknown[]> };
   /** what the text finds: "Find a skin" */
   find: string;
   filters?: ListFilter[];

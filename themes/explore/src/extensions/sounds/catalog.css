@@ -1,17 +1,6 @@
 /* The page of the games with lists of their sounds (catalog.tsx), besides what sounds.css has */
 
 /* ---- whose sounds ---- */
-.sounds-header .title-select {
-  text-align: left;
-}
-.sounds-header .title-select h2 {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sounds-header .view-version {
-  margin: 0;
-}
 .sounds-header .view-header__tools .chip {
   height: 36px;
   border-radius: 11px;
@@ -59,16 +48,7 @@
   flex: none;
 }
 
-/* ---- the lists over the page ---- */
-.sounds-picker {
-  display: grid;
-  gap: 2px;
-}
-
 @media (max-width: 640px) {
-  .sounds-header .view-version {
-    flex: none;
-  }
   /* they scroll sideways, as the filters of other lists do */
   .sounds-filters {
     margin-inline: -4px;
@@ -93,7 +73,7 @@
 
 /* A weapon is wide. Show the whole silhouette, also in the skin picker. */
 .sounds-header .view-header__portrait img.is-weapon,
-.sounds-side__group .side-picture.is-weapon img,
+.sounds .art-tile__picture.is-weapon img,
 .sounds-weapon .skin-strip__option img {
   object-fit: contain;
 }
@@ -125,7 +105,6 @@
 @media (pointer: coarse) {
   .sounds .sound-event__take,
   .sounds .tabs button,
-  .sounds .title-select,
   .sounds .sounds-player__control,
   .sounds .sounds-player__option {
     min-height: 44px;
@@ -159,13 +138,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .sounds-weapon .view-version {
-    max-width: 31vw;
-  }
-  .sounds-weapon .view-version .filter-select > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .sounds-weapon .sounds-header__save {
     min-width: 44px;

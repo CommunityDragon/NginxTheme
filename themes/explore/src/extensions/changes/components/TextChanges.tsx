@@ -3,8 +3,7 @@ import type { FunctionComponent } from "preact";
 import { NoMatch } from "../../../components/NoMatch";
 import type { Translate } from "../../../lib/dict";
 import { EVERY_TEXT } from "../state/address";
-import type { Changes, Status } from "../state/changes";
-import { TextFilterBar } from "./TextFilterBar";
+import type { Changes } from "../state/changes";
 import { TextGroupSection } from "./TextGroupSection";
 
 /** TextChanges's props */
@@ -13,10 +12,9 @@ export interface TextChangesProps {
   changes: Changes;
 }
 
-/** the filters and a section for each group; as high as the window from the start */
+/** a section for each group; as high as the window from the start */
 export const TextChanges: FunctionComponent<TextChangesProps> = ({ t, changes }) => (
   <div class="changes-texts">
-    {!isWithout(changes.texts.status.value) && <TextFilterBar t={t} changes={changes} />}
     <Texts t={t} changes={changes} />
   </div>
 );
@@ -25,16 +23,13 @@ if (import.meta.env.MODE === "development") {
   TextChanges.displayName = "TextChanges";
 }
 
-/** there is nothing to filter, and nothing on its way */
-const isWithout = (status: Status) => status === "none" || status === "failed";
-
 /** cards while the texts are on their way */
 const CARDS = ["a", "b", "c"];
 
 function Texts({ t, changes }: TextChangesProps) {
   const { status, sections, lang, again } = changes.texts;
-  const { group, fate, hasGenerated } = changes.picks.value.texts ?? EVERY_TEXT;
-  const word = changes.filter.value.trim();
+  const { group, fate, hasGenerated } = changes.under.value.texts ?? EVERY_TEXT;
+  const word = changes.text.value.trim();
 
   switch (status.value) {
     case "waiting":
@@ -64,7 +59,7 @@ function Texts({ t, changes }: TextChangesProps) {
   if (sections.value.length === 0) {
     const isNarrowed = word !== "" || group !== "" || fate !== "";
     return isNarrowed ? (
-      <NoMatch text={t("noTextFits")} clear={t("allTexts")} onClear={showAll} />
+      <NoMatch text={t("noTextFits")} clear={t("allTexts")} onClear={changes.clearFilters} />
     ) : (
       <p class="changes-none">{t("noTexts")}</p>
     );
@@ -79,9 +74,4 @@ function Texts({ t, changes }: TextChangesProps) {
       lang={lang.value}
     />
   ));
-
-  function showAll() {
-    changes.type("");
-    changes.narrowTexts(EVERY_TEXT);
-  }
 }

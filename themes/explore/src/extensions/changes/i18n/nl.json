@@ -1,7 +1,6 @@
 {
   "patches": "Patches",
   "champions": "Champions",
-  "findPatch": "Zoek een patch",
   "findChampion": "Champion zoeken",
   "testServer": "Testserver",
   "set": "Set {n}",
@@ -23,7 +22,6 @@
   "findPlain": "Filter",
   "allPatches": "Alle patches",
   "wholePatch": "Hele patch",
-  "toPatch": "Terug naar de patch",
   "numbers": "Echte getallen",
   "changedIn": {
     "one": "Gewijzigd in {n} patch",

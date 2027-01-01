@@ -5,6 +5,7 @@ import { batch, computed, signal } from "@preact/signals";
 import type { StageOptions, ViewHost } from "../../../lib/embed-view.ts";
 import { pageAddress } from "../../../lib/page-address.ts";
 import { viewFrom } from "../../../lib/scene/view.ts";
+import { createSheetSwitch } from "../../../lib/sheet-switch.ts";
 import { FLOOR, machineFor, TILE_GUARD } from "../../../lib/tiles/machines.ts";
 import { isLikePhone, isLikeSmallPhone } from "../../../lib/viewer/device.ts";
 import { createGuard, tabStore, watchStage } from "../../../lib/viewer/guard.ts";
@@ -15,6 +16,7 @@ import { tilesIn } from "./files.ts";
 import { createFlight, type Flight } from "./flight.ts";
 import { type Instead, whatElse } from "./instead.ts";
 import type { Layers } from "./layers.ts";
+import { createListSheet } from "./list-sheet.ts";
 import { firstMapIn, loadMaps, type MapList, wordsOf } from "./names.ts";
 import { createPin, type Mark } from "./pin.ts";
 import { loadPlaces, type Place, rankOfPlace } from "./places.ts";
@@ -410,6 +412,9 @@ export function createMapViewer(
   }
 
   return {
+    lists: createListSheet(ext.signal),
+    /** what shows on the stage */
+    options: createSheetSwitch("options", ext.signal, writeAddress),
     status,
     progress,
     id,

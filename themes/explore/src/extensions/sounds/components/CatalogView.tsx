@@ -1,13 +1,20 @@
-// The main column for a game with lists: whose sounds, which of them, the sounds by moment, and the player.
+// The view of a game with lists of its sounds: their names by group, one of them in a sheet over them, and the player,
+// which stays in sight on the page when the sheet is closed.
 import type { FunctionComponent } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
+import { KindBar } from "../../../components/KindBar";
+import { ListFilters } from "../../../components/ListFilters";
+import { ListNotice } from "../../../components/ListNotice";
 import { NoMatch } from "../../../components/NoMatch";
 import { SkinStrip } from "../../../components/SkinStrip";
+import { ThingSheet } from "../../../components/ThingSheet";
+import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { sheetOf } from "../../../lib/thing-steps";
 import { hasPictures } from "../../../lib/valorant";
-import type { Catalog, CatalogStatus } from "../state/catalog";
+import type { Catalog } from "../state/catalog";
 import { CatalogHeader } from "./CatalogHeader";
-import { CatalogPicker } from "./CatalogPicker";
+import { CatalogNames, WithoutSounds } from "./CatalogNames";
 import { CatalogToolbar } from "./CatalogToolbar";
 import { PlayerBar } from "./PlayerBar";
 import { SoundGroups } from "./SoundGroups";
@@ -18,50 +25,66 @@ export interface CatalogViewProps {
   catalog: Catalog;
 }
 
-/** everything in #center; the page of a list slides away for the next one, the player stays */
+/** everything in #center */
 export const CatalogView: FunctionComponent<CatalogViewProps> = ({ t, catalog }) => {
-  const status = catalog.status.value;
-  const isWithoutList = status === "noVersion" || status === "noList";
-  if (isWithoutList || (status === "failed" && !catalog.names.value)) {
-    return (
-      <>
-        <Notice t={t} catalog={catalog} status={status} />
-        <CatalogPicker t={t} catalog={catalog} />
-      </>
-    );
-  }
+  const group = catalog.shownGroup.value;
+  const { key, kind } = catalog.picks.value;
+  const isPlaying = catalog.player.track.value !== null;
   return (
     <>
-      <div
-        key={catalog.picks.value.key}
-        class={catalog.isWeapon.value ? "view-page sounds-weapon" : "view-page"}
+      <KindBar
+        kinds={catalog.groupNames.value.map((id) => ({ id, title: t(`g_${id}`) }))}
+        shown={group}
+        onShow={(id) => catalog.pick({ kind: id, key: "" })}
       >
-        <CatalogHeader t={t} catalog={catalog} />
-        <Skins t={t} catalog={catalog} />
-        <CatalogToolbar t={t} catalog={catalog} />
-        <Sounds t={t} catalog={catalog} />
+        <VersionSelect label={t("version")} state={catalog} />
+      </KindBar>
+      <ListFilters state={catalog} find={t("findList")} />
+      <div key={group} class="view-page">
+        <CatalogNames t={t} catalog={catalog} />
       </div>
-      <PlayerBar t={t} player={catalog.player} onSave={catalog.saving.saveTrack}>
-        <button
-          type="button"
-          class="sounds-player__option"
-          disabled={!catalog.player.track.value}
-          aria-label={t("copyLink")}
-          title={t("copyLink")}
-          onClick={catalog.copyLink}
-        >
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 14a4 4 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1" />
-          </svg>
-        </button>
-      </PlayerBar>
-      <CatalogPicker t={t} catalog={catalog} />
+      {!key && isPlaying && <Player t={t} catalog={catalog} />}
+      <ThingSheet
+        {...sheetOf(catalog)}
+        page={key}
+        name={t(`g_${kind || group}`)}
+        footer={<Player t={t} catalog={catalog} />}
+      >
+        <div class={catalog.isWeapon.value ? "sounds-weapon" : undefined}>
+          <Notice t={t} catalog={catalog}>
+            <CatalogHeader t={t} catalog={catalog} />
+            <Skins t={t} catalog={catalog} />
+            <CatalogToolbar t={t} catalog={catalog} />
+            <Sounds t={t} catalog={catalog} />
+          </Notice>
+        </div>
+      </ThingSheet>
     </>
   );
 };
 
 if (import.meta.env.MODE === "development") {
   CatalogView.displayName = "CatalogView";
+}
+
+/** of the list that was opened last */
+function Player({ t, catalog }: CatalogViewProps) {
+  return (
+    <PlayerBar t={t} player={catalog.player} onSave={catalog.saving.saveTrack}>
+      <button
+        type="button"
+        class="sounds-player__option"
+        disabled={!catalog.player.track.value}
+        aria-label={t("copyLink")}
+        title={t("copyLink")}
+        onClick={catalog.copyLink}
+      >
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 14a4 4 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1" />
+        </svg>
+      </button>
+    </PlayerBar>
+  );
 }
 
 /** Weapons and fighters have skins with sounds of their own. */
@@ -90,7 +113,7 @@ function Skins({ t, catalog }: CatalogViewProps) {
       skins={options}
       picked={options[skins.findIndex(({ id }) => id === catalog.skin.value)]}
       numbered={(number) => t("skin", { n: number })}
-      onPick={(number) => catalog.pickFilter("skin", [skins[number].id])}
+      onPick={(number) => catalog.pickFilter("skin", skins[number].id)}
     />
   );
 }
@@ -101,29 +124,21 @@ function Sounds({ t, catalog }: CatalogViewProps) {
   const isThere = catalog.list.value !== undefined;
   // a link can lead to one line of hundreds
   useLayoutEffect(() => {
-    if (isThere && catalog.part.peek()) {
+    if (isThere && catalog.picked.peek().line) {
       box.current?.querySelector(".is-current")?.scrollIntoView({ block: "center" });
     }
   }, [isThere]);
 
-  const status = catalog.status.value;
   const groups = catalog.groups.value;
-  if (status === "waiting") {
+  if (!isThere) {
     return <SoundGroups t={t} player={catalog.player} />;
   }
-  if (status !== "done") {
-    return <Notice t={t} catalog={catalog} status={status} />;
-  }
-  if (groups.length === 0 && catalog.isFiltered.value) {
+  if (groups.length === 0 && catalog.isNarrowed.value) {
     return (
       <NoMatch
         text={t("noFit")}
         clear={t("clear")}
-        onClear={() => {
-          catalog.pickFilter("moment", []);
-          catalog.pickFilter("about", []);
-          catalog.type("");
-        }}
+        onClear={() => catalog.change({ moment: "", about: "", text: "" })}
       />
     );
   }
@@ -144,32 +159,21 @@ function Sounds({ t, catalog }: CatalogViewProps) {
   );
 }
 
-/** the texts of what can be missing */
-const REASONS: Partial<Record<CatalogStatus, string>> = {
-  noVersion: "noVersion",
-  noList: "noList",
-};
-
-function Notice({ t, catalog, status }: CatalogViewProps & { status: CatalogStatus }) {
-  const [game] = catalog.version.split("/");
+/** the page of a list, or why there is none */
+const Notice: FunctionComponent<CatalogViewProps> = ({ t, catalog, children }) => {
+  if (catalog.isWithout.value) {
+    return <WithoutSounds t={t} catalog={catalog} />;
+  }
+  const group = catalog.shownGroup.value;
   return (
-    <div class="empty sounds-notice" role="status">
-      <p>{t(REASONS[status] ?? "failed")}</p>
-      {status === "noVersion" && (
-        <a class="btn" href={`/${game}/${window.location.search}`}>
-          {t("onLatest")}
-        </a>
-      )}
-      {status === "noList" && (
-        <button type="button" class="btn" onClick={catalog.openPicker}>
-          {t("findList")}
-        </button>
-      )}
-      {status === "failed" && (
-        <button type="button" class="btn" onClick={catalog.again}>
-          {t("again")}
-        </button>
-      )}
-    </div>
+    <ListNotice
+      state={catalog}
+      failed={t("failed")}
+      again={t("again")}
+      missing={t("noList")}
+      list={{ kind: group, name: t(`g_${group}`) }}
+    >
+      {children}
+    </ListNotice>
   );
-}
+};

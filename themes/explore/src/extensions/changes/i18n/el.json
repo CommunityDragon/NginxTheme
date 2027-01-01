@@ -1,7 +1,6 @@
 {
   "patches": "Εκδόσεις",
   "champions": "Ήρωες",
-  "findPatch": "Εύρεση έκδοσης",
   "findChampion": "Εύρεση ήρωα",
   "testServer": "Δοκιμαστικός server",
   "set": "Σετ {n}",
@@ -23,7 +22,6 @@
   "findPlain": "Φίλτρο",
   "allPatches": "Όλες οι εκδόσεις",
   "wholePatch": "Όλη η έκδοση",
-  "toPatch": "Πίσω στην έκδοση",
   "numbers": "Τιμές στο παιχνίδι",
   "changedIn": {
     "one": "Άλλαξε σε {n} έκδοση",

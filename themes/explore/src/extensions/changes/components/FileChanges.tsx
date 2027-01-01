@@ -1,13 +1,14 @@
 // The files a patch added, changed, moved and removed, folder by folder. The list is long (a few
-// megabytes), so it loads when the visitor comes near it.
+// megabytes), so it loads when the visitor opens it.
 import type { FunctionComponent } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
+import { InnerLink } from "../../../components/InnerLink";
 import type { Translate } from "../../../lib/dict";
-import { createFileList, type FileList } from "../state/changed-files";
+import type { FileList } from "../state/changed-files";
 import type { Changes } from "../state/changes";
 import type { Fate, Folder } from "../state/file-tree";
-import { changesFolder, type PatchChanges } from "../state/files";
+import type { PatchChanges } from "../state/files";
 import { FileRow } from "./FileRow";
 
 /** FileChanges's props */
@@ -18,65 +19,19 @@ export interface FileChangesProps {
 }
 
 const FATES: Fate[] = ["added", "changed", "moved", "removed"];
-/** how far below the window it starts to load */
-const NEAR = "600px";
 
-/** the counts, a filter and the open folder */
+/** the open folder, or the files that fit */
 export const FileChanges: FunctionComponent<FileChangesProps> = ({ t, changes, patch }) => {
-  const list = useMemo(
-    () =>
-      createFileList(changes, changesFolder(changes.game, patch.patch, patch.build), changes.ended),
-    [changes, patch],
-  );
-  const section = useRef<HTMLElement>(null);
-  const { files: folder } = changes.picks.value;
-
-  useEffect(() => {
-    if (!section.current) {
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => entries.at(-1)?.isIntersecting && list.load(),
-      {
-        rootMargin: NEAR,
-      },
-    );
-    observer.observe(section.current);
-    return () => observer.disconnect();
-  }, [list]);
-
-  // an address with a folder is about the files
-  useEffect(() => {
-    if (folder) {
-      section.current?.scrollIntoView({ block: "start" });
-    }
-  }, []);
-
-  if (!patch.files) {
-    return null;
+  const list = changes.files.value;
+  const { files: folder } = changes.under.value;
+  if (!patch.files || !list) {
+    return <p class="changes-none">{t("noFiles")}</p>;
   }
-  const { files: counts } = patch;
   return (
-    <section class="changes-card changes-files" id="files-changed" ref={section}>
-      <div class="changes-files__header">
-        <h3>{t("files")}</h3>
-        <FatePicker t={t} list={list} counts={counts} />
-        <label class="view-frame__find">
-          <Icon name="search" class="sm" />
-          <input
-            type="search"
-            value={list.word.value}
-            placeholder={t("findFile")}
-            aria-label={t("findFile")}
-            onInput={(e) => {
-              list.word.value = e.currentTarget.value;
-            }}
-          />
-        </label>
-      </div>
+    <section class="changes-card">
       <Crumbs t={t} changes={changes} folder={folder} />
       <Rows
-        key={`${folder}/${list.fate.value}/${list.word.value}`}
+        key={`${folder}/${list.fate.value}/${changes.text.value}`}
         t={t}
         changes={changes}
         patch={patch}
@@ -88,35 +43,6 @@ export const FileChanges: FunctionComponent<FileChangesProps> = ({ t, changes, p
 
 if (import.meta.env.MODE === "development") {
   FileChanges.displayName = "FileChanges";
-}
-
-/** all files, or only the added, changed, moved or removed ones */
-function FatePicker({
-  t,
-  list,
-  counts,
-}: {
-  t: Translate;
-  list: FileList;
-  counts: Record<Fate, number>;
-}) {
-  return (
-    <div class="changes-fates">
-      {FATES.filter((fate) => counts[fate] > 0).map((fate) => (
-        <button
-          key={fate}
-          type="button"
-          class={`chip changes-fate is-${fate}`}
-          aria-pressed={list.fate.value === fate}
-          onClick={() => {
-            list.fate.value = list.fate.value === fate ? undefined : fate;
-          }}
-        >
-          {t(fate)} <span class="num">{counts[fate].toLocaleString(window.CD.lang)}</span>
-        </button>
-      ))}
-    </div>
-  );
 }
 
 /** the way to the open folder, each step a link */
@@ -149,18 +75,13 @@ const FolderLink: FunctionComponent<{ changes: Changes; folder: string; class?: 
   class: className,
   children,
 }) => (
-  <a
+  <InnerLink
     class={className}
-    href={changes.addressHere({ build: changes.picks.value.build, files: folder })}
-    onClick={(e) => {
-      if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
-        e.preventDefault();
-        changes.pick({ files: folder });
-      }
-    }}
+    href={changes.addressHere({ build: changes.under.value.build, files: folder, list: "files" })}
+    onPick={() => changes.openFolder(folder)}
   >
     {children}
-  </a>
+  </InnerLink>
 );
 
 /** rows drawn at once */
@@ -202,7 +123,7 @@ function Rows({ t, changes, patch, list }: RowsProps) {
           patch={patch.patch}
           previous={patch.build ? "" : patch.previous}
           file={file}
-          isFullPath={list.word.value !== ""}
+          isFullPath={changes.text.value !== ""}
         />
       ))}
       {folders.length + files.length === 0 && <p class="changes-files__note">{t("noFiles")}</p>}

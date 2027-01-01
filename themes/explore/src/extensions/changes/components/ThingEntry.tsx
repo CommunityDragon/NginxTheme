@@ -1,12 +1,12 @@
 // Something of VALORANT, 2XKO or Runeterra that changed, with everything that did, ability by ability.
 import type { FunctionComponent } from "preact";
 import { ChangedParts } from "../../../components/ChangedParts";
-import { type Entry, placeOf } from "../../../lib/changes/files";
+import { InnerLink } from "../../../components/InnerLink";
+import type { Entry } from "../../../lib/changes/files";
 import { nameLang, nameOf } from "../../../lib/changes/names";
 import { lookOf } from "../../../lib/changes/signs";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
-import { addressOf } from "../state/address";
 import { pageOf, pictureOf } from "../state/other-games";
 
 /** ThingEntry's props */
@@ -16,10 +16,13 @@ export interface ThingEntryProps {
   folder: string;
   kind: string;
   entry: Entry;
+  /** the way to its history */
+  history: { href: string; onPick: () => void };
 }
 
 /** a picture, a name that leads to its page, and whose it is, over the parts */
-export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind, entry }) => {
+export const ThingEntry: FunctionComponent<ThingEntryProps> = (props) => {
+  const { t, folder, kind, entry, history } = props;
   const picture = pictureOf(folder, entry);
   const page = pageOf(folder, kind, entry.key);
   const name = nameOf(entry.name) || t("unnamed");
@@ -42,9 +45,9 @@ export const ThingEntry: FunctionComponent<ThingEntryProps> = ({ t, folder, kind
             {nameOf(entry.about)}
           </span>
         )}
-        <a class="text-link" href={addressOf({ thing: placeOf(kind, entry) })}>
+        <InnerLink {...history} class="text-link">
           {t("allPatches")}
-        </a>
+        </InnerLink>
       </header>
       <ChangedParts t={t} folder={folder} parts={entry.parts} />
     </article>

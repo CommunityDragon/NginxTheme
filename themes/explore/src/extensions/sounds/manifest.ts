@@ -9,7 +9,7 @@ export default {
   page: true,
   contributes: {
     view: true,
-    places: { "view.center": true, "view.side": true },
+    places: { "view.center": true },
     library: [
       {
         match:

@@ -1,15 +1,17 @@
 // The state of the page for the games that have lists of their sounds: all but League.
-// Which list shows is a page of its own (lib/list-pages); what it is narrowed down by, the language and the
-// line that was played last stand in the address too.
+// Each list is a page in a sheet over the names of all of them (lib/list-pages); what it is narrowed down by, the
+// language and the line that was played last stand in the address too.
 import { batch, computed, effect, signal, untracked } from "@preact/signals";
 import type { PageExt } from "../../../api";
 import { copyText } from "../../../lib/clipboard";
 import { lookupKey } from "../../../lib/file-library";
+import { folded } from "../../../lib/fold";
 import { languageName } from "../../../lib/language-name";
 import { createListPages } from "../../../lib/list-pages";
+import type { ListStatus } from "../../../lib/list-state";
 import { riotLocale } from "../../../lib/localized";
+import { nearestName, spelled } from "../../../lib/nearest-name";
 import { ServiceError } from "../../../lib/service";
-import { createSheetSwitch } from "../../../lib/sheet-switch";
 import { hasSoundLists } from "../../../lib/sounds-url";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { showSubject } from "../../../lib/view-subject";
@@ -25,12 +27,13 @@ import {
 } from "./files";
 import { type Entry, gameOf, type Names } from "./games";
 import {
-  addressOf,
+  createAddress,
   type FILTERS,
-  type Filters,
   languagesInAddress,
-  type Page,
-  placeInAddress,
+  type NoFilters,
+  type Picked,
+  partOf,
+  pickedIn,
 } from "./list-address";
 import { createPlayer, type Part, type SoundGroup, type Takes, type Track } from "./player";
 import { addressIn, createRecordings } from "./recordings";
@@ -47,6 +50,8 @@ const NOT_FOUND = 404;
 /** a list that is there this soon slides in with its lines, else with empty cards */
 const WAIT_FOR_LIST_MS = 250;
 
+const ADDRESS_AFTER_MS = 300;
+
 /** effects without a moment, such as a game's shared ones, can be thousands in one group */
 const MOST_EFFECTS = 1000;
 
@@ -57,8 +62,12 @@ interface PlaceOfLine {
   tongue: string;
 }
 
-/** `noVersion`: it has no sounds; `noList`: it has others than those the address asks for */
-export type CatalogStatus = "waiting" | "done" | "noVersion" | "noList" | "failed";
+/** a list of sounds among the names of all of them */
+export interface Listed {
+  /** its group */
+  kind: string;
+  thing: Entry;
+}
 
 export type Catalog = ReturnType<typeof createCatalog>;
 
@@ -72,31 +81,62 @@ export function createCatalog(version: string, ext: PageExt) {
   const compared = signal(wishes.compared);
   const languages = () => ({ language: language.peek(), compared: compared.peek() });
 
-  const pages = createListPages<Page, Filters>(
-    {
-      kinds: ["list"],
-      read: placeInAddress,
-      write: (place) => addressOf(place, languages()),
-      isInPlace: true,
-    },
-    ended,
-  );
   const index = signal<SoundsIndex | undefined>(undefined);
   const names = signal<Names | undefined>(undefined);
+  const groupNames = game?.groups ?? [];
+  const pages = createListPages<string, NoFilters>(
+    createAddress(groupNames, (id) => entryOf(id)?.group ?? "", languages),
+    ended,
+  );
+  const { picks, text } = pages;
   const lists = signal<ReadonlyMap<string, SoundList>>(new Map());
-  const failure = signal<CatalogStatus | undefined>(undefined);
-  /** the list of all lists */
-  const picker = createSheetSwitch("lists", ended);
+  /** the version has no sounds */
+  const isWithout = signal(false);
+  const hasFailed = signal(false);
   const recordings = createRecordings(version, ended);
   const saving = createSaving((key) => ext.toast(t(key)), ended);
 
-  /** the list that shows: the address may have a number of a little legend, a card of a champion, or none at all */
-  const entry = computed((): Entry | undefined => {
-    const key = lookupKey(pages.picks.value.key || (game?.first ?? ""));
-    const isIt = (id: string) => lookupKey(id) === key;
+  /** the list that was opened last, with what is picked on its page: it plays on when its sheet is closed */
+  const last = signal({ key: picks.value.key, part: pages.part.value });
+  effect(() => {
+    const { key } = picks.value;
+    if (key) {
+      last.value = { key, part: pages.part.value };
+    }
+  });
+  const open = computed(() => {
+    const { key } = picks.value;
+    return key ? { key, part: pages.part.value } : last.value;
+  });
+  const picked = computed(() => pickedIn(open.value.part));
+
+  function change(changes: Picked) {
+    const part = partOf({ ...picked.peek(), ...changes });
+    if (picks.peek().key) {
+      pages.pickPart(part);
+    } else {
+      last.value = { ...last.peek(), part };
+    }
+  }
+
+  let writing = 0;
+  /** in the filter of the lines; browsers refuse an address for every letter */
+  function typeHere(typed: string) {
+    pages.part.value = partOf({ ...picked.peek(), text: typed });
+    window.clearTimeout(writing);
+    writing = window.setTimeout(pages.writeAddress, ADDRESS_AFTER_MS);
+  }
+
+  /** the address may have a number of a little legend or a card of a champion for it */
+  function entryOf(id: string): Entry | undefined {
+    const key = lookupKey(id);
+    const isIt = (own: string) => lookupKey(own) === key;
     const entries = names.value?.entries ?? [];
     return entries.find(({ id }) => isIt(id)) ?? entries.find(({ aliases }) => aliases?.some(isIt));
-  });
+  }
+
+  /** the list that shows, or that was closed last */
+  const entry = computed(() => (open.value.key ? entryOf(open.value.key) : undefined));
   const entryId = computed(() => entry.value?.id ?? "");
   const listed = computed(() => index.value?.lists.find(({ id }) => id === entryId.value));
   const fileId = computed(() => {
@@ -104,12 +144,14 @@ export function createCatalog(version: string, ext: PageExt) {
     return file && kind.value === "effects" ? file : entryId.value;
   });
   const list = computed(() => lists.value.get(fileId.value));
-  const status = computed((): CatalogStatus => {
+  const status = computed((): ListStatus => {
     if (list.value) {
       return "done";
     }
-    const isKnown = names.value !== undefined;
-    return failure.value ?? (isKnown && !entry.value ? "noList" : "waiting");
+    if (hasFailed.value) {
+      return "failed";
+    }
+    return names.value && !entry.value ? "none" : "waiting";
   });
 
   /** the kinds the list has, and the one that shows */
@@ -129,9 +171,7 @@ export function createCatalog(version: string, ext: PageExt) {
   const isWeapon = computed(
     () =>
       listed.value?.weapon !== undefined ||
-      (!names.value &&
-        version.startsWith("val/") &&
-        pages.picks.value.key.startsWith("effects_weapon_")),
+      (!names.value && version.startsWith("val/") && open.value.key.startsWith("effects_weapon_")),
   );
 
   /** the skins with sounds of their own; one is always picked */
@@ -146,7 +186,7 @@ export function createCatalog(version: string, ext: PageExt) {
         (list.value.effects ?? []).map((line) => String(line.skin ?? UNASSIGNED)),
       );
       // A direct link to a cosmetic-only skin must never silently pick another skin.
-      const asked = pages.filters.value.skin?.[0];
+      const { skin: asked } = picked.value;
       const choices = known.filter(({ id }) => ids.delete(id) || id === asked);
       return [
         ...choices,
@@ -196,7 +236,7 @@ export function createCatalog(version: string, ext: PageExt) {
   const moments = computed(() => {
     const ids = momentsOf(lines.value, order.value);
     // Keep an ability link scoped to that slot even when the version has no matching events.
-    const slot = pages.filters.value.moment?.[0];
+    const { moment: slot } = picked.value;
     if (isEffect.value && listed.value?.agent && slot?.startsWith("slot_") && !ids.includes(slot)) {
       ids.push(slot);
     }
@@ -240,7 +280,7 @@ export function createCatalog(version: string, ext: PageExt) {
   });
 
   const groups = computed((): SoundGroup[] => {
-    const left = { moment: moment.value, about: about.value, text: pages.text.value };
+    const left = { moment: moment.value, about: about.value, text: picked.value.text ?? "" };
     const shown = narrowed(lines.value, left, nameOf);
     return rowsByMoment(shown, order.value, window.CD.lang)
       .map(({ moment: id, rows }) => groupOf(id, rows))
@@ -253,13 +293,13 @@ export function createCatalog(version: string, ext: PageExt) {
   );
   const player = createPlayer(() => tracks.value, ended);
   const isFiltered = computed(
-    () => moment.value !== "" || about.value !== "" || pages.text.value.trim() !== "",
+    () => moment.value !== "" || about.value !== "" || (picked.value.text ?? "").trim() !== "",
   );
 
   /** what is picked of a filter, unless this list does not have it */
   function pickedAmong<Choice extends string>(name: (typeof FILTERS)[number], ids: Choice[]) {
-    const [picked] = pages.filters.value[name] ?? [];
-    return ids.find((id) => id === picked) ?? "";
+    const { [name]: wish } = picked.value;
+    return ids.find((id) => id === wish) ?? "";
   }
 
   function titleOf(id: string) {
@@ -391,49 +431,43 @@ export function createCatalog(version: string, ext: PageExt) {
   }
 
   async function openList(id: string) {
-    failure.value = undefined;
+    hasFailed.value = false;
     try {
       await want(id);
     } catch {
       if (id === fileId.peek() && !ended.aborted) {
-        failure.value = "failed";
+        hasFailed.value = true;
       }
     }
   }
 
   let latest = "";
   /** goes to the page of a list, once its lines are there or it takes too long */
-  async function pickList(id: string) {
+  async function pick({ kind, key: id }: { kind: string; key: string }, { isBack = false } = {}) {
     latest = id;
-    const target = index.peek()?.lists.find((one) => one.id === id);
-    const keepEffects = isEffect.peek() && target?.effects;
-    const file = keepEffects && target.effectsFile ? target.effectsFile : id;
-    const isThere = want(file).catch(() => undefined);
-    await Promise.race([isThere, new Promise((resolve) => setTimeout(resolve, WAIT_FOR_LIST_MS))]);
-    if (latest === id && id !== entryId.peek()) {
-      const filters = keepEffects ? { kind: ["effects"] } : {};
-      pages.pick({ kind: "list", key: id }, version.startsWith("val/") ? { filters } : {});
+    if (id) {
+      const target = index.peek()?.lists.find((one) => one.id === id);
+      // from the effects of one to those of the next
+      const keepEffects = picks.peek().key !== "" && isEffect.peek() && target?.effects;
+      const isThere = want((keepEffects && target.effectsFile) || id).catch(() => undefined);
+      await Promise.race([
+        isThere,
+        new Promise((resolve) => setTimeout(resolve, WAIT_FOR_LIST_MS)),
+      ]);
+      if (latest === id) {
+        // the one that was closed last is as it was
+        const closed = id === entryId.peek() ? last.peek().part : "";
+        const part = keepEffects ? partOf({ kind: "effects" }) : closed;
+        pages.pick({ kind, key: id }, { part, isBack });
+      }
+      return;
     }
+    pages.pick({ kind, key: id });
   }
 
-  let chosen = "";
-  function openPicker() {
-    chosen = "";
-    picker.open();
+  function linkTo({ kind, key }: { kind: string; key: string }) {
+    return { href: pages.linkTo({ kind, key }).href, onPick: () => void pick({ kind, key }) };
   }
-
-  /** with what was picked in it, if something was */
-  function closePicker(id = "") {
-    chosen = id;
-    picker.close();
-  }
-  effect(() => {
-    if (!picker.isOpen.value && chosen) {
-      const id = chosen;
-      chosen = "";
-      untracked(() => pickList(id));
-    }
-  });
 
   /** the line that is up stays up, in the other language */
   function pickLanguage(locale: string) {
@@ -481,8 +515,53 @@ export function createCatalog(version: string, ext: PageExt) {
     );
   }
 
+  const collator = new Intl.Collator(window.CD.lang, { numeric: true });
+  const entriesByName = computed(() =>
+    [...(names.value?.entries ?? [])].sort((a, b) => collator.compare(a.name, b.name)),
+  );
+  /** nothing in the reader's language is called what is typed */
+  const isNowhere = computed(() => {
+    const word = folded(text.value.trim());
+    return names.value !== undefined && !entriesByName.value.some((one) => fits(one, word));
+  });
+  effect(() => {
+    if (isNowhere.value) {
+      untracked(searchFurther);
+    }
+  });
+  const isListed = computed(
+    () => names.value !== undefined && !(isNowhere.value && !everyName.value),
+  );
+
+  /** the lists of the group that shows; what is typed looks through the others too */
+  const shelves = computed(() => {
+    const word = folded(text.value.trim());
+    const isFound = (one: Entry) =>
+      isNowhere.value ? hasWord(everyName.value?.get(one.id) ?? [], word) : fits(one, word);
+    const shown = pages.list.value;
+    const groups = word ? [shown, ...groupNames.filter((name) => name !== shown)] : [shown];
+    return groups
+      .map((group) => ({
+        id: group,
+        kind: group,
+        things: entriesByName.value
+          .filter((one) => one.group === group && isFound(one))
+          .map((thing): Listed => ({ kind: group, thing })),
+      }))
+      .filter(({ things }) => things.length > 0);
+  });
+  const found = computed(() => shelves.value.flatMap(({ things }) => things));
+  const nearest = computed(() =>
+    isListed.value && found.value.length === 0
+      ? nearestName(
+          text.value,
+          entriesByName.value.map(({ name }) => spelled(name)),
+        )
+      : "",
+  );
+
   async function start() {
-    failure.value = undefined;
+    hasFailed.value = false;
     try {
       const [found, chinese] = await Promise.all([
         loadIndex(version, ended),
@@ -494,6 +573,12 @@ export function createCatalog(version: string, ext: PageExt) {
       batch(() => {
         index.value = found;
         names.value = known;
+        const { kind, key } = picks.peek();
+        const group = entryOf(key)?.group;
+        if (kind === "") {
+          pages.list.value = group ?? groupNames[0];
+          picks.value = { kind: pages.list.peek(), key };
+        }
         language.value = firstOf(found.languages, [
           language.peek(),
           window.CD.getStored(LANGUAGE_KEY) || "",
@@ -503,8 +588,8 @@ export function createCatalog(version: string, ext: PageExt) {
         compared.value = found.languages.find((one) => one === compared.peek()) ?? "";
       });
     } catch (error) {
-      const isMissing = error instanceof ServiceError && error.status === NOT_FOUND;
-      failure.value = isMissing ? "noVersion" : "failed";
+      isWithout.value = error instanceof ServiceError && error.status === NOT_FOUND;
+      hasFailed.value = !isWithout.peek();
     }
   }
 
@@ -525,7 +610,7 @@ export function createCatalog(version: string, ext: PageExt) {
   });
   // the line in the address is ready to play once it is there
   effect(() => {
-    const line = pages.part.value;
+    const { line = "" } = picked.value;
     const isThere = list.value !== undefined && line !== "";
     untracked(() => {
       const track = isThere && tracks.value.find((one) => one.line === line);
@@ -537,41 +622,63 @@ export function createCatalog(version: string, ext: PageExt) {
   // and the address follows what plays
   effect(() => {
     const line = player.track.value?.line;
-    if (line && line !== pages.part.peek()) {
-      pages.pickPart(line);
+    if (line && line !== picked.peek().line) {
+      untracked(() => change({ line }));
     }
   });
   effect(() => {
-    const isNamed = pages.picks.value.key !== "";
+    const isNamed = picks.value.key !== "";
     const { id, name } = entry.value ?? {};
     showSubject(isNamed && id && name ? { name, params: { list: id } } : undefined);
   });
   start();
 
   return {
-    ...pages,
-    pickFilter(name: keyof Filters, ids: string[]) {
+    picks,
+    /** the group that shows */
+    shownGroup: pages.list,
+    groupNames: computed(() =>
+      names.value
+        ? groupNames.filter((name) => names.value?.entries.some(({ group }) => group === name))
+        : groupNames,
+    ),
+    text,
+    type: pages.type,
+    clearFilters: () => pages.type(""),
+    isFiltered: computed(() => text.value.trim() !== ""),
+    filterSheet: pages.filterSheet,
+    isListed,
+    isListFailed: computed(() => hasFailed.value && !names.value),
+    isWithout,
+    shelves,
+    found,
+    nearest,
+    shown: computed((): Listed | undefined => {
+      const { value: thing } = entry;
+      return picks.value.key && thing ? { kind: thing.group, thing } : undefined;
+    }),
+    pick,
+    linkTo,
+    close: () => pages.close(),
+    picked,
+    change,
+    typeHere,
+    pickFilter(name: (typeof FILTERS)[number], id: string) {
       if ((name === "skin" || name === "kind") && version.startsWith("val/")) {
         batch(() => {
           player.clear();
-          pages.pickPart("");
-          pages.pickFilter("moment", []);
-          pages.pickFilter("about", []);
-          pages.pickFilter(name, ids);
+          change({ line: "", moment: "", about: "", [name]: id });
         });
       } else {
-        pages.pickFilter(name, ids);
+        change({ [name]: id });
       }
     },
     isWeapon,
     isEffect,
     /** so many that only those in sight are drawn */
     isLong: computed(() => kind.value !== "voice" && tracks.value.length > MOST_EFFECTS),
-    everyName,
-    searchFurther,
     ...createVersionChoice(version, hasSoundLists, pages.writeAddress, ended),
     version,
-    groupNames: game?.groups ?? [],
     /** a game with only voices has nothing to choose between */
     hasKinds: (game?.kinds.length ?? 0) > 1,
     /** the choices the list will have, as far as they are known before it is there */
@@ -592,13 +699,9 @@ export function createCatalog(version: string, ext: PageExt) {
     language,
     compared,
     groups,
-    isFiltered,
+    isNarrowed: isFiltered,
     player,
     saving,
-    isPicking: picker.isOpen,
-    openPicker,
-    closePicker,
-    pickList,
     pickLanguage,
     compareWith,
     copyLink,
@@ -609,3 +712,12 @@ export function createCatalog(version: string, ext: PageExt) {
 /** the first wish that is there, else the first there is */
 const firstOf = (there: string[], wishes: string[]) =>
   wishes.find((wish) => there.includes(wish)) ?? there[0] ?? ENGLISH;
+
+const hasWord = (names: string[], word: string) =>
+  names.some((name) => folded(name).includes(word));
+
+/** in the name, or in the makers' name */
+const fits = ({ name, id, search = [] }: Entry, word: string) =>
+  word === "" ||
+  hasWord([name, ...search], word) ||
+  id.toLowerCase().includes(word.replaceAll(" ", ""));

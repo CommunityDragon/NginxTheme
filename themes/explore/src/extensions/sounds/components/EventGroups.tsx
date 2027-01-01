@@ -20,7 +20,7 @@ export const EventGroups: FunctionComponent<EventGroupsProps> = ({ t, sounds }) 
 
   const groups = sounds.groups.value;
   if (!sounds.sounds.value || groups.length === 0) {
-    return <Notice t={t} sounds={sounds} />;
+    return <Notice t={t} sounds={sounds} status={sounds.status.value} />;
   }
   return (
     <SoundGroups

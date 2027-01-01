@@ -55,8 +55,6 @@ export interface ListAddress<Kind, Filters> {
   write: (place: ListPlace<Kind, Filters>) => string;
   /** whether two lists have the same filters, which stay from one to the other */
   isAlike?: (one: Kind, other: Kind) => boolean;
-  /** a thing takes the place of the list, and is in no sheet over it */
-  isInPlace?: boolean;
 }
 
 /** how long after the last letter the address has it: browsers refuse one for every letter */
@@ -111,7 +109,7 @@ export function createListPages<
   }
 
   /** the list under a thing stays as it is */
-  const isList = ({ key }: ListPicks<Kind>) => key === "" || address.isInPlace === true;
+  const isList = ({ key }: ListPicks<Kind>) => key === "";
 
   function showList(kind: Kind, options: PickOptions<Filters>) {
     if (options.filters || !isAlike(kind, list.peek())) {
@@ -129,9 +127,6 @@ export function createListPages<
     { isBack = false }: PickOptions<Filters>,
   ) {
     const isBefore = kinds.indexOf(after.kind) < kinds.indexOf(before.kind);
-    if (address.isInPlace) {
-      return after.key === "" && (isBefore || after.kind === before.kind) ? "back" : "forward";
-    }
     return directionOf(before, after, isBack || (after.key === "" && isBefore));
   }
 
@@ -217,8 +212,7 @@ export function createListPages<
         }
       });
     const isBack = pageDepth() < depth;
-    const beside = isBack ? "back" : "forward";
-    const direction = address.isInPlace ? beside : directionOf(before, after, isBack);
+    const direction = directionOf(before, after, isBack);
     const isSamePage = pageDepth() === depth;
     depth = pageDepth();
 

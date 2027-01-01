@@ -1,4 +1,4 @@
-// The view's main column: the fields, then the files found or the one notice that fits.
+// The page: the parts of the game and its patches, the fields, then the files found or the one notice that fits.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import type { Search } from "../state/search";
@@ -6,6 +6,7 @@ import { Examples } from "./Examples";
 import { FoundFiles } from "./FoundFiles";
 import { Notice } from "./Notice";
 import { Placeholder } from "./Placeholder";
+import { PlacesBar } from "./PlacesBar";
 import { SearchFields } from "./SearchFields";
 
 /** Inside's props */
@@ -14,11 +15,14 @@ export interface InsideProps {
   t: Translate;
   /** the page's search */
   search: Search;
+  /** aborted when the extension turns off */
+  ended: AbortSignal;
 }
 
 /** the fields and what the search gave */
-export const Inside: FunctionComponent<InsideProps> = ({ t, search }) => (
+export const Inside: FunctionComponent<InsideProps> = ({ t, search, ended }) => (
   <>
+    <PlacesBar t={t} search={search} ended={ended} />
     <SearchFields t={t} search={search} />
     {results(t, search)}
   </>

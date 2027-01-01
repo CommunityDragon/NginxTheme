@@ -1,7 +1,6 @@
 {
   "patches": "Frissítések",
   "champions": "Hősök",
-  "findPatch": "Frissítés keresése",
   "findChampion": "Hős keresése",
   "testServer": "Tesztszerver",
   "set": "{n}. készlet",
@@ -23,7 +22,6 @@
   "findPlain": "Szűrés",
   "allPatches": "Összes frissítés",
   "wholePatch": "Teljes frissítés",
-  "toPatch": "Vissza a frissítéshez",
   "numbers": "Játékbeli értékek",
   "changedIn": {
     "one": "{n} frissítésben változott",

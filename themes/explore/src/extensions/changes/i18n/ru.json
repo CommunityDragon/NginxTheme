@@ -1,7 +1,6 @@
 {
   "patches": "Патчи",
   "champions": "Чемпионы",
-  "findPatch": "Найти патч",
   "findChampion": "Найти чемпиона",
   "testServer": "Тестовый сервер",
   "set": "Набор {n}",
@@ -27,7 +26,6 @@
   "findPlain": "Фильтр",
   "allPatches": "Все патчи",
   "wholePatch": "Весь патч",
-  "toPatch": "Назад к патчу",
   "numbers": "Точные значения",
   "changedIn": {
     "one": "Изменения в {n} патче",

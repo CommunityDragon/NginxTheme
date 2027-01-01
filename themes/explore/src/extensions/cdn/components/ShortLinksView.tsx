@@ -1,13 +1,16 @@
-// The view's main column: the field that finds everything, and under it a list, the links of one thing, or all
-// links of the game as patterns.
+// The view: the things that have links, or all links of the game as patterns, and the links of one thing in a
+// sheet over them.
 import type { FunctionComponent } from "preact";
+import { KindBar } from "../../../components/KindBar";
 import { ListNotice } from "../../../components/ListNotice";
+import { ThingSheet } from "../../../components/ThingSheet";
+import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
-import { PATTERNS } from "../state/address";
+import { sheetOf } from "../../../lib/thing-steps";
+import { PATTERNS, START } from "../state/address";
 import type { ShortLinksState } from "../state/short-links";
-import { KindRow } from "./KindNav";
+import { FilterBar } from "./FilterBar";
 import { PatternList } from "./PatternList";
-import { SearchBar } from "./SearchBar";
 import { ThingLists } from "./ThingLists";
 import { ThingPage } from "./ThingPage";
 import { kindName } from "./words";
@@ -18,16 +21,31 @@ export interface ShortLinksViewProps {
   state: ShortLinksState;
 }
 
-/** what is under the field slides from page to page */
+/** everything in #center; the lists slide from one to the next under the field */
 export const ShortLinksView: FunctionComponent<ShortLinksViewProps> = ({ t, state }) => {
-  const { kind, key } = state.picks.value;
+  const list = state.list.value;
+  const { kind } = state.picks.value;
   return (
     <>
-      <SearchBar t={t} state={state} />
-      <KindRow t={t} state={state} />
-      <div key={`${kind}/${key}`} class="view-page">
-        <Page t={t} state={state} />
+      <KindBar
+        kinds={[
+          { id: START, title: t("start") },
+          { id: PATTERNS, title: t("patterns") },
+        ]}
+        shown={list === PATTERNS ? PATTERNS : START}
+        onShow={(id) => state.pick({ kind: id, key: "" })}
+      >
+        <VersionSelect label={t("version")} state={state} />
+      </KindBar>
+      <FilterBar t={t} state={state} />
+      <div key={list} class="view-page">
+        <List t={t} state={state} />
       </div>
+      <ThingSheet {...sheetOf(state)} name={kindName(t, state.facts, kind)}>
+        <Notice t={t} state={state} kind={kind}>
+          <ThingPage t={t} state={state} />
+        </Notice>
+      </ThingSheet>
     </>
   );
 };
@@ -36,8 +54,21 @@ if (import.meta.env.MODE === "development") {
   ShortLinksView.displayName = "ShortLinksView";
 }
 
-function Page({ t, state }: ShortLinksViewProps) {
-  const { kind, key } = state.picks.value;
+function List({ t, state }: ShortLinksViewProps) {
+  const list = state.list.value;
+  if (state.isListFailed.value) {
+    return <Notice t={t} state={state} kind={list} />;
+  }
+  return list === PATTERNS ? (
+    <PatternList t={t} state={state} />
+  ) : (
+    <ThingLists t={t} state={state} />
+  );
+}
+
+/** what is in it, or why there is nothing of the kind */
+const Notice: FunctionComponent<ShortLinksViewProps & { kind: string }> = (props) => {
+  const { t, state, kind, children } = props;
   return (
     <ListNotice
       state={state}
@@ -46,14 +77,7 @@ function Page({ t, state }: ShortLinksViewProps) {
       missing={t("missing")}
       list={{ kind, name: kindName(t, state.facts, kind) }}
     >
-      {pageOf()}
+      {children}
     </ListNotice>
   );
-
-  function pageOf() {
-    if (kind === PATTERNS) {
-      return <PatternList t={t} state={state} />;
-    }
-    return key === "" ? <ThingLists t={t} state={state} /> : <ThingPage t={t} state={state} />;
-  }
-}
+};

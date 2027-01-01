@@ -4,6 +4,7 @@ import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
+import type { ListSheet } from "../state/list-sheet";
 import type { MapEntry, MapList as Maps } from "../state/names";
 import { SideList } from "./SideList";
 
@@ -13,6 +14,7 @@ export interface MapChoice {
   /** the map that shows */
   id: ReadonlySignal<string>;
   pick(id: string): void;
+  lists: ListSheet;
 }
 
 /** MapList's props */
@@ -76,7 +78,7 @@ function MapRow({ entry: { id, name, picture, note }, lang, viewer, isWide }: Ma
       class={`map-list__row${isCurrent ? " is-current" : ""}`}
       aria-pressed={isCurrent}
       title={id}
-      onClick={() => viewer.pick(id)}
+      onClick={() => viewer.lists.leaveFor(() => viewer.pick(id))}
     >
       <span class={`map-list__picture${isWide ? " is-wide" : ""}`}>
         {picture ? (

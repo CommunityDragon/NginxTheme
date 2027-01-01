@@ -94,6 +94,7 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
             onToggle: viewer.toggleNames,
           },
         ]}
+        sheet={viewer.options}
         isIdle={viewer.status.value !== "ready"}
         reset={{ text: t("reset"), isOff: !viewer.isMoved.value, run: viewer.reset }}
         zoomBy={viewer.zoomBy}

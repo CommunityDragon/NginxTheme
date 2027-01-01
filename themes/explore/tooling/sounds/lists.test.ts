@@ -4,9 +4,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { address } from "../list-library.ts";
 
-const { addressOf, languagesInAddress, placeInAddress } = await import(
+const { createAddress, languagesInAddress, pickedIn } = await import(
   "../../src/extensions/sounds/state/list-address.ts"
 );
+const league = await import("../../src/extensions/sounds/state/address.ts");
 const { momentsOf, narrowed, rowsByMoment } = await import(
   "../../src/extensions/sounds/state/rows.ts"
 );
@@ -18,20 +19,50 @@ const { recordingsOf } = await import("../../src/extensions/sounds/state/files.t
 const { addressIn } = await import("../../src/extensions/sounds/state/recordings.ts");
 const { hasSoundLists, soundListUrl } = await import("../../src/lib/sounds-url.ts");
 
-test("the address says the list, the languages, the filters and the line, and is read the same", () => {
-  const full =
-    "?view=sounds&list=wushu&lang=ja_jp&to=en_us&moment=kill&about=thorne&q=ace+up&line=e02_kill";
-  address.search = full;
-  assert.equal(addressOf(placeInAddress(), languagesInAddress()), full);
+const LISTS = ["weapons", "agents"];
 
-  address.search = "?view=sounds";
-  const plain = placeInAddress();
-  assert.deepEqual(plain, { kind: "list", key: "", filters: {}, text: "", part: "" });
-  assert.equal(addressOf(plain, languagesInAddress()), "?view=sounds");
+test("the address says the list, the languages, the filters and the line, and is read the same", () => {
+  const { read, write } = createAddress(LISTS, () => "agents", languagesInAddress);
+  const full =
+    "?view=sounds&list=wushu&lang=ja_jp&to=en_us&kind=effects&moment=kill&about=thorne&q=ace+up&line=e02_kill";
+  address.search = full;
+  assert.equal(write(read()), full);
+  assert.equal(read().kind, "agents");
+  assert.deepEqual(pickedIn(read().part), {
+    kind: "effects",
+    moment: "kill",
+    about: "thorne",
+    text: "ace up",
+    line: "e02_kill",
+  });
 
   // the code of a card stays as it is written
   address.search = "?view=sounds&list=01PZ040&skin=01PZ040T1";
-  assert.equal(addressOf(placeInAddress(), languagesInAddress()), address.search);
+  assert.equal(write(read()), address.search);
+});
+
+test("the names of a group have an address, and what is looked for in them", () => {
+  const { read, write } = createAddress(LISTS, () => "", languagesInAddress);
+  for (const search of ["?view=sounds", "?view=sounds&show=agents&q=vi"]) {
+    address.search = search;
+    assert.equal(write(read()), search);
+  }
+  address.search = "?view=sounds&show=nothing";
+  assert.equal(write(read()), "?view=sounds");
+});
+
+test("League's champions, banks and lists have their own addresses", () => {
+  const { read, write } = league.createAddress(league.languageInAddress);
+  for (const search of [
+    "?view=sounds",
+    "?view=sounds&show=others&q=baron",
+    "?view=sounds&champion=ahri",
+    "?view=sounds&champion=ahri&skin=14&lang=ja_jp&kind=effects",
+    "?view=sounds&bank=mus_map11",
+  ]) {
+    address.search = search;
+    assert.equal(write(read()), search);
+  }
 });
 
 test("only versions with lists have the page", () => {

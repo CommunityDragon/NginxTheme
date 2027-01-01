@@ -25,12 +25,11 @@ export const CatalogToolbar: FunctionComponent<CatalogToolbarProps> = ({ t, cata
           <Icon name="search" class="sm" />
           <input
             type="search"
-            value={catalog.text.value}
+            value={catalog.picked.value.text ?? ""}
             placeholder={find}
             aria-label={find}
-            onInput={(e) => catalog.type(e.currentTarget.value)}
+            onInput={(e) => catalog.typeHere(e.currentTarget.value)}
           />
-          <kbd>/</kbd>
         </label>
       </div>
       {showKinds && <Filters t={t} catalog={catalog} />}
@@ -56,7 +55,7 @@ function Kinds({ t, catalog }: CatalogToolbarProps) {
           role="tab"
           aria-selected={kind === picked}
           class={kind === picked ? "on" : ""}
-          onClick={() => catalog.pickFilter("kind", [kind])}
+          onClick={() => catalog.pickFilter("kind", kind)}
         >
           {t(kind === "music" ? "g_music" : kind)}{" "}
           <span class="num">
@@ -85,7 +84,7 @@ function Filters({ t, catalog }: CatalogToolbarProps) {
           label={t("skinLine")}
           choices={catalog.skins.value}
           picked={catalog.skin.value}
-          onPick={(id) => catalog.pickFilter("skin", [id])}
+          onPick={(id) => catalog.pickFilter("skin", id)}
           isAlwaysPicked
         />
       )}
@@ -94,7 +93,7 @@ function Filters({ t, catalog }: CatalogToolbarProps) {
           label={t(catalog.kind.value === "music" ? "song" : "moment")}
           choices={catalog.moments.value}
           picked={catalog.moment.value}
-          onPick={(id) => catalog.pickFilter("moment", id ? [id] : [])}
+          onPick={(id) => catalog.pickFilter("moment", id)}
         />
       )}
       {choices.language && (
@@ -110,7 +109,7 @@ function Filters({ t, catalog }: CatalogToolbarProps) {
           label={t("about")}
           choices={catalog.people.value}
           picked={catalog.about.value}
-          onPick={(id) => catalog.pickFilter("about", id ? [id] : [])}
+          onPick={(id) => catalog.pickFilter("about", id)}
         />
       )}
     </div>

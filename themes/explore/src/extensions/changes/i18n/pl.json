@@ -1,7 +1,6 @@
 {
   "patches": "Patche",
   "champions": "Bohaterowie",
-  "findPatch": "Znajdź patch",
   "findChampion": "Znajdź bohatera",
   "testServer": "Serwer testowy",
   "set": "Zestaw {n}",
@@ -27,7 +26,6 @@
   "findPlain": "Filtruj",
   "allPatches": "Wszystkie patche",
   "wholePatch": "Cały patch",
-  "toPatch": "Wróć do patcha",
   "numbers": "Wartości w grze",
   "changedIn": {
     "one": "Zmiany w {n} patchu",

@@ -1,7 +1,6 @@
 {
   "patches": "Patche",
   "champions": "Šampioni",
-  "findPatch": "Najít patch",
   "findChampion": "Najít šampiona",
   "testServer": "Testovací server",
   "set": "{n}. sada",
@@ -27,7 +26,6 @@
   "findPlain": "Filtr",
   "allPatches": "Všechny patche",
   "wholePatch": "Celý patch",
-  "toPatch": "Zpět na patch",
   "numbers": "Skutečné hodnoty",
   "changedIn": {
     "one": "Změněno v {n} patchi",

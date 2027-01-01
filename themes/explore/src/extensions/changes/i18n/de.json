@@ -1,7 +1,6 @@
 {
   "patches": "Patches",
   "champions": "Champions",
-  "findPatch": "Patch suchen",
   "findChampion": "Champion suchen",
   "testServer": "Testserver",
   "set": "Set {n}",
@@ -23,7 +22,6 @@
   "findPlain": "Filtern",
   "allPatches": "Alle Patches",
   "wholePatch": "Ganzer Patch",
-  "toPatch": "Zurück zum Patch",
   "numbers": "Werte im Spiel",
   "changedIn": {
     "one": "In {n} Patch geändert",

@@ -1,4 +1,4 @@
-// Beside the stage: the maps of the game, and the places on the map that shows, one list at a time.
+// In the sheet of the viewer: the maps of the game, and the places on the map that shows, one list at a time.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
@@ -64,7 +64,7 @@ function CalloutList({ t, viewer }: WorldSideProps) {
               type="button"
               class="map-list__row is-text"
               disabled={viewer.status.value !== "ready"}
-              onClick={() => viewer.walkTo(callout)}
+              onClick={() => viewer.lists.leaveFor(() => viewer.walkTo(callout))}
             >
               <span class="map-list__name" lang={callout.lang}>
                 {callout.name}

@@ -1,4 +1,4 @@
-// A list beside the stage with a filter over it.
+// A list in the sheet of a viewer with a filter over it.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "../../../components/Icon";
@@ -25,9 +25,7 @@ export const SideList: FunctionComponent<SideListProps> = ({ t, label, isLoaded,
   // the one in the address may be far down the list
   useEffect(() => {
     const row = rows.current?.querySelector<HTMLElement>(".is-current");
-    if (rows.current && row) {
-      rows.current.scrollTop = row.offsetTop - rows.current.clientHeight / 2;
-    }
+    row?.scrollIntoView({ block: "center" });
   }, [isLoaded]);
 
   const word = filter.trim().toLowerCase();

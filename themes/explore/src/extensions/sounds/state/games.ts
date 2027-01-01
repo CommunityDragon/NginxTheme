@@ -93,8 +93,6 @@ export interface NameSources {
 
 interface Game {
   loadNames: (sources: NameSources) => Promise<Names>;
-  /** what the plain page starts with */
-  first: string;
   /** the parts of the side column, in order; the last one is for everything else */
   groups: readonly string[];
   /** those of them with lines about somebody: agents talk to each other */
@@ -108,7 +106,6 @@ interface Game {
 const GAMES: Record<string, Game> = {
   val: {
     loadNames: loadValorantNames,
-    first: "wushu",
     groups: ["weapons", "agents", "announcers", "maps", "others"],
     talking: ["agents"],
     kinds: SOUND_KINDS,
@@ -121,7 +118,6 @@ const GAMES: Record<string, Game> = {
   },
   "2xko": {
     loadNames: loadTwoXkoNames,
-    first: "ahri",
     groups: ["fighters", "others"],
     talking: ["fighters"],
     kinds: SOUND_KINDS,
@@ -132,7 +128,6 @@ const GAMES: Record<string, Game> = {
   },
   tft: {
     loadNames: loadTftNames,
-    first: "ahri",
     groups: ["champions", "sets", "arenas", "companions", "booms", "traits", "portals", "others"],
     talking: [],
     kinds: SOUND_KINDS,
@@ -143,7 +138,6 @@ const GAMES: Record<string, Game> = {
   },
   lor: {
     loadNames: loadRuneterraNames,
-    first: "01PZ040",
     groups: ["champions", "followers", "cards", "guardians", "boards", "others"],
     talking: ["champions", "followers", "cards"],
     kinds: SOUND_KINDS,

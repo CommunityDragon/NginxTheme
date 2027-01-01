@@ -1,43 +1,4 @@
 /* Voice lines (?view=sounds) */
-.sounds {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-.sounds-side__group summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 34px;
-  padding: 0 10px;
-  border-radius: 10px;
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-.sounds-side__group summary::-webkit-details-marker {
-  display: none;
-}
-.sounds-side__group summary:hover {
-  background: var(--hover);
-  color: var(--fg);
-}
-.sounds-side__group summary .num {
-  color: var(--faint);
-  font-weight: 450;
-}
-.sounds-side__group[open] {
-  margin-bottom: 8px;
-}
-.sounds-side__note {
-  margin: 0;
-  padding: 8px 10px;
-  color: var(--muted);
-  font-size: 13.5px;
-}
-
 /* ---- whose sounds ---- */
 .sounds-header .view-header__portrait:has(.i) {
   display: grid;
@@ -54,13 +15,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* as wide before their lists are there */
-.sounds-header__patch {
-  width: 126px;
-}
-.sounds-header__patch select {
-  width: 100%;
-}
+/* as wide before the languages are there */
 .sounds-header__language {
   width: 176px;
 }
@@ -68,7 +23,6 @@
   flex: 1;
   min-width: 0;
 }
-.sounds-header__patch,
 .sounds-header__language {
   height: 36px;
   border-radius: 11px;
@@ -244,28 +198,13 @@
   background: var(--fg);
   color: var(--bg);
 }
-/* the player stays below it, where it is under a list */
-.sounds-notice,
-.sounds .list-none {
-  align-content: start;
-  min-height: 60vh;
-}
-.sounds-notice p {
-  margin: 0 0 14px;
-}
 
 /* for as long as the mouse or the finger is down */
-:is(
-  .sound-event__take,
-  .sounds-player__control,
-  .sounds-player__option,
-  .sounds-side__group summary,
-  .sounds-header .title-select
-):active {
+:is(.sound-event__take, .sounds-player__control, .sounds-player__option):active {
   opacity: 0.65;
 }
 
-/* ---- the player, in reach wherever the page is scrolled to ---- */
+/* ---- the player: under the sheet, and in reach wherever the page is scrolled to when that is closed ---- */
 .sounds-player {
   position: sticky;
   bottom: 14px;
@@ -274,13 +213,24 @@
   grid-template: "buttons track slider time options" 40px / auto minmax(0, 240px) minmax(80px, 1fr) auto auto;
   align-items: center;
   gap: 0 12px;
-  margin-top: 16px;
+  max-width: 1000px;
+  margin: 16px auto 0;
   padding: 8px 12px 8px 8px;
   border-radius: 18px;
   background: var(--panel);
   box-shadow:
     var(--edge),
     0 12px 36px -12px rgba(0, 0, 0, 0.35);
+}
+.tearsheet__footer .sounds-player {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 .sounds-player__buttons {
   grid-area: buttons;
@@ -414,19 +364,9 @@
   }
 }
 @media (pointer: coarse) {
-  .sounds-side__group summary {
-    min-height: 44px;
-  }
-  .sounds-header__patch,
   .sounds-header__language,
   .sounds-header .btn {
     height: 44px;
-  }
-  .sounds-header__patch {
-    width: 152px;
-  }
-  .sounds-toolbar kbd {
-    display: none;
   }
   .sounds-header .chip select {
     height: 44px;

@@ -26,7 +26,7 @@ export const ChangedText: FunctionComponent<ChangedTextProps> = ({ t, row, word,
   const markup = tidied(to || from);
   return (
     <div class={`changes-text is-${fate}`}>
-      <span class="changes-header__label">{t(fate)}</span>
+      <span class="changes-unseen">{t(fate)}</span>
       {fate === "changed" ? (
         <Sides t={t} from={from} to={to} word={word} lang={lang} />
       ) : (

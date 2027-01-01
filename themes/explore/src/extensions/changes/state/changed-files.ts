@@ -1,18 +1,26 @@
 // The changed files of a patch as signals: the list, once somebody wants to see it, what is picked of
 // it and the folder that is open.
-import { computed, signal } from "@preact/signals";
-import type { Changes } from "./changes";
+import { computed, type ReadonlySignal, signal } from "@preact/signals";
 import { type ChangedFile, type Fate, openFolder, readFiles } from "./file-tree";
 import { changedFiles } from "./files";
 
 export type FileList = ReturnType<typeof createFileList>;
 
-/** the files of a patch or a build; `folder` is its changesFolder */
-export function createFileList(changes: Changes, folder: string, ended: AbortSignal) {
+/** what the page around the files knows */
+export interface FileListOptions {
+  /** the patch's changesFolder (./files) */
+  folder: string;
+  /** the folder that is open */
+  open: ReadonlySignal<string>;
+  /** what is typed */
+  word: ReadonlySignal<string>;
+}
+
+/** the files of a patch or a build */
+export function createFileList({ folder, open, word }: FileListOptions, ended: AbortSignal) {
   const files = signal<ChangedFile[] | undefined>(undefined);
   const hasFailed = signal(false);
   const fate = signal<Fate | undefined>(undefined);
-  const word = signal("");
   let isAsked = false;
 
   /** the files with the picked fate */
@@ -25,7 +33,7 @@ export function createFileList(changes: Changes, folder: string, ended: AbortSig
     const needle = word.value.trim().toLowerCase();
     return needle
       ? { folders: [], files: picked.value.filter(({ path }) => path.includes(needle)) }
-      : openFolder(picked.value, changes.picks.value.files);
+      : openFolder(picked.value, open.value);
   });
 
   async function load() {
@@ -42,5 +50,10 @@ export function createFileList(changes: Changes, folder: string, ended: AbortSig
     }
   }
 
-  return { files, hasFailed, fate, word, shown, load };
+  /** only those that it happened to, without one all */
+  function pickFate(picked?: Fate) {
+    fate.value = picked;
+  }
+
+  return { files, hasFailed, fate, pickFate, shown, load };
 }

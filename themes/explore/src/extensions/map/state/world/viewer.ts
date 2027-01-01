@@ -14,6 +14,7 @@ import { showSubject } from "../../../../lib/view-subject.ts";
 import { isLikePhone } from "../../../../lib/viewer/device.ts";
 import { createGuard, tabStore, watchStage } from "../../../../lib/viewer/guard.ts";
 import { createClock } from "../clock.ts";
+import { createListSheet } from "../list-sheet.ts";
 import { type Picked, readAddress, type Stay, writeAddress } from "./address.ts";
 import { footOf } from "./callouts.ts";
 import { type Floors, floorsOf } from "./floors.ts";
@@ -189,9 +190,13 @@ export function createWorldViewer(
     }, ADDRESS_AFTER);
   }
 
+  const lists = createListSheet(ext.signal);
   window.addEventListener(
     "popstate",
     () => {
+      if (lists.isClosing()) {
+        return;
+      }
       clearTimeout(saving);
       const picked = asked();
       const { value: shown } = entry;
@@ -402,6 +407,7 @@ export function createWorldViewer(
     status,
     progress,
     list,
+    lists,
     id,
     entry,
     name,

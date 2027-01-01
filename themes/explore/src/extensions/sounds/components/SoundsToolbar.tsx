@@ -16,7 +16,7 @@ const KINDS: Kind[] = ["voice", "effects"];
 /** voice or effects with how many there are, and the filter */
 export const SoundsToolbar: FunctionComponent<SoundsToolbarProps> = ({ t, sounds }) => {
   const picked = sounds.kind.value;
-  const { bank } = sounds.picks.value;
+  const { bank } = sounds.picked.value;
   const kinds = bank ? [picked] : KINDS;
   const find = t(bank ? "findHere" : "find");
 
@@ -30,7 +30,7 @@ export const SoundsToolbar: FunctionComponent<SoundsToolbarProps> = ({ t, sounds
             role="tab"
             aria-selected={kind === picked}
             class={kind === picked ? "on" : ""}
-            onClick={() => sounds.pick({ kind })}
+            onClick={() => sounds.change({ kind })}
           >
             {t(bank.startsWith("mus") ? "g_music" : kind)}{" "}
             <span class="num">
@@ -50,7 +50,6 @@ export const SoundsToolbar: FunctionComponent<SoundsToolbarProps> = ({ t, sounds
             sounds.filter.value = e.currentTarget.value;
           }}
         />
-        <kbd>/</kbd>
       </label>
     </div>
   );

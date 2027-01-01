@@ -1,16 +1,21 @@
-// The field for words, the button for a picture, and the games to look in.
+// The games to look in, the field for words and the button for a picture.
 import type { FunctionComponent } from "preact";
-import { FilterChips } from "../../../components/FilterChips";
 import { Icon } from "../../../components/Icon";
+import { KindBar } from "../../../components/KindBar";
 import { gameChoices } from "../state/games";
 import { ChoosePicture } from "./ChoosePicture";
 import type { FindProps } from "./FindView";
 
-/** typing searches after a short pause, Enter at once; on a wide page the games are in the side column */
+/** typing searches after a short pause, Enter at once */
 export const FindBar: FunctionComponent<FindProps> = ({ t, finder }) => {
   const label = t("find", { example: t("example_1") });
   return (
     <>
+      <KindBar
+        kinds={gameChoices(t("allGames")).map(({ id, name }) => ({ id, title: name }))}
+        shown={finder.game.value}
+        onShow={finder.pickGame}
+      />
       <form
         class="find-bar"
         role="search"
@@ -39,13 +44,6 @@ export const FindBar: FunctionComponent<FindProps> = ({ t, finder }) => {
           <span>{t("choose")}</span>
         </ChoosePicture>
       </form>
-      <div class="find-games">
-        <FilterChips
-          chips={gameChoices(t("allGames"))}
-          picked={finder.game.value}
-          onPick={finder.pickGame}
-        />
-      </div>
     </>
   );
 };

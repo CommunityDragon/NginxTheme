@@ -1,7 +1,6 @@
 {
   "patches": "Patch",
   "champions": "Champion",
-  "findPatch": "Cari patch",
   "findChampion": "Cari champion",
   "testServer": "Server uji",
   "set": "Set {n}",
@@ -21,7 +20,6 @@
   "findPlain": "Filter",
   "allPatches": "Semua patch",
   "wholePatch": "Seluruh patch",
-  "toPatch": "Kembali ke patch",
   "numbers": "Angka asli",
   "changedIn": {
     "other": "Berubah di {n} patch"

@@ -41,16 +41,28 @@
 .has-view-bin .pathbar > .pathbar__actions:not(.view-box) {
   display: none !important;
 }
-/* lists that are as wide as the page: a thing of them comes up in a sheet (components/ThingSheet) */
+/* views that are as wide as the page: a thing of a list comes up in a sheet (components/ThingSheet) */
 :is(
     .has-view-agents,
     .has-view-cards,
+    .has-view-cdn,
+    .has-view-champion,
+    .has-view-changes,
     .has-view-collection,
+    .has-view-compare,
+    .has-view-emblem,
     .has-view-fighters,
+    .has-view-find,
+    .has-view-inside,
     .has-view-interface,
+    .has-view-map,
+    .has-view-model,
     .has-view-models,
     .has-view-numbers,
+    .has-view-runes,
     .has-view-skins,
+    .has-view-sounds,
+    .has-view-tftplan,
     .has-view-tftset
   )
   .layout.no-details {
@@ -59,12 +71,24 @@
 :is(
     .has-view-agents,
     .has-view-cards,
+    .has-view-cdn,
+    .has-view-champion,
+    .has-view-changes,
     .has-view-collection,
+    .has-view-compare,
+    .has-view-emblem,
     .has-view-fighters,
+    .has-view-find,
+    .has-view-inside,
     .has-view-interface,
+    .has-view-map,
+    .has-view-model,
     .has-view-models,
     .has-view-numbers,
+    .has-view-runes,
     .has-view-skins,
+    .has-view-sounds,
+    .has-view-tftplan,
     .has-view-tftset
   )
   #side {
@@ -139,12 +163,12 @@ html:not(.is-view-folded) #vwroot:is(:empty, :has(> .view-frame__header + .view-
     --vmin: calc(var(--stage) + 720px);
   }
   .has-view.has-view-map #vwroot {
-    --vmin: calc(var(--stage) + 460px);
+    --vmin: calc(var(--stage) + 90px);
   }
 }
 @media (pointer: coarse) and (max-width: 640px) {
   .has-view.has-view-map #vwroot {
-    --vmin: calc(var(--stage) + 500px);
+    --vmin: calc(var(--stage) + 150px);
   }
 }
 @media (max-width: 640px) {

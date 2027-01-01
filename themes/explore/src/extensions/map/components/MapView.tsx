@@ -1,4 +1,4 @@
-// The viewer of League's maps: the stage with its bar, and beside it its maps and the places on the one that shows.
+// The viewer of League's maps: the stage with its bar, and in a sheet its maps and the places on the one that shows.
 import type { FunctionComponent } from "preact";
 import { EmbedChip } from "../../../components/EmbedChip";
 import { Icon } from "../../../components/Icon";
@@ -31,9 +31,10 @@ export const MapView: FunctionComponent<MapViewProps> = ({ t, viewer, files }) =
         <EmbedChip name={viewer.name.value} />
       </>
     }
+    sheet={viewer.lists}
+    lists={<MapSide t={t} viewer={viewer} />}
   >
     <MapStage t={t} viewer={viewer} />
-    <MapSide t={t} viewer={viewer} />
   </MapFrame>
 );
 

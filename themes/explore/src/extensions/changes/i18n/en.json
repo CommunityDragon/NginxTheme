@@ -1,7 +1,6 @@
 {
   "patches": "Patches",
   "champions": "Champions",
-  "findPatch": "Find a patch",
   "findChampion": "Find a champion",
   "testServer": "Test server",
   "set": "Set {n}",
@@ -23,7 +22,6 @@
   "findPlain": "Filter",
   "allPatches": "All patches",
   "wholePatch": "Whole patch",
-  "toPatch": "Back to the patch",
   "numbers": "Real numbers",
   "changedIn": {
     "one": "Changed in {n} patch",

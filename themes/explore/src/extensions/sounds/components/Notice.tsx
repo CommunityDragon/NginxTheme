@@ -1,46 +1,42 @@
 // Why there are no sounds to show, and what helps.
 import type { FunctionComponent } from "preact";
+import { CardsNotice } from "../../../components/CardsNotice";
 import type { Translate } from "../../../lib/dict";
-import { addressOf } from "../state/address";
-import type { Sounds } from "../state/sounds";
+import type { Sounds, Status } from "../state/sounds";
 
 /** Notice's props */
 export interface NoticeProps {
   t: Translate;
   sounds: Sounds;
+  /** of the patch, or of what shows */
+  status: Status;
 }
 
 /** nothing of this kind, nothing in this patch, or no answer */
-export const Notice: FunctionComponent<NoticeProps> = ({ t, sounds }) => {
-  const status = sounds.status.value;
-  return (
-    <div class="empty sounds-notice" role="status">
-      <p>{t(textOf(sounds))}</p>
-      {status === "noPatch" && (
-        <a class="btn" href={`/lol/${addressOf(sounds.picks.value)}`}>
-          {t("onLatest")}
-        </a>
-      )}
-      {(status === "failed" || status === "crowded") && (
-        <button type="button" class="btn" onClick={sounds.again}>
-          {t("again")}
-        </button>
-      )}
-    </div>
-  );
-};
+export const Notice: FunctionComponent<NoticeProps> = ({ t, sounds, status }) => (
+  <CardsNotice>
+    <p>{t(textOf(sounds, status))}</p>
+    {status === "noPatch" && (
+      <a class="btn" href={`/lol/${window.location.search}`}>
+        {t("onLatest")}
+      </a>
+    )}
+    {(status === "failed" || status === "crowded") && (
+      <button type="button" class="btn" onClick={sounds.again}>
+        {t("again")}
+      </button>
+    )}
+  </CardsNotice>
+);
 
 if (import.meta.env.MODE === "development") {
   Notice.displayName = "Notice";
 }
 
 /** the key of the text that fits */
-function textOf({ status, kind, counts }: Sounds) {
-  if (status.value === "waiting") {
-    return "loading";
-  }
-  if (status.value !== "done") {
-    return status.value;
+function textOf({ kind, counts }: Sounds, status: Status) {
+  if (status !== "done") {
+    return status;
   }
   if (counts.value[kind.value] > 0) {
     return "noMatch";

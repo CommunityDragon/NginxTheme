@@ -1,7 +1,6 @@
 {
   "patches": "패치",
   "champions": "챔피언",
-  "findPatch": "패치 찾기",
   "findChampion": "챔피언 찾기",
   "testServer": "테스트 서버",
   "set": "세트 {n}",
@@ -21,7 +20,6 @@
   "findPlain": "필터",
   "allPatches": "모든 패치",
   "wholePatch": "패치 전체",
-  "toPatch": "패치로 돌아가기",
   "numbers": "실제 수치",
   "changedIn": {
     "other": "패치 {n}개에서 변경"

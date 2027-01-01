@@ -49,12 +49,6 @@
   padding: 0 18px;
   border-radius: 15px;
 }
-/* on a wide page they are in the side column */
-@media (min-width: 1241px) {
-  .find-games {
-    display: none;
-  }
-}
 
 /* ---- before anything is asked ---- */
 .find-drop {
@@ -452,26 +446,6 @@
   font-weight: 500;
   text-wrap: pretty;
 }
-.find-page__columns {
-  display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-/* as wide as its column, whatever is in it */
-.find-page__columns > * {
-  width: 100%;
-  min-width: 0;
-}
-@media (max-width: 1240px) {
-  .find-page__columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .find-page aside {
-    display: none;
-  }
-}
-
 @media (max-width: 860px) {
   .find-given {
     grid-template-columns: minmax(0, 1fr);

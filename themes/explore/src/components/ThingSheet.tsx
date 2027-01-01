@@ -17,17 +17,20 @@ export interface ThingSheetProps {
   name: string;
   /** in the bar too */
   tools?: ComponentChildren;
+  /** under it, always in sight */
+  footer?: ComponentChildren;
   children: ComponentChildren;
 }
 
 /** its insides are drawn only while it is open */
 export const ThingSheet: FunctionComponent<ThingSheetProps> = (props) => {
-  const { page, onClose, steps, name, tools, children } = props;
+  const { page, onClose, steps, name, tools, footer, children } = props;
   return (
     <Tearsheet
       label={name}
       isOpen={page !== ""}
       onClose={onClose}
+      footer={footer}
       bar={
         <>
           <h2>{name}</h2>
