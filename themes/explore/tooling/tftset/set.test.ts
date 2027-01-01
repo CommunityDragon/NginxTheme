@@ -266,4 +266,8 @@ test("a unit has the same name on the planner in every set", () => {
     ["Ornn", "Ornn", "Ornn"],
   );
   assert.equal(teamUrl("tft/latest", ["Ornn", "Xayah"]), "/tft/?view=tftplan#team=Ornn.Xayah");
+  assert.equal(
+    teamUrl("tft/latest", ["Ornn", "Xayah"], "Collab"),
+    "/tft/?view=tftplan#team=Ornn.Xayah&group=Collab",
+  );
 });

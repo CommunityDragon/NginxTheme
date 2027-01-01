@@ -5,6 +5,7 @@ import { useEffect, useState } from "preact/hooks";
 import { t } from "../../../api";
 import { readTeamCode, teamCode } from "../../../lib/tft-team";
 import type { PlannerData, Unit } from "../../../workers/tftplan/protocol";
+import { unitsOfCode } from "../state/team";
 
 /** TeamCode's props */
 export interface TeamCodeProps {
@@ -27,11 +28,11 @@ export const TeamCode: FunctionComponent<TeamCodeProps> = (props) => {
 
   const fill = (code: string) => {
     const read = readTeamCode(code);
-    const keys = data.u.filter((unit) => unit[5] && read?.numbers.includes(unit[5]));
+    const keys = unitsOfCode(read?.numbers ?? [], unitsByKey);
     if (read && read.set !== data.set) {
       toast(t("tftplan.codeSet", { n: data.set }));
     } else if (keys.length) {
-      onTeam(keys.map((unit) => unit[0]));
+      onTeam(keys);
     } else {
       toast(t("tftplan.codeBad"));
     }

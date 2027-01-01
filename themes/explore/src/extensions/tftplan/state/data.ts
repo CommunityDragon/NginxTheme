@@ -42,19 +42,15 @@ const viaWorker = (request: WorkerRequest) =>
     worker.postMessage(request);
   });
 
-/** the finished champions, with their prices and their numbers in the game's team codes: only TFT's own
- *  client has these */
-function finishedUrl(patch: string) {
+/** the folder of the finished files: cdragon/ in a version of TFT's own client, cdragon/tft/ in League's */
+function finishedFolder(patch: string) {
   const root = patchOrLatest(patch);
-  if (root.startsWith("tft/")) {
-    return `/${root}/cdragon/champions/en_us.json`;
-  }
-  return /^lol\/(latest|pbe)$/.test(root) ? `/${root}/cdragon/tft/champions/en_us.json` : null;
+  return root.startsWith("tft/") ? `/${root}/cdragon/` : `/${root}/cdragon/tft/`;
 }
 
 /** cache first; refresh latest / pbe when Last-Modified moved (or after 6 h without one) */
 export async function loadPlannerData(patch: string, url: string, show: (cached: Cached) => void) {
-  const cacheKey = `tft3:${patchOrLatest(patch)}:${url.split("/").pop()}`;
+  const cacheKey = `tft4:${patchOrLatest(patch)}:${url.split("/").pop()}`;
   const cached = await idbGet<Cached>(cacheKey);
   if (cached?.d?.u) {
     show(cached);
@@ -74,7 +70,7 @@ export async function loadPlannerData(patch: string, url: string, show: (cached:
     }
   }
 
-  const fresh = await viaWorker({ url, finishedUrl: finishedUrl(patch) });
+  const fresh = await viaWorker({ url, finishedFolder: finishedFolder(patch) });
   idbSet(cacheKey, fresh);
   show(fresh);
 }
