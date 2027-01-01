@@ -166,6 +166,7 @@ function TakeButton({ t, player, track, isCounted }: TakeButtonProps) {
   const isPlaying = useComputed(
     () => player.track.value?.key === track.key && player.isPlaying.value,
   ).value;
+
   const label = labelOf(track, isCounted);
   const said = isCounted ? [track.title, label] : [track.title, track.take, label];
   return (
