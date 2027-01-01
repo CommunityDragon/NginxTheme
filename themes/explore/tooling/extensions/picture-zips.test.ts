@@ -4,6 +4,7 @@ import { afterEach, test } from "node:test";
 import { signal } from "@preact/signals";
 import {
   createZipSizes,
+  type PictureGroup,
   picturesOfList,
   pictureZip,
   shownPictures,
@@ -53,9 +54,9 @@ test("a narrowed list has the zips of its kind, as long as an address can name a
 });
 
 test("a list that found a thing of another kind has the zips of that kind", () => {
-  const groups = [
-    { title: "Skins", kind: "skins", zips: { splashes: "splashes" } as const },
-    { title: "Cards", kind: "cards", zips: { wide: "wide" } as const },
+  const groups: PictureGroup[] = [
+    { title: "Skins", kind: "skins", zips: { splashes: "splashes" } },
+    { title: "Cards", kind: "cards", zips: { wide: "wide" } },
   ];
   const state = {
     shown: signal(undefined),
