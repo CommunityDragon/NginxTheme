@@ -2,7 +2,7 @@
 // two processors. It opens the model, turns it with a finger and leaves again.
 //
 //   node tooling/toaster/model.ts                      a weapon, from the dev server on PORT (or 5173)
-//   node tooling/toaster/model.ts https://explore.communitydragon.org '/tft/latest/?view=models&model=yuumicat'
+//   node tooling/toaster/model.ts https://explore.communitydragon.org '/tft/?view=models&model=yuumicat'
 //   node tooling/toaster/model.ts '/lol/latest/game/data/characters/jinx/?view=model#skin=60'
 //     --cores=0,1  the processors   --density=1  pixels of the screen for a CSS pixel
 //
@@ -15,7 +15,7 @@ import { type Notes, watchPage } from "./probe.ts";
 const args = process.argv.slice(2);
 const [SITE = `http://localhost:${process.env.PORT || 5173}`, PAGE] = [
   args.find((arg) => /^https?:/.test(arg)),
-  args.find((arg) => arg.startsWith("/")) ?? "/val/latest/?view=models&model=pandemic",
+  args.find((arg) => arg.startsWith("/")) ?? "/val/?view=models&model=pandemic",
 ];
 const flag = (name: string) =>
   args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);

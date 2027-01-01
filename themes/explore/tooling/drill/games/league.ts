@@ -386,6 +386,7 @@ export const LEAGUE: Game = {
     { path: "", words: ["17.2"] },
     { path: "?view=numbers&show=units", pictures: [MONSTER], choices: [MOUNTAIN] },
     { path: "?view=numbers&unit=peak_fox", words: [MONSTER, MOUNTAIN, "711"] },
+    { path: "/lol/?view=numbers", pictures: [CHAMPION.name], words: ["Roaming", "Warden"] },
     { path: "?view=numbers", pictures: [CHAMPION.name], words: ["Roaming", "Warden"] },
     { path: "?view=numbers&champion=vexora", pictures: [CHAMPION.name], words: ["Warden"] },
     { path: "?view=numbers&as=table&sort=-health", pictures: [CHAMPION.name], words: ["Armor"] },

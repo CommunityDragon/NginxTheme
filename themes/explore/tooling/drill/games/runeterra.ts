@@ -176,6 +176,7 @@ export const RUNETERRA: Game = {
   raw: ["PaperLands", "fabled", "relay", "lantern", "paperDuel", "seasonal", "patient", "Set19"],
   pages: [
     { path: "/lor/", words: [VERSION] },
+    { path: "/lor/?view=cards&region=PaperLands", pictures: [CARD, CHAMPION] },
     { path: "?view=cards&region=PaperLands", pictures: [CARD, CHAMPION] },
     { path: "?view=cards&type=relay", pictures: [CARD] },
     {
