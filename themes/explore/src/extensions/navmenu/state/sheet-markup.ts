@@ -1,4 +1,4 @@
-// The phone sheet's markup: search, games, pins, the tools' button, projects, community links, this page, settings
+// The phone sheet's markup: search, games with the tools' button, pins, projects, community links, this page, settings
 // and the theme, with Support us at the bottom, from the desktop menus' links.
 import type { PageExt } from "../../../api";
 import { escapeHtml } from "../../../lib/html";
@@ -28,10 +28,10 @@ const section = (title: string, className: string, children: Node[]) => {
 
 /** opens the Tools sheet (src/extensions/library), as the nav's button does (phone-sheet.ts) */
 function toolsRow() {
-  const row = document.createElement("section");
-  row.className = "phone-menu__tools";
+  const row = document.createElement("div");
+  row.className = "phone-menu__links phone-menu__tools";
   const href = (document.getElementById("toolsBtn") as HTMLAnchorElement | null)?.href ?? "/";
-  row.innerHTML = `<div class=phone-menu__projects><a href="${escapeHtml(href)}">${icon("layers")}<span class=tx><span>${escapeHtml(word("footer.tools", "Tools"))}</span></span></a></div>`;
+  row.innerHTML = `<a href="${escapeHtml(href)}">${icon("layers")}<span>${escapeHtml(word("footer.tools", "Tools"))}</span></a>`;
   return row;
 }
 
@@ -59,15 +59,16 @@ export function sheetMarkup(mount: PageExt["page"]["mount"]): SheetMarkup {
   for (const link of games) {
     link.classList.toggle("on", CD?.pageType !== "home" && link.dataset.g === CD?.game);
   }
+  const gamesSection = section(word("games.label", "Games"), "mgm", games);
+  gamesSection.append(toolsRow());
   const pinsSection = doc.createElement("section");
   pinsSection.className = "phone-menu__pins-section";
   const communityLinks = cloneChildren("lpop");
 
   box.append(
     searchButton,
-    section(word("games.label", "Games"), "mgm", games),
+    gamesSection,
     pinsSection,
-    toolsRow(),
     section(word("navbar.projects", "Projects"), "phone-menu__projects", cloneChildren("ppop")),
     section(word("footer.community", "Community"), "phone-menu__links", communityLinks),
   );

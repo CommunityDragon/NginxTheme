@@ -218,17 +218,17 @@ A trigger is a button of core's markup that an extension handles, named in
 then gets every press, the held first one included. With `{run: "<command>"}` every press runs that
 command instead. `src/core/ext/tables.ts` has the table.
 
-| Trigger           | Element                | Hover   | Focus  | Used by                     |
-| ----------------- | ---------------------- | ------- | ------ | --------------------------- |
-| `search.button`   | `[data-search]`        | fetches | starts | search (runs `search.open`) |
-| `settings.button` | `[data-set=""]`        | fetches |        | settings                    |
-| `nav.menu`        | `#nav [popovertarget]` | starts  |        | navmenu                     |
-| `library.button`  | `[data-opens="library"]` | fetches |      | library (runs `library.open`)   |
-| `folder.button`   | `[data-opens="folder"]`  | fetches |      | library (runs `library.folder`) |
-| `list.sort`       | `#list thead a`        | fetches |        | sort                        |
-| `list.view`       | `[data-view]`          |         |        | grid                        |
-| `patch.menu`      | `.crumbs .patch`       |         |        | patch                       |
-| `embed.button`    | `[data-embed]`         | fetches |        | embed                       |
+| Trigger           | Element                  | Hover   | Focus  | Used by                         |
+| ----------------- | ------------------------ | ------- | ------ | ------------------------------- |
+| `search.button`   | `[data-search]`          | fetches | starts | search (runs `search.open`)     |
+| `settings.button` | `[data-set=""]`          | fetches |        | settings                        |
+| `nav.menu`        | `#nav [popovertarget]`   | starts  |        | navmenu                         |
+| `library.button`  | `[data-opens="library"]` | fetches |        | library (runs `library.open`)   |
+| `folder.button`   | `[data-opens="folder"]`  | fetches |        | library (runs `library.folder`) |
+| `list.sort`       | `#list thead a`          | fetches |        | sort                            |
+| `list.view`       | `[data-view]`            |         |        | grid                            |
+| `patch.menu`      | `.crumbs .patch`         |         |        | patch                           |
+| `embed.button`    | `[data-embed]`           | fetches |        | embed                           |
 
 ## What it contributes
 

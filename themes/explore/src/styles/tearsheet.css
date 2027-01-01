@@ -159,6 +159,9 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
     -webkit-user-select: none;
     user-select: none;
   }
+  .tearsheet__bar .tabs :is(button, a) {
+    padding-inline: 7px;
+  }
   .tearsheet__bar .iconbtn {
     width: 44px;
     height: 44px;
