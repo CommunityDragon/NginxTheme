@@ -64,7 +64,7 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
   const listNames = [kinds[0], ...Object.keys(facts.doors), ...kinds.slice(1)];
 
   const pages = createListPages<string, NoFilters>(createAddress(facts), ended);
-  const { picks, text, part } = pages;
+  const { picks, list, text, part } = pages;
   const choice = createVersionChoice(version, isLinked, pages.writeAddress, ended);
 
   // ---- what is loaded ----
@@ -222,7 +222,7 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
 
   /** the lists that a page is drawn with */
   const forList = computed(() => {
-    const { kind } = picks.value;
+    const kind = list.value;
     if (kind === PATTERNS) {
       return [];
     }
@@ -234,11 +234,13 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
   });
 
   const needed = computed(() => {
+    const { kind, key } = picks.value;
     const listed = shown.value;
     const isWaiting = listed && hasData.value;
     return [
       LINKS,
       ...forList.value,
+      ...(key ? [kind] : []),
       ...(isWaiting ? [dataName(listed.kind, listed.thing)] : []),
       ...questions.value.filter((one) => !isModel(one)).map(questionOf),
     ];
@@ -288,6 +290,7 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
   // ---- the lists ----
 
   const isListed = computed(() => forList.value.every((name) => lists.value.has(name)));
+  const isListFailed = computed(() => !isListed.value && loading.isFailed.value);
 
   /** what is typed leaves of each list, those with the best name first */
   const groups = computed((): Group[] => {
@@ -298,7 +301,7 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
       .map((kind) => ({ kind, found: findIn(lists.value.get(kind) ?? [], text.value) }))
       .filter((one) => one.found.length > 0);
     if (isFiltered.value) {
-      const { kind } = picks.value;
+      const kind = list.value;
       const placeOf = (one: (typeof found)[number]) => (one.kind === kind ? -1 : one.found[0].rank);
       found.sort((a, b) => placeOf(a) - placeOf(b));
     }
@@ -325,21 +328,21 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
 
   // ---- the ways from one page to another ----
 
-  /** the page of a thing starts without the text that found it */
+  /** a skin of a champion is a part of the champion's page */
   function targetOf({ kind, key, part: picked, text: typed }: ListTargetOf<Listed>) {
     const target = throughDoor(facts, { kind, key, part: picked });
     const owner = lists
       .peek()
       .get(target.kind)
       ?.find(({ otherId }) => otherId === target.key);
-    return { ...target, key: owner?.id ?? target.key, filters: key ? {} : undefined, text: typed };
+    return { ...target, key: owner?.id ?? target.key, text: typed };
   }
 
-  function goTo(to: ListTargetOf<Listed>) {
+  function goTo(to: ListTargetOf<Listed>, { isBack = false } = {}) {
     const { kind, key, ...options } = targetOf(to);
     // the way back leads to what is typed now
     pages.writeAddress();
-    pages.pick({ kind, key }, options);
+    pages.pick({ kind, key }, { ...options, isBack });
   }
 
   function linkTo(to: ListTargetOf<Listed>) {
@@ -365,12 +368,11 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
     }
   });
 
-  /** over the page of a thing or of the patterns, what is typed looks through everything */
+  /** over the patterns, what is typed looks through everything */
   function type(typed: string) {
     isEntered.value = false;
     pages.type(typed);
-    const { kind, key } = picks.peek();
-    if (key !== "" || kind === PATTERNS) {
+    if (list.peek() === PATTERNS) {
       pages.pick({ kind: START, key: "" });
     }
   }
@@ -407,10 +409,14 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
     links,
     linksOfKind,
     picks: picks as { value: ListPicks<string> } & typeof picks,
+    list,
+    close: () => pages.close(),
+    filterSheet: pages.filterSheet,
     text,
     shown,
     status,
     isListed,
+    isListFailed,
     groups,
     found,
     nearest,

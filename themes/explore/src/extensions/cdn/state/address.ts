@@ -155,6 +155,5 @@ export function createAddress(facts: GameFacts) {
     read,
     write,
     isAlike: () => true,
-    isInPlace: true,
   };
 }

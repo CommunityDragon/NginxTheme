@@ -1,63 +1,7 @@
 /* The short links (?view=cdn): what the lists and pages of a game's things do not have already
    (styles/list-views.css, number-views.css) */
 
-/* ---- the field that finds everything ---- */
-.link-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-.link-search .link-search__field {
-  flex: 1;
-  gap: 11px;
-  height: 52px;
-  padding: 0 16px;
-  border-radius: 16px;
-  background: var(--glass-in);
-  box-shadow: var(--edge);
-}
-.link-search .link-search__field input {
-  width: 100%;
-  font-size: 17px;
-}
-.link-search .link-search__field:focus-within {
-  box-shadow:
-    var(--edge),
-    0 0 0 2px var(--accent);
-}
-.link-search .view-version .chip {
-  height: 52px;
-  padding: 0 16px;
-  border-radius: 16px;
-  background: var(--glass-in);
-  box-shadow: var(--edge);
-}
-.link-search .view-version .chip:hover {
-  background: var(--hover-strong);
-}
-
-/* ---- the kinds of things: in the side column, and as a row where there is none ---- */
-.kind-nav {
-  display: grid;
-}
-.kind-nav__count {
-  margin-left: auto;
-  color: var(--faint);
-}
-@media (min-width: 1241px) {
-  .kind-row {
-    display: none;
-  }
-}
-.kind-row .tabs {
-  max-width: 100%;
-  overflow: auto hidden;
-  scrollbar-width: none;
-}
-.kind-row .tabs button {
-  flex: none;
-}
+/* ---- the other games, where nothing is found ---- */
 .link-games [aria-current] {
   background: var(--fg);
   color: var(--bg);
@@ -486,20 +430,6 @@
 }
 
 @media (max-width: 640px) {
-  .link-search .view-version {
-    flex: none;
-  }
-  .link-search .view-version .chip {
-    width: auto;
-    min-width: 84px;
-    max-width: 116px;
-    padding: 0 12px;
-  }
-  .link-search .view-version .chip > :first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
   .picked-link {
     --stage: 250px;
     gap: 12px;

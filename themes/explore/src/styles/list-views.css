@@ -5,7 +5,7 @@
    (?view=cards, ?view=fighters, ?view=agents, ?view=skins). What pages with numbers have too is in number-views.css */
 
 /* ---- the lists are as wide as the page, and a thing in its sheet as wide as is good to read ---- */
-.list-view:not(.short-links) {
+.list-view {
   max-width: none;
 }
 .tearsheet .view-page {

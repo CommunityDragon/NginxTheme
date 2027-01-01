@@ -31,7 +31,7 @@ const blankOf = (kind: string, count: number): Shelf<Listed> => ({
 
 /** the list that shows has all it finds, and comes before the others */
 export const ThingLists: FunctionComponent<ThingListsProps> = ({ t, state }) => {
-  const { kind } = state.picks.value;
+  const kind = state.list.value;
   const groups = state.groups.value;
   const isStart = kind === START;
   const isFiltered = state.isFiltered.value;
@@ -62,7 +62,6 @@ export const ThingLists: FunctionComponent<ThingListsProps> = ({ t, state }) => 
   };
   return (
     <>
-      {isStart && !isFiltered && <GameRow t={t} state={state} />}
       {!isStart && (own.length > 0 || !state.isListed.value) && (
         <Shelves {...words} shelves={own} blanks={() => [blankOf(kind, BLANKS)]} />
       )}
