@@ -130,6 +130,13 @@
     justify-content: center;
     font-size: 0;
   }
+  /* the only one has room for its words */
+  .pathbar #folderBtn {
+    width: auto;
+    padding: 0 12px;
+    gap: 7px;
+    font-size: 13.5px;
+  }
   .filter {
     height: 40px;
   }

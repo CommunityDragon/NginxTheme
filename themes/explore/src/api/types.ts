@@ -256,6 +256,7 @@ export type TriggerName =
   | "settings.button"
   | "nav.menu"
   | "library.button"
+  | "folder.button"
   | "list.sort"
   | "list.view"
   | "patch.menu"

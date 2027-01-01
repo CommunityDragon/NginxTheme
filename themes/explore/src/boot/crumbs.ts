@@ -34,6 +34,7 @@ let resizeObserver: ResizeObserver | undefined;
 export function crumbs() {
   const nav = $("crumbs");
   addFolderActions();
+  fillLinks();
   // a channel's version slot held empty (a skeleton) fades the version in once it is known
   const hasEmptyVersionSlot = nav.querySelector(".v:empty") !== null;
   // fully folded and still cut (the two actions beside it: a 280px phone, or the BIN viewer in
@@ -54,13 +55,27 @@ export function crumbs() {
   }
   foldedWidth = nav.clientWidth;
   refoldOnResize(nav);
+  watchRows();
+}
+
+/** the links to this folder's files; more than two buttons for this folder are in a sheet of their own, which one
+ *  button opens (src/extensions/library) */
+function fillLinks() {
   const files =
     gameRoot && isPageView(view) && segments.length === 1 ? `/${gameRoot}/latest/` : pathname;
   ($("jsonA") as HTMLAnchorElement).href = serviceUrl("json", files);
   const zipLink = $("zipA") as HTMLAnchorElement;
   zipLink.href = zipUrl(pathname);
   zipLink.hidden = zipUrl(pathname) === "";
-  watchRows();
+
+  const folderButton = $("folderBtn");
+  const bar = folderButton.parentElement as HTMLElement;
+  const own = [...bar.children].filter(
+    (button) => !(button as HTMLElement).hidden && !(button as HTMLElement).dataset.opens,
+  );
+  const isGrouped = own.length > 2 && !disabledExtensions.library;
+  bar.classList.toggle("is-grouped", isGrouped);
+  folderButton.hidden = !isGrouped;
 }
 
 /** the extensions' buttons for this folder ("View in 3D"), before the page's own; once */

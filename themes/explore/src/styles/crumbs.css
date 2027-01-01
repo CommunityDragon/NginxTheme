@@ -119,6 +119,10 @@
 .toolbar-button.is-offer:hover {
   background: var(--hover-strong);
 }
+/* they are in the sheet that #folderBtn opens */
+.pathbar__actions.is-grouped > :is([data-opens=""], :not([data-opens])) {
+  display: none;
+}
 .toolbar {
   display: flex;
   align-items: center;
