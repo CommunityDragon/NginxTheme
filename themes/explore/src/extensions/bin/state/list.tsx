@@ -36,8 +36,8 @@ export interface ListOptions {
   bin: BinFile;
   /** builds the open objects' fields */
   tree: Tree;
-  /** after the rows or the open objects change: how many rows there are now */
-  onCount: (rows: number) => void;
+  /** after the rows or the open objects change: how many rows there are now, and whether the button folds them */
+  onCount: (rows: number, hasOpen: boolean) => void;
   /** after the selection changes, before the rows are patched */
   onSelect: () => void;
 }
@@ -62,7 +62,12 @@ export function createList({ t, signal, box, state, bin, tree, onCount, onSelect
   const observer = new IntersectionObserver(pageWhenNear, { rootMargin: SENTINEL_MARGIN });
   signal.addEventListener("abort", () => observer.disconnect(), { once: true });
   const bodyOf = (key: string) => tree.body(bin.byKey.get(key));
-  const count = () => onCount(rows.length);
+  /** more than one row is open, or the only one: "Collapse all" */
+  const hasOpen = () =>
+    rows.length === 1
+      ? state.open.has(rows[0][0]) || autoOpened.has(rows[0][0])
+      : state.open.size > 1;
+  const count = () => onCount(rows.length, hasOpen());
   listenClicks(box, tree, select);
 
   return {
@@ -74,9 +79,9 @@ export function createList({ t, signal, box, state, bin, tree, onCount, onSelect
       autoOpened = openedByQuery(found, query);
       draw();
     },
-    /** open every row, or fold them all when more than one is open */
+    /** open every row, or fold them all when hasOpen() */
     toggleAll() {
-      state.open = allOrNoneOpen(state.open, rows);
+      state.open = new Set(hasOpen() ? [] : rows.map((entry) => entry[0]));
       autoOpened = new Set();
       draw();
     },
@@ -116,14 +121,14 @@ export function createList({ t, signal, box, state, bin, tree, onCount, onSelect
     tree.reset();
     shown = 0;
     observer.disconnect();
-    if (state.tab === "json") {
-      showJson(box, bin.byKey.get(state.selected), t);
-      return;
-    }
     if (!rows.length) {
       box.replaceChildren(
         fragment(<div class="empty">{t("none", { q: state.query.trim() })}</div>),
       );
+      return;
+    }
+    if (state.tab === "json") {
+      showJson(box, bin.byKey.get(state.selected), t);
       return;
     }
     box.textContent = "";
@@ -174,14 +179,6 @@ function openedByQuery(found: Entry[], query: string) {
     return new Set<string>();
   }
   return new Set(found.slice(0, AUTO_OPEN_ROWS).map((entry) => entry[0]));
-}
-
-/** every row open, or none when more than one is open */
-function allOrNoneOpen(open: Set<string>, rows: Entry[]) {
-  if (open.size > 1) {
-    return new Set<string>();
-  }
-  return new Set(rows.map((entry) => entry[0]));
 }
 
 /** a page of object rows, open as the view state or a search left them */

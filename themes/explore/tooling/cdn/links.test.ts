@@ -90,6 +90,26 @@ test("a thing has the links that its data has a file for", () => {
   assert.deepEqual([portrait.isAsked, unknown.isAsked], [false, true]);
 });
 
+test("the colours of a skin are counted from 0, the skin as it is", () => {
+  const swatch = { kind: "skin", rest: "colour/{colour}/swatch" };
+  const [jett] = VALORANT_LINKS;
+  const parts = ["skin", "colour"].map((name) => ({ ...jett.parts[0], name }));
+  const links = linksOfThing([{ ...jett, ...swatch, parts }], {
+    kind: "skin",
+    facts: VALORANT.kinds.skin,
+    data: { colours: [{ swatch: "a.png" }, { swatch: "b.png" }] },
+    variant: "",
+    hasModels: false,
+  });
+  assert.deepEqual(
+    links.map(({ key, file }) => [key, file]),
+    [
+      ["colour/0/swatch", "a.png"],
+      ["colour/1/swatch", "b.png"],
+    ],
+  );
+});
+
 test("without its data the service is asked about every link that has one shape", () => {
   const links = jettLinks(undefined);
   assert.deepEqual(

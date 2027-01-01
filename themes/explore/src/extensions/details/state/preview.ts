@@ -2,16 +2,16 @@
 // in IndexedDB with a small LRU index so a revisit costs no request. Images, audio and video are
 // plain elements and need nothing from here. A chunk of its own (index.tsx imports it on demand):
 // only text previews need the fetch, cache and highlighter.
-import { idbDel, idbGet, idbSet } from "../../../lib/store";
-import { json, text } from "./highlight";
-import { counter, read } from "./stream";
+import { idbDel, idbGet, idbSet } from "../../../lib/store.ts";
+import { json, text } from "./highlight.ts";
+import { counter, read } from "./stream.ts";
 
 const TEXT_CAP_BYTES = 16384; // bytes of a text file to read for its preview
 const BIN_CAP_BYTES = 4 << 20; // a .bin.json sibling is scanned as it streams, never parsed whole
 const LRU_MAX_BYTES = 2 << 20;
 const LRU_MAX_ENTRIES = 200;
 
-// stored in IndexedDB under pv:<url>: the field names are the stored format
+// stored in IndexedDB under pv:text:<url> or pv:count:<url>: the field names are the stored format
 interface PreviewRecord {
   /** text snippet (text files, or a .bin.json too big to count) */
   x?: string;
@@ -53,7 +53,8 @@ const inflight = new Map<string, Promise<PreviewRecord>>();
 
 /** text snippet for a text file, or the object count of a .bin through its .bin.json sibling */
 function load(url: string, date: string, bin: boolean): Promise<PreviewRecord> {
-  const key = `pv:${url}`;
+  // a .bin.json has two previews: its own text, and the count that its .bin shows
+  const key = `pv:${bin ? "count" : "text"}:${url}`;
   let pending = inflight.get(key);
   if (pending) {
     return pending;

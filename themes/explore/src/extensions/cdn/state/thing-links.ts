@@ -47,7 +47,7 @@ function itemsOf(facts: PartFacts | undefined, data: Data | undefined): Item[] {
   const list = facts?.in ? valueAt(data, facts.in) : undefined;
   if (Array.isArray(list)) {
     return list.map((item: Data, index) => ({
-      id: (facts?.id ? textAt(item, facts.id) : String(index + 1)).toLowerCase(),
+      id: (facts?.id ? textAt(item, facts.id) : String(index)).toLowerCase(),
       data: item,
     }));
   }

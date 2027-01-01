@@ -9,6 +9,7 @@
 // 3. a click on a pin to this same folder only changes the hash.
 import { defineExtension, t } from "../../api";
 import { onEvent, PINS_EVENT } from "../../lib/events";
+import { listingUrl, splitPath } from "../../lib/file-url";
 import { readList } from "../../lib/lists";
 import { decodeSafely, iconOf } from "../../lib/rows";
 import type manifest from "./manifest";
@@ -53,8 +54,8 @@ function pinLink(pin: string, pins: string[]) {
   const isFolder = pin.endsWith("/");
   const name = segment(pin) || "/";
   const parentHint = twinLabel(pin, pins);
-  const nameStart = pin.lastIndexOf("/") + 1;
-  const href = isFolder ? pin : `${pin.slice(0, nameStart)}#f=${pin.slice(nameStart)}`;
+  const file = splitPath(pin);
+  const href = isFolder ? pin : `${listingUrl(file.folder)}#f=${file.name}`;
 
   return (
     <a
@@ -109,7 +110,7 @@ function mask(iconName: string) {
   return `background:currentColor;-webkit-mask:${maskValue};mask:${maskValue}`;
 }
 
-/** a file pin to this same folder: the hash changes but the page does not reload */
+/** a file pin to this same listing: the hash changes but the page does not reload */
 function followPinInFolder(e: MouseEvent) {
   const link = (e.target as Element).closest("a");
   if (!link) {
@@ -117,7 +118,8 @@ function followPinInFolder(e: MouseEvent) {
   }
 
   const url = new URL(link.href);
-  const isSameFolder = url.pathname === location.pathname;
+  // the folder's own view has no files to select
+  const isSameFolder = url.pathname === location.pathname && window.CD.view === "";
   const isOtherFile = url.hash !== "" && url.hash !== location.hash;
   if (isSameFolder && isOtherFile) {
     e.preventDefault();

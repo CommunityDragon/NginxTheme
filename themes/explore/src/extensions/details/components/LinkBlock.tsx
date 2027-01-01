@@ -16,10 +16,11 @@ export interface LinkBlockProps {
   tab: string;
 }
 
-/** "Link": the URL to copy, which a latest/pbe patch offers pinned to its current version too */
+/** "Link": the URL to copy, which latest offers pinned to its current version too */
 export const LinkBlock: FunctionComponent<LinkBlockProps> = ({ url, patch, version, tab }) => {
-  // latest/pbe (or val/latest) links can be pinned to the version they are on now
-  const canPin = version && /^(\w+\/)?(latest|pbe)$/.test(patch);
+  // latest (or val/latest) links can be pinned to the version they are on now; the version of pbe has
+  // no folder of its own yet
+  const canPin = version && /^(\w+\/)?latest$/.test(patch);
   const link =
     canPin && tab === "patch"
       ? url.replace(`/${patch}/`, `/${patch.replace(/[^/]+$/, version)}/`)

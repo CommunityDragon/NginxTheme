@@ -5,7 +5,7 @@
 // 1. the side index in #side (view.side) and the article in #center (view.center), with its copy
 //    buttons;
 // 2. the table of contents following the section in view.
-import { defineExtension, patchRoot } from "../../api";
+import { defineExtension } from "../../api";
 import { connectCopyButtons } from "../../lib/clipboard";
 import { pageUrl } from "../../lib/page-url";
 import "../../styles/tool-views.css";
@@ -17,8 +17,10 @@ import { pickerGames } from "./state/games";
 import "./docs.css";
 
 export default defineExtension<typeof manifest>((ext) => {
-  const { CD, page, t } = ext;
-  const binViewer = pageUrl(`${patchRoot(CD)}game/data/characters/ahri/?bin=ahri.bin`);
+  const { CD, page, route, t } = ext;
+  // the example is a file of League, also in the docs of another game
+  const league = route.patch.startsWith("lol/") ? route.patch : "lol/latest";
+  const binViewer = pageUrl(`/${league}/game/data/characters/ahri/?bin=ahri.bin`);
 
   const side = page.render(
     "view.side",

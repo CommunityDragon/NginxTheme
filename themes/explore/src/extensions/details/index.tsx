@@ -32,8 +32,10 @@ import {
   onEvent,
   SELECTION_EVENT,
   sendEvent,
+  VERSIONS_EVENT,
 } from "../../lib/events";
 import { fit } from "../../lib/fit";
+import { carryListingUrl } from "../../lib/listing-url";
 import { pageUrl } from "../../lib/page-url";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
 import { currentVersion } from "../../lib/stored-versions";
@@ -73,7 +75,6 @@ export default defineExtension<typeof manifest>(async (ext) => {
   }
   const hash = selectionHash(rows);
   let selected: Row | null = null;
-  const version = currentVersion(CD, route.patch);
   const panel = ext.page.claim("details");
   const wasHidden = panel.hidden;
   const { bar, main } = renderFrame(panel, render);
@@ -90,7 +91,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
       signal,
       actions,
       cdn: cdnLinks({ route, edition: CD.edition, signal }),
-      version,
+      version: () => currentVersion(CD, route.patch),
     },
     bar,
     main,
@@ -117,6 +118,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
     "popstate",
     () => {
       hash.popped();
+      carryListingUrl();
       select(hash.read(), "pop");
     },
     { signal },
@@ -139,6 +141,8 @@ export default defineExtension<typeof manifest>(async (ext) => {
       view.draw();
     }),
   );
+  // a first visit: the version comes after the panel
+  signal.addEventListener("abort", onEvent(VERSIONS_EVENT, view.draw));
 
   stickToolbar(signal);
 

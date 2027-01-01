@@ -35,7 +35,7 @@ export interface PartFacts {
   in?: string;
   /** the words the link takes; beside a list, the order of what is in it */
   words?: readonly string[];
-  /** the field with what the link says; without one it is the place in the list, from 1 */
+  /** the field with what the link says; without one it is the place in the list, from 0 */
   id?: string;
 }
 

@@ -243,8 +243,12 @@ export function kindOf(name: string) {
   return KINDS.find(([, extensions]) => extensions.test(extension))?.[0] ?? "";
 }
 
-/** what a browser can play of a sound: TFT's .binka files, which it cannot, have an .ogg with the same name */
-export const playableOf = (url: string) => url.replace(/\.binka$/i, ".ogg");
+/** the file that a browser plays for a sound: it cannot play a .binka, but some have an .ogg of the same name
+ *  beside them in the folder's rows */
+export function playableOf<T extends { name: string }>(sound: T, rows: T[]): T | undefined {
+  const name = sound.name.replace(/\.binka$/i, ".ogg");
+  return name === sound.name ? sound : rows.find((row) => row.name === name);
+}
 
 // the listing's mask icons (main.css --i-*) by kind
 const KIND_ICONS: Record<string, string> = {
