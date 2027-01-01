@@ -1,8 +1,7 @@
-// Whose sounds these are: the picture and the name, which opens all lists, the way to their own page, the
-// version, the language of the voices, and everything on the page as one download.
+// Whose sounds these are: the picture and the name, the way to their own page, the language of the voices, and
+// everything on the page as one download.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
-import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
 import type { Catalog } from "../state/catalog";
 import { LanguageSelect } from "./LanguageSelect";
@@ -24,16 +23,7 @@ export const CatalogHeader: FunctionComponent<CatalogHeaderProps> = ({ t, catalo
         {!hasFace && <Icon name="voice" />}
       </span>
       <div class="view-header__names">
-        <button
-          type="button"
-          class="title-select"
-          aria-haspopup="dialog"
-          title={t("owner")}
-          onClick={catalog.openPicker}
-        >
-          <h2 lang={lang}>{name}</h2>
-          <Icon name="down" class="sm" />
-        </button>
+        <h2 lang={lang}>{name}</h2>
         <p>
           {group &&
             (page ? (
@@ -46,7 +36,6 @@ export const CatalogHeader: FunctionComponent<CatalogHeaderProps> = ({ t, catalo
         </p>
       </div>
       <div class="view-header__tools">
-        <VersionSelect label={t("version")} state={catalog} />
         {!catalog.isEffect.value && !catalog.isWeapon.value && (
           <LanguageSelect
             t={t}

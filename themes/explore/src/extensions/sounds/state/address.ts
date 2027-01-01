@@ -1,49 +1,87 @@
-// What is listened to, and its address: ?view=sounds&champion=ahri&skin=14&lang=ja_jp&kind=effects, or
-// ?view=sounds&bank=mus_map11 for sounds that are no champion's. The games that have lists of their sounds
-// have another one (state/list-address.ts).
+// What League's page shows, and its address: ?view=sounds&champion=ahri&skin=14&lang=ja_jp&kind=effects, or
+// ?view=sounds&bank=mus_map11 for sounds that are no champion's. &show=others has the list of those, and &q=baron
+// what is looked for in a list. The games that have lists of their sounds have another one (state/list-address.ts).
+import type { ListAddress, ListPlace } from "../../../lib/list-pages.ts";
+import type { NoFilters } from "./list-address.ts";
 import type { Kind } from "./service";
 
-/** what the visitor picked */
-export interface Picks {
+/** the champions, and the banks that are no champion's (state/shared.ts) */
+export const LISTS = ["champions", "others"] as const;
+export type List = (typeof LISTS)[number];
+
+/** what the address calls one of each */
+const PARAMETERS: Record<List, string> = { champions: "champion", others: "bank" };
+
+/** what is picked of a champion's sounds */
+export interface Picked {
+  skin: number;
+  kind: Kind;
+}
+
+/** what is listened to */
+export interface Picks extends Picked {
   /** the champion's name in the files: ahri */
   champion: string;
-  skin: number;
   /** a shared bank (state/shared.ts) instead of a champion, "" for none */
   bank: string;
   /** Riot's locale of the voices, "" for the page's own */
   language: string;
-  kind: Kind;
 }
 
-/** the picks in the page's address */
-export function picksInAddress(): Picks {
-  const params = new URLSearchParams(location.search);
+/** the picks as a part of the address */
+export function partOf({ skin, kind }: Picked) {
+  const params = new URLSearchParams();
+  if (skin) {
+    params.set("skin", String(skin));
+  }
+  if (kind === "effects") {
+    params.set("kind", kind);
+  }
+  return String(params);
+}
+
+export function pickedIn(part: string): Picked {
+  const params = new URLSearchParams(part);
   const skin = params.get("skin") ?? "";
   return {
-    champion: (params.get("champion") ?? "").toLowerCase(),
     skin: /^\d{1,3}$/.test(skin) ? Number(skin) : 0,
-    bank: (params.get("bank") ?? "").toLowerCase(),
-    language: (params.get("lang") ?? "").toLowerCase(),
     kind: params.get("kind") === "effects" ? "effects" : "voice",
   };
 }
 
-/** the address of the picks on this page's folder, without the site */
-export function addressOf({ champion, skin, bank, language, kind }: Partial<Picks>) {
-  const params = new URLSearchParams({ view: "sounds" });
-  if (bank) {
-    params.set("bank", bank);
-  } else if (champion) {
-    params.set("champion", champion);
+/** Riot's locale of the voices, "" for the page's own */
+export const languageInAddress = () =>
+  (new URLSearchParams(location.search).get("lang") ?? "").toLowerCase();
+
+/** `language` is the one of the voices now */
+export function createAddress(language: () => string): ListAddress<List, NoFilters> {
+  function read(): ListPlace<List, NoFilters> {
+    const params = new URLSearchParams(location.search);
+    for (const kind of [...LISTS].reverse()) {
+      const key = (params.get(PARAMETERS[kind]) ?? "").toLowerCase();
+      if (key) {
+        const part = kind === "champions" ? partOf(pickedIn(location.search)) : "";
+        return { kind, key, filters: {}, text: "", part };
+      }
+    }
+    const kind = params.get("show") === "others" ? "others" : "champions";
+    return { kind, key: "", filters: {}, text: params.get("q") ?? "", part: "" };
   }
-  if (skin && !bank) {
-    params.set("skin", String(skin));
+
+  function write({ kind, key, text, part }: ListPlace<List, NoFilters>) {
+    const params = new URLSearchParams({ view: "sounds" });
+    const { skin, kind: sounds } = Object.fromEntries(new URLSearchParams(part));
+    const parts = key
+      ? { [PARAMETERS[kind]]: key, skin, lang: language(), kind: sounds }
+      : { show: kind === "others" ? kind : "", q: text };
+    for (const [name, value] of Object.entries(parts)) {
+      if (value) {
+        params.set(name, value);
+      }
+    }
+    return `?${params}`;
   }
-  if (language) {
-    params.set("lang", language);
-  }
-  if (kind === "effects" && !bank) {
-    params.set("kind", kind);
-  }
-  return `?${params}`;
+
+  // what is typed looks through both
+  return { kinds: LISTS, read, write, isAlike: () => true };
 }

@@ -1,5 +1,4 @@
 {
-  "owner": "À qui sont les sons",
   "champions": "Champions",
   "others": "Tout le reste",
   "patch": "Patch",
@@ -63,7 +62,6 @@
   "stop": "Arrêter",
   "tooMuch": "C’est trop pour un seul téléchargement. Filtrez d’abord.",
   "saveFailed": "Le téléchargement a échoué. Réessayez dans un instant.",
-  "close": "Fermer",
   "version": "Version",
   "noFit": "Rien ne correspond à ces filtres.",
   "clear": "Enlever les filtres",

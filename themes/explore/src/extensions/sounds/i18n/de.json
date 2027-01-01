@@ -1,5 +1,4 @@
 {
-  "owner": "Wessen Sounds",
   "champions": "Champions",
   "others": "Alles andere",
   "patch": "Patch",
@@ -63,7 +62,6 @@
   "stop": "Stopp",
   "tooMuch": "Das ist zu viel für einen Download. Grenze die Auswahl zuerst ein.",
   "saveFailed": "Der Download hat nicht geklappt. Versuche es gleich noch einmal.",
-  "close": "Schließen",
   "version": "Version",
   "noFit": "Nichts passt zu diesen Filtern.",
   "clear": "Filter entfernen",

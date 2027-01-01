@@ -10,7 +10,9 @@ import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
 import "../../styles/side-views.css";
-import { SoundsSide } from "./components/SoundsSide";
+import "../../styles/number-views.css";
+import "../../styles/filter-select.css";
+import "../../styles/list-views.css";
 import { SoundsView } from "./components/SoundsView";
 import type manifest from "./manifest";
 import { createSounds } from "./state/sounds";
@@ -31,9 +33,8 @@ export default defineExtension<typeof manifest>(async (ext) => {
   }
 
   const sounds = createSounds(patch, t, signal);
-  page.render("view.side", <SoundsSide t={t} sounds={sounds} />);
   const center = page.render("view.center", <SoundsView t={t} sounds={sounds} />, {
-    class: "sounds",
+    class: "numbers list-view list-pages sounds",
   });
   focusOnSlash(center, signal);
 });

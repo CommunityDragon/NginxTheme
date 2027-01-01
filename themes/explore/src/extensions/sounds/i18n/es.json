@@ -1,5 +1,4 @@
 {
-  "owner": "De quién son los sonidos",
   "champions": "Campeones",
   "others": "Todo lo demás",
   "patch": "Versión",
@@ -63,7 +62,6 @@
   "stop": "Detener",
   "tooMuch": "Es demasiado para una sola descarga. Usa antes los filtros.",
   "saveFailed": "La descarga ha fallado. Vuelve a intentarlo en un momento.",
-  "close": "Cerrar",
   "version": "Versión",
   "noFit": "Nada encaja con estos filtros.",
   "clear": "Borrar filtros",

@@ -1,5 +1,4 @@
 {
-  "owner": "谁的声音",
   "champions": "英雄",
   "others": "其他全部",
   "patch": "版本",
@@ -63,7 +62,6 @@
   "stop": "停止",
   "tooMuch": "一次下载太多了，请先筛选。",
   "saveFailed": "下载失败，请稍后再试。",
-  "close": "关闭",
   "version": "版本",
   "noFit": "没有符合筛选条件的内容。",
   "clear": "清除筛选",

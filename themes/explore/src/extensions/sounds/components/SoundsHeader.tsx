@@ -1,12 +1,8 @@
-// Whose sounds these are: the champion's portrait and name, which open the list of everything with
-// sounds, the skin's name, the patch, the language of the voices and the download of everything.
+// Whose sounds these are: the champion's portrait and name, the skin's name, the language of the voices and the download of everything.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
-import { TitleSelect } from "../../../components/TitleSelect";
 import type { Translate } from "../../../lib/dict";
 import { langAttributeOf } from "../../../lib/localized";
-import { pageUrl } from "../../../lib/page-url";
-import { addressOf } from "../state/address";
 import type { Sounds } from "../state/sounds";
 import { LanguageSelect } from "./LanguageSelect";
 
@@ -21,7 +17,7 @@ export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }
   const kind = sounds.kind.value;
   const bank = sounds.bank.value;
   // a shared bank has its name a little later than its place in the address
-  const isShared = sounds.picks.value.bank !== "";
+  const isShared = sounds.picked.value.bank !== "";
   const { lang } = sounds.championList.value;
   const root = sounds.sounds.value?.root;
   const hasSounds = sounds.counts.value[kind] > 0;
@@ -33,7 +29,9 @@ export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }
         {!isShared && sounds.champion.value && <img src={sounds.champion.value.icon} alt="" />}
       </span>
       <div class="view-header__names">
-        <OwnerSelect t={t} sounds={sounds} lang={lang} />
+        <h2 lang={bank ? bank.lang : lang}>
+          {isShared ? bank?.title : sounds.champion.value?.name}
+        </h2>
         {isShared ? (
           <span class="sounds-header__skin">{bank && t(`g_${bank.group}`)}</span>
         ) : (
@@ -41,12 +39,11 @@ export const SoundsHeader: FunctionComponent<SoundsHeaderProps> = ({ t, sounds }
         )}
       </div>
       <div class="view-header__tools">
-        <PatchSelect t={t} sounds={sounds} />
         <LanguageSelect
           t={t}
           languages={sounds.patchInfo.value?.languages ?? []}
-          picked={sounds.picks.value.language}
-          onPick={(language) => sounds.pick({ language })}
+          picked={sounds.picked.value.language}
+          onPick={(language) => sounds.change({ language })}
         />
         <a
           class="btn"
@@ -69,81 +66,13 @@ if (import.meta.env.MODE === "development") {
 
 /** the skin's name, or the champion's title for the first one */
 function SkinName({ t, sounds }: SoundsHeaderProps) {
-  const number = sounds.picks.value.skin;
+  const number = sounds.picked.value.skin;
   const skins = sounds.skins.value;
   return (
     <span class="sounds-header__skin" lang={skins?.locale && langAttributeOf(skins.locale)}>
       {number === 0
         ? sounds.champion.value?.title
         : skins && (sounds.skin.value?.name || t("skin", { n: number }))}
-    </span>
-  );
-}
-
-/** in the list, what tells a shared bank from a champion */
-const BANK = "bank/";
-
-/** whose sounds, with the browser's own list of everything that has sounds over it */
-function OwnerSelect({ t, sounds, lang }: SoundsHeaderProps & { lang?: string }) {
-  const bank = sounds.bank.value;
-  const isShared = sounds.picks.value.bank !== "";
-  const pick = (value: string) =>
-    sounds.pick(value.startsWith(BANK) ? { bank: value.slice(BANK.length) } : { champion: value });
-  return (
-    <TitleSelect
-      label={t("owner")}
-      title={isShared ? bank?.title : sounds.champion.value?.name}
-      lang={bank ? bank.lang : lang}
-      picked={bank ? BANK + bank.id : sounds.picks.value.champion}
-      onPick={pick}
-    >
-      <optgroup label={t("champions")}>
-        {sounds.championList.value.champions.map(({ key, name }) => (
-          <option key={key} value={key}>
-            {name}
-          </option>
-        ))}
-      </optgroup>
-      {sounds.bankGroups.value.map(({ group, banks }) => (
-        <optgroup key={group} label={t(`g_${group}`)}>
-          {banks.map(({ id, title }) => (
-            <option key={id} value={BANK + id}>
-              {title}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </TitleSelect>
-  );
-}
-
-/** the patches with sounds; another one is another page */
-function PatchSelect({ t, sounds }: SoundsHeaderProps) {
-  const [game, current] = sounds.patch.split("/");
-  const [latest, ...others] = sounds.patches.value;
-  // latest is there under its number too
-  const patches = latest
-    ? [latest, ...others.filter(({ name }) => name !== latest.version || name === current)]
-    : [{ name: current, version: current }];
-  return (
-    <span class="chip sounds-header__patch">
-      <select
-        aria-label={t("patch")}
-        title={t("patch")}
-        value={current}
-        onChange={(e) =>
-          location.assign(
-            pageUrl(`/${game}/${e.currentTarget.value}/${addressOf(sounds.picks.value)}`),
-          )
-        }
-      >
-        {patches.map(({ name, version }) => (
-          <option key={name} value={name}>
-            {name === version ? name : `${name} · ${version}`}
-          </option>
-        ))}
-      </select>
-      <Icon name="down" class="sm" />
     </span>
   );
 }

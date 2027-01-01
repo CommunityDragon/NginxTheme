@@ -1,5 +1,4 @@
 {
-  "owner": "Kinek a hangjai",
   "champions": "Hősök",
   "others": "Minden más",
   "patch": "Frissítés",
@@ -63,7 +62,6 @@
   "stop": "Leállítás",
   "tooMuch": "Ez túl sok egy letöltéshez. Előbb szűkítsd a listát.",
   "saveFailed": "A letöltés nem sikerült. Próbáld újra kicsit később.",
-  "close": "Bezárás",
   "version": "Verzió",
   "noFit": "Semmi sem felel meg a szűrőknek.",
   "clear": "Szűrők törlése",

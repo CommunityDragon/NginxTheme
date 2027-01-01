@@ -1,5 +1,4 @@
 {
-  "owner": "Suara siapa",
   "champions": "Champion",
   "others": "Semua yang lain",
   "patch": "Patch",
@@ -63,7 +62,6 @@
   "stop": "Hentikan",
   "tooMuch": "Terlalu banyak untuk sekali unduh. Saring dulu.",
   "saveFailed": "Unduhan gagal. Coba lagi sebentar lagi.",
-  "close": "Tutup",
   "version": "Versi",
   "noFit": "Tidak ada yang cocok dengan filter ini.",
   "clear": "Hapus filter",

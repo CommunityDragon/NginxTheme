@@ -19,6 +19,8 @@
 :is(
     .has-view-cdn,
     .has-view-docs,
+    .has-view-find,
+    .has-view-inside,
     .has-view-sounds,
     .has-view-changes,
     .has-view-numbers,
@@ -51,6 +53,7 @@
     .has-view-models,
     .has-view-numbers,
     .has-view-skins,
+    .has-view-sounds,
     .has-view-tftset
   )
   .layout.no-details {
@@ -67,6 +70,7 @@
     .has-view-models,
     .has-view-numbers,
     .has-view-skins,
+    .has-view-sounds,
     .has-view-tftset
   )
   #side {
