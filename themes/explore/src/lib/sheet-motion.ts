@@ -1,7 +1,10 @@
 // A sheet (components/Tearsheet) comes up from below and goes down again, over a page that stands still. Only the
 // sheet itself moves, so a list of any length under it costs nothing.
 
-const GOING_UP: KeyframeAnimationOptions = { duration: 360, easing: "cubic-bezier(0.32, 0.72, 0, 1)" };
+const GOING_UP: KeyframeAnimationOptions = {
+  duration: 360,
+  easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+};
 
 const GOING_DOWN: KeyframeAnimationOptions = {
   duration: 220,
