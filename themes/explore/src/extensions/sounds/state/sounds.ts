@@ -265,6 +265,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
       status.value = "noList";
       return;
     }
+
     status.value = "waiting";
     try {
       const found = await skinSounds(patch, picks.peek(), stopped);
@@ -391,6 +392,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
           things: banks.filter(({ words }) => words.includes(word)).map(listedBank),
         })),
     };
+
     const shown = list.value;
     const lists = word ? [shown, ...LISTS.filter((one) => one !== shown)] : [shown];
     return lists
