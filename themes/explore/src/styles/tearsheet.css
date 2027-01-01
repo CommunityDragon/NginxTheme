@@ -186,8 +186,19 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
   .tearsheet__tools {
     gap: 0;
   }
+  /* the whole name beside them: without the arrow, and apart from the button after it */
+  .tearsheet__bar h2 {
+    font-size: 16px;
+  }
+  .tearsheet__tools .view-version {
+    margin-right: 6px;
+  }
   .tearsheet__tools .view-version .chip {
-    max-width: 104px;
+    max-width: 88px;
+    padding-inline: 10px;
+  }
+  .tearsheet__tools .view-version .chip > .i {
+    display: none;
   }
   .tearsheet__body {
     --over-page: -16px;
