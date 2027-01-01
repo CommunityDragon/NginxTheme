@@ -46,6 +46,8 @@ export type Data = Record<string, unknown>;
 export interface KindFacts {
   /** the first of these that the version has */
   from: readonly ListSource[];
+  /** everything of the kind, for a thing that the list leaves out: one card of each name is in the names */
+  whole?: ListSource;
   /** the name of the kind in i18n, when another game calls something else that way */
   label?: string;
   /** what comes after the thing in a link, and the field with the file it leads to. A page starts with the first.

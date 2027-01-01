@@ -10,7 +10,12 @@ export const RUNETERRA: GameFacts = {
   prefix: "lor/",
   shelves: 6,
   kinds: {
-    card: { from: [{ names: "card" }], files: { art: "picture" }, page: "card" },
+    card: {
+      from: [{ names: "card" }],
+      whole: { file: "cards" },
+      files: { art: "picture" },
+      page: "card",
+    },
     champion: {
       from: [{ names: "champion" }],
       isByName: true,

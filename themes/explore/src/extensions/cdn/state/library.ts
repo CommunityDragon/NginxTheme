@@ -1,11 +1,12 @@
 // Loads the lists of names that a version has, each file once, and only when something shows its things.
 import { signal } from "@preact/signals";
-import { fileOf } from "../../../lib/file-library.ts";
+import { fileOf, lookupKey } from "../../../lib/file-library.ts";
 import { gameDataRoot } from "../../../lib/game-data.ts";
 import { langAttributeOf } from "../../../lib/localized.ts";
 import { askService, ServiceError } from "../../../lib/service.ts";
 import { cdnHost } from "../../../lib/short-links-url.ts";
-import type { GameFacts, ListSource } from "./games/facts.ts";
+import type { GameFacts, KindFacts, ListSource } from "./games/facts.ts";
+import { slugOf } from "./link-names.ts";
 import { oncePerName } from "./once.ts";
 import { type Description, linksOf, thingsInLinks } from "./service-links.ts";
 import {
@@ -25,6 +26,12 @@ const NOT_FOUND = 404;
 const isMissing = (error: unknown) =>
   error instanceof SyntaxError || (error instanceof ServiceError && error.status === NOT_FOUND);
 
+/** whether the key in an address is this thing's: an id, a number or the English name */
+export const isKeyOf = ({ id, otherId, english }: Thing, key: string) => {
+  const asked = lookupKey(key);
+  return lookupKey(id) === asked || otherId === key || slugOf(english) === asked;
+};
+
 /** where a file of League's client is, in a language; its English ones are the default */
 const clientUrl = (version: string, file: string, locale: string) =>
   `${gameDataRoot(version)}v1/${file}.json`.replace(
@@ -32,8 +39,14 @@ const clientUrl = (version: string, file: string, locale: string) =>
     locale === ENGLISH ? "/global/default/" : `/global/${locale}/`,
   );
 
-/** the lists of `version` ("val/latest"), empty until they are loaded */
-export function createLibrary(version: string, facts: GameFacts, ended: AbortSignal) {
+/** the lists of `version` ("val/latest"), empty until they are loaded; `asked` is the key of the thing that the
+ *  address asks for */
+export function createLibrary(
+  version: string,
+  facts: GameFacts,
+  asked: () => string,
+  ended: AbortSignal,
+) {
   const wanted = facts.locale(version);
   const locale = signal(wanted);
   const lists = signal<ReadonlyMap<string, Thing[]>>(new Map());
@@ -41,14 +54,14 @@ export function createLibrary(version: string, facts: GameFacts, ended: AbortSig
 
   /** a file, once; one that did not load is asked for again the next time */
   function load(url: string): Promise<unknown> {
-    const asked = files.get(url) ?? askService<unknown>(url, ended);
-    files.set(url, asked);
-    asked.catch((error) => {
+    const file = files.get(url) ?? askService<unknown>(url, ended);
+    files.set(url, file);
+    file.catch((error) => {
       if (!isMissing(error)) {
         files.delete(url);
       }
     });
-    return asked;
+    return file;
   }
 
   /** a file in the language of the page, and in English when the version does not have that */
@@ -118,12 +131,23 @@ export function createLibrary(version: string, facts: GameFacts, ended: AbortSig
     return [...things].sort((a, b) => a.name.localeCompare(b.name, language));
   };
 
-  async function readList(kind: string) {
-    const { from, isByName } = facts.kinds[kind] ?? {
-      from: [facts.doors[kind].from],
-      isByName: false,
-    };
+  /** the list of a kind, with what it leaves out when the address asks for that */
+  async function readKind(kind: string, { from, whole }: Pick<KindFacts, "from" | "whole">) {
     const things = await readFirst(kind, from);
+    const key = asked();
+    if (!whole || key === "" || things.some((thing) => isKeyOf(thing, key))) {
+      return things;
+    }
+    const known = new Set(things.map(({ id }) => id));
+    const others = (await readFirst(kind, [whole])).filter(({ id }) => !known.has(id));
+    return [...things, ...others];
+  }
+
+  async function readList(kind: string) {
+    const { isByName, ...sources }: KindFacts = facts.kinds[kind] ?? {
+      from: [facts.doors[kind].from],
+    };
+    const things = await readKind(kind, sources);
     lists.value = new Map(lists.peek()).set(kind, isByName ? byName(things) : things);
   }
 

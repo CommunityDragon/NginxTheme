@@ -1,7 +1,6 @@
 // The page's state as signals: which list or thing shows, what is typed, and the links of the thing with what is
 // picked in them.
 import { computed, effect, signal } from "@preact/signals";
-import { lookupKey } from "../../../lib/file-library";
 import { createFileLoading } from "../../../lib/file-loading";
 import { createListPages, type ListPicks } from "../../../lib/list-pages";
 import type { ListStatus, ListTargetOf } from "../../../lib/list-state";
@@ -21,8 +20,8 @@ import {
 } from "./address";
 import type { Data, Variant } from "./games/facts";
 import { GAMES } from "./games/games";
-import { createLibrary } from "./library";
-import { linkNames, slugOf } from "./link-names";
+import { createLibrary, isKeyOf } from "./library";
+import { linkNames } from "./link-names";
 import { type LinkStart, urlOf } from "./link-text";
 import { oncePerName } from "./once";
 import type { Link } from "./service-links";
@@ -57,14 +56,14 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
   const [game, channel] = version.split("/");
   const facts = GAMES[game];
   const host = cdnHost();
-  const library = createLibrary(version, facts, ended);
-  const { lists } = library;
   const kinds = Object.keys(facts.kinds);
   /** a champion's skins and abilities come right after the champions */
   const listNames = [kinds[0], ...Object.keys(facts.doors), ...kinds.slice(1)];
 
   const pages = createListPages<string, NoFilters>(createAddress(facts), ended);
   const { picks, list, text, part } = pages;
+  const library = createLibrary(version, facts, () => picks.peek().key, ended);
+  const { lists } = library;
   const choice = createVersionChoice(version, isLinked, pages.writeAddress, ended);
 
   // ---- what is loaded ----
@@ -122,16 +121,7 @@ export function createShortLinks(asked: string, ended: AbortSignal) {
 
   const shown = computed((): Listed | undefined => {
     const { kind, key } = picks.value;
-    const asked = lookupKey(key);
-    const thing =
-      key === ""
-        ? undefined
-        : lists.value
-            .get(kind)
-            ?.find(
-              ({ id, otherId, english }) =>
-                lookupKey(id) === asked || otherId === key || slugOf(english) === asked,
-            );
+    const thing = key === "" ? undefined : lists.value.get(kind)?.find((one) => isKeyOf(one, key));
     return thing && { kind, thing };
   });
 
