@@ -16,7 +16,7 @@ const BLANKS = 80;
 /** what belongs to no mode is the game's own, and stands first */
 export const Overview: FunctionComponent<OverviewProps> = ({ state }) => {
   const { t, game } = state;
-  const { kind } = state.picks.value;
+  const kind = state.list.value;
   const [picked = game] = state.filters.value.game ?? [];
   return (
     <Shelves

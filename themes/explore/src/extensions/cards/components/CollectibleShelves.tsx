@@ -24,7 +24,7 @@ const shelfOf = ({ id, kind, things }: Group) =>
 
 /** the headings of that page lead to the lists */
 export const CollectibleShelves: FunctionComponent<CollectibleShelvesProps> = ({ t, state }) => {
-  const { kind: list } = state.picks.value;
+  const list = state.list.value;
   const isOverview = list === "collection";
   return (
     <Shelves<ListedCollectible>

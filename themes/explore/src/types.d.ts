@@ -117,6 +117,16 @@ declare module "virtual:cd-games-ver" {
   const rows: [string, string[], string, [string, RegExp?][], number][];
   export default rows;
 }
+declare module "virtual:cd-library" {
+  /** every view's contributes.library (api/types.ts LibraryEntry), in their order, each label as its key */
+  const entries: {
+    owner: string;
+    match: string;
+    group: import("./api/types").LibraryGroup;
+    links: { key: string; href: string }[];
+  }[];
+  export default entries;
+}
 declare module "virtual:cd-games-land" {
   /** the main game */
   export const MAIN: string;
@@ -135,9 +145,8 @@ declare module "virtual:cd-games-land" {
       /** version.patch, version.build */
       patchPattern?: RegExp;
       buildPattern?: RegExp;
-      /** version.dated, version.shape, version.empty */
+      /** version.dated, version.empty */
       dated?: string;
-      shape?: [number, number];
       empty?: 1;
       /** home.ghost: version, export as {files f, bytes b, images i, took d, build n} */
       ghostVersion?: string;

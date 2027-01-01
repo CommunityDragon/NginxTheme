@@ -21,6 +21,7 @@
   "filter_theme": "Seri skin",
   "filter_rarity": "Kelangkaan",
   "filter_patch": "Patch",
+  "filter_own": "Khas skin",
   "own_voice": "Dialog suara khusus",
   "own_recall": "Recall khusus",
   "own_animations": "Animasi khusus",

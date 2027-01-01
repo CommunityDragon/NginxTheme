@@ -67,7 +67,7 @@ export default function theme(): Plugin[] {
       watchGames(this, state);
 
       const imageUrls = emitImages(this, state.games);
-      const i18n = await emitDictionaries(this, state.games, {
+      const i18n = await emitDictionaries(this, state, {
         pageFiles: sources,
         bootKeys: new Set(folderActionsOf(state.manifests).map(({ label }) => label)),
       });
@@ -96,12 +96,13 @@ export default function theme(): Plugin[] {
 
       emitPages(this, {
         games: state.games,
+        manifests: state.manifests,
         imageUrls,
         bootJs: boot.code,
         coreFile: core.fileName,
         cssFile: css[0],
       });
-      emitPreviews(this, state.games, imageUrls);
+      emitPreviews(this, state, imageUrls);
     },
   };
   return [main, cssPlugin(state)];

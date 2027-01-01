@@ -1,8 +1,7 @@
 // What narrows a list down: the text, and what its things differ in: the species or the group, the rarity, the
 // features.
 import type { FunctionComponent } from "preact";
-import { FilterSelect } from "../../../components/FilterSelect";
-import { ListFilters } from "../../../components/ListFilters";
+import { type ListFilter, ListFilters } from "../../../components/ListFilters";
 import type { Translate } from "../../../lib/dict";
 import { wordFor } from "../../../lib/words";
 import type { FilterName } from "../state/address";
@@ -15,14 +14,15 @@ export interface FilterBarProps {
   state: CollectionState;
 }
 
-/** on a wide page the text is typed in the side column */
+/** the filters of the list that shows */
 export const FilterBar: FunctionComponent<FilterBarProps> = ({ t, state }) => {
-  const names = filtersOf(state.picks.value.kind, state.entries.value);
+  const names = filtersOf(state.list.value, state.entries.value);
   return (
-    <ListFilters state={state} find={t("find")} clear={t("clear")}>
-      {names.length > 0 &&
-        names.map((name) => <Choice key={name} t={t} state={state} name={name} />)}
-    </ListFilters>
+    <ListFilters
+      state={state}
+      find={t("find")}
+      filters={names.map((name) => filterOf(t, state, name))}
+    />
   );
 };
 
@@ -30,17 +30,15 @@ if (import.meta.env.MODE === "development") {
   FilterBar.displayName = "FilterBar";
 }
 
-function Choice({ t, state, name }: FilterBarProps & { name: FilterName }) {
-  const { kind } = state.picks.value;
+function filterOf(t: Translate, state: CollectionState, name: FilterName): ListFilter {
+  const kind = state.list.value;
   const filters = state.filters.value;
   const choices = choicesOf(state.entries.value, name, { kind, filters });
-
-  return (
-    <FilterSelect
-      label={t(name === "of" && kind === "legends" ? "species" : `filter_${name}`)}
-      choices={choices.map(({ id, name: title }) => ({ id, name: title || wordFor(t, name, id) }))}
-      picked={filters[name]?.[0] ?? ""}
-      onPick={(id) => state.pickFilter(name, id ? [id] : [])}
-    />
-  );
+  return {
+    id: name,
+    label: t(name === "of" && kind === "legends" ? "species" : `filter_${name}`),
+    choices: choices.map(({ id, name: title }) => ({ id, name: title || wordFor(t, name, id) })),
+    picked: filters[name] ?? [],
+    onPick: (ids) => state.pickFilter(name, ids),
+  };
 }

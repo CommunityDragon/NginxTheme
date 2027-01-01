@@ -49,7 +49,7 @@ const MOST_ROWS = 2;
 
 /** the headings of the weapons lead to them, those of the kinds to their lists */
 export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
-  const { kind: list } = state.picks.value;
+  const list = state.list.value;
   if (isSheet(list)) {
     return null;
   }

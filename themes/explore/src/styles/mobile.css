@@ -387,17 +387,6 @@ html.pt-nf:not(.dark):not(.p-noart) #nav:not(.is-over-footer) .mini-search {
 }
 /* ==== /mobile:landing ==== */
 /* ==== mobile:views ==== */
-@media (max-width: 860px) {
-  .tabs {
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tabs button {
-    flex: none;
-    white-space: nowrap;
-  }
-}
 @media (max-width: 640px) {
   .card .card__thumb {
     border-radius: 12px;

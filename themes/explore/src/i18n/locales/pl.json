@@ -820,5 +820,29 @@
       "compare": "{name} w {g}: co różni dwa patche, wartość po wartości.",
       "model": "{name} w {g}: wszystkie skórki w 3D do obracania, z animacjami i modelem do pobrania."
     }
+  },
+  "library": {
+    "play": "Rozgrywka",
+    "collect": "Kolekcja",
+    "watch": "Obraz i dźwięk",
+    "patches": "Patche",
+    "files": "Pliki",
+    "models": "Modele 3D",
+    "maps": "Mapy 3D",
+    "stages": "Areny 3D",
+    "interface": "Obrazy interfejsu",
+    "screens": "Ekrany gry",
+    "sounds": "Głosy i dźwięki",
+    "versions": "Wszystkie wersje",
+    "browse": "Przeglądaj pliki"
+  },
+  "sheet": {
+    "close": "Zamknij",
+    "filters": "Filtry",
+    "show": "Pokaż: {n}",
+    "clear": "Wyczyść filtry",
+    "before": "Poprzedni",
+    "after": "Następny",
+    "all": "Wszystkie"
   }
 }

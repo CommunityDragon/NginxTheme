@@ -13,14 +13,32 @@ export default {
   page: true,
   contributes: {
     view: true,
-    places: { "view.center": true, "view.side": true },
-    folderActions: [
+    places: { "view.center": true },
+    library: [
       {
         match: `^lor/${VERSIONS}/$`,
-        label: "tools.cards",
-        en: "Runeterra cards",
-        icon: "sword",
-        href: "?view=cards",
+        group: "play",
+        order: 10,
+        links: [
+          { label: "cards", href: "?view=cards" },
+          { label: "champions", href: "?view=cards&show=champions" },
+          { label: "relics", href: "?view=cards&show=relics" },
+          { label: "powers", href: "?view=cards&show=powers" },
+          { label: "items", href: "?view=cards&show=items" },
+          { label: "adventures", href: "?view=cards&show=adventures" },
+        ],
+      },
+      {
+        match: `^lor/${VERSIONS}/$`,
+        group: "collect",
+        order: 10,
+        links: [
+          { label: "guardians", href: "?view=cards&show=guardians" },
+          { label: "boards", href: "?view=cards&show=boards" },
+          { label: "cardbacks", href: "?view=cards&show=cardbacks" },
+          { label: "emotes", href: "?view=cards&show=emotes" },
+          { label: "icons", href: "?view=cards&show=icons" },
+        ],
       },
     ],
   },

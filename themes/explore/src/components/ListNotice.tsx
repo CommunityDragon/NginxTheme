@@ -6,7 +6,7 @@ import { PageLink } from "./PageLink";
 
 /** ListNotice's props */
 export interface ListNoticeProps {
-  state: ListView<ListedThing>;
+  state: Pick<ListView<ListedThing>, "status" | "again" | "linkTo">;
   /** the files could not be loaded, and what the button says that tries it again */
   failed: string;
   again: string;

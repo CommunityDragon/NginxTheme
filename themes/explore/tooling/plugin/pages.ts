@@ -19,6 +19,7 @@ import {
   renderPage,
 } from "../../../../shared/tooling/pages.ts";
 import { type BuildGame, expand } from "../extensions/games";
+import type { Manifests } from "../extensions/manifests";
 import { BASE, BOOT_ENTRY, CORE_ENTRY, SOURCE_DIR, squash } from "./common";
 import { locale } from "./i18n";
 
@@ -38,6 +39,7 @@ export function emitPages(
   },
   options: {
     games: BuildGame[];
+    manifests: Manifests;
     /** image name -> URL (assets.ts) */
     imageUrls: Record<string, string>;
     /** the inline boot script (boot.ts) */
@@ -47,7 +49,7 @@ export function emitPages(
     cssFile: string;
   },
 ) {
-  const { games, imageUrls, bootJs, coreFile, cssFile } = options;
+  const { games, manifests, imageUrls, bootJs, coreFile, cssFile } = options;
   // _layout.html names the source files; the page gets the built ones
   const bootTag = new RegExp(`<script data-inline="?${BOOT_ENTRY}"?></script>`);
   const coreSource = new RegExp(`src="?/${CORE_ENTRY}"?`);
@@ -69,7 +71,7 @@ export function emitPages(
   // a page of its own would shadow a game's root or /json/, and /cn/ is the Chinese edition
   const pages = listPages(PAGES, [...games.map((game) => game.id), "json", "cn"]);
   checkStatusPages(pages);
-  const chinese = locale(CN.lang, games);
+  const chinese = locale(CN.lang, { games, manifests });
   for (const entry of pages) {
     emitPage(entry, "global", "");
     emitPage(entry, "cn", CN.folder);

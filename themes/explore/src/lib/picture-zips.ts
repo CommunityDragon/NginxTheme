@@ -37,10 +37,10 @@ export interface ShownPictures extends Pick<PictureGroup, "zips"> {
   count: number;
 }
 
-/** a list, or the page of one of its things (lib/list-state) */
+/** a list, and the page of one of its things (lib/list-state) */
 interface ListOrPage {
-  picks: ReadonlySignal<{ kind: string; key: string }>;
-  shown: ReadonlySignal<{ thing: { id: string } } | undefined>;
+  list: ReadonlySignal<string>;
+  shown: ReadonlySignal<{ kind: string; thing: { id: string } } | undefined>;
   found: ReadonlySignal<{ thing: { id: string } }[]>;
   isFiltered: ReadonlySignal<boolean>;
 }
@@ -60,19 +60,17 @@ export function shownPictures(groups: PictureGroup[], kind: string, things: { id
     : undefined;
 }
 
-/** the pictures of what shows: a narrowed list, or the thing whose page it is */
-export function picturesHere(groups: PictureGroup[], state: ListOrPage) {
-  const { kind, key } = state.picks.value;
-  if (key !== "") {
-    return shownPictures(groups, kind, state.shown.value ? [state.shown.value.thing] : []);
-  }
-  const things = state.isFiltered.value ? state.found.value : [];
-  return shownPictures(
+/** the pictures of a list that is narrowed down */
+export const picturesOfList = (groups: PictureGroup[], state: ListOrPage) =>
+  shownPictures(
     groups,
-    kind,
-    things.map(({ thing }) => thing),
+    state.list.value,
+    state.isFiltered.value ? state.found.value.map(({ thing }) => thing) : [],
   );
-}
+
+/** those of the thing whose page shows */
+export const picturesOfThing = (groups: PictureGroup[], { shown }: ListOrPage) =>
+  shown.value && shownPictures(groups, shown.value.kind, [shown.value.thing]);
 
 const addressOf = (folder: string, file: string, query: string, ids = "") =>
   `${serviceUrl("zip", `${folder}pictures/${file}`)}?${query}${ids && `&ids=${ids}`}`;

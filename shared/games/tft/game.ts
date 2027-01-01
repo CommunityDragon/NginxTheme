@@ -43,7 +43,6 @@ export default {
       },
     ],
     newest: true,
-    shape: [8, 0],
   },
   views: [{ path: "^cdragon/tft/$", view: "tftplan" }],
   popular: [

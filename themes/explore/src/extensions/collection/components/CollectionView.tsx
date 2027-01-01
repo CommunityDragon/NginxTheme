@@ -1,9 +1,11 @@
-// The view's main column: a list with its filters, or one of its things.
+// The view: a list with its filters, and one of its things in a sheet over it.
 import type { FunctionComponent } from "preact";
 import { CardsNotice } from "../../../components/CardsNotice";
 import { KindBar } from "../../../components/KindBar";
+import { ThingSheet } from "../../../components/ThingSheet";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { sheetOf } from "../../../lib/thing-steps";
 import { KINDS } from "../state/address";
 import type { CollectionState } from "../state/collection";
 import { FilterBar } from "./FilterBar";
@@ -17,21 +19,24 @@ export interface CollectionViewProps {
   state: CollectionState;
 }
 
-/** everything in #center; what is under the names of the lists slides from page to page */
+/** everything in #center; the lists slide from one to the next */
 export const CollectionView: FunctionComponent<CollectionViewProps> = ({ t, state }) => {
-  const { kind, key } = state.picks.value;
+  const list = state.list.value;
   return (
     <>
       <KindBar
         kinds={KINDS.map((id) => ({ id, title: t(id) }))}
-        shown={kind}
-        onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) ?? kind, key: "" })}
+        shown={list}
+        onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) ?? list, key: "" })}
       >
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
-      <div key={`${kind}/${key}`} class="view-page">
-        <Page t={t} state={state} />
+      <div key={list} class="view-page">
+        <List t={t} state={state} />
       </div>
+      <ThingSheet {...sheetOf(state)} name={t(state.picks.value.kind)}>
+        <Page t={t} state={state} />
+      </ThingSheet>
     </>
   );
 };
@@ -40,7 +45,7 @@ if (import.meta.env.MODE === "development") {
   CollectionView.displayName = "CollectionView";
 }
 
-function Page({ t, state }: CollectionViewProps) {
+function List({ t, state }: CollectionViewProps) {
   if (state.isTooOld) {
     return (
       <CardsNotice>
@@ -51,27 +56,25 @@ function Page({ t, state }: CollectionViewProps) {
       </CardsNotice>
     );
   }
-
-  const status = state.status.value;
-  const { kind, key } = state.picks.value;
-  if (key !== "") {
-    const listed = state.shown.value;
-    const isDone = status === "done";
-    return listed && (isDone || state.isOutlined.value) ? (
-      <ThingPage
-        t={t}
-        state={state}
-        listed={listed}
-        whole={isDone ? state.whole(kind, listed.thing.id) : undefined}
-      />
-    ) : (
-      <Notice t={t} state={state} />
-    );
-  }
   return (
     <>
       <FilterBar t={t} state={state} />
-      {status === "failed" ? <Notice t={t} state={state} /> : <Overview t={t} state={state} />}
+      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Overview t={t} state={state} />}
     </>
+  );
+}
+
+function Page({ t, state }: CollectionViewProps) {
+  const listed = state.shown.value;
+  const isDone = state.status.value === "done";
+  return listed && (isDone || state.isOutlined.value) ? (
+    <ThingPage
+      t={t}
+      state={state}
+      listed={listed}
+      whole={isDone ? state.whole(state.picks.value.kind, listed.thing.id) : undefined}
+    />
+  ) : (
+    <Notice t={t} state={state} />
   );
 }

@@ -1,19 +1,41 @@
-// A view with pages of its own, a list and one for each thing in it: every page is an entry of the
-// browser's history, which also keeps how far it was scrolled when it was left.
+// A view with pages of its own, a list and one for each thing in it: every page is an entry of the browser's
+// history, which also keeps how far it was scrolled when it was left. A thing comes up in a sheet over its list
+// (components/Tearsheet), which stays where it was.
+import { hurry, isLowering, lower, rising } from "./sheet-motion";
 
 /** the site's bar stays over the page's top */
 const SITE_BAR = 60;
 /** where a view starts under it */
 const BAR = SITE_BAR + 24;
 
+/** how a page comes in: beside the one before, or in a sheet over it and away again */
+export type Direction = "forward" | "back" | "up" | "down";
+
+/** the same for a list ("" for its key) and the things of it, which come up over it and go down again */
+export function directionOf(before: { key: string }, after: { key: string }, isBack: boolean) {
+  if ((before.key === "") === (after.key === "")) {
+    return isBack ? "back" : "forward";
+  }
+  return after.key === "" ? "down" : "up";
+}
+
 /** what an entry of the history keeps */
 interface EntryState {
   viewScroll?: number;
   /** how many pages of the view are before it */
   viewDepth?: number;
+  /** in a sheet: the same of the page under it, none when its address was opened */
+  viewUnder?: number;
 }
 
 const entryNow = (): EntryState => window.history.state ?? {};
+
+/** the sheet over everything else */
+const topSheet = () =>
+  [...document.querySelectorAll<HTMLDialogElement>("dialog.tearsheet[open]")].at(-1);
+
+/** what scrolls now: the page of a sheet, or the window */
+const scrollBox = () => topSheet()?.querySelector(".tearsheet__body") ?? undefined;
 
 /** how many pages of the view the visitor has opened before this one, to tell Back from Forward */
 export const pageDepth = () => entryNow().viewDepth ?? 0;
@@ -21,13 +43,34 @@ export const pageDepth = () => entryNow().viewDepth ?? 0;
 /** a new entry for another page; the caller writes its address */
 export function newPage() {
   const { history, scrollY } = window;
+  const box = scrollBox();
+  const viewUnder = box ? entryNow().viewUnder : pageDepth();
   const viewDepth = pageDepth() + 1;
-  history.replaceState({ ...history.state, viewScroll: scrollY }, "");
-  history.pushState({ ...history.state, viewScroll: 0, viewDepth }, "");
+  history.replaceState({ ...history.state, viewScroll: box?.scrollTop ?? scrollY }, "");
+  history.pushState({ ...history.state, viewScroll: 0, viewDepth, viewUnder }, "");
+}
+
+/** closes a sheet: back to the page it came up over, however many were opened in it; `openList` shows the list
+ *  when there is none, as its address was opened */
+export function leaveSheet(openList: () => void) {
+  const { viewDepth = 0, viewUnder } = entryNow();
+  if (isLowering()) {
+    return;
+  }
+  if (viewUnder === undefined) {
+    openList();
+  } else {
+    window.history.go(viewUnder - viewDepth);
+  }
 }
 
 /** up to the start of the view, when the page is further down than that */
 export function toTop() {
+  const box = scrollBox();
+  if (box) {
+    box.scrollTop = 0;
+    return;
+  }
   const start = document.getElementById("center");
   const above = start ? start.getBoundingClientRect().top - BAR : 0;
   if (above < 0) {
@@ -39,35 +82,63 @@ export function toTop() {
 export function scrollBack() {
   const { viewScroll } = entryNow();
   if (viewScroll !== undefined) {
-    window.scrollTo({ top: viewScroll, behavior: "instant" });
+    (scrollBox() ?? window).scrollTo({ top: viewScroll, behavior: "instant" });
   }
 }
 
 /** after Back or Forward: the same, once it is drawn */
 export const toWhereItWas = () => requestAnimationFrame(scrollBack);
 
-/** how far the page's top is below the window's */
-const pageTop = () => document.querySelector(".view-page")?.getBoundingClientRect().top ?? BAR;
+/** the page that shows, which slides beside another: the one in the sheet, when there is one */
+const pageNow = () =>
+  (scrollBox() ?? document).querySelector<HTMLElement>(".view-page") ?? undefined;
+
+/** how far its top is below the window's */
+const topOf = (page?: HTMLElement) => page?.getBoundingClientRect().top ?? BAR;
+
+/** the end of the bar that a page goes away under: the sheet's or the site's */
+const barBottom = () =>
+  topSheet()?.querySelector(".tearsheet__bar")?.getBoundingClientRect().bottom ?? SITE_BAR;
 
 /** preact draws in a microtask */
 const isDrawn = () => new Promise((resolve) => setTimeout(resolve));
 
-let running: ViewTransition | undefined;
+let moving: HTMLElement | undefined;
 
-/** one page takes the place of another: both slide, the rest of the view stands still. What slides has
- *  the class view-page (styles/side-views.css). `change` shows the new one, `drawn` runs once it is there,
+/** what moves has a name for the styles (side-views.css) for as long as it does: with two of the same name nothing
+ *  would move */
+function setMoving(element: HTMLElement | undefined) {
+  moving?.style.removeProperty("view-transition-name");
+  element?.style.setProperty("view-transition-name", "view-page");
+  moving = element;
+}
+
+let running: ViewTransition | undefined;
+let lowering: Promise<void> | undefined;
+
+/** one page takes the place of another, and the rest of the view stands still: both slide (the class view-page),
+ *  or a sheet comes up over the page or goes down. `change` shows the new one, `drawn` runs once it is there,
  *  before it is seen */
-export async function slideTo(
-  direction: "forward" | "back",
-  change: () => void,
-  drawn?: () => void,
-) {
-  const oldTop = pageTop();
+export async function slideTo(direction: Direction, change: () => void, drawn?: () => void) {
   const show = async () => {
     change();
     await isDrawn();
     drawn?.();
   };
+  // one that goes down is gone before the next page comes
+  hurry();
+  await lowering;
+  if (direction === "up") {
+    await rising(show);
+    return;
+  }
+  if (direction === "down") {
+    lowering = lower(topSheet(), show);
+    await lowering;
+    return;
+  }
+
+  const oldTop = topOf(pageNow());
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !document.startViewTransition) {
     await show();
     return;
@@ -75,12 +146,15 @@ export async function slideTo(
 
   const { dataset, style } = document.documentElement;
   dataset.viewSlide = direction;
+  setMoving(pageNow());
   const transition = document.startViewTransition(async () => {
+    setMoving(undefined);
     await show();
-    const newTop = pageTop();
+    const newTop = topOf(pageNow());
     // the old one leaves from where it was seen, however far either is scrolled
     style.setProperty("--slide-from", `${oldTop - newTop}px`);
-    style.setProperty("--slide-under", `${SITE_BAR - newTop}px`);
+    style.setProperty("--slide-under", `${barBottom() - newTop}px`);
+    setMoving(pageNow());
   });
   running = transition;
   transition.ready.catch(() => undefined); // the next one can start before this one is ready
@@ -88,6 +162,7 @@ export async function slideTo(
   await transition.finished;
   if (running === transition) {
     running = undefined;
+    setMoving(undefined);
     delete dataset.viewSlide;
     style.removeProperty("--slide-from");
     style.removeProperty("--slide-under");

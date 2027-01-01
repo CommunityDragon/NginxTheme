@@ -10,13 +10,18 @@ export default {
   contributes: {
     view: true,
     places: { "view.center": true, "view.side": true },
-    folderActions: [
+    library: [
       {
         match: "^lol/(?:latest|pbe|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/$",
-        label: "tools.numbers",
-        en: "Champions and items",
-        icon: "sword",
-        href: "?view=numbers",
+        group: "play",
+        order: 10,
+        links: [
+          { label: "champions", href: "?view=numbers" },
+          { label: "items", href: "?view=numbers&show=items" },
+          { label: "runes", href: "?view=numbers&show=runes" },
+          { label: "augments", href: "?view=numbers&show=augments" },
+          { label: "units", href: "?view=numbers&show=units" },
+        ],
       },
     ],
   },

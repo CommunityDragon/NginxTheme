@@ -1,12 +1,14 @@
-// The view's main column: a list with its filters, or one of its things.
+// The view: a list with its filters, and one of its things in a sheet over it.
 import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingChanges } from "../../../components/ThingChanges";
+import { ThingSheet } from "../../../components/ThingSheet";
 import { VersionSelect } from "../../../components/VersionSelect";
 import { placeOf } from "../../../lib/changes/files";
 import type { Translate } from "../../../lib/dict";
+import { sheetOf } from "../../../lib/thing-steps";
 import { fightersLocale } from "../../../lib/two-xko";
 import { COLLECTIBLES, TABS, tabOf } from "../state/address";
 import type { FightersState } from "../state/fighters";
@@ -25,10 +27,10 @@ export interface FightersViewProps {
   state: FightersState;
 }
 
-/** everything in #center; what is under the names of the lists slides from page to page */
+/** everything in #center; the lists slide from one to the next */
 export const FightersView: FunctionComponent<FightersViewProps> = ({ t, state }) => {
-  const { kind, key } = state.picks.value;
-  const tab = tabOf(kind);
+  const list = state.list.value;
+  const tab = tabOf(list);
   return (
     <>
       <KindBar
@@ -42,19 +44,22 @@ export const FightersView: FunctionComponent<FightersViewProps> = ({ t, state })
       {tab === "collectibles" && (
         <FilterChips
           chips={COLLECTIBLES.map((id) => ({ id, name: t(id) }))}
-          picked={kind}
+          picked={list}
           onPick={pickCollectible}
         />
       )}
-      <div key={`${kind}/${key}`} class="view-page">
-        {key === "" ? <List t={t} state={state} /> : <Page t={t} state={state} />}
+      <div key={list} class="view-page">
+        <List t={t} state={state} />
       </div>
+      <ThingSheet {...sheetOf(state)} name={t(state.picks.value.kind)}>
+        <Page t={t} state={state} />
+      </ThingSheet>
     </>
   );
 
-  /** the picked one leads back to its list, and from there to all collectibles */
+  /** the picked one leads to all collectibles */
   function pickCollectible(id: string) {
-    const picked = COLLECTIBLES.find((one) => one === (id || (key ? kind : "")));
+    const picked = COLLECTIBLES.find((one) => one === id);
     state.pick({ kind: picked ?? "collectibles", key: "" });
   }
 };
@@ -67,11 +72,7 @@ function List({ t, state }: FightersViewProps) {
   return (
     <>
       <FilterBar t={t} state={state} />
-      {state.status.value === "failed" ? (
-        <Notice t={t} state={state} />
-      ) : (
-        <Overview t={t} state={state} />
-      )}
+      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Overview t={t} state={state} />}
     </>
   );
 }

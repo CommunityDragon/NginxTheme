@@ -85,7 +85,7 @@ const ADDRESS: ListAddress<Kind, Filters> = {
 export function createCards(version: string, ended: AbortSignal) {
   const library = createLibrary(version, ended);
   const pages = createListPages(ADDRESS, ended);
-  const { picks, filters, text, part } = pages;
+  const { picks, list, filters, text, part } = pages;
   /** the node of the picked star, 0 for none */
   const star = computed(() => Number(part.value));
   /** the word whose meaning is open, and where it stands */
@@ -95,7 +95,7 @@ export function createCards(version: string, ended: AbortSignal) {
   /** the lists the version has: older ones have no adventures */
   const tabs = TABS.filter(hasList);
   if (!hasList(picks.peek().kind) && picks.peek().key === "") {
-    picks.value = { kind: "cards", key: "" };
+    pages.correct({ kind: "cards", key: "" });
   }
 
   /** what the page is about, undefined on a list */
@@ -107,10 +107,12 @@ export function createCards(version: string, ended: AbortSignal) {
   });
 
   /** the same, as other lists have it */
-  const shown = computed(() => (thing.value ? { thing: thing.value } : undefined));
+  const shown = computed(() =>
+    thing.value ? { kind: picks.value.kind as FileKind, thing: thing.value } : undefined,
+  );
 
-  /** the list beside a page: the cards for one of a kind that the version does not have */
-  const listed = computed((): Kind => (hasList(picks.value.kind) ? picks.value.kind : "cards"));
+  /** the list under a page: the cards for one of a kind that the version does not have */
+  const listed = computed((): Kind => (hasList(list.value) ? list.value : "cards"));
   /** the filters that the list has */
   const narrowed = computed(() => filtersAmong(FILTERS[listed.value], filters.value));
 
@@ -128,7 +130,7 @@ export function createCards(version: string, ended: AbortSignal) {
     const { kind, key } = picks.value;
     const rest = key && kind !== "collection" && hasList(kind) ? library.restOf(kind, key) : [];
     const forPage = [
-      ...((key && FOR_PAGE[kind]) || []),
+      ...(key ? [...FOR_LIST[kind], ...(FOR_PAGE[kind] ?? [])] : []),
       ...(thing.value ? filesFor(thing.value) : []),
     ];
     return [...forList.value, ...forPage.filter(library.has), ...rest];
@@ -148,11 +150,16 @@ export function createCards(version: string, ended: AbortSignal) {
     return loading.isFailed.value ? "failed" : "waiting";
   });
 
+  const areThere = (kinds: FileKind[]) => kinds.every((kind) => library.loaded.value.has(kind));
   /** the list is there */
-  const isListed = computed(() => forList.value.every((kind) => library.loaded.value.has(kind)));
-  /** the page can stand with what the list knows of its thing, while the rest is on its way */
+  const isListed = computed(() => areThere(forList.value));
+  const isListFailed = computed(() => !isListed.value && loading.isFailed.value);
+  /** the page can stand with what the list of its kind knows of its thing, while the rest is on its way */
   const isOutlined = computed(
-    () => isListed.value && thing.value !== undefined && status.value === "waiting",
+    () =>
+      status.value === "waiting" &&
+      thing.value !== undefined &&
+      areThere(FOR_LIST[picks.value.kind].filter(library.has)),
   );
   const words = createSearchWords({ version, locale: library.locale, text }, ended);
   const entries = computed(() =>
@@ -217,6 +224,7 @@ export function createCards(version: string, ended: AbortSignal) {
     status,
     listed,
     isListed,
+    isListFailed,
     isOutlined,
     found,
     isFiltered,

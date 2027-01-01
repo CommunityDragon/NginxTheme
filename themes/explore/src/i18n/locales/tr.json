@@ -786,5 +786,29 @@
       "compare": "{g} içinde {name}: iki yama arasındaki farklar, değer değer.",
       "model": "{name} ({g}): tüm kostümler 3D olarak, animasyonları ve indirilebilir modeliyle."
     }
+  },
+  "library": {
+    "play": "Oynanış",
+    "collect": "Koleksiyon",
+    "watch": "Görüntü ve ses",
+    "patches": "Yamalar",
+    "files": "Dosyalar",
+    "models": "3B modeller",
+    "maps": "3B haritalar",
+    "stages": "3B arenalar",
+    "interface": "Arayüz resimleri",
+    "screens": "Oyun ekranları",
+    "sounds": "Sesler",
+    "versions": "Tüm sürümler",
+    "browse": "Dosyalara göz at"
+  },
+  "sheet": {
+    "close": "Kapat",
+    "filters": "Filtreler",
+    "show": "{n} sonucu göster",
+    "clear": "Filtreleri temizle",
+    "before": "Önceki",
+    "after": "Sonraki",
+    "all": "Tümü"
   }
 }

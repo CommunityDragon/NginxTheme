@@ -21,8 +21,7 @@ import { PARAMETERS as skins } from "../../src/extensions/skins/state/address";
 import { PARAMETERS as tftset } from "../../src/extensions/tftset/state/address";
 import { COLLECTION as collection } from "../../src/lib/tft-collection.ts";
 import { OLD_SETS } from "../../src/lib/tft-old-sets.ts";
-import type { BuildGame } from "../extensions/games";
-import { type Dict, readSrc } from "./common";
+import { type Dict, readSrc, type State } from "./common";
 import { locale } from "./i18n";
 
 /** the file, at the root of dist/ (served as /.theme/link-previews.json) */
@@ -57,12 +56,13 @@ function oldSets(language: string) {
 /** emits the file. imageUrls: image name -> URL (assets.ts) */
 export function emitPreviews(
   ctx: { emitFile(asset: { type: "asset"; fileName: string; source: string }): unknown },
-  games: BuildGame[],
+  state: State,
   imageUrls: Record<string, string>,
 ) {
+  const { games } = state;
   const previews = {
-    global: { ...words(locale("en", games)), sets: oldSets("en") },
-    cn: { ...words(locale(CN.lang, games)), sets: oldSets(CN.lang) },
+    global: { ...words(locale("en", state)), sets: oldSets("en") },
+    cn: { ...words(locale(CN.lang, state)), sets: oldSets(CN.lang) },
   };
   ctx.emitFile({ type: "asset", fileName: FILE, source: `${JSON.stringify(previews, null, 2)}\n` });
 

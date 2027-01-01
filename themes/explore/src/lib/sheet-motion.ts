@@ -1,0 +1,70 @@
+// A sheet (components/Tearsheet) comes up from below and goes down again, over a page that stands still. Only the
+// sheet itself moves, so a list of any length under it costs nothing.
+
+const UP: KeyframeAnimationOptions = { duration: 360, easing: "cubic-bezier(0.32, 0.72, 0, 1)" };
+const DOWN: KeyframeAnimationOptions = {
+  duration: 220,
+  easing: "cubic-bezier(0.4, 0, 0.9, 0.7)",
+  // it is gone until it is closed
+  fill: "forwards",
+};
+
+const BELOW = { transform: "translateY(100%)" };
+const IN_PLACE = { transform: "none" };
+const BRIGHT = { opacity: 0 };
+const DARK = { opacity: 1 };
+
+/** both stop at once for who wants nothing to move */
+function move(sheet: HTMLDialogElement, isUp: boolean) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return [];
+  }
+  const options = isUp ? UP : DOWN;
+  const frames = isUp ? [BELOW, IN_PLACE] : [IN_PLACE, BELOW];
+  const shades = isUp ? [BRIGHT, DARK] : [DARK, BRIGHT];
+  return [
+    sheet.animate(frames, options),
+    sheet.animate(shades, { ...options, easing: "linear", pseudoElement: "::backdrop" }),
+  ];
+}
+
+let isRising = false;
+
+/** sheets that are drawn by `show` come up; one that is there when its address is opened stands there */
+export async function rising(show: () => Promise<void>) {
+  isRising = true;
+  await show();
+  isRising = false;
+}
+
+/** for the sheet itself, before it is seen */
+export function raise(sheet: HTMLDialogElement) {
+  if (isRising) {
+    move(sheet, true);
+  }
+}
+
+let onItsWay: Animation[] = [];
+
+/** a sheet goes down, and can be neither pressed nor closed again meanwhile */
+export const isLowering = () => onItsWay.length > 0;
+
+/** a sheet goes down, and `show` draws the page without it once it is out of sight */
+export async function lower(sheet: HTMLDialogElement | undefined, show: () => Promise<void>) {
+  onItsWay = sheet ? move(sheet, false) : [];
+  const moves = onItsWay;
+  await Promise.allSettled(moves.map(({ finished }) => finished));
+  await show();
+  onItsWay = [];
+  // it is where it belongs when it opens the next time
+  for (const one of moves) {
+    one.cancel();
+  }
+}
+
+/** ends what goes down now */
+export function hurry() {
+  for (const one of onItsWay) {
+    one.finish();
+  }
+}

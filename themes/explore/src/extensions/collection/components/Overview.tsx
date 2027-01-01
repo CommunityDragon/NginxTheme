@@ -17,7 +17,7 @@ const BLANKS = 60;
 
 /** the groups are not known before the list is there: the heading is empty until then */
 export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
-  const { kind: list } = state.picks.value;
+  const list = state.list.value;
   return (
     <Shelves
       state={state}

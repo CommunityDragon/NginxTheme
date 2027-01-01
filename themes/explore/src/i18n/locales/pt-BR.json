@@ -803,5 +803,29 @@
       "compare": "{name} em {g}: o que é diferente entre duas atualizações, valor por valor.",
       "model": "{name} em {g}: todas as skins em 3D para girar, com as animações e o modelo para baixar."
     }
+  },
+  "library": {
+    "play": "Jogabilidade",
+    "collect": "Coleção",
+    "watch": "Ver e ouvir",
+    "patches": "Atualizações",
+    "files": "Arquivos",
+    "models": "Modelos 3D",
+    "maps": "Mapas 3D",
+    "stages": "Arenas 3D",
+    "interface": "Imagens da interface",
+    "screens": "Telas do jogo",
+    "sounds": "Vozes e sons",
+    "versions": "Todas as versões",
+    "browse": "Explorar arquivos"
+  },
+  "sheet": {
+    "close": "Fechar",
+    "filters": "Filtros",
+    "show": "Mostrar {n}",
+    "clear": "Limpar filtros",
+    "before": "Anterior",
+    "after": "Próximo",
+    "all": "Todas"
   }
 }

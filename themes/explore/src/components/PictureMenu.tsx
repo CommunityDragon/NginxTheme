@@ -16,15 +16,17 @@ import { Icon } from "./Icon";
 
 /** PictureMenu's props */
 export interface PictureMenuProps {
-  groups: PictureGroup[];
-  /** what the list is narrowed down to: those pictures come first */
+  /** all of a kind; none on the page of one thing */
+  groups?: PictureGroup[];
+  /** what the list is narrowed down to, or the thing whose page it is: those pictures come first */
   shown?: ShownPictures;
   /** Riot's code of the language that the names in the zip's list are in */
   locale: string;
 }
 
 /** the sizes come one after the other once it is open; a zip can be picked before */
-export const PictureMenu: FunctionComponent<PictureMenuProps> = ({ groups, shown, locale }) => {
+export const PictureMenu: FunctionComponent<PictureMenuProps> = (props) => {
+  const { groups = [], shown, locale } = props;
   const [isOpen, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const folder = patchRoot(window.CD);
@@ -56,7 +58,7 @@ export const PictureMenu: FunctionComponent<PictureMenuProps> = ({ groups, shown
         <div class="picture-menu__list">
           {shown && (
             <div class="picture-menu__group">
-              <h3>{t("pictures.shown", { n: shown.count })}</h3>
+              {groups.length > 0 && <h3>{t("pictures.shown", { n: shown.count })}</h3>}
               {rowsOf(shown.zips, shown.ids)}
             </div>
           )}

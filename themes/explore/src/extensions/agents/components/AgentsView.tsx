@@ -1,25 +1,29 @@
-// The view's main column: a list with its filters, or one of its things.
+// The view: a list with its filters, and one of its things in a sheet over it.
 import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingChanges } from "../../../components/ThingChanges";
 import { ThingId } from "../../../components/ThingId";
+import { ThingSheet } from "../../../components/ThingSheet";
 import { VersionSelect } from "../../../components/VersionSelect";
 import { placeOf } from "../../../lib/changes/files";
 import type { Translate } from "../../../lib/dict";
-import { picturesHere } from "../../../lib/picture-zips";
+import { picturesOfList, picturesOfThing } from "../../../lib/picture-zips";
+import { sheetOf, stepsIn } from "../../../lib/thing-steps";
 import { agentsLocale } from "../../../lib/valorant";
 import { type Kind, TABS, type Tab, tabOf } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
 import { isLight } from "../state/library";
+import { patchAt } from "../state/patches";
 import { zipsOf } from "../state/picture-zips";
 import { AgentPage } from "./AgentPage";
 import { BundlePage } from "./BundlePage";
 import { CollectiblePage } from "./CollectiblePage";
 import { EventPage } from "./EventPage";
 import { FilterBar } from "./FilterBar";
+import { patchesFound } from "./found-patches";
 import { IdAnswer } from "./IdAnswer";
 import { MissionsPage } from "./MissionsPage";
 import { Notice } from "./Notice";
@@ -43,12 +47,13 @@ export interface AgentsViewProps {
 
 const TAB_NAMES = Object.keys(TABS) as Tab[];
 
-/** everything in #center; what is under the names of the lists slides from page to page */
+/** everything in #center; the lists slide from one to the next */
 export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => {
-  const { kind, key } = state.picks.value;
-  const tab = tabOf(kind);
+  const list = state.list.value;
+  const tab = tabOf(list);
   const lists = state.listsOf(tab);
   const zips = zipsOf(t);
+  const pictures = picturesOfThing(zips, state);
   return (
     <>
       <KindBar
@@ -56,30 +61,45 @@ export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => 
         shown={tab}
         onShow={(id) => state.pick({ kind: TAB_NAMES.find((one) => one === id) ?? tab, key: "" })}
       >
-        <PictureMenu groups={zips} shown={picturesHere(zips, state)} locale={agentsLocale()} />
+        <PictureMenu groups={zips} shown={picturesOfList(zips, state)} locale={agentsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
       <FilterChips
         key={tab}
         chips={lists.map((id) => ({ id, name: t(id === "skins" ? "all_skins" : id) }))}
-        picked={kind}
-        onPick={pickList}
+        picked={list}
+        // the picked one leads to what the name on top has
+        onPick={(id) => state.pick({ kind: lists.find((one) => one === id) ?? tab, key: "" })}
       />
-      <div key={`${kind}/${key}`} class="view-page">
-        {key === "" ? <List t={t} state={state} /> : <Page t={t} state={state} />}
+      <div key={list} class="view-page">
+        <List t={t} state={state} />
       </div>
+      <ThingSheet
+        {...sheetOf(state)}
+        {...(state.picks.value.kind === "patches" && { steps: patchSteps(state) })}
+        name={t(state.picks.value.kind)}
+        tools={pictures && <PictureMenu shown={pictures} locale={agentsLocale()} />}
+      >
+        <Page t={t} state={state} />
+      </ThingSheet>
     </>
   );
-
-  /** the picked one leads back to its list, and from there to what the name on top has */
-  function pickList(id: string) {
-    const picked = lists.find((one) => one === (id || (key ? kind : "")));
-    state.pick({ kind: picked ?? tab, key: "" });
-  }
 };
 
 if (import.meta.env.MODE === "development") {
   AgentsView.displayName = "AgentsView";
+}
+
+/** the versions are no things of a list */
+function patchSteps(state: AgentsState) {
+  const { key } = state.picks.value;
+  const all = state.patches.value?.versions;
+  const shown = key && all && patchAt(all, key);
+  return stepsIn(
+    patchesFound(state),
+    (patch) => patch === shown,
+    (patch, isBack) => state.pick({ kind: "patches", key: patch.version }, { isBack }),
+  );
 }
 
 /** those where the text finds nothing, or that have it in another place */
@@ -88,7 +108,7 @@ const WITHOUT_BAR: Kind[] = ["rules", "numbers", "missions"];
 function List({ t, state }: AgentsViewProps) {
   return (
     <>
-      {!WITHOUT_BAR.includes(state.picks.value.kind) && <FilterBar t={t} state={state} />}
+      {!WITHOUT_BAR.includes(state.list.value) && <FilterBar t={t} state={state} />}
       <Things t={t} state={state} />
     </>
   );
@@ -96,17 +116,15 @@ function List({ t, state }: AgentsViewProps) {
 
 /** what the filters leave, or why there is nothing */
 function Things({ t, state }: AgentsViewProps) {
-  const { kind } = state.picks.value;
   const byId = state.idResult.value;
   if (byId) {
     return <IdAnswer t={t} state={state} result={byId} />;
   }
-  const isNowhere = state.status.value === "failed" || state.status.value === "none";
-  if (isNowhere || state.isMissing.value) {
+  if (state.isListFailed.value || state.isMissing.value) {
     return <Notice t={t} state={state} />;
   }
 
-  switch (kind) {
+  switch (state.list.value) {
     case "seasons":
       return <SeasonTimeline t={t} state={state} />;
     case "numbers":

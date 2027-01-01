@@ -21,6 +21,7 @@
   "filter_theme": "Серия образов",
   "filter_rarity": "Редкость",
   "filter_patch": "Патч",
+  "filter_own": "Своё",
   "own_voice": "Свои реплики",
   "own_recall": "Своё возвращение",
   "own_animations": "Свои анимации",

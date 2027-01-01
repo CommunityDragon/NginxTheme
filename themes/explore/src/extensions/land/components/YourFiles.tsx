@@ -17,7 +17,7 @@ export interface YourFilesProps {
 /** how many recently opened folders it shows */
 const RECENT_SHOWN = 5;
 
-/** a root's "yours": the visitor's pins and recently opened folders */
+/** a root's "yours": the visitor's pins and recently opened folders, once there are any */
 export const YourFiles: FunctionComponent<YourFilesProps> = ({ CD }) => {
   useStoredListsRefresh();
   const [tab, setTab] = useState(-1);
@@ -25,9 +25,12 @@ export const YourFiles: FunctionComponent<YourFilesProps> = ({ CD }) => {
   const recent = recentFolders(CD);
   const shownTab = tab < 0 ? firstTab(pins, recent) : tab;
   const shown = shownTab ? recent : pins;
+  if (pins.length + recent.length === 0) {
+    return null;
+  }
 
   return (
-    <section class="homegrid__section mine">
+    <section class="mine">
       <h2>{t("land.yours")}</h2>
       <SectionTabs
         label={t("land.yours")}

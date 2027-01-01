@@ -19,7 +19,7 @@ export const Notice: FunctionComponent<NoticeProps> = ({ t, state }) => {
   return (
     <ListNotice
       state={state}
-      isMissing={state.isMissing.value}
+      isMissing={key === "" && state.isMissing.value}
       failed={t("failed")}
       again={t("again")}
       missing={t("notHere")}

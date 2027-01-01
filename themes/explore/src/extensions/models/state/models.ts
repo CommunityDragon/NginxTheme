@@ -57,7 +57,7 @@ export function createModels(ext: PageExt) {
 
   /** the list that shows, or that of the unit that does */
   function listShown(): ModelList {
-    const { kind } = list.picks.value;
+    const kind = list.list.value;
     const id = kind === "models" ? list.shown.value?.thing.list : kind;
     return game.lists.find((one) => one.id === id) ?? game.lists[0];
   }
@@ -192,6 +192,8 @@ export function createModels(ext: PageExt) {
     game,
     ...library,
     ...list,
+    /** the address of a model does not say which list it is from */
+    close: () => list.close(listShown().id),
     status,
     ...createVersionChoice(version, hasModels, list.writeAddress, ext.signal),
     listShown: computed(listShown),
@@ -207,8 +209,7 @@ export function createModels(ext: PageExt) {
     prepareColour: ({ id }: Colour) => player.model.peek()?.prepare(id),
     /** another model of the unit: the way back does not go through all of them */
     pickForm(key: string) {
-      list.picks.value = { kind: "models", key };
-      list.writeAddress();
+      list.correct({ kind: "models", key });
     },
     /** loads the model again */
     retry: open,

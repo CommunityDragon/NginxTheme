@@ -1,5 +1,5 @@
 // Nav menus as one NavigationMenu, after shadcn's navigation-menu (Base UI): the panels
-// (#gpop, #tpop, #ppop, #lpop) move into one shared popup under the nav. Opening scales it in from the
+// (#gpop, #ppop, #lpop) move into one shared popup under the nav. Opening scales it in from the
 // trigger; moving to another trigger slides its width, height and position over, while the old
 // panel slides out one way and the new one in from the other, by trigger order. Opens on hover
 // (mouse) or click, closes on leave, outside press or Esc; arrows and Tab move through it.
@@ -25,7 +25,6 @@ import { panelInput } from "./state/panel-input";
 import { phoneMenu } from "./state/phone-menu";
 import { markCurrentGame, sharedPopup } from "./state/popup";
 import { sheetHistory } from "./state/sheet-history";
-import { addTools } from "./state/tools";
 
 /** turns the nav's menus into one animated panel, and the phone's sheet */
 export default defineExtension<typeof manifest>((ext) => {
@@ -43,7 +42,6 @@ export default defineExtension<typeof manifest>((ext) => {
 
   const popup = sharedPopup(ext, nav, menuButton, phone);
   markCurrentGame(ext.signal);
-  addTools(ext.signal);
   addExtraLinks(ext.signal);
   window.CD?.translateTree?.(popup.popup);
 

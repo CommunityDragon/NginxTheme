@@ -109,7 +109,7 @@ export function iconOf(state: AgentsState, { kind, thing }: Listed) {
 }
 
 /** the page has a little of each kind */
-const isShort = ({ picks }: AgentsState) => isOverview(picks.value.kind);
+const isShort = ({ list }: AgentsState) => isOverview(list.value);
 
 /** what is said in a list where it does not have to be told whose something is */
 export interface Told {

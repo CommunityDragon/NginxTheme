@@ -10,21 +10,17 @@ export default {
   page: true,
   contributes: {
     view: true,
-    places: { "view.center": true, "view.side": true },
-    folderActions: [
+    places: { "view.center": true },
+    library: [
       {
-        match: "^lol/(?:latest|pbe|12\\.(?:1[2-9]|2\\d)|1[3-9]\\.\\d+|[2-9]\\d\\.\\d+)/$",
-        label: "tools.interface",
-        en: "Game interface",
-        icon: "panels",
-        href: "?view=interface",
-      },
-      {
-        match: "^tft/(?:latest|pbe)/$",
-        label: "tools.interface",
-        en: "Game interface",
-        icon: "panels",
-        href: "?view=interface",
+        match:
+          "^(?:lol/(?:latest|pbe|12\\.(?:1[2-9]|2\\d)|1[3-9]\\.\\d+|[2-9]\\d\\.\\d+)|tft/(?:latest|pbe))/$",
+        group: "watch",
+        order: 30,
+        links: [
+          { label: "library.interface", href: "?view=interface" },
+          { label: "library.screens", href: "?view=interface&show=screens" },
+        ],
       },
     ],
   },

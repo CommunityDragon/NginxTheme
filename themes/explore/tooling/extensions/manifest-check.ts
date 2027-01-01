@@ -26,10 +26,12 @@ const CONTRIBUTION_FIELDS = new Set([
   "settings",
   "fileActions",
   "folderActions",
+  "library",
   "reserve",
   "provides",
   "game",
 ]);
+const LIBRARY_GROUPS = new Set(["play", "collect", "watch", "patches", "files"]);
 const START_FIELDS = new Set(["when", "at", "after", "on"]);
 const PLACE_USE_FIELDS = new Set(["after", "before", "stage", "class", "id", "tag"]);
 /** the page state a Start's `when` may ask for; html and exists name the page's markup */
@@ -183,7 +185,7 @@ function checkFileActions(bad: Bad, actions: FileAction[]) {
   }
 }
 
-/** contributes.settings, fileActions, folderActions, reserve and provides: plain values of the right
+/** contributes.settings, fileActions, folderActions, library, reserve and provides: plain values of the right
  *  types */
 function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) {
   for (const [key, setting] of Object.entries(contributes.settings || {})) {
@@ -201,6 +203,12 @@ function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) 
       if (typeof texts[field] !== "string") {
         bad(`folderActions ${match}.${field}: a string`);
       }
+    }
+  }
+  for (const { match, group, order, links } of contributes.library || []) {
+    new RegExp(match);
+    if (!LIBRARY_GROUPS.has(group) || typeof order !== "number" || links.length === 0) {
+      bad(`library ${match}: {match, group (${[...LIBRARY_GROUPS].join(", ")}), order, links}`);
     }
   }
   for (const field of ["reserve", "provides"] as const) {

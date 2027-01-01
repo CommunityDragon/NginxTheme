@@ -1,13 +1,6 @@
 // What the placeholders before a first digest draw, so each is the shape of what replaces it
 import GAMES from "virtual:cd-games-land";
 
-/** about as many patches as this season has had: one every two weeks */
-export const season = () => {
-  const now = new Date();
-  const dayOfYear = (+now - new Date(now.getFullYear(), 0, 1).getTime()) / 864e5;
-  return Math.min(24, Math.max(1, Math.round(dayOfYear / 14)));
-};
-
 /** what each game's row says before home's data, as ghost words: today's version lengths
  *  (home.ghost.version) */
 export const ghostVersion = (game: string) => GAMES[game].ghostVersion || "8.8";

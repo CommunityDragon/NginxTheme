@@ -1,4 +1,4 @@
-// The state of a view with lists of a game's things and a page for each: which of them shows
+// The state of a view with lists of a game's things and a page for each, in a sheet over them: which of them shows
 // (lib/list-pages), what the files have about it (lib/file-library), and what the filters leave of a list.
 import { computed, effect, type ReadonlySignal } from "@preact/signals";
 import { type AnyLists, type FileLibrary, lookupKey, type Wanted } from "./file-library";
@@ -7,6 +7,7 @@ import { type Entry, filtersAmong } from "./filtered";
 import { createListPages, type ListAddress, type ListPicks } from "./list-pages";
 import { nearestName, spelled } from "./nearest-name";
 import { createSearchWords, type WordSource } from "./search-words";
+import type { SheetSwitch } from "./sheet-switch";
 import { showSubject, type ViewSubject } from "./view-subject";
 
 /** a thing of any view with lists */
@@ -26,13 +27,18 @@ export interface ListTargetOf<Listed extends ListedThing> {
   text?: string;
 }
 
-/** what the parts of such a view need of its state (components/ListSide, Shelves, ListHeader, …) */
+/** what the parts of such a view need of its state (components/ThingSheet, Shelves, ListHeader, …) */
 export interface ListView<Listed extends ListedThing> {
   picks: ReadonlySignal<ListPicks<string>>;
+  /** the list that shows, also under a thing of another one */
+  list: ReadonlySignal<string>;
   text: ReadonlySignal<string>;
+  filterSheet: SheetSwitch;
   shown: ReadonlySignal<Listed | undefined>;
   status: ReadonlySignal<ListStatus>;
   isListed: ReadonlySignal<boolean>;
+  /** its files could not be loaded */
+  isListFailed: ReadonlySignal<boolean>;
   found: ReadonlySignal<Listed[]>;
   /** a name of the list that is nearly what was typed, when nothing is found; "" for none */
   nearest: ReadonlySignal<string>;
@@ -40,7 +46,8 @@ export interface ListView<Listed extends ListedThing> {
   type: (text: string) => void;
   clearFilters: () => void;
   again: () => void;
-  pick(picked: ListPicks<string>): void;
+  pick(picked: ListPicks<string>, options?: { isBack?: boolean }): void;
+  close: () => void;
   linkTo(to: ListTargetOf<ListedThing>): { href: string; onPick: () => void };
 }
 
@@ -97,7 +104,7 @@ export function createListState<
   type Listed = ListedIn<Lists>;
   const { library, parameters } = options;
   const pages = createListPages<Kind, Filters>(options.address, ended);
-  const { picks, filters, text } = pages;
+  const { picks, list, filters, text } = pages;
   /** a view can have pages about something that is in none of the lists: it says itself what is there */
   const isFile = (kind: string): kind is Kind & FileKind => kind in parameters;
 
@@ -111,15 +118,16 @@ export function createListState<
     return thing ? ({ kind, thing } as unknown as Listed) : undefined;
   });
 
-  const forList = computed(() => options.filesOf(picks.value.kind));
+  const forList = computed(() => options.filesOf(list.value));
   /** a page waits for all it shows, so that nothing moves later */
   const needed = computed((): Wanted<Lists>[] => {
     const { kind, key } = picks.value;
     if (!key) {
       return forList.value;
     }
-    const rest = isFile(kind) && forList.value.includes(kind) && library.restOf?.(kind, key);
-    return [...forList.value, ...options.filesOfPage(kind), ...(rest || [])];
+    const ofKind = options.filesOf(kind);
+    const rest = isFile(kind) && ofKind.includes(kind) && library.restOf?.(kind, key);
+    return [...forList.value, ...ofKind, ...options.filesOfPage(kind), ...(rest || [])];
   });
   const loading = createFileLoading<Wanted<Lists>>({ ...library, needed, page: picks }, ended);
 
@@ -136,15 +144,20 @@ export function createListState<
     return loading.isFailed.value ? "failed" : "waiting";
   });
 
+  const areThere = (files: FileKind[]) => files.every((file) => library.loaded.value.has(file));
   /** the list is there */
-  const isListed = computed(() => forList.value.every((file) => library.loaded.value.has(file)));
-  /** the page can stand with what the list knows of its thing, while the rest is on its way */
+  const isListed = computed(() => areThere(forList.value));
+  const isListFailed = computed(() => !isListed.value && loading.isFailed.value);
+  /** the page can stand with what the list of its kind knows of its thing, while the rest is on its way */
   const isOutlined = computed(
-    () => isListed.value && shown.value !== undefined && status.value === "waiting",
+    () =>
+      status.value === "waiting" &&
+      shown.value !== undefined &&
+      areThere(options.filesOf(picks.value.kind)),
   );
   const words = options.search && createSearchWords({ ...options.search, text }, ended);
   const entries = computed(() => {
-    const rows = isListed.value ? options.entriesOf(picks.value.kind) : [];
+    const rows = isListed.value ? options.entriesOf(list.value) : [];
     if (!words) {
       return rows;
     }
@@ -153,10 +166,13 @@ export function createListState<
       search: words(parameters[row.thing.kind], row.thing.thing.id),
     }));
   });
-  const groups = computed(() => {
-    const { kind } = picks.value;
-    return options.groupsOf(entries.value, { kind, filters: filters.value, text: text.value });
-  });
+  const groups = computed(() =>
+    options.groupsOf(entries.value, {
+      kind: list.value,
+      filters: filters.value,
+      text: text.value,
+    }),
+  );
   /** all of the groups, one after the other */
   const found = computed((): Listed[] => groups.value.flatMap(({ things }) => things));
   const names = computed(() => entries.value.map(({ thing }) => spelled(thing.thing.name)));
@@ -165,7 +181,7 @@ export function createListState<
   );
   /** something is picked or typed that the list is narrowed down by */
   const isFiltered = computed(() => {
-    const picked = filtersAmong(options.filters[picks.value.kind], filters.value);
+    const picked = filtersAmong(options.filters[list.value], filters.value);
     return text.value !== "" || Object.keys(picked).length > 0;
   });
 
@@ -185,6 +201,7 @@ export function createListState<
     shown,
     status,
     isListed,
+    isListFailed,
     isOutlined,
     entries,
     groups,

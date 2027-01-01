@@ -83,9 +83,6 @@ export interface PatchHistory {
   /** pbe/, while it serves a folder that is not live */
   pbeFolder?: Folder;
   folderCount: number;
-  /** its landing's shape: folders drawn as tiles (the live one's major version and newer), and
-   *  earlier major versions, each folded into one row */
-  shape?: [tiles: number, foldedRows: number];
 }
 
 /** home's own part of the digest */

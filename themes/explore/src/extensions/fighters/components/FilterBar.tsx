@@ -1,9 +1,6 @@
-// What narrows a list down: the faces of the fighters, and a choice for everything else. Its rows are as
-// high before the lists are there.
+// What narrows a list down: the faces of the fighters, and a choice for everything else.
 import type { FunctionComponent } from "preact";
-import { FilterSelect } from "../../../components/FilterSelect";
-import { FilterToggle } from "../../../components/FilterToggle";
-import { ListFilters } from "../../../components/ListFilters";
+import { type ListFilter, ListFilters } from "../../../components/ListFilters";
 import type { Translate } from "../../../lib/dict";
 import { pictureOf } from "../../../lib/version-pictures";
 import { spelledOut } from "../../../lib/words";
@@ -19,22 +16,17 @@ export interface FilterBarProps {
   state: FightersState;
 }
 
-/** the filters of the list that shows; on a wide page the text is typed in the side column */
+/** the filters of the list that shows; one without a choice in this version is left out */
 export const FilterBar: FunctionComponent<FilterBarProps> = ({ t, state }) => {
-  const { kind } = state.picks.value;
-  const names = FILTERS[kind];
+  const list = state.list.value;
   return (
     <ListFilters
       state={state}
-      find={t(`find_${tabOf(kind)}`)}
-      clear={t("clear")}
-      top={names.includes("of") && <Faces t={t} state={state} />}
-    >
-      {names.length > 0 &&
-        names
-          .filter((name) => name !== "of")
-          .map((name) => <Choice key={name} t={t} state={state} name={name} />)}
-    </ListFilters>
+      find={t(`find_${tabOf(list)}`)}
+      filters={FILTERS[list]
+        .map((name) => filterOf(t, state, name))
+        .filter(({ choices }) => !state.isListed.value || choices.length > 0)}
+    />
   );
 };
 
@@ -42,44 +34,25 @@ if (import.meta.env.MODE === "development") {
   FilterBar.displayName = "FilterBar";
 }
 
-/** the fighters that have something in this list */
-function Faces({ t, state }: FilterBarProps) {
-  const picked = state.filters.value.of ?? [];
-  const ids = choicesOf(state, state.entries.value, "of", picked);
-  return (
-    <div class="list-filters__row filter-faces" role="group" aria-label={t("fighters")}>
-      {ids.map((id) => {
-        const { name = spelledOut(id), portraits } = fighterOf(state, id) ?? {};
-        const source = pictureOf(state.version, portraits?.small ?? portraits?.large ?? null, 80);
-        return (
-          <FilterToggle
-            key={id}
-            id={id}
-            title={name}
-            picked={picked}
-            onPick={(fighters) => state.pickFilter("of", fighters)}
-          >
-            {source ? <img src={source} alt="" width={30} height={30} /> : <span>{name}</span>}
-          </FilterToggle>
-        );
-      })}
-    </div>
-  );
-}
-
-/** a filter of which one is picked; one without a choice in this version is left out */
-function Choice({ t, state, name }: FilterBarProps & { name: Exclude<FilterName, "of"> }) {
+/** those that have something in this list */
+function filterOf(t: Translate, state: FightersState, name: FilterName): ListFilter {
   const picked = state.filters.value[name] ?? [];
   const ids = choicesOf(state, state.entries.value, name, picked);
-  if (state.isListed.value && ids.length === 0) {
-    return null;
-  }
-  return (
-    <FilterSelect
-      label={t(name)}
-      choices={ids.map((id) => ({ id, name: nameOf(t, state, name, id) }))}
-      picked={picked[0] ?? ""}
-      onPick={(id) => state.pickFilter(name, id ? [id] : [])}
-    />
-  );
+  const isOfFighters = name === "of";
+  return {
+    id: name,
+    label: t(isOfFighters ? "fighters" : name),
+    look: isOfFighters ? "signs" : "list",
+    choices: ids.map((id) =>
+      isOfFighters ? faceOf(state, id) : { id, name: nameOf(t, state, name, id) },
+    ),
+    picked,
+    onPick: (some) => state.pickFilter(name, some),
+  };
+}
+
+function faceOf(state: FightersState, id: string) {
+  const { name = spelledOut(id), portraits } = fighterOf(state, id) ?? {};
+  const path = portraits?.small ?? portraits?.large ?? null;
+  return { id, name, picture: pictureOf(state.version, path, 80) };
 }

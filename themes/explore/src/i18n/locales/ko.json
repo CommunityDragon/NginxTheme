@@ -769,5 +769,29 @@
       "compare": "{g} {name}: 두 패치 사이에 달라진 점을 값마다 보여 줍니다.",
       "model": "{g} {name}: 모든 스킨을 3D로 돌려 보고, 애니메이션을 재생하고, 모델을 다운로드하세요."
     }
+  },
+  "library": {
+    "play": "게임 플레이",
+    "collect": "컬렉션",
+    "watch": "보고 듣기",
+    "patches": "패치",
+    "files": "파일",
+    "models": "3D 모델",
+    "maps": "3D 맵",
+    "stages": "3D 스테이지",
+    "interface": "인터페이스 그림",
+    "screens": "게임 화면",
+    "sounds": "음성과 효과음",
+    "versions": "모든 버전",
+    "browse": "파일 둘러보기"
+  },
+  "sheet": {
+    "close": "닫기",
+    "filters": "필터",
+    "show": "{n}개 보기",
+    "clear": "필터 지우기",
+    "before": "이전",
+    "after": "다음",
+    "all": "전체"
   }
 }

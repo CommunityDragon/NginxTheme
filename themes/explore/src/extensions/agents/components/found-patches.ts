@@ -1,4 +1,4 @@
-// The versions that changed numbers and that the typed text leaves, for the list and the side column.
+// The versions that changed numbers and that the typed text leaves, for the list and the steps through it.
 import { nearestName, spelled } from "../../../lib/nearest-name";
 import type { AgentsState } from "../state/agents";
 import { thingOf } from "../state/library";

@@ -150,5 +150,11 @@ export function createAddress(facts: GameFacts) {
     return `?${params}`.replaceAll("%2F", "/");
   }
 
-  return { kinds: [START, ...kinds, ...doors, PATTERNS], read, write, isAlike: () => true };
+  return {
+    kinds: [START, ...kinds, ...doors, PATTERNS],
+    read,
+    write,
+    isAlike: () => true,
+    isInPlace: true,
+  };
 }

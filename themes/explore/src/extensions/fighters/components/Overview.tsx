@@ -47,7 +47,7 @@ const MOST_ROWS = 2;
 
 /** the headings of all collectibles lead to their lists */
 export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
-  const { kind: list } = state.picks.value;
+  const list = state.list.value;
   const isShort = list === "collectibles";
   return (
     <Shelves
@@ -71,7 +71,7 @@ if (import.meta.env.MODE === "development") {
 
 /** the skins are under their fighters, the pieces of the avatar under where they go */
 function headingOf(t: Translate, state: FightersState, id: string) {
-  switch (state.picks.value.kind) {
+  switch (state.list.value) {
     case "skins":
       return fighterOf(state, id)?.name ?? spelledOut(id);
     case "avatar":
@@ -113,7 +113,7 @@ function layoutOf(t: Translate, state: FightersState, kind: ThingKind): ShelfLay
   }
 
   const shape = SHAPES[kind];
-  const isOwnerKnown = state.picks.value.kind === "skins";
+  const isOwnerKnown = state.list.value === "skins";
   return {
     look: shape.look,
     columnWidth: shape.width,

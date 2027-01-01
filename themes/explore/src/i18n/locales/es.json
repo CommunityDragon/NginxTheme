@@ -803,5 +803,29 @@
       "compare": "{name} en {g}: qué es diferente entre dos parches, valor por valor.",
       "model": "{name} en {g}: todos los aspectos en 3D para girarlos, con sus animaciones y el modelo para descargar."
     }
+  },
+  "library": {
+    "play": "Juego",
+    "collect": "Colección",
+    "watch": "Ver y escuchar",
+    "patches": "Parches",
+    "files": "Archivos",
+    "models": "Modelos 3D",
+    "maps": "Mapas 3D",
+    "stages": "Escenarios 3D",
+    "interface": "Imágenes de la interfaz",
+    "screens": "Pantallas del juego",
+    "sounds": "Voces y sonidos",
+    "versions": "Todas las versiones",
+    "browse": "Explorar archivos"
+  },
+  "sheet": {
+    "close": "Cerrar",
+    "filters": "Filtros",
+    "show": "Mostrar {n}",
+    "clear": "Quitar filtros",
+    "before": "Anterior",
+    "after": "Siguiente",
+    "all": "Todas"
   }
 }

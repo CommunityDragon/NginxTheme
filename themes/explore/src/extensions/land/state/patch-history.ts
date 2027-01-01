@@ -3,7 +3,7 @@
 import GAMES, { OTHER } from "virtual:cd-games-land";
 import type { Digest, PatchEntry, PatchHistory } from "./digest";
 import type { GameFolders } from "./game";
-import { compareVersions, majorOf } from "./listing";
+import { compareVersions } from "./listing";
 
 /** the patch a folder is a build of (its game's version.patch): "13.10.00.5893614" of 13.10,
  *  "7.11.16" of 7.11 */
@@ -16,13 +16,11 @@ export const patchOf = (game: string, folder: string) =>
 function patchHistory(game: string, folders: GameFolders, liveFolder?: string): PatchHistory {
   const { firstBuilds, pbeFolder } = firstBuildsOf(game, folders, liveFolder);
   const { dated, backfilled } = splitBackfills(firstBuilds);
-  const liveMajor = majorOf(liveFolder || folders.p[0][0]);
   return {
     dated,
     backfilled,
     pbeFolder,
     folderCount: folders.p.length,
-    shape: landingShape(folders.p, liveMajor),
   };
 }
 
@@ -63,18 +61,6 @@ function splitBackfills(firstBuilds: PatchEntry[]) {
     }
   }
   return { dated, backfilled };
-}
-
-/** the landing's shape: tiles for the folders of the live major version and newer, and one
- *  folded row per earlier major version */
-function landingShape(
-  folderList: GameFolders["p"],
-  liveMajor: number,
-): [tiles: number, foldedRows: number] {
-  const olderMajors = folderList
-    .map(([folder]) => majorOf(folder))
-    .filter((major) => major < liveMajor);
-  return [folderList.length - olderMajors.length, new Set(olderMajors).size];
 }
 
 /** every other game's patch list, from its folders and its live folder */

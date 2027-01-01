@@ -104,6 +104,9 @@ export const TRIGGERS: Record<TriggerName, TriggerSpec> = {
   /** the Games / Projects / Links menu buttons: until the extension starts (or when it is off)
    *  they open plain native popovers, so a click always works */
   "nav.menu": { at: "#nav [popovertarget]", hover: "start" },
+  /** what opens the Tools sheet: the nav's button, the phone menu's and the one on a version's folder. Each is a link
+   *  to the game's home page, for when the extension is off */
+  "library.button": { at: '[data-opens="library"]', hover: "prefetch" },
   /** the listing's column heads: nginx's plain sort links until the extension starts */
   "list.sort": { at: "#list thead a", hover: "prefetch" },
   /** the list / grid toggle */

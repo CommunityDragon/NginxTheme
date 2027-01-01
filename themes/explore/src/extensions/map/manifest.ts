@@ -13,6 +13,32 @@ export default {
   contributes: {
     view: true,
     places: { "view.root": true },
+    library: [
+      {
+        match: "^lol/(?:latest|pbe)/$",
+        group: "watch",
+        order: 20,
+        links: [
+          { label: "library.maps", href: "game/data/maps/mapgeometry/map11/?view=map" },
+        ],
+      },
+      {
+        match: "^val/latest/$",
+        group: "watch",
+        order: 20,
+        links: [
+          { label: "library.maps", href: "?view=map" },
+        ],
+      },
+      {
+        match: "^2xko/latest/$",
+        group: "watch",
+        order: 20,
+        links: [
+          { label: "library.stages", href: "?view=map" },
+        ],
+      },
+    ],
     fileActions: [
       {
         match: "\\.mapgeo$",

@@ -1,8 +1,18 @@
-// A view with lists of things and a page for each thing: what shows, how the list is narrowed down, and the
-// browser's history of both. The address has all of it.
+// A view with lists of things and a page for each thing, in a sheet over its list (components/ThingSheet): what
+// shows, how the list is narrowed down, and the browser's history of both. The address has all of it.
 import { batch, signal } from "@preact/signals";
 import { lookupKey } from "./file-library";
-import { newPage, pageDepth, scrollBack, slideTo, toTop, toWhereItWas } from "./view-pages";
+import { createSheetSwitch } from "./sheet-switch";
+import {
+  directionOf,
+  leaveSheet,
+  newPage,
+  pageDepth,
+  scrollBack,
+  slideTo,
+  toTop,
+  toWhereItWas,
+} from "./view-pages";
 
 /** which page shows */
 export interface ListPicks<Kind> {
@@ -30,6 +40,8 @@ interface PickOptions<Filters> {
   filters?: Filters;
   /** typed in the filter of the list it goes to */
   text?: string;
+  /** it comes before the one that shows */
+  isBack?: boolean;
 }
 
 /** a page to go to, and what it starts with */
@@ -43,6 +55,8 @@ export interface ListAddress<Kind, Filters> {
   write: (place: ListPlace<Kind, Filters>) => string;
   /** whether two lists have the same filters, which stay from one to the other */
   isAlike?: (one: Kind, other: Kind) => boolean;
+  /** a thing takes the place of the list, and is in no sheet over it */
+  isInPlace?: boolean;
 }
 
 /** how long after the last letter the address has it: browsers refuse one for every letter */
@@ -56,6 +70,8 @@ export function createListPages<
   const { kinds, isAlike = (one, other) => one === other } = address;
   const place = address.read();
   const picks = signal<ListPicks<Kind>>({ kind: place.kind, key: place.key });
+  /** the list that shows, also under a thing of another one */
+  const list = signal(place.kind);
   const filters = signal<Filters>(place.filters);
   const text = signal(place.text);
   const part = signal(place.part);
@@ -63,10 +79,12 @@ export function createListPages<
 
   /** the page's address says what shows, without a new entry */
   function writeAddress() {
+    // a thing of another list than the one under it has nothing to do with its filters
+    const isOfList = isAlike(picks.peek().kind, list.peek());
     const url = address.write({
       ...picks.peek(),
-      filters: filters.peek(),
-      text: text.peek(),
+      filters: isOfList ? filters.peek() : ({} as Filters),
+      text: isOfList ? text.peek() : "",
       part: part.peek(),
     });
     window.history.replaceState(window.history.state, "", url);
@@ -84,22 +102,52 @@ export function createListPages<
       batch(() => {
         picks.value = picked;
         part.value = options.part ?? "";
-        if (options.filters || !isAlike(picked.kind, before.kind)) {
-          filters.value = options.filters ?? ({} as Filters);
-          text.value = "";
+        if (isList(picked)) {
+          showList(picked.kind, options);
         }
-        text.value = options.text ?? text.value;
         writeAddress();
       });
-    slideTo(directionTo(before, picked), change, options.part ? undefined : toTop);
+    slideTo(directionTo(before, picked, options), change, options.part ? undefined : toTop);
   }
 
-  /** the lists lie beside each other as their names do; a thing lies behind its list */
-  function directionTo(before: ListPicks<Kind>, after: ListPicks<Kind>) {
-    const isBack =
-      after.key === "" &&
-      (after.kind === before.kind || kinds.indexOf(after.kind) < kinds.indexOf(before.kind));
-    return isBack ? "back" : "forward";
+  /** the list under a thing stays as it is */
+  const isList = ({ key }: ListPicks<Kind>) => key === "" || address.isInPlace === true;
+
+  function showList(kind: Kind, options: PickOptions<Filters>) {
+    if (options.filters || !isAlike(kind, list.peek())) {
+      filters.value = options.filters ?? ({} as Filters);
+      text.value = "";
+    }
+    text.value = options.text ?? text.value;
+    list.value = kind;
+  }
+
+  /** the lists lie beside each other as their names do */
+  function directionTo(
+    before: ListPicks<Kind>,
+    after: ListPicks<Kind>,
+    { isBack = false }: PickOptions<Filters>,
+  ) {
+    const isBefore = kinds.indexOf(after.kind) < kinds.indexOf(before.kind);
+    if (address.isInPlace) {
+      return after.key === "" && (isBefore || after.kind === before.kind) ? "back" : "forward";
+    }
+    return directionOf(before, after, isBack || (after.key === "" && isBefore));
+  }
+
+  /** from a thing to the list under it, or to another one when its address was opened */
+  const close = (kind = list.peek()) => leaveSheet(() => pick({ kind, key: "" }));
+
+  /** the same page by its right name */
+  function correct(picked: ListPicks<Kind>, pickedPart = part.peek()) {
+    batch(() => {
+      picks.value = picked;
+      part.value = pickedPart;
+      if (isList(picked)) {
+        list.value = picked.kind;
+      }
+    });
+    writeAddress();
   }
 
   /** a link to a page: the filters stay on the way to a thing of the list that shows, and to a similar
@@ -111,7 +159,7 @@ export function createListPages<
     filters: others,
     text: typed,
   }: ListTarget<Kind, Filters>) {
-    const isKept = !others && isAlike(kind, picks.value.kind);
+    const isKept = !others && isAlike(kind, list.value);
     const kept = isKept ? { filters: filters.value, text: text.value } : undefined;
     const target = { filters: others ?? ({} as Filters), text: "", ...kept };
     target.text = typed ?? target.text;
@@ -161,11 +209,16 @@ export function createListPages<
     const change = () =>
       batch(() => {
         picks.value = { kind: after.kind, key: after.key };
-        filters.value = after.filters;
-        text.value = after.text;
         part.value = after.part;
+        if (isList(after)) {
+          list.value = after.kind;
+          filters.value = after.filters;
+          text.value = after.text;
+        }
       });
-    const direction = pageDepth() < depth ? "back" : "forward";
+    const isBack = pageDepth() < depth;
+    const beside = isBack ? "back" : "forward";
+    const direction = address.isInPlace ? beside : directionOf(before, after, isBack);
     const isSamePage = pageDepth() === depth;
     depth = pageDepth();
 
@@ -179,14 +232,20 @@ export function createListPages<
       slideTo(direction, change, scrollBack);
     }
   };
+  /** the filters have a sheet of their own (components/ListFilters) */
+  const filterSheet = createSheetSwitch("filters", ended, writeAddress);
   window.addEventListener("popstate", onBack, { signal: ended });
 
   return {
     picks,
+    list,
     filters,
+    filterSheet,
     text,
     part,
     pick,
+    close,
+    correct,
     linkTo,
     pickFilter,
     openFilter,

@@ -1,7 +1,6 @@
 // What narrows a list down: the words, the game, what the patch did, the game mode, and the screen that shows a picture.
 import type { FunctionComponent } from "preact";
-import { FilterSelect } from "../../../components/FilterSelect";
-import { ListFilters } from "../../../components/ListFilters";
+import { type ListFilter, ListFilters } from "../../../components/ListFilters";
 import { wordFor } from "../../../lib/words";
 import type { FilterName } from "../state/address";
 import type { InterfaceState } from "../state/interface";
@@ -12,16 +11,15 @@ export interface FilterBarProps {
   state: InterfaceState;
 }
 
-/** on a wide page the text is typed in the side column */
+/** the filters of the list that shows */
 export const FilterBar: FunctionComponent<FilterBarProps> = ({ state }) => {
-  const { t, game } = state;
-  const { kind } = state.picks.value;
+  const list = state.list.value;
   return (
-    <ListFilters state={state} find={t(`find_${kind}`)} clear={t("clear")}>
-      {filtersOf(kind, game).map((name) => (
-        <Choice key={name} state={state} name={name} />
-      ))}
-    </ListFilters>
+    <ListFilters
+      state={state}
+      find={state.t(`find_${list}`)}
+      filters={filtersOf(list, state.game).map((name) => filterOf(state, name))}
+    />
   );
 };
 
@@ -30,9 +28,9 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** a filter has its place before the list says what it can have */
-function Choice({ state, name }: FilterBarProps & { name: FilterName }) {
+function filterOf(state: InterfaceState, name: FilterName): ListFilter {
   const { t, game, byId } = state;
-  const { kind } = state.picks.value;
+  const kind = state.list.value;
   const filters = state.filters.value;
   const { compare } = new Intl.Collator(window.CD.lang, { numeric: true });
   const nameOf = (id: string) => {
@@ -48,12 +46,11 @@ function Choice({ state, name }: FilterBarProps & { name: FilterName }) {
     .map((id) => ({ id, name: nameOf(id) }))
     .sort((one, other) => compare(one.name, other.name));
 
-  return (
-    <FilterSelect
-      label={t(`filter_${name}`)}
-      choices={choices}
-      picked={filters[name]?.[0] ?? ""}
-      onPick={(id) => state.pickFilter(name, id ? [id] : [])}
-    />
-  );
+  return {
+    id: name,
+    label: t(`filter_${name}`),
+    choices,
+    picked: filters[name] ?? [],
+    onPick: (ids) => state.pickFilter(name, ids),
+  };
 }

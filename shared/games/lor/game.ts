@@ -39,7 +39,6 @@ export default {
       },
     ],
     newest: true,
-    shape: [10, 7],
   },
   popular: [
     [

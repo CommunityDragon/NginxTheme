@@ -786,5 +786,29 @@
       "compare": "{name} – {g}: miben tér el két frissítés, értékről értékre.",
       "model": "{name} ({g}): minden kinézet 3D-ben, körbeforgatható, animációkkal és letölthető modellel."
     }
+  },
+  "library": {
+    "play": "Játékmenet",
+    "collect": "Gyűjtemény",
+    "watch": "Kép és hang",
+    "patches": "Frissítések",
+    "files": "Fájlok",
+    "models": "3D modellek",
+    "maps": "3D pályák",
+    "stages": "3D arénák",
+    "interface": "A kezelőfelület képei",
+    "screens": "Játékképernyők",
+    "sounds": "Hangok",
+    "versions": "Minden verzió",
+    "browse": "Fájlok böngészése"
+  },
+  "sheet": {
+    "close": "Bezárás",
+    "filters": "Szűrők",
+    "show": "Megjelenítés: {n}",
+    "clear": "Szűrők törlése",
+    "before": "Előző",
+    "after": "Következő",
+    "all": "Összes"
   }
 }

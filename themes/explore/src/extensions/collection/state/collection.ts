@@ -1,5 +1,5 @@
 // The page's state as signals: which list or thing shows, its level, the filters, and what the files have about it.
-import { batch, computed, effect } from "@preact/signals";
+import { computed, effect } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
 import { createListState } from "../../../lib/list-state";
@@ -60,11 +60,7 @@ export function createCollection(version: string, t: Translate, ended: AbortSign
     const isUnknown = key !== "" && !list.shown.value;
     const found = isUnknown ? levelWith(library.lists[kind].value, key) : undefined;
     if (found) {
-      batch(() => {
-        list.picks.value = { kind, key: found.look.id };
-        list.part.value = partFor(found.look, found.level);
-      });
-      list.writeAddress();
+      list.correct({ kind, key: found.look.id }, partFor(found.look, found.level));
     }
   });
 

@@ -41,6 +41,35 @@
 .has-view-bin .pathbar > .pathbar__actions:not(.view-box) {
   display: none !important;
 }
+/* lists that are as wide as the page: a thing of them comes up in a sheet (components/ThingSheet) */
+:is(
+    .has-view-agents,
+    .has-view-cards,
+    .has-view-collection,
+    .has-view-fighters,
+    .has-view-interface,
+    .has-view-models,
+    .has-view-numbers,
+    .has-view-skins,
+    .has-view-tftset
+  )
+  .layout.no-details {
+  grid-template-columns: minmax(0, 1fr);
+}
+:is(
+    .has-view-agents,
+    .has-view-cards,
+    .has-view-collection,
+    .has-view-fighters,
+    .has-view-interface,
+    .has-view-models,
+    .has-view-numbers,
+    .has-view-skins,
+    .has-view-tftset
+  )
+  #side {
+  display: none;
+}
 /* game-data views (boot.ts sets has-view-<name> before the first paint): the view renders into #vwroot, a
    placeholder in pages/_layout.html (the view.root place, src/core/ext/tables.ts), and the listing under it
    never paints. html.is-view-folded (the view's Files tab, remembered) folds the view to its tabs and shows the

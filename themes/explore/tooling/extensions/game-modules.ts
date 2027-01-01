@@ -67,7 +67,6 @@ export function landModule(games: BuildGame[]) {
       version.patch && `patchPattern:${regexLiteral(version.patch)}`,
       version.build && `buildPattern:${regexLiteral(version.build)}`,
       version.dated && `dated:${toSource(version.dated)}`,
-      version.shape && `shape:${toSource(version.shape)}`,
       version.empty && "empty:1",
       ghost?.version && `ghostVersion:${toSource(ghost.version)}`,
       exported &&

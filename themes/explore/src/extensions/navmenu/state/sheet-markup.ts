@@ -1,4 +1,4 @@
-// The phone sheet's markup: search, games, pins, tools, projects, community links, this page, settings
+// The phone sheet's markup: search, games, pins, the tools' button, projects, community links, this page, settings
 // and the theme, with Support us at the bottom, from the desktop menus' links.
 import type { PageExt } from "../../../api";
 import { escapeHtml } from "../../../lib/html";
@@ -25,6 +25,15 @@ const section = (title: string, className: string, children: Node[]) => {
   (element.lastChild as HTMLElement).append(...children);
   return element;
 };
+
+/** what opens the Tools sheet (src/extensions/library), as the nav's button does */
+function toolsRow() {
+  const row = document.createElement("section");
+  row.className = "phone-menu__tools";
+  const href = (document.getElementById("toolsBtn") as HTMLAnchorElement | null)?.href ?? "/";
+  row.innerHTML = `<div class=phone-menu__projects><a data-opens=library href="${escapeHtml(href)}">${icon("layers")}<span class=tx><span>${escapeHtml(word("footer.tools", "Tools"))}</span></span></a></div>`;
+  return row;
+}
 
 /** builds the sheet (hidden) after the nav (the nav.after place), from the desktop menus' links */
 export function sheetMarkup(mount: PageExt["page"]["mount"]): SheetMarkup {
@@ -58,7 +67,7 @@ export function sheetMarkup(mount: PageExt["page"]["mount"]): SheetMarkup {
     searchButton,
     section(word("games.label", "Games"), "mgm", games),
     pinsSection,
-    section(word("footer.tools", "Tools"), "phone-menu__projects", cloneChildren("tpop")),
+    toolsRow(),
     section(word("navbar.projects", "Projects"), "phone-menu__projects", cloneChildren("ppop")),
     section(word("footer.community", "Community"), "phone-menu__links", communityLinks),
   );

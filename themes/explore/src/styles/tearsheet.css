@@ -1,0 +1,181 @@
+/* A sheet that comes up from below over the page (components/Tearsheet): a thing of a list, the filters of one, a
+   game's versions. lib/sheet-motion moves it */
+.tearsheet {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: min(1320px, 100vw - 64px);
+  max-width: none;
+  height: calc(100dvh - 76px);
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: var(--shadow), var(--edge);
+}
+.tearsheet:not([open]) {
+  display: none;
+}
+.tearsheet:focus {
+  outline: 0;
+}
+/* as high for each of its tabs, which stay where they are */
+.tearsheet--short {
+  height: min(660px, 100dvh - 76px);
+}
+.tearsheet--narrow {
+  width: min(640px, 100vw - 64px);
+  height: auto;
+  max-height: calc(100dvh - 120px);
+}
+.tearsheet::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+}
+.dark .tearsheet::backdrop {
+  background: rgba(0, 0, 0, 0.62);
+}
+
+/* ---- what it is about, and the cross ---- */
+.tearsheet__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 8px 12px 8px 24px;
+  box-shadow: 0 1px 0 var(--hover-strong);
+}
+.tearsheet__bar .tabs {
+  margin: 0;
+}
+.tearsheet__bar h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tearsheet__close {
+  flex: none;
+  margin-left: auto;
+}
+/* the way to the thing before and the one after, and what can be done with this one */
+.tearsheet__tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.tearsheet__tools + .tearsheet__close {
+  margin-left: 4px;
+}
+.tearsheet__tools .iconbtn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.tearsheet__tools .is-before .i {
+  transform: scaleX(-1);
+}
+
+/* ---- what scrolls: the list on the left and the page itself, each on its own ---- */
+.tearsheet__middle {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+.tearsheet__body {
+  overflow: hidden auto;
+  padding: 24px 32px calc(40px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.tearsheet--narrow .tearsheet__body {
+  padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
+}
+.tearsheet__panel {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .tearsheet__middle.has-panel {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .tearsheet__panel {
+    display: block;
+    min-height: 0;
+    padding: 16px 12px 0;
+    background: var(--hover);
+  }
+  .tearsheet__panel .side-column {
+    height: 100%;
+  }
+}
+.tearsheet__footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
+  box-shadow: 0 -1px 0 var(--hover-strong);
+}
+.tearsheet__footer .btn:last-child {
+  margin-left: auto;
+}
+.tearsheet--narrow:has(.tearsheet__footer) .tearsheet__body {
+  padding-bottom: 16px;
+}
+
+/* ---- phones: as wide as the screen, with a grabber over the bar, which pulls it down (lib/sheet-drag) ---- */
+@media (max-width: 860px) {
+  .tearsheet,
+  .tearsheet--narrow {
+    width: 100%;
+  }
+  .tearsheet:not(.tearsheet--narrow) {
+    height: calc(100dvh - 28px);
+  }
+  .tearsheet--narrow {
+    height: auto;
+    max-height: calc(100dvh - 76px);
+  }
+}
+@media (max-width: 640px) {
+  .tearsheet::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 36px;
+    height: 5px;
+    margin-left: -18px;
+    border-radius: 3px;
+    background: var(--hover-strong);
+    pointer-events: none;
+  }
+  .tearsheet__bar {
+    padding: 14px 8px 4px 20px;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .tearsheet__bar .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+  .tearsheet__body {
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .tearsheet--narrow .tearsheet__body {
+    padding-inline: 20px;
+  }
+}

@@ -3,19 +3,18 @@
    screen.css */
 
 /* what lies behind a picture: white ones and black ones can both be seen on it */
-:is(.interface, .interface-side) {
+.interface {
   --check-one: #8f939b;
   --check-two: #858991;
 }
-.dark :is(.interface, .interface-side) {
+.dark .interface {
   --check-one: #565a63;
   --check-two: #4d5159;
 }
-:is(.interface, .interface-side) .is-checked {
+.interface .is-checked {
   background:
     repeating-conic-gradient(var(--check-one) 0 25%, var(--check-two) 0 50%) 0 0 / 16px 16px;
 }
-.interface-side .side-picture.is-checked img,
 .screen-parts .side-picture img {
   display: block;
   width: 100%;

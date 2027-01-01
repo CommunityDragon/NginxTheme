@@ -21,6 +21,7 @@
   "filter_theme": "Skinsorozat",
   "filter_rarity": "Ritkaság",
   "filter_patch": "Frissítés",
+  "filter_own": "Saját",
   "own_voice": "Saját szövegek",
   "own_recall": "Saját visszatérés",
   "own_animations": "Saját animációk",

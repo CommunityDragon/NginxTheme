@@ -769,5 +769,29 @@
       "compare": "{g} {name}：两个版本之间的不同之处，逐个数值对比。",
       "model": "{g} {name}：全部皮肤的 3D 模型，可旋转查看、播放动作并下载。"
     }
+  },
+  "library": {
+    "play": "游戏内容",
+    "collect": "收藏",
+    "watch": "画面与声音",
+    "patches": "版本更新",
+    "files": "文件",
+    "models": "3D 模型",
+    "maps": "3D 地图",
+    "stages": "3D 舞台",
+    "interface": "界面图片",
+    "screens": "游戏画面",
+    "sounds": "语音与音效",
+    "versions": "所有版本",
+    "browse": "浏览文件"
+  },
+  "sheet": {
+    "close": "关闭",
+    "filters": "筛选",
+    "show": "显示 {n} 项",
+    "clear": "清除筛选",
+    "before": "上一个",
+    "after": "下一个",
+    "all": "全部"
   }
 }

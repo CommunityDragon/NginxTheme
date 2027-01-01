@@ -96,12 +96,9 @@ export function gameList(src: string, manifests: Manifests): BuildGame[] {
     if (!game.main && !game.art) {
       bad("game.ts: art is needed");
     }
-    const { build, shape } = game.version || {};
+    const { build } = game.version || {};
     if (build && !/\((?!\?)/.test(build)) {
       bad("game.ts: version.build: a regex source, its group 1 the build");
-    }
-    if (shape && !(shape.length === 2 && shape.every(Number.isInteger))) {
-      bad("game.ts: version.shape: [tiles, folded major versions]");
     }
     for (const file of [
       "badge.webp",

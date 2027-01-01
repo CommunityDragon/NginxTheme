@@ -5,7 +5,8 @@ import { basename, join } from "node:path";
 import { transformWithEsbuild } from "vite";
 import { GAMES } from "../../../../shared/tooling/games.ts";
 import { type BuildGame, expand, withGames } from "../extensions/games";
-import { extensionsDir } from "../extensions/manifests";
+import { withLibrary } from "../extensions/library";
+import { extensionsDir, type Manifests } from "../extensions/manifests";
 import { BASE, type Dict, hash6, type Json, noExport, readSrc, SOURCE_DIR } from "./common";
 
 const LOCALES = join(SOURCE_DIR, "i18n/locales");
@@ -22,9 +23,10 @@ const WORDS_KEY = new RegExp(`^(${WORDS.join("|")})\\.`);
  *  flashes */
 const SHELL_LAZY = /^navbar\.(projectsMenu|linksMenu)\.\w+\.description$/;
 /** namespaces only lazily loaded code reads (besides src/extensions/<id>/): the search palette
- *  (src/extensions/search), the translated tab titles (src/core/seo.ts) and the extensions' own
+ *  (src/extensions/search), the sheets (src/components/Tearsheet.tsx), the translated tab titles
+ *  (src/core/seo.ts) and the extensions' own
  *  names and descriptions (ext.<id>.name, .description: the settings list, core/ext/registry.ts) */
-const LAZY_CODE_NAMESPACES = ["palette", "seo", "ext"];
+const LAZY_CODE_NAMESPACES = ["palette", "seo", "ext", "sheet"];
 /** an extension's strings core shows itself, before (or instead of) loading it: the stand-in
  *  field's name and the load-failure toast (core/ext/host.ts). They block like the shell's. */
 const CORE_EXTENSION_KEY = /^[\w-]+\.(label|loadFail)$/;
@@ -97,12 +99,18 @@ const langCss = (tag: string) => {
     .join("");
 };
 
-/** a language's main dictionary with the games' strings merged in */
-export const mainDictionary = (lang: string, games: BuildGame[]) =>
-  withGames(readJson(lang), lang, games);
+/** what a dictionary takes strings from besides its own file */
+interface Sources {
+  games: BuildGame[];
+  manifests: Manifests;
+}
+
+/** a language's main dictionary with the games' strings and the names of the views' lists merged in */
+export const mainDictionary = (lang: string, { games, manifests }: Sources) =>
+  withLibrary(withGames(readJson(lang), lang, games), lang, manifests, SOURCE_DIR);
 /** a language's main dictionary flattened to dotted keys, without the WORDS namespaces */
-export const locale = (lang: string, games: BuildGame[]): Dict =>
-  flatten(mainDictionary(lang, games));
+export const locale = (lang: string, sources: Sources): Dict =>
+  flatten(mainDictionary(lang, sources));
 
 type Emit = {
   emitFile(asset: { type: "asset"; fileName: string; source: string }): unknown;
@@ -115,12 +123,13 @@ type Emit = {
  *  bootKeys: the strings of extensions that the boot script draws, which block too. */
 export async function emitDictionaries(
   ctx: Emit,
-  games: BuildGame[],
+  sources: Sources,
   { pageFiles, bootKeys }: { pageFiles: string[]; bootKeys: Set<string> },
 ) {
   // one blocking dictionary script per non-English locale (every src/i18n/locales/*.json:
   // dropping a file in adds the language, boot.ts matches it through __I18N__)
-  const englishJson = mainDictionary("en", games);
+  const { games } = sources;
+  const englishJson = mainDictionary("en", sources);
   const english = flatten(englishJson);
   const pluralBases = plurals(englishJson);
   const dictionaryScript = await transformWithEsbuild(readSrc("boot/i18n.ts"), "i18n.ts", {
@@ -162,7 +171,7 @@ export async function emitDictionaries(
     if (lang === "en") {
       continue;
     }
-    const strings = locale(lang, games);
+    const strings = locale(lang, sources);
     const categories = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
     const keys = [
       ...plainKeys,

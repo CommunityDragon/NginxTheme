@@ -769,5 +769,29 @@
       "compare": "{name} trong {g}: điểm khác nhau giữa hai bản cập nhật, từng giá trị một.",
       "model": "{name} trong {g}: mọi trang phục ở dạng 3D để xoay, kèm hoạt ảnh và mô hình để tải về."
     }
+  },
+  "library": {
+    "play": "Lối chơi",
+    "collect": "Bộ sưu tập",
+    "watch": "Nhìn và nghe",
+    "patches": "Bản cập nhật",
+    "files": "Tệp",
+    "models": "Mô hình 3D",
+    "maps": "Bản đồ 3D",
+    "stages": "Sàn đấu 3D",
+    "interface": "Hình giao diện",
+    "screens": "Màn hình trò chơi",
+    "sounds": "Giọng nói và âm thanh",
+    "versions": "Tất cả phiên bản",
+    "browse": "Duyệt tệp"
+  },
+  "sheet": {
+    "close": "Đóng",
+    "filters": "Bộ lọc",
+    "show": "Hiện {n} mục",
+    "clear": "Xóa bộ lọc",
+    "before": "Trước",
+    "after": "Tiếp",
+    "all": "Tất cả"
   }
 }

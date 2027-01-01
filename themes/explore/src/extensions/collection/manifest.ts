@@ -10,14 +10,20 @@ export default {
   page: true,
   contributes: {
     view: true,
-    places: { "view.center": true, "view.side": true },
-    folderActions: [
+    places: { "view.center": true },
+    library: [
       {
         match: "^tft/(?:latest|pbe|18\\.7|(?:19|[2-9]\\d)\\.\\d+)/$",
-        label: "tools.collection",
-        en: "TFT collection",
-        icon: "shirt",
-        href: "?view=collection",
+        group: "collect",
+        order: 10,
+        links: [
+          { label: "legends", href: "?view=collection" },
+          { label: "arenas", href: "?view=collection&show=arenas" },
+          { label: "booms", href: "?view=collection&show=booms" },
+          { label: "portals", href: "?view=collection&show=portals" },
+          { label: "emotes", href: "?view=collection&show=emotes" },
+          { label: "icons", href: "?view=collection&show=icons" },
+        ],
       },
     ],
   },

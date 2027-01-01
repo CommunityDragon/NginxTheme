@@ -50,7 +50,6 @@ export default {
     newest: true,
     // a patch has all three numbers (its pin says rls-patch-1-3-3)
     patch: "^\\d+\\.\\d+\\.\\d+",
-    shape: [11, 1],
     // its root came before its first export
     empty: true,
   },

@@ -47,8 +47,7 @@ export function createInterface(version: string, t: Translate, ended: AbortSigna
 
   // the filter for the screens has their names from the other list, which can come after everything that is seen
   effect(() => {
-    const { kind, key } = list.picks.value;
-    if (kind === "pictures" && key === "" && list.isListed.value) {
+    if (list.list.value === "pictures" && list.isListed.value) {
       inIdleTime(() => library.want("screens").catch(() => undefined));
     }
   });

@@ -786,5 +786,29 @@
       "compare": "{name} in {g}: what is different between two patches, value by value.",
       "model": "{name} in {g}: every skin in 3D to turn around, with its animations and the model to download."
     }
+  },
+  "library": {
+    "play": "Gameplay",
+    "collect": "Collection",
+    "watch": "Look and listen",
+    "patches": "Patches",
+    "files": "Files",
+    "models": "3D models",
+    "maps": "3D maps",
+    "stages": "3D stages",
+    "interface": "Interface pictures",
+    "screens": "Game screens",
+    "sounds": "Voices and sounds",
+    "versions": "All versions",
+    "browse": "Browse files"
+  },
+  "sheet": {
+    "close": "Close",
+    "filters": "Filters",
+    "show": "Show {n}",
+    "clear": "Clear filters",
+    "before": "Previous",
+    "after": "Next",
+    "all": "All"
   }
 }

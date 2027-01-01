@@ -803,5 +803,29 @@
       "compare": "{name} dans {g} : ce qui diffère entre deux patchs, valeur par valeur.",
       "model": "{name} dans {g} : tous les skins en 3D à faire tourner, avec leurs animations et le modèle à télécharger."
     }
+  },
+  "library": {
+    "play": "Jouabilité",
+    "collect": "Collection",
+    "watch": "Voir et écouter",
+    "patches": "Patchs",
+    "files": "Fichiers",
+    "models": "Modèles 3D",
+    "maps": "Cartes 3D",
+    "stages": "Arènes 3D",
+    "interface": "Images de l’interface",
+    "screens": "Écrans du jeu",
+    "sounds": "Voix et sons",
+    "versions": "Toutes les versions",
+    "browse": "Parcourir les fichiers"
+  },
+  "sheet": {
+    "close": "Fermer",
+    "filters": "Filtres",
+    "show": "Afficher ({n})",
+    "clear": "Effacer les filtres",
+    "before": "Précédent",
+    "after": "Suivant",
+    "all": "Toutes"
   }
 }

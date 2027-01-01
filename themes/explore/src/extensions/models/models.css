@@ -104,23 +104,11 @@
 .art-tile__picture.is-weapon > img {
   padding: 8% 7%;
 }
-.models-side .side-picture.is-weapon {
-  width: 52px;
-}
-.models-side .side-picture.is-weapon img {
-  width: 100%;
-  padding: 3px;
-}
-.models-side .side-picture.is-whole img,
 .list-view .view-header__portrait img.is-whole {
   object-fit: contain;
 }
 .view-header__portrait img.is-weapon {
   padding: 4px;
-}
-/* on a dark page the grey weapons are seen best on nearly black, as they are on the tiles */
-.dark .models-side .side-picture.is-weapon {
-  background: #141414;
 }
 
 /* a phone: one column */

@@ -1,6 +1,15 @@
 /* Search, one sheet (imported by ./index.ts): the palette's window, scrim and motion first, then its
    parts: footer, results, scope row, search bar. Keep the order: where selectors tie, the later wins. */
 /* the palette: window, scrim, motion */
+/* over an open sheet (state/mount.tsx, raise): only what is in it shows */
+.search-layer {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.search-layer::backdrop {
+  background: none;
+}
 /* On phones the scrim is opaque: Safari's bars and the keyboard sit over the strip below the
    visual viewport, and the page must not show through there while the palette opens or types. */
 .search-palette__scrim {

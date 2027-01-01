@@ -1,78 +1,26 @@
+@import "./filter-select.css";
+@import "./list-filters.css";
+@import "./tearsheet.css";
 /* Lists of a game's things with filters over them, tiles with pictures, and the page of one of them
    (?view=cards, ?view=fighters, ?view=agents, ?view=skins). What pages with numbers have too is in number-views.css */
 
-/* ---- the filters ---- */
-.list-filters {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 18px;
+/* ---- the lists are as wide as the page, and a thing in its sheet as wide as is good to read ---- */
+.list-view:not(.short-links) {
+  max-width: none;
 }
-.list-filters__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-height: 36px;
+.tearsheet .view-page {
+  max-width: 1160px;
+  margin: 0 auto;
 }
-.list-filters__toggle {
-  display: grid;
-  place-items: center;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 5px;
-  border-radius: 10px;
-  color: var(--muted);
-  font-weight: 550;
-}
-.list-filters__toggle:hover {
-  background: var(--hover);
-  color: var(--fg);
-}
-.list-filters__toggle[aria-pressed="true"] {
-  background: var(--hover-strong);
-  box-shadow: inset 0 0 0 1.5px var(--fg);
-  color: var(--fg);
-}
-.list-filters__toggle img {
-  display: block;
-  object-fit: contain;
-}
-.filter-faces .list-filters__toggle {
-  min-width: 44px;
-  height: 44px;
-  padding: 0;
-}
-.filter-faces {
-  align-items: center;
-  min-height: 48px;
-}
-.filter-faces img {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: var(--hover-strong);
-}
-.list-filters .chip,
-.view-version .chip {
-  height: 36px;
-}
-.list-filters .is-away {
-  visibility: hidden;
-}
-/* a row like the others */
-.list-filters .numbers-chips {
-  min-height: 36px;
-  margin-bottom: 0;
-}
-.list-filters .list-filters__find {
-  display: none;
-  height: 40px;
-}
+
+/* ---- the choice of a version, beside the names of the lists ---- */
 .view-version {
   margin-left: auto;
 }
 .view-version .chip {
   justify-content: space-between;
   min-width: 96px;
+  height: 36px;
 }
 
 /* ---- rows of which only those near the window are drawn (components/RowsInSight) ---- */
@@ -586,18 +534,6 @@ a.name-row:hover {
 .list-pages .numbers-group > h3 {
   min-height: 24px;
 }
-/* the text is typed in the side column, so there may be nothing in the bar on a wide page */
-@media (min-width: 1241px) {
-  .list-pages .list-filters:has(> :only-child) {
-    display: none;
-  }
-}
-
-@media (max-width: 1240px) {
-  .list-filters .list-filters__find {
-    display: flex;
-  }
-}
 @media (max-width: 860px) {
   .art-page:not(.is-square),
   .art-page.is-video {
@@ -669,28 +605,9 @@ a.name-row:hover {
   .view-version .chip {
     width: 100%;
   }
-  .list-filters__row {
-    flex-wrap: nowrap;
-    margin-inline: -4px;
-    padding: 2px 4px;
-    overflow: auto hidden;
-    scrollbar-width: none;
-  }
-  .list-filters__row > * {
-    flex: none;
-  }
 }
 @media (pointer: coarse) {
-  .list-filters__row {
-    min-height: 48px;
-  }
-  .list-filters__toggle {
-    min-width: 44px;
-    height: 44px;
-  }
-  .list-filters .chip,
-  .view-version .chip,
-  .list-filters .list-filters__find {
+  .view-version .chip {
     height: 44px;
   }
   .list-pages :is(.numbers-chips, .numbers-links) .chip,

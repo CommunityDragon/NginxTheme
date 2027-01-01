@@ -76,9 +76,6 @@ export interface Game {
     /** the oldest patch whose folder's date is when it shipped; older ones carry the date of an
      *  import, so home's estimate leaves them out (default: every folder's date holds) */
     dated?: string;
-    /** its root's versions before a first fetch, [tiles, folded major versions], as many as it has
-     *  now, so their arrival moves nothing (default [1, 0]) */
-    shape?: [number, number];
     /** it may have no version folder yet: its root draws the landing anyway, the live card waiting
      *  for one (default false: the plain listing comes back) */
     empty?: boolean;

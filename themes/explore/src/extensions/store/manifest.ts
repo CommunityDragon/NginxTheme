@@ -24,5 +24,13 @@ export default {
       "notice.actions": { stage: "last" },
       overlay: true,
     },
+    library: [
+      {
+        match: "^(?:lol|tft|val|2xko|lor)/latest/$",
+        group: "files",
+        order: 40,
+        links: [{ label: "tools.extensions", href: "?view=extensions" }],
+      },
+    ],
   },
 } satisfies Manifest;

@@ -44,8 +44,8 @@ test("a version is found below League up to 16.16, and in its own client after t
   ]);
 });
 
-test("every version that has a set has the button to it, and no other", () => {
-  const pattern = new RegExp(manifest.contributes.folderActions[0].match);
+test("every version that has a set has it among its tools, and no other", () => {
+  const pattern = new RegExp(manifest.contributes.library[0].match);
   for (const patch of OLD_SETS.flatMap((one) => one.patches)) {
     assert.match(`lol/${patch}/`, pattern);
   }

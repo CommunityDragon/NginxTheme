@@ -41,13 +41,12 @@ interface StoredDigest {
   };
 }
 
-/** PatchHistory: dated, backfilled, pbeFolder, folderCount, shape */
+/** PatchHistory: dated, backfilled, pbeFolder, folderCount */
 interface StoredHistory {
   h: PatchEntry[];
   u: PatchEntry[];
   pb?: Folder;
   n: number;
-  s?: [number, number];
 }
 
 /** ExportStats: files, bytes, images, took, build */
@@ -91,7 +90,6 @@ function fromStored(stored: StoredDigest): Digest {
       backfilled: history.u,
       pbeFolder: history.pb,
       folderCount: history.n,
-      shape: history.s,
     })),
     home: stored.hm && {
       exports: mapValues(stored.hm.e, (stats) => ({
@@ -140,7 +138,6 @@ function storedHistory(history: PatchHistory): StoredHistory {
     u: history.backfilled,
     pb: history.pbeFolder,
     n: history.folderCount,
-    s: history.shape,
   };
 }
 

@@ -1,11 +1,13 @@
-// The view's main column: a list with its filters, or one of its things.
+// The view: a list with its filters, and one of its things in a sheet over it.
 import type { FunctionComponent } from "preact";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
+import { ThingSheet } from "../../../components/ThingSheet";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
-import { picturesHere, shownPictures } from "../../../lib/picture-zips";
+import { picturesOfList, picturesOfThing, shownPictures } from "../../../lib/picture-zips";
 import { skinsLocale } from "../../../lib/skins";
+import { sheetOf } from "../../../lib/thing-steps";
 import { skinsOfLine } from "../state/lists";
 import { zipsOf } from "../state/picture-zips";
 import type { SkinsState } from "../state/skins";
@@ -22,33 +24,32 @@ export interface SkinsViewProps {
   state: SkinsState;
 }
 
-/** everything in #center; what is under the names of the lists slides from page to page */
+/** everything in #center; the lists slide from one to the next */
 export const SkinsView: FunctionComponent<SkinsViewProps> = ({ t, state }) => {
   const { kinds } = state;
-  const { kind, key } = state.picks.value;
+  const list = state.list.value;
   const zips = zipsOf(t);
-  const isLine = kind === "lines" && key !== "";
-  const shown = isLine
-    ? shownPictures(
-        zips,
-        "skins",
-        skinsOfLine(state, key).map(({ thing }) => thing),
-      )
-    : picturesHere(zips, state);
 
   return (
     <>
       <KindBar
         kinds={kinds.map((id) => ({ id, title: t(id) }))}
-        shown={kind}
-        onShow={(id) => state.pick({ kind: kinds.find((one) => one === id) ?? kind, key: "" })}
+        shown={list}
+        onShow={(id) => state.pick({ kind: kinds.find((one) => one === id) ?? list, key: "" })}
       >
-        <PictureMenu groups={zips} shown={shown} locale={skinsLocale()} />
+        <PictureMenu groups={zips} shown={picturesOfList(zips, state)} locale={skinsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
-      <div key={`${kind}/${key}`} class="view-page">
-        {key === "" ? <List t={t} state={state} /> : <Page t={t} state={state} />}
+      <div key={list} class="view-page">
+        <List t={t} state={state} />
       </div>
+      <ThingSheet
+        {...sheetOf(state)}
+        name={t(state.picks.value.kind)}
+        tools={<Pictures t={t} state={state} />}
+      >
+        <Page t={t} state={state} />
+      </ThingSheet>
     </>
   );
 };
@@ -57,15 +58,25 @@ if (import.meta.env.MODE === "development") {
   SkinsView.displayName = "SkinsView";
 }
 
+/** those of the thing in the sheet; a line has those of its skins */
+function Pictures({ t, state }: SkinsViewProps) {
+  const { kind, key } = state.picks.value;
+  const zips = zipsOf(t);
+  const ofLine = () =>
+    shownPictures(
+      zips,
+      "skins",
+      skinsOfLine(state, key).map(({ thing }) => thing),
+    );
+  const shown = kind === "lines" ? ofLine() : picturesOfThing(zips, state);
+  return shown ? <PictureMenu shown={shown} locale={skinsLocale()} /> : null;
+}
+
 function List({ t, state }: SkinsViewProps) {
   return (
     <>
       <FilterBar t={t} state={state} />
-      {state.status.value === "failed" ? (
-        <Notice t={t} state={state} />
-      ) : (
-        <Overview t={t} state={state} />
-      )}
+      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Overview t={t} state={state} />}
     </>
   );
 }

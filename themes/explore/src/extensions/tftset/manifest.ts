@@ -16,13 +16,18 @@ export default {
   contributes: {
     view: true,
     places: { "view.center": true, "view.side": true },
-    folderActions: [
+    library: [
       {
         match: `^(?:tft/${VERSIONS}|lol/${LEAGUE_PATCHES})/$`,
-        label: "tools.tftset",
-        en: "TFT champions and traits",
-        icon: "sword",
-        href: "?view=tftset",
+        group: "play",
+        order: 10,
+        links: [
+          { label: "champions", href: "?view=tftset" },
+          { label: "traits", href: "?view=tftset&show=traits" },
+          { label: "items", href: "?view=tftset&show=items" },
+          { label: "augments", href: "?view=tftset&show=augments" },
+          { label: "shop", href: "?view=tftset&show=shop" },
+        ],
       },
     ],
   },

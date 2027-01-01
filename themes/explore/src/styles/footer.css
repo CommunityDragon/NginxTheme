@@ -103,13 +103,15 @@ footer.site-footer .site-footer__legal {
   color: var(--fg);
 }
 
+/* a popover, so that it shows over an open sheet too (core/toast.ts) */
 #toast {
   position: fixed;
   z-index: 90;
-  left: 50%;
-  bottom: 76px;
+  inset: auto auto 76px 50%;
   transform: translate(-50%, 10px);
+  margin: 0;
   padding: 9px 16px;
+  border: 0;
   border-radius: 12px;
   background: var(--fg);
   color: var(--bg);

@@ -10,14 +10,32 @@ export default {
   page: true,
   contributes: {
     view: true,
-    places: { "view.center": true, "view.side": true },
-    folderActions: [
+    places: { "view.center": true },
+    library: [
       {
         match: "^2xko/(?:latest|\\d+\\.\\d+\\.\\d+)/$",
-        label: "tools.fighters",
-        en: "2XKO fighters",
-        icon: "sword",
-        href: "?view=fighters",
+        group: "play",
+        order: 10,
+        links: [
+          { label: "fighters", href: "?view=fighters" },
+          { label: "fuses", href: "?view=fighters&show=fuses" },
+        ],
+      },
+      {
+        match: "^2xko/(?:latest|\\d+\\.\\d+\\.\\d+)/$",
+        group: "collect",
+        order: 10,
+        links: [
+          { label: "skins", href: "?view=fighters&show=skins" },
+          { label: "cards", href: "?view=fighters&show=cards" },
+          { label: "stickers", href: "?view=fighters&show=stickers" },
+          { label: "avatar", href: "?view=fighters&show=avatar" },
+          { label: "titles", href: "?view=fighters&show=titles" },
+          { label: "emotes", href: "?view=fighters&show=emotes" },
+          { label: "taunts", href: "?view=fighters&show=taunts" },
+          { label: "finishers", href: "?view=fighters&show=finishers" },
+          { label: "stages", href: "?view=fighters&show=stages" },
+        ],
       },
     ],
   },

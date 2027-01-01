@@ -820,5 +820,29 @@
       "compare": "{name} v {g}: co se liší mezi dvěma patchi, hodnotu po hodnotě.",
       "model": "{name} v {g}: všechny skiny ve 3D k otáčení, s animacemi a modelem ke stažení."
     }
+  },
+  "library": {
+    "play": "Hratelnost",
+    "collect": "Sbírka",
+    "watch": "Obraz a zvuk",
+    "patches": "Patche",
+    "files": "Soubory",
+    "models": "3D modely",
+    "maps": "3D mapy",
+    "stages": "3D arény",
+    "interface": "Obrázky rozhraní",
+    "screens": "Herní obrazovky",
+    "sounds": "Hlasy a zvuky",
+    "versions": "Všechny verze",
+    "browse": "Procházet soubory"
+  },
+  "sheet": {
+    "close": "Zavřít",
+    "filters": "Filtry",
+    "show": "Zobrazit: {n}",
+    "clear": "Zrušit filtry",
+    "before": "Předchozí",
+    "after": "Další",
+    "all": "Vše"
   }
 }

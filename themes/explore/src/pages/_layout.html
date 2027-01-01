@@ -58,7 +58,7 @@
 <div id=nx><div id=no><div id=nw><header id=nav><div class=wrap>
   <a class=logo href=/ aria-label=CommunityDragon><img class=logo-white src=%img:logo-white% width=30 height=30 alt=""><img class=logo-color src=%img:logo-color% width=30 height=30 alt=""></a>
   <nav class=site-nav__games aria-label=Games data-ia="aria-label:games.label">
-    %games%<a class="gico live" href=/{g}/latest/ style="--gc:{color}" aria-label={name} data-ia="aria-label:games.{g}"><img class=gi src=%img:badge-{g}% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.{g}>{name}</b><span data-i=games.live>Live</span></span></a>%/games%
+    %games%<a class="gico live" href=/{g}/ style="--gc:{color}" aria-label={name} data-ia="aria-label:games.{g}"><img class=gi src=%img:badge-{g}% width=28 height=28 alt=""><span class="tip lg"><b data-i=games.{g}>{name}</b><span data-i=games.live>Live</span></span></a>%/games%
     <button class=gsel popovertarget=gpop aria-haspopup=true>
       %games%<img class=gi data-g={g} src=%img:badge-{g}% width=26 height=26 alt="">%/games%
       <span class=t>%games%<span data-g={g} data-i=games.{g}>{name}</span>%/games%</span>
@@ -66,7 +66,7 @@
       <svg class=i><use href=#i-down /></svg>
     </button>
   </nav><span class=site-nav__separator></span>
-  <button class=navlink id=toolsBtn popovertarget=tpop aria-haspopup=true><span data-i=footer.tools>Tools</span><svg class=i><use href=#i-down /></svg></button>
+  <a class=navlink id=toolsBtn href=/lol/ data-opens=library><span data-i=footer.tools>Tools</span></a>
   <button class=navlink id=projBtn popovertarget=ppop aria-haspopup=true><span data-i=navbar.projects>Projects</span><svg class="i site-nav__burger-icon"><use href=#i-menu /></svg><svg class=i><use href=#i-down /></svg></button>
   <button class=navlink id=linksBtn popovertarget=lpop aria-haspopup=true><span data-i=navbar.links>Links</span><svg class=i><use href=#i-down /></svg></button>
   <div class=site-nav__spacer></div>
@@ -76,10 +76,7 @@
 </div></header></div></div></div>
 
 <div popover id=gpop class="popover-menu glass">
-  %games%<a href=/{g}/latest/ data-g={g}><img class=gi src=%img:badge-{g}% alt=""><span class=tx><span{#tr} data-i=games.{g}{/tr}>{name}</span><small data-i=games.live>Live</small></span></a>%/games%
-</div>
-<div popover id=tpop class="popover-menu glass">
-  <a href="/lol/latest/?view=extensions"><svg class=i><use href=#i-blocks /></svg><span class=tx><span data-i=tools.extensions>Extensions</span><small data-i=views.extensions>Small additions to this site. Add one with a click.</small></span></a>
+  %games%<a href=/{g}/ data-g={g}><img class=gi src=%img:badge-{g}% alt=""><span class=tx><span{#tr} data-i=games.{g}{/tr}>{name}</span><small data-i=games.live>Live</small></span></a>%/games%
 </div>
 <div popover id=ppop class="popover-menu glass">
   <a href=/ class=on><svg class=i><use href=#i-layers /></svg><span class=tx><span data-i=navbar.projectsMenu.raw.title>RAW</span><small data-i=navbar.projectsMenu.raw.description>All raw assets extracted from League of Legends LCU and game client</small></span></a>
@@ -174,30 +171,10 @@
 <div class="wrap land js-only" id=land></div>
 <div class="wrap land">
   <div class=tools>
-    <a class=tool href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin"><span class=tool__icon><svg class=i><use href=#i-braces /></svg></span><span><b data-i=tools.bin>BIN viewer</b><span data-i=tools.binDesc>Read .bin property files and jump to the assets they use.</span></span></a>
-    <a class=tool href="/lol/latest/game/data/characters/ahri/?view=model"><span class=tool__icon><svg class=i><use href=#i-cube /></svg></span><span><b data-i=tools.model>3D viewer</b><span data-i=tools.modelDesc>Turn champions and their skins around, and watch them move.</span></span></a>
-    <a class=tool href="/lol/latest/game/data/maps/mapgeometry/map11/?view=map"><span class=tool__icon><svg class=i><use href=#i-map /></svg></span><span><b data-i=tools.map>3D maps</b><span data-i=tools.mapDesc>Fly over Summoner's Rift, every TFT arena and the other maps.</span></span></a>
-    <a class=tool href="/lol/latest/?view=sounds"><span class=tool__icon><svg class=i><use href=#i-voice /></svg></span><span><b data-i=tools.sounds>Voice lines</b><span data-i=tools.soundsDesc>Play and download every champion's voice lines and sounds.</span></span></a>
-    <a class=tool href="/lol/latest/?view=numbers"><span class=tool__icon><svg class=i><use href=#i-sword /></svg></span><span><b data-i=tools.numbers>Champions and items</b><span data-i=tools.numbersDesc>Real numbers of every ability, item and rune, at any level.</span></span></a>
-    <a class=tool href="/lol/latest/?view=skins"><span class=tool__icon><svg class=i><use href=#i-shirt /></svg></span><span><b data-i=tools.skins>League skins</b><span data-i=tools.skinsDesc>Every skin with its chromas, and all icons, emotes and wards.</span></span></a>
-    <a class=tool href="/lol/latest/?view=interface"><span class=tool__icon><svg class=i><use href=#i-panels /></svg></span><span><b data-i=tools.interface>Game interface</b><span data-i=tools.interfaceDesc>Every icon and button of the HUD, and its screens drawn live.</span></span></a>
-    <a class=tool href="/tft/latest/?view=tftset"><span class=tool__icon><svg class=i><use href=#i-layers /></svg></span><span><b data-i=tools.tftset>TFT champions and traits</b><span data-i=tools.tftsetDesc>Real numbers of every champion, trait, item and augment.</span></span></a>
-    <a class=tool href="/tft/latest/?view=collection"><span class=tool__icon><svg class=i><use href=#i-shirt /></svg></span><span><b data-i=tools.collection>TFT collection</b><span data-i=tools.collectionDesc>Every little legend with its stars, and all arenas, booms, portals, emotes and icons.</span></span></a>
-    <a class=tool href="/tft/latest/?view=models"><span class=tool__icon><svg class=i><use href=#i-cube /></svg></span><span><b data-i=tools.models>TFT 3D models</b><span data-i=tools.modelsDesc>Champions, monsters, little legends and arenas, with their animations.</span></span></a>
-    <a class=tool href="/lor/latest/?view=cards"><span class=tool__icon><svg class=i><use href=#i-sword /></svg></span><span><b data-i=tools.cards>Runeterra cards</b><span data-i=tools.cardsDesc>Every card, and the champions and relics of The Path of Champions.</span></span></a>
-    <a class=tool href="/lor/latest/?view=models"><span class=tool__icon><svg class=i><use href=#i-cube /></svg></span><span><b data-i=tools.models_lor>Runeterra 3D models</b><span data-i=views.models_lor>Runeterra's guardians with all their animations, and the boards, in 3D.</span></span></a>
-    <a class=tool href="/2xko/latest/?view=fighters"><span class=tool__icon><svg class=i><use href=#i-sword /></svg></span><span><b data-i=tools.fighters>2XKO fighters</b><span data-i=tools.fightersDesc>Every fighter's moves with their videos, and the skins.</span></span></a>
-    <a class=tool href="/2xko/latest/?view=models"><span class=tool__icon><svg class=i><use href=#i-cube /></svg></span><span><b data-i=tools.models_2xko>2XKO 3D models</b><span data-i=views.models_2xko>Turn 2XKO's fighters around in every skin and colour, and watch them move.</span></span></a>
-    <a class=tool href="/2xko/latest/?view=map"><span class=tool__icon><svg class=i><use href=#i-map /></svg></span><span><b data-i=tools.map_2xko>2XKO 3D stages</b><span data-i=views.map_2xko>Look around 2XKO's stages in 3D, or walk into them.</span></span></a>
-    <a class=tool href="/val/latest/?view=agents"><span class=tool__icon><svg class=i><use href=#i-sword /></svg></span><span><b data-i=tools.agents>VALORANT agents and skins</b><span data-i=tools.agentsDesc>Every agent with their abilities, all weapon skins, and weapon stats to compare.</span></span></a>
-    <a class=tool href="/val/latest/?view=models"><span class=tool__icon><svg class=i><use href=#i-cube /></svg></span><span><b data-i=tools.models_val>VALORANT 3D models</b><span data-i=views.models_val>Turn VALORANT's weapon skins, knives, gun buddies and agents around, in all of their colours.</span></span></a>
-    <a class=tool href="/val/latest/?view=map"><span class=tool__icon><svg class=i><use href=#i-map /></svg></span><span><b data-i=tools.map_val>VALORANT 3D maps</b><span data-i=views.map_val>Fly over VALORANT's maps, or walk through them from callout to callout.</span></span></a>
-    <a class=tool href="/lol/latest/?view=changes"><span class=tool__icon><svg class=i><use href=#i-changes /></svg></span><span><b data-i=tools.changes>What changed</b><span data-i=tools.changesDesc>See what a League patch did to champions, items and files.</span></span></a>
     <a class=tool href="/?view=find"><span class=tool__icon><svg class=i><use href=#i-scan /></svg></span><span><b data-i=tools.find>Find a picture</b><span data-i=tools.findDesc>Paste or drop a picture, or describe it, and get its file.</span></span></a>
-    <a class=tool href="/lol/latest/?view=inside"><span class=tool__icon><svg class=i><use href=#i-search /></svg></span><span><b data-i=tools.inside>Search inside files</b><span data-i=tools.insideDesc>Find text in every JSON file of a patch at once.</span></span></a>
-    <a class=tool href="/lol/latest/?view=cdn"><span class=tool__icon><svg class=i><use href=#i-link /></svg></span><span><b data-i=tools.cdn>Short links</b><span data-i=tools.cdnDesc>Find anything by its name and copy a link to its picture, sound or data.</span></span></a>
-    <a class=tool href="/lol/latest/?view=docs"><span class=tool__icon><svg class=i><use href=#i-book /></svg></span><span><b data-i=tools.docs>Docs</b><span data-i=tools.docsDesc>How folders, patches and hashed names work.</span></span></a>
-    <a class=tool href="/lol/latest/?view=extensions"><span class=tool__icon><svg class=i><use href=#i-blocks /></svg></span><span><b data-i=tools.extensions>Extensions</b><span data-i=views.extensions>Small additions to this site. Add one with a click.</span></span></a>
+    <a class=tool href="/lol/?view=cdn"><span class=tool__icon><svg class=i><use href=#i-link /></svg></span><span><b data-i=tools.cdn>Short links</b><span data-i=tools.cdnDesc>Find anything by its name and copy a link to its picture, sound or data.</span></span></a>
+    <a class=tool href="/lol/?view=docs"><span class=tool__icon><svg class=i><use href=#i-book /></svg></span><span><b data-i=tools.docs>Docs</b><span data-i=tools.docsDesc>How folders, patches and hashed names work.</span></span></a>
+    <a class=tool href="/lol/?view=extensions"><span class=tool__icon><svg class=i><use href=#i-blocks /></svg></span><span><b data-i=tools.extensions>Extensions</b><span data-i=views.extensions>Small additions to this site. Add one with a click.</span></span></a>
   </div>
   <h2 class=files-heading id=files data-i=home.files>All folders</h2>
 </div>
@@ -258,31 +235,14 @@
       %/cn%
     </div>
     <div role=group class="site-footer__column fgames" aria-label=Games data-ia="aria-label:games.label"><b data-i=games.label>Games</b>
-      %games%<a href=/{g}/latest/><img class=gi src=%img:badge-{g}% width=20 height=20 alt="" loading=lazy><span data-i=games.{g}>{name}</span></a>%/games%
+      %games%<a href=/{g}/><img class=gi src=%img:badge-{g}% width=20 height=20 alt="" loading=lazy><span data-i=games.{g}>{name}</span></a>%/games%
     </div>
     <div role=group class=site-footer__column aria-label=Tools data-ia="aria-label:footer.tools"><b data-i=footer.tools>Tools</b>
-      <a href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin" data-i=tools.bin>BIN viewer</a>
-      <a href="/lol/latest/game/data/characters/ahri/?view=model" data-i=tools.model>3D viewer</a>
-      <a href="/lol/latest/game/data/maps/mapgeometry/map11/?view=map" data-i=tools.map>3D maps</a>
-      <a href="/lol/latest/?view=sounds" data-i=tools.sounds>Voice lines</a>
-      <a href="/lol/latest/?view=numbers" data-i=tools.numbers>Champions and items</a>
-      <a href="/lol/latest/?view=skins" data-i=tools.skins>League skins</a>
-      <a href="/lol/latest/?view=interface" data-i=tools.interface>Game interface</a>
-      <a href="/tft/latest/?view=tftset" data-i=tools.tftset>TFT champions and traits</a>
-      <a href="/tft/latest/?view=collection" data-i=tools.collection>TFT collection</a>
-      <a href="/tft/latest/?view=models" data-i=tools.models>TFT 3D models</a>
-      <a href="/lor/latest/?view=cards" data-i=tools.cards>Runeterra cards</a>
-      <a href="/lor/latest/?view=models" data-i=tools.models_lor>Runeterra 3D models</a>
-      <a href="/2xko/latest/?view=fighters" data-i=tools.fighters>2XKO fighters</a>
-      <a href="/2xko/latest/?view=models" data-i=tools.models_2xko>2XKO 3D models</a>
-      <a href="/2xko/latest/?view=map" data-i=tools.map_2xko>2XKO 3D stages</a>
-      <a href="/val/latest/?view=agents" data-i=tools.agents>VALORANT agents and skins</a>
-      <a href="/val/latest/?view=models" data-i=tools.models_val>VALORANT 3D models</a>
-      <a href="/val/latest/?view=map" data-i=tools.map_val>VALORANT 3D maps</a>
-      <a href="/lol/latest/?view=changes" data-i=tools.changes>What changed</a>
       <a href="/?view=find" data-i=tools.find>Find a picture</a>
-      <a href="/lol/latest/?view=inside" data-i=tools.inside>Search inside files</a>
-      <a href="/lol/latest/?view=cdn" data-i=tools.cdn>Short links</a>
+      <a href="/lol/?view=inside" data-i=tools.inside>Search inside files</a>
+      <a href="/lol/?view=cdn" data-i=tools.cdn>Short links</a>
+      <a href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin" data-i=tools.bin>BIN viewer</a>
+      <a href="/lol/?view=extensions" data-i=tools.extensions>Extensions</a>
       <a href=%global%https://www.communitydragon.org/docs%/global%%cn%https://www.communitydragon.cn/docs%/cn% data-i=tools.docs>Docs</a>
       <a href=https://github.com/CommunityDragon/Data data-i=tools.hashes>Hashes</a>
     </div>
@@ -298,6 +258,6 @@
   <div class="wrap site-footer__legal"><p data-i=footer.legal>CommunityDragon was created under Riot Games' <a href=https://www.riotgames.com/en/legal data-p=link data-i=footer.legalLink>"Legal Jibber Jabber"</a> policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>%cn%<p><a href=https://beian.miit.gov.cn/ rel=noopener>沪ICP备2022028336号-3</a></p>%/cn%</div>
 </footer>
 </div>
-<div id=toast role=status aria-live=polite></div>
+<div id=toast popover=manual role=status aria-live=polite></div>
 </body>
 </html>

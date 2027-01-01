@@ -1,14 +1,16 @@
-// The view's main column: a list with its filters, or one of its things.
+// The view: a list with its filters, and one of its things in a sheet over it.
 import type { FunctionComponent } from "preact";
 import { FilterChips } from "../../../components/FilterChips";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingChanges } from "../../../components/ThingChanges";
+import { ThingSheet } from "../../../components/ThingSheet";
 import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
-import { picturesHere } from "../../../lib/picture-zips";
+import { picturesOfList, picturesOfThing } from "../../../lib/picture-zips";
 import { cardsLocale } from "../../../lib/runeterra";
-import { COLLECTIBLES, isCollectible, TABS, tabOf } from "../state/address";
+import { sheetOf } from "../../../lib/thing-steps";
+import { COLLECTIBLES, isCollectible, type Kind, TABS, tabOf } from "../state/address";
 import type { CardsState } from "../state/cards";
 import type { ListedCollectible } from "../state/collectibles";
 import type { Adventure, Item, ListedCard, ListedChampion, Power, Relic } from "../state/files";
@@ -31,12 +33,13 @@ export interface CardsViewProps {
   state: CardsState;
 }
 
-/** everything in #center; what is under the row of lists slides from page to page */
+/** everything in #center; the lists slide from one to the next */
 export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
-  const { kind, key } = state.picks.value;
-  const tab = tabOf(kind);
-  const isCollection = tab === "collection";
+  const list = state.listed.value;
+  const tab = tabOf(list);
   const zips = zipsOf(t);
+  const pictures = picturesOfThing(zips, state);
+  const pageLook = (kind: Kind) => (tabOf(kind) === "collection" ? "list-pages" : "");
   return (
     <>
       <KindBar
@@ -44,26 +47,35 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
         shown={tab}
         onShow={(id) => state.pick({ kind: TABS.find((one) => one === id) ?? "cards", key: "" })}
       >
-        <PictureMenu groups={zips} shown={picturesHere(zips, state)} locale={cardsLocale()} />
+        <PictureMenu groups={zips} shown={picturesOfList(zips, state)} locale={cardsLocale()} />
         <VersionSelect label={t("version")} state={state} />
       </KindBar>
-      {isCollection && (
+      {tab === "collection" && (
         <FilterChips
           chips={COLLECTIBLES.map((id) => ({ id, name: t(id) }))}
-          picked={kind}
+          picked={list}
           onPick={pickCollectible}
         />
       )}
-      <div key={`${kind}/${key}`} class={isCollection ? "view-page list-pages" : "view-page"}>
-        {key === "" ? <List t={t} state={state} /> : <Page t={t} state={state} />}
+      <div key={list} class={`view-page ${pageLook(list)}`}>
+        <List t={t} state={state} />
       </div>
+      <ThingSheet
+        {...sheetOf(state)}
+        name={t(state.picks.value.kind)}
+        tools={pictures && <PictureMenu shown={pictures} locale={cardsLocale()} />}
+      >
+        <div class={pageLook(state.picks.value.kind)}>
+          <Page t={t} state={state} />
+        </div>
+      </ThingSheet>
       <Meaning t={t} state={state} />
     </>
   );
 
-  /** the picked one leads back to its list, and from there to the whole collection */
+  /** the picked one leads to the whole collection */
   function pickCollectible(id: string) {
-    const picked = COLLECTIBLES.find((one) => one === (id || (key ? kind : "")));
+    const picked = COLLECTIBLES.find((one) => one === id);
     state.pick({ kind: picked ?? "collection", key: "" });
   }
 };
@@ -73,22 +85,20 @@ if (import.meta.env.MODE === "development") {
 }
 
 function List({ t, state }: CardsViewProps) {
-  const status = state.status.value;
-  // there is nothing to look through
-  if (status === "none") {
+  // the version has no such list: there is nothing to look through
+  if (state.picks.value.key === "" && state.status.value === "none") {
     return <Notice t={t} state={state} />;
   }
   return (
     <>
       <FilterBar t={t} state={state} />
-      {status === "failed" ? <Notice t={t} state={state} /> : <Things t={t} state={state} />}
+      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Things t={t} state={state} />}
     </>
   );
 }
 
 function Things({ t, state }: CardsViewProps) {
-  const { kind } = state.picks.value;
-  return tabOf(kind) === "collection" ? (
+  return tabOf(state.listed.value) === "collection" ? (
     <CollectibleShelves t={t} state={state} />
   ) : (
     <Overview t={t} state={state} />

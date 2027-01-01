@@ -1,105 +1,228 @@
-/* landing blocks of the home page and the game roots (moved out of main.css with their markup) */
-.homegrid {
+/* A game's home page (components/GameHome.tsx): what is live, everything there is to see of the game
+   (styles/library.css), your own files, and the sheets with its versions and popular files */
+.game-home {
   position: relative;
   z-index: 3;
-  max-width: 1180px;
-  margin: -34px auto 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 370px;
-  grid-template-rows: auto 1fr;
-  grid-template-areas: "b a" "c a";
-  gap: 0 64px;
-}
-.homegrid__side {
-  grid-area: a;
-}
-.homegrid__main {
-  grid-area: b;
-}
-.homegrid__below {
-  grid-area: c;
-  margin-top: 34px;
-}
-.homegrid h2 {
-  margin: 0 0 6px;
-  padding-left: 2px;
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-.homegrid .lead {
-  color: var(--muted);
-  font-size: 13.5px;
-  margin: 0 0 14px;
-  padding-left: 2px;
-  max-width: 62ch;
-}
-@media (max-width: 1240px) {
-  .homegrid {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 0 40px;
-  }
-}
-@media (max-width: 860px) {
-  .homegrid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "b" "c" "a";
-    margin-top: 0;
-  }
-  .homegrid__side {
-    margin-top: 34px;
-  }
-}
-/* under the light sheet; dark keeps the same geometry so switching theme moves nothing */
-html.js:not(.p-noart).pt-game .homegrid {
-  margin-top: 0;
-}
-/* League's root: the patches on the left (this season as tiles, earlier seasons folded), a sidebar */
-.homegrid.homegrid--root {
-  grid-template-rows: auto;
-  grid-template-areas: "b a";
+  gap: 14px;
+  max-width: 1180px;
+  margin: 0 auto;
   padding-bottom: 88px;
 }
-/* a game with a few export folders: its popular folders under the one row of tiles, groups side by side */
-.homegrid.homegrid--root.homegrid--few {
-  grid-template-rows: auto 1fr;
-  grid-template-areas: "b a" "c a";
+.game-home__now {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
-.homegrid--root.homegrid--few .homegrid__below {
-  margin-top: 38px;
+/* without a test server of its own */
+.game-home__now--live .channel-card {
+  grid-column: span 2;
 }
-.homegrid--root.homegrid--few .homegrid__below .popular-index {
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 18px 40px;
+.game-home h2,
+.tearsheet h3 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
-.pick header {
+
+/* ---- what is live, on its art ---- */
+.channel-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 12px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 150px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #15161a;
+  color: #fff;
 }
-.pick h2 {
+.channel-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 76%;
+  z-index: -2;
+  background: var(--art) var(--ap, 50% 30% / cover) no-repeat;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.channel-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #15161a 24%,
+    rgba(21, 22, 26, 0.8) 44%,
+    rgba(21, 22, 26, 0.15) 78%,
+    rgba(21, 22, 26, 0)
+  );
+}
+.channel-card:hover::before {
+  transform: scale(1.05);
+}
+.channel-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.channel-card__title {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+}
+.channel-card__title b {
+  font-weight: 650;
+}
+.channel-card .dot {
   margin: 0;
 }
-.pick h2 small {
-  color: var(--muted);
-  font-size: 13px;
+.channel-card__version {
+  margin-top: auto;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
+}
+.channel-card__version small {
+  font-size: 12px;
   font-weight: 550;
   letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.7);
 }
-.pick__json {
+.channel-card .channel-card__updated {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12.5px;
+}
+
+/* ---- your own files: the heading with a two-way switch beside it, then the files. Where the two do not fit on one
+   line (a long translation on a narrow phone) the switch goes under the heading ---- */
+.mine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 26px 8px 0;
+}
+.mine h2 {
+  flex: 1 0 auto;
+  max-width: 100%;
+  margin: 0;
+  font-size: 17px;
+}
+.mine .tabs {
+  min-width: 0;
+  margin: 0;
+}
+.mine > :not(h2):not(.tabs) {
+  flex: 1 0 100%;
+}
+.mine .none {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.owns {
+  display: grid;
+  gap: 2px;
+  margin: 4px -10px 0;
+}
+.own {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 12px;
+}
+.own:hover {
+  background: var(--hover);
+}
+.own__tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--hover);
+}
+.own__tile .mask-icon {
+  width: 16px;
+  height: 16px;
+  background: var(--muted);
+}
+.own__tile.folder-icon {
+  background: var(--accent-soft);
+}
+.own__tile.folder-icon .mask-icon {
+  background: var(--accent);
+}
+.own__text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.own__text .own__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.own__text .own__path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--faint);
+  font-size: 12px;
+}
+.own:hover .own__name {
+  color: var(--accent);
+}
+.own__version {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.own__version.own__version--latest {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ---- the sheet with all versions ---- */
+.versions-json {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: 6px;
   color: var(--muted);
   font-size: 13px;
 }
-.pick__json:hover {
+.versions-json:hover {
   color: var(--accent);
+}
+.tearsheet .timeline-title {
+  margin: 32px 0 6px;
+  font-size: 16px;
+}
+.last-check {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
 }
 .tiles {
   display: grid;
@@ -153,13 +276,6 @@ html:not(.dark).g-__other__ {
 }
 :where(.g-__other__) .tile.tile--live > span {
   color: var(--ta);
-}
-.pick h3 {
-  margin: 40px 0 10px;
-  padding-left: 2px;
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
 }
 .timeline {
   list-style: none;
@@ -276,294 +392,7 @@ html:not(.dark).g-__other__ {
 .timeline__patches a:hover {
   background: var(--hover-strong);
 }
-.homegrid--root h2,
-.homegrid--root h3,
-.homegrid--root .lead {
-  padding-left: 0;
-}
-/* sidebar */
-.channel-cards {
-  display: grid;
-  gap: 10px;
-  margin-top: 12px;
-}
-.channel-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  min-height: 124px;
-  padding: 13px 16px 12px;
-  border-radius: 14px;
-  background: #15161a;
-  color: #fff;
-}
-.channel-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 76%;
-  z-index: -2;
-  background: var(--art) var(--ap, 50% 30% / cover) no-repeat;
-  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.channel-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    90deg,
-    #15161a 24%,
-    rgba(21, 22, 26, 0.8) 44%,
-    rgba(21, 22, 26, 0.15) 78%,
-    rgba(21, 22, 26, 0)
-  );
-}
-.channel-card:hover::before {
-  transform: scale(1.05);
-}
-.channel-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.channel-card__title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13.5px;
-}
-.channel-card__title b {
-  font-weight: 650;
-}
-.channel-card__title code {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.7);
-}
-.channel-card .dot {
-  margin: 0;
-}
-.channel-card__version {
-  margin-top: auto;
-  font-size: 26px;
-  font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-  white-space: nowrap;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
-}
-.channel-card__version small {
-  font-size: 12px;
-  font-weight: 550;
-  letter-spacing: 0;
-  color: rgba(255, 255, 255, 0.7);
-}
-.channel-card .channel-card__updated {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 12.5px;
-}
-.channel-card .channel-card__branch {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: rgba(255, 255, 255, 0.62);
-}
-.side .homegrid__section {
-  margin-top: 38px;
-}
-/* tabs that read as the section heading (your shortcuts) or sit under it (for scripts) */
-/* your shortcuts: the heading with a two-way switch beside it, then the files. Where the heading on
-   one line and the switch do not both fit (the 320px column on a wide screen, a narrow phone, a long
-   translation: Greek, German, Russian) the switch goes under the heading instead of squeezing it to a
-   sliver that its words spill out of. The 8px between the rows is taken back from the files' margin */
-.mine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.mine h2 {
-  flex: 1 0 auto;
-  max-width: 100%;
-  margin: 0;
-}
-.mine .tabs {
-  min-width: 0;
-}
-.mine > :not(h2):not(.tabs) {
-  flex: 1 0 100%;
-}
-.tabs {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--hover);
-}
-.tabs button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.tabs button:hover {
-  color: var(--fg);
-}
-.tabs button.on {
-  background: var(--surface-2);
-  color: var(--fg);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-html:not(.dark) .tabs button.on {
-  background: #fff;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.08),
-    var(--edge);
-}
-.tabs button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-.tabs .tab-count {
-  color: var(--faint);
-  font-size: 12px;
-  font-weight: 600;
-}
-.tabs .on .tab-count {
-  color: var(--accent);
-}
-/* touch: 44px to tap without moving anything. The JSON link (20px) and the tabs (28px) grow a hit area
-   into the space around them, never over a neighbour (the tabs abut, so they only grow up and down) */
-@media (pointer: coarse) {
-  .pick__json,
-  .tabs button {
-    position: relative;
-  }
-  .pick__json::after {
-    content: "";
-    position: absolute;
-    inset: -12px -6px;
-  }
-  .tabs button::after {
-    content: "";
-    position: absolute;
-    inset: -8px 0;
-  }
-}
-/* up to 860px the tabs scroll sideways (main.css, for a long translation: Greek at 320px), which clips
-   whatever leaves their box: there they take the room for that hit area inside, 5px more above and
-   below that their margin hands back, their pill drawn round the buttons only (its corners as before) */
-@media (pointer: coarse) and (max-width: 860px) {
-  #land .tabs {
-    padding: 5px 0;
-    margin-block: -5px;
-    background-clip: content-box;
-    border-radius: 10px / 15px;
-  }
-  #land .tabs button {
-    margin-block: 3px;
-  }
-  #land .tabs button:first-child {
-    margin-left: 3px;
-  }
-  #land .tabs button:last-child {
-    margin-right: 3px;
-  }
-}
-.owns {
-  display: grid;
-  gap: 2px;
-  margin: 4px -10px 0;
-}
-.own {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  padding: 7px 10px;
-  border-radius: 12px;
-}
-.own:hover {
-  background: var(--hover);
-}
-.own__tile {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--hover);
-}
-.own__tile .mask-icon {
-  width: 16px;
-  height: 16px;
-  background: var(--muted);
-}
-.own__tile.folder-icon {
-  background: var(--accent-soft);
-}
-.own__tile.folder-icon .mask-icon {
-  background: var(--accent);
-}
-.own__text {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-}
-.own__text .own__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
-}
-.own__text .own__path {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--faint);
-  font-size: 12px;
-}
-.own:hover .own__name {
-  color: var(--accent);
-}
-.own__version {
-  flex: none;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--hover);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.own__version.own__version--latest {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-/* the empty note sits 12px under the switch, as the files do (8px gap + 4px); p.none outranks ".side .none" below,
-   whose -6px pull-up is for a note straight under a heading and left it 2px under the pill */
-.mine > p.none {
-  margin-top: 4px;
-}
+
 /* popular files: an index grouped by what the files are about */
 .popular-index {
   display: grid;
@@ -622,65 +451,37 @@ html:not(.dark) .popular-index__links a:hover {
   background: #fff;
   box-shadow: var(--edge);
 }
-.side .none {
-  margin: -6px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-.last-check {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-html:not(.dark) :is(.tile, .timeline__patches a):hover {
-  background: #fff;
-  box-shadow: var(--edge);
-}
-/* other games' roots: export folders are long (13.10.00.5893614). On a phone, short ones (.lean: TFT's
-   19.1.0, LoR's 7.11.16, 2XKO's 1.3.3) take tiles about League's size, two or more a row, not one under the other; 110px
-   with 10px sides holds TFT's "PBE · yesterday" (89px) whole, three a row from 375px */
-.tiles.wide {
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-}
-@media (min-width: 861px) {
-  .homegrid--root .tile {
-    height: 70px;
-    align-content: center;
-  }
-  .homegrid--root .channel-card {
-    height: 150px;
-    min-height: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .timeline .timeline__chevron,
-  .channel-card::before {
-    transition: none;
-  }
-  .channel-card:hover::before {
-    transform: none;
-  }
-}
+
+/* ---- phones ---- */
 @media (max-width: 860px) {
-  .homegrid.homegrid--root {
-    grid-template-areas: "b" "a";
+  .game-home {
+    gap: 10px;
+    padding-bottom: 56px;
   }
-  .homegrid.homegrid--root.homegrid--few {
-    grid-template-areas: "b" "a" "c";
+  .game-home__now {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
-  .homegrid--root .homegrid__side {
-    margin-top: 40px;
+  .game-home__now .library__group {
+    grid-column: 1 / -1;
+  }
+  .channel-card {
+    min-height: 128px;
+    padding: 12px 14px;
+  }
+  .channel-card::before {
+    width: 100%;
+  }
+  .channel-card::after {
+    background: linear-gradient(0deg, rgba(21, 22, 26, 0.92) 12%, rgba(21, 22, 26, 0.1) 90%);
+  }
+  /* its art leaves no room for the build beside the version */
+  .game-home__now:not(.game-home__now--live) .channel-card__version small {
+    display: none;
   }
   .tiles {
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     gap: 8px;
-  }
-  .tiles.wide.lean {
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  }
-  .tiles.wide.lean .tile {
-    padding-inline: 10px;
   }
   .timeline summary {
     gap: 12px;
@@ -694,6 +495,28 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
   }
   .timeline .timeline__season {
     display: none;
+  }
+  .timeline .timeline__bars {
+    gap: 12px;
+    padding: 0 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline .timeline__chevron,
+  .channel-card::before {
+    transition: none;
+  }
+  .channel-card:hover::before {
+    transform: none;
+  }
+}
+@media (pointer: coarse) {
+  .versions-json {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .popular-index__links a {
+    height: 44px;
   }
 }
 /* the narrowest phones: LoR's "6.x" label at its own width (LoL's year keeps 44px) and closer columns fit the whole range */
@@ -723,38 +546,18 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
     margin-left: auto;
   }
 }
-/* before a first digest (nothing cached): the blocks drawn with bars where its values go, each in
-   a box of the real text's size (so it is as tall as the line it stands for), about as wide (A2-n7);
-   what arrives is a new element and fades in (.fades-in, a real tile or season, TFT's set group) instead
-   of popping, only where bars were drawn (.is-fading-in); what was there from the start doesn't.
-   land-placeholder-pulse and land-fade-in are home.css's (exd-06), loaded with this extension */
-.homegrid .placeholder-bar {
+
+/* ---- until the versions are read: bars where the values go, each in a box of the real text's size, and what
+   arrives in their places fades in (home.css has the movements) ---- */
+:is(.game-home, .tearsheet) .placeholder-bar {
   display: inline-block;
   vertical-align: middle;
-  width: 120px;
+  width: 64px;
   max-width: 100%;
   height: 0.75em;
   border-radius: 6px;
   background: var(--hover-strong);
   animation: land-placeholder-pulse 1.1s ease-in-out infinite alternate;
-}
-.pick h2 .placeholder-bar {
-  width: 190px;
-}
-.tile .placeholder-bar {
-  width: 52px;
-  background: color-mix(in srgb, var(--fg) 9%, transparent);
-}
-.tile > span .placeholder-bar {
-  width: 64px;
-}
-.tiles.wide .tile .placeholder-bar {
-  width: 120px;
-}
-@media (max-width: 860px) {
-  .tiles.wide.lean .tile .placeholder-bar {
-    width: 52px;
-  }
 }
 .timeline .timeline__bars {
   display: flex;
@@ -776,16 +579,8 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
   margin-left: auto;
 }
 .channel-card .placeholder-bar {
-  background: rgba(255, 255, 255, 0.16);
-}
-.channel-card__version .placeholder-bar {
   width: 110px;
-}
-.channel-card .channel-card__branch .placeholder-bar {
-  width: 200px;
-}
-.last-check .placeholder-bar {
-  width: 86px;
+  background: rgba(255, 255, 255, 0.16);
 }
 .popular-index__group.is-placeholder h3 .placeholder-bar {
   width: 90px;
@@ -799,19 +594,12 @@ html:not(.dark) :is(.tile, .timeline__patches a):hover {
 .popular-index__links .popular-index__placeholder .placeholder-bar {
   width: 70%;
 }
-.homegrid.is-fading-in :is(.fades-in, a.tile, .timeline details),
-.g-__set__ .homegrid.is-fading-in .popular-index__group:first-child:not(.is-placeholder) {
+.game-home.is-fading-in .fades-in {
   animation: land-fade-in 0.25s ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .homegrid .placeholder-bar,
-  .homegrid.is-fading-in :is(.fades-in, a.tile, .timeline details, .popular-index__group) {
+  :is(.game-home, .tearsheet) .placeholder-bar,
+  .game-home.is-fading-in .fades-in {
     animation: none;
-  }
-}
-@media (max-width: 860px) {
-  .timeline .timeline__bars {
-    gap: 12px;
-    padding: 0 10px;
   }
 }

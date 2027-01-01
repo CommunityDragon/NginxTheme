@@ -58,6 +58,11 @@ export function createAgents(version: string, ended: AbortSignal) {
   const status = computed(
     (): ListStatus => (list.status.value === "done" ? match.matchStatus.value : list.status.value),
   );
+  /** some lists are only in the files with the rules of a match */
+  const isListFailed = computed(() => {
+    const isNowhere = status.value === "failed" || status.value === "none";
+    return list.isListFailed.value || (isNowhere && list.picks.value.key === "");
+  });
   function again() {
     list.again();
     match.wantMatchFiles();
@@ -66,16 +71,16 @@ export function createAgents(version: string, ended: AbortSignal) {
   // a list that only newer versions have: the one it is under has the others
   const { kind: asked, key } = list.picks.peek();
   if (key === "" && !isThere(asked)) {
-    list.picks.value = { kind: tabOf(asked), key };
+    list.correct({ kind: tabOf(asked), key });
   }
 
-  /** a list that shows, of which the version has nothing */
+  /** the version has nothing of the list that shows */
   const isMissing = computed(() => {
-    const { kind, key: thing } = list.picks.value;
+    const kind = list.list.value;
     if (kind === "numbers") {
       return list.isListed.value && library.lists.weapons.value.every(({ stats }) => !stats);
     }
-    if (thing || isOverview(kind) || isSheet(kind)) {
+    if (isOverview(kind) || isSheet(kind)) {
       return false;
     }
     return !library.has(kind) || (list.isListed.value && library.lists[kind].value.length === 0);
@@ -86,6 +91,7 @@ export function createAgents(version: string, ended: AbortSignal) {
     ...list,
     ...match,
     status,
+    isListFailed,
     again,
     isMissing,
     ...createVersionChoice(version, hasAgents, list.writeAddress, ended),

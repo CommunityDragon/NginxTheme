@@ -786,5 +786,29 @@
       "compare": "{name} in {g}: wat er anders is tussen twee patches, waarde voor waarde.",
       "model": "{name} in {g}: alle skins in 3D om rond te draaien, met hun animaties en het model om te downloaden."
     }
+  },
+  "library": {
+    "play": "Gameplay",
+    "collect": "Collectie",
+    "watch": "Kijken en luisteren",
+    "patches": "Patches",
+    "files": "Bestanden",
+    "models": "3D-modellen",
+    "maps": "3D-kaarten",
+    "stages": "3D-arena’s",
+    "interface": "Plaatjes van de interface",
+    "screens": "Spelschermen",
+    "sounds": "Stemmen en geluiden",
+    "versions": "Alle versies",
+    "browse": "Door de bestanden bladeren"
+  },
+  "sheet": {
+    "close": "Sluiten",
+    "filters": "Filters",
+    "show": "Toon {n}",
+    "clear": "Filters wissen",
+    "before": "Vorige",
+    "after": "Volgende",
+    "all": "Alle"
   }
 }

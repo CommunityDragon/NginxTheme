@@ -769,5 +769,29 @@
       "compare": "{g} {name}：兩個版本之間的不同之處，逐一比較數值。",
       "model": "{g} {name}：全部造型的 3D 模型，可旋轉檢視、播放動作並下載。"
     }
+  },
+  "library": {
+    "play": "遊戲內容",
+    "collect": "收藏",
+    "watch": "畫面與聲音",
+    "patches": "版本更新",
+    "files": "檔案",
+    "models": "3D 模型",
+    "maps": "3D 地圖",
+    "stages": "3D 舞台",
+    "interface": "介面圖片",
+    "screens": "遊戲畫面",
+    "sounds": "語音與音效",
+    "versions": "所有版本",
+    "browse": "瀏覽檔案"
+  },
+  "sheet": {
+    "close": "關閉",
+    "filters": "篩選",
+    "show": "顯示 {n} 項",
+    "clear": "清除篩選",
+    "before": "上一個",
+    "after": "下一個",
+    "all": "全部"
   }
 }

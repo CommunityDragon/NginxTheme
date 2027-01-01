@@ -9,15 +9,6 @@
 .art-tile__picture.is-weapon > img {
   padding: 8% 7%;
 }
-.agents-side .side-picture:is(.is-weapon, .is-scene) {
-  width: 52px;
-}
-.agents-side .side-picture:is(.is-weapon, .is-scene) img {
-  width: 100%;
-}
-.agents-side .side-picture.is-weapon img {
-  padding: 3px;
-}
 /* without pictures */
 .text-row.is-plain .text-row__icon {
   display: none;
@@ -28,13 +19,6 @@
   width: 18px;
   height: 18px;
   border-radius: 6px;
-}
-/* on a dark page the grey weapons are seen best on nearly black, as they are on the tiles */
-.dark .agents-side .side-picture.is-weapon {
-  background: #141414;
-}
-.agents-side .side-picture:is(.is-whole, .is-sign) img {
-  object-fit: contain;
 }
 /* the sign of a mode without a photo */
 .art-tile__picture.is-small-sign > img {

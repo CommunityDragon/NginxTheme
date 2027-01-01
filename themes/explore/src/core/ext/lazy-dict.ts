@@ -14,7 +14,7 @@ export const loadLazyDictionary = (CD: CDGlobal) => {
     loading = import(/* @vite-ignore */ CD.lazyDictionaryUrl)
       .then((chunk: { default: Record<string, string> }) => {
         Object.assign(CD.dictionary as object, chunk.default);
-        for (const id of ["tpop", "ppop", "lpop"]) {
+        for (const id of ["ppop", "lpop"]) {
           const element = doc.getElementById(id);
           if (element) {
             CD.translateTree?.(element);

@@ -803,5 +803,29 @@
       "compare": "{name} în {g}: ce diferă între două patch-uri, valoare cu valoare.",
       "model": "{name} în {g}: toate skinurile în 3D, de rotit, cu animațiile lor și modelul de descărcat."
     }
+  },
+  "library": {
+    "play": "Gameplay",
+    "collect": "Colecție",
+    "watch": "Imagine și sunet",
+    "patches": "Patch-uri",
+    "files": "Fișiere",
+    "models": "Modele 3D",
+    "maps": "Hărți 3D",
+    "stages": "Arene 3D",
+    "interface": "Imagini din interfață",
+    "screens": "Ecranele jocului",
+    "sounds": "Voci și sunete",
+    "versions": "Toate versiunile",
+    "browse": "Răsfoiește fișierele"
+  },
+  "sheet": {
+    "close": "Închide",
+    "filters": "Filtre",
+    "show": "Arată {n}",
+    "clear": "Șterge filtrele",
+    "before": "Anterior",
+    "after": "Următor",
+    "all": "Toate"
   }
 }

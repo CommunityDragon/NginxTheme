@@ -41,7 +41,6 @@ export default {
     newest: true,
     // its folders end in the client build ("13.10.00.5893614")
     build: "\\.(\\d{6,})$",
-    shape: [3, 0],
   },
   popular: [
     [

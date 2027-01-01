@@ -1,5 +1,5 @@
 // The page's state as signals: which list or thing shows, the filters, and what the files have about it.
-import { batch, effect, signal } from "@preact/signals";
+import { effect, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
 import { partOf } from "../../../lib/list-address";
 import { createListState } from "../../../lib/list-state";
@@ -46,7 +46,7 @@ export function createSkins(version: string, t: Translate, ended: AbortSignal) {
   // a list that only newer patches have: all of them have skins
   const { kind: asked, key } = list.picks.peek();
   if (key === "" && !isThere(asked)) {
-    list.picks.value = { kind: "skins", key };
+    list.correct({ kind: "skins", key });
   }
 
   // a chroma and a form have numbers like skins, and are on the page of theirs
@@ -56,11 +56,7 @@ export function createSkins(version: string, t: Translate, ended: AbortSignal) {
     const skin = isUnknown ? skinWith(library, id) : undefined;
     if (skin) {
       const isChroma = skin.chromas.some((chroma) => chroma.id === id);
-      batch(() => {
-        list.picks.value = { kind, key: skin.id };
-        list.part.value = partOf(isChroma ? "chroma" : "form", id);
-      });
-      list.writeAddress();
+      list.correct({ kind, key: skin.id }, partOf(isChroma ? "chroma" : "form", id));
     }
   });
 

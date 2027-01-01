@@ -76,6 +76,7 @@ export function createCatalog(version: string, ext: PageExt) {
       kinds: ["list"],
       read: placeInAddress,
       write: (place) => addressOf(place, languages()),
+      isInPlace: true,
     },
     ended,
   );

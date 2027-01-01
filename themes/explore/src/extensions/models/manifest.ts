@@ -10,7 +10,7 @@ export default {
   page: true,
   contributes: {
     view: true,
-    places: { "view.center": true, "view.side": true },
+    places: { "view.center": true },
     // the files are in cdragon/models/, and the view is on their version's own folder
     fileActions: [
       {
@@ -22,37 +22,6 @@ export default {
       },
     ],
     folderActions: [
-      {
-        match: "^tft/(?:latest|pbe|19\\.(?:[2-9]|\\d\\d+)|[2-9]\\d\\.\\d+)/$",
-        label: "tools.models",
-        en: "TFT 3D models",
-        icon: "cube",
-        href: "?view=models",
-      },
-      {
-        match:
-          "^val/(?:latest|(?:13\\.(?:1[1-9]|[2-9]\\d)|(?:1[4-9]|[2-9]\\d)\\.\\d\\d)\\.\\d\\d\\.\\d+)/$",
-        label: "tools.models_val",
-        en: "VALORANT 3D models",
-        icon: "cube",
-        href: "?view=models",
-      },
-      {
-        match:
-          "^2xko/(?:latest|1\\.3\\.(?:[3-9]|\\d\\d+)|1\\.(?:[4-9]|\\d\\d+)\\.\\d+|(?:[2-9]|\\d\\d+)\\.\\d+\\.\\d+)/$",
-        label: "tools.models_2xko",
-        en: "2XKO 3D models",
-        icon: "cube",
-        href: "?view=models",
-      },
-      {
-        match:
-          "^lor/(?:latest|7\\.11\\.(?:1[6-9]|[2-9]\\d|\\d{3,})|7\\.(?:1[2-9]|[2-9]\\d)\\.\\d+|(?:[89]|\\d\\d+)\\.\\d+\\.\\d+)/$",
-        label: "tools.models_lor",
-        en: "Runeterra 3D models",
-        icon: "cube",
-        href: "?view=models",
-      },
       {
         match: "^tft/[^/]+/cdragon/models/$",
         label: "tools.models",
@@ -80,6 +49,35 @@ export default {
         en: "Runeterra 3D models",
         icon: "cube",
         href: "../../?view=models",
+      },
+    ],
+    library: [
+      {
+        match: "^tft/(?:latest|pbe|19\\.(?:[2-9]|\\d\\d+)|[2-9]\\d\\.\\d+)/$",
+        group: "watch",
+        order: 10,
+        links: [{ label: "library.models", href: "?view=models" }],
+      },
+      {
+        match:
+          "^val/(?:latest|(?:13\\.(?:1[1-9]|[2-9]\\d)|(?:1[4-9]|[2-9]\\d)\\.\\d\\d)\\.\\d\\d\\.\\d+)/$",
+        group: "watch",
+        order: 10,
+        links: [{ label: "library.models", href: "?view=models" }],
+      },
+      {
+        match:
+          "^2xko/(?:latest|1\\.3\\.(?:[3-9]|\\d\\d+)|1\\.(?:[4-9]|\\d\\d+)\\.\\d+|(?:[2-9]|\\d\\d+)\\.\\d+\\.\\d+)/$",
+        group: "watch",
+        order: 10,
+        links: [{ label: "library.models", href: "?view=models" }],
+      },
+      {
+        match:
+          "^lor/(?:latest|7\\.11\\.(?:1[6-9]|[2-9]\\d|\\d{3,})|7\\.(?:1[2-9]|[2-9]\\d)\\.\\d+|(?:[89]|\\d\\d+)\\.\\d+\\.\\d+)/$",
+        group: "watch",
+        order: 10,
+        links: [{ label: "library.models", href: "?view=models" }],
       },
     ],
   },

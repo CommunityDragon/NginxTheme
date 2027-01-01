@@ -42,7 +42,7 @@ const FIRST_HEADING: Partial<Record<Kind, string>> = {
 
 /** only what is near the window is drawn */
 export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
-  const { kind } = state.picks.value;
+  const kind = state.listed.value;
   const groups = state.groups.value;
   if (!state.isListed.value) {
     return (

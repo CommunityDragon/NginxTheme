@@ -69,8 +69,8 @@ function addFolderActions() {
   const html = __EXT__.folderActions
     .filter(({ owner, match }) => !disabledExtensions[owner] && new RegExp(match).test(folder))
     .map(
-      ({ label, en, icon, href }) =>
-        `<a class="toolbar-button is-offer" href="${href}"><svg class="i sm"><use href="#i-${icon}"/></svg><span>${escapeHtml(t(label, en))}</span></a>`,
+      ({ label, en, icon, href, opens = "" }) =>
+        `<a class="toolbar-button is-offer" href="${href}" data-opens="${opens}"><svg class="i sm"><use href="#i-${icon}"/></svg><span>${escapeHtml(t(label, en))}</span></a>`,
     );
   copyButton.insertAdjacentHTML("beforebegin", html.join(""));
 }

@@ -11,6 +11,16 @@ export default {
   contributes: {
     view: true,
     places: { "view.root": true },
+    library: [
+      {
+        match: "^lol/(?:latest|pbe|10\\.(?:1[2-9]|2\\d)|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/$",
+        group: "watch",
+        order: 10,
+        links: [
+          { label: "library.models", href: "game/data/characters/ahri/?view=model" },
+        ],
+      },
+    ],
     fileActions: [
       {
         match: "\\.skn$",

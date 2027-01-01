@@ -1,5 +1,5 @@
 // Mounting the palette: the host element, the visual-viewport tracking and open/close (the page
-// lock is ./page-lock.ts). The palette itself is ../components/Palette.tsx; this is what the
+// lock is lib/page-lock.ts). The palette itself is ../components/Palette.tsx; this is what the
 // extension's command calls.
 //
 // mountSearch() sets up, in order:
@@ -7,15 +7,15 @@
 //   2. (first call) the kept query: the 404 page's missing name, or what was typed before the
 //      chunk arrived
 //   3. the host (the extension's #searchRoot overlay box) and its render root
-//   4. show(): closes open popovers, locks the page, tracks the visual viewport, paints the
+//   4. show(): closes open popovers, goes over an open sheet, locks the page, tracks the visual viewport, paints the
 //      palette, focuses its field and dispatches cd:search-open
 //      (already open: it paints again and puts focus back in the field instead)
 // unmountSearch() (the extension turned off) closes it at once and takes the tree down.
 
 import { render } from "preact";
 import { SEARCH_OPEN_EVENT, sendEvent } from "../../../lib/events";
+import { lockPage } from "../../../lib/page-lock";
 import { Palette } from "../components/Palette";
-import { lockPage } from "./page-lock";
 import { session } from "./session";
 import type { SearchOpts } from "./types";
 
@@ -115,7 +115,8 @@ function show() {
 
   mounted.open = true;
   mounted.closing = false;
-  lockPage(true);
+  raise(mounted.host);
+  lockPage(session, true);
   track(true);
   paint();
   // in the same task as the tap or key: iOS keeps the keyboard up (core hands focus over from its
@@ -123,6 +124,26 @@ function show() {
   focusInput();
   // the palette is up: the phone menu sheet (navmenu) closes behind it
   sendEvent(SEARCH_OPEN_EVENT);
+}
+
+/** nothing beside an open sheet (components/Tearsheet) can be seen or used: the palette gets a layer of its own
+ *  over it */
+function raise(host: HTMLElement) {
+  if (document.querySelector("dialog:modal") === null || host.closest("dialog")) {
+    return;
+  }
+  const layer = document.createElement("dialog");
+  layer.className = "search-layer";
+  host.before(layer);
+  layer.append(host);
+  layer.showModal();
+}
+
+/** back to its place, if it was raised */
+function lower(host: HTMLElement) {
+  const layer = host.closest("dialog");
+  layer?.close();
+  layer?.replaceWith(host);
 }
 
 const shown = (element: Element | null): element is HTMLElement =>
@@ -154,7 +175,8 @@ function close(now = false) {
     }
     current.closing = false;
     paint();
-    lockPage(false);
+    lower(current.host);
+    lockPage(session, false);
     track(false);
     session.afterClose?.();
     session.afterClose = null;
@@ -249,7 +271,8 @@ export function unmountSearch(): void {
   close(true);
   // turned off while its exit still played: finish() then finds nothing mounted, so unlock here
   clearTimeout(exitTimer);
-  lockPage(false);
+  lower(mounted.host);
+  lockPage(session, false);
   track(false);
   render(null, mounted.host);
   mounted = null;

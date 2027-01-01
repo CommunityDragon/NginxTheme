@@ -5,7 +5,7 @@
 
 /* menu descriptions come with the lazy dictionary: hidden until it is merged (boot/i18n.ts adds
    .is-dictionary-loading, core/ext/lazy-dict.ts drops it), so they never flash in English */
-.is-dictionary-loading :is(#tpop, #ppop, #lpop) small {
+.is-dictionary-loading :is(#ppop, #lpop) small {
   visibility: hidden;
 }
 
@@ -20,8 +20,9 @@
   .gamerow b,
   #mm h3,
   #sheet h2,
-  .homegrid h2,
-  .pick h3,
+  .game-home h2,
+  .tearsheet h2,
+  .timeline-title,
   .tile b,
   .home-feed h2,
   .home-feed .spotlight .spotlight__label,

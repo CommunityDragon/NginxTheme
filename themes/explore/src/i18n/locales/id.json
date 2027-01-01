@@ -769,5 +769,29 @@
       "compare": "{name} di {g}: apa yang berbeda di antara dua patch, nilai demi nilai.",
       "model": "{name} di {g}: semua skin dalam 3D untuk diputar, lengkap dengan animasi dan model untuk diunduh."
     }
+  },
+  "library": {
+    "play": "Gameplay",
+    "collect": "Koleksi",
+    "watch": "Lihat dan dengar",
+    "patches": "Patch",
+    "files": "Berkas",
+    "models": "Model 3D",
+    "maps": "Peta 3D",
+    "stages": "Arena 3D",
+    "interface": "Gambar antarmuka",
+    "screens": "Layar permainan",
+    "sounds": "Suara dan efek",
+    "versions": "Semua versi",
+    "browse": "Jelajahi berkas"
+  },
+  "sheet": {
+    "close": "Tutup",
+    "filters": "Filter",
+    "show": "Tampilkan {n}",
+    "clear": "Hapus filter",
+    "before": "Sebelumnya",
+    "after": "Berikutnya",
+    "all": "Semua"
   }
 }

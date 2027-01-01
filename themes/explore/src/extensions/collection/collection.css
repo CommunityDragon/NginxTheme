@@ -4,9 +4,6 @@
 .collection .art-tile__picture.is-whole > img {
   padding: 5%;
 }
-.collection-side .side-picture.is-whole img {
-  object-fit: contain;
-}
 .collection .art-page__picture.is-whole img {
   padding: 6%;
   object-fit: contain;

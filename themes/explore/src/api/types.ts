@@ -112,6 +112,8 @@ export interface Contributes {
   settings?: Record<string, Setting>;
   fileActions?: FileAction[];
   folderActions?: FolderAction[];
+  /** what it has for a game's home page and the Tools sheet */
+  library?: LibraryEntry[];
   /** an <html> class boot.ts sets before the first paint to reserve this extension's space (a
    *  column, a spacer); dropped when it is off, so nothing is left empty */
   reserve?: string[];
@@ -191,6 +193,25 @@ export interface FolderAction {
   icon: string;
   /** link, relative to the folder */
   href: string;
+  /** a trigger it is the button of (core/ext/tables.ts, data-opens): the link is for when that is off */
+  opens?: string;
+}
+
+/** the groups of what there is to see of a game, which are the same for every game: its rules and numbers, what
+ *  players collect, what there is to look at and to listen to, its patches, and its files */
+export type LibraryGroup = "play" | "collect" | "watch" | "patches" | "files";
+
+/** lists or pages of a view that stand beside each other on a game's home page (/tft/) and in the Tools sheet. For the
+ *  extensions of this repo only */
+export interface LibraryEntry {
+  /** the versions that have them, a regular expression source tested against the folder: "tft/latest/" */
+  match: string;
+  group: LibraryGroup;
+  /** its place in the group, the lowest first */
+  order: number;
+  /** a label is a word of the extension's own dictionary, or the key of one of the site's ("tools.changes"). A link
+   *  is relative to the version's folder */
+  links: { label: string; href: string }[];
 }
 
 /**
@@ -234,6 +255,7 @@ export type TriggerName =
   | "search.button"
   | "settings.button"
   | "nav.menu"
+  | "library.button"
   | "list.sort"
   | "list.view"
   | "patch.menu"

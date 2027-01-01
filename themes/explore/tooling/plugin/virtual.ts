@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { landModule, namesModule, verModule, viewsModule } from "../extensions/game-modules";
 import { GAME_IDS } from "../extensions/games";
+import { libraryModule } from "../extensions/library";
 import { extensionsModule } from "../extensions/manifests";
 import { SOURCE_DIR, type State, type Watch, watchGames, watchManifests } from "./common";
 import { locale, WORDS } from "./i18n";
@@ -12,8 +13,10 @@ import { locale, WORDS } from "./i18n";
 export const EN_ID = "virtual:cd-en";
 /** the built-in extensions, compiled, each with a loader for its code (core/ext/registry.ts) */
 const EXTENSIONS_ID = "virtual:cd-extensions";
+/** what there is to see of each game (src/lib/library.ts) */
+const LIBRARY_ID = "virtual:cd-library";
 /** every virtual module id the plugin resolves */
-export const VIRTUAL = new Set([EN_ID, EXTENSIONS_ID, ...Object.values(GAME_IDS)]);
+export const VIRTUAL = new Set([EN_ID, EXTENSIONS_ID, LIBRARY_ID, ...Object.values(GAME_IDS)]);
 const EN_JSON = join(SOURCE_DIR, "i18n/locales/en.json");
 
 /** the module for a resolved id (\0 + one of VIRTUAL), the trimmed words file for
@@ -34,6 +37,10 @@ export function loadVirtual(ctx: Watch, state: State, id: string) {
     watchManifests(ctx, state);
     ctx.addWatchFile(EN_JSON);
     return extensionsModule(SOURCE_DIR, state.manifests);
+  }
+  if (id === `\0${LIBRARY_ID}`) {
+    watchManifests(ctx, state);
+    return libraryModule(state.manifests);
   }
   if (id === `\0${GAME_IDS.names}`) {
     watchGames(ctx, state);
@@ -58,7 +65,7 @@ export function loadVirtual(ctx: Watch, state: State, id: string) {
   watchGames(ctx, state);
   // palette.* (src/extensions/search) and seo.* (src/core/seo.ts) carry their English inline (CD.t)
   const english = Object.fromEntries(
-    Object.entries(locale("en", state.games)).filter(([key]) => !/^(palette|seo)\./.test(key)),
+    Object.entries(locale("en", state)).filter(([key]) => !/^(palette|seo)\./.test(key)),
   );
   return `export default ${JSON.stringify(english)}`;
 }

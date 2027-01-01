@@ -1,0 +1,72 @@
+/* What there is to see of a game, in groups (components/LibraryGroups): on its home page and in the Tools sheet */
+.library {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.library__group {
+  flex: 1 1 340px;
+  min-width: 0;
+  padding: 18px 12px 12px;
+  border-radius: 20px;
+  background: var(--glass-in);
+  box-shadow: var(--edge);
+}
+.library__group h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 10px 8px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.library__group h2 .i {
+  color: var(--faint);
+}
+.library__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 2px;
+}
+.library__links > :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 530;
+  line-height: 18px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.library__links > :is(a, button):hover {
+  background: var(--hover-strong);
+  color: var(--fg);
+}
+.library__links > :is(a, button):active {
+  opacity: 0.65;
+}
+@media (max-width: 640px) {
+  .library {
+    gap: 10px;
+  }
+  .library__group {
+    flex-basis: 100%;
+    padding: 14px 8px 8px;
+    border-radius: 18px;
+  }
+  .library__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (pointer: coarse) {
+  .library__links > :is(a, button) {
+    min-height: 46px;
+  }
+}

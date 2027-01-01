@@ -17,9 +17,6 @@
 .skins .art-tile__picture.is-whole > img {
   padding: 5%;
 }
-.skins-side .side-picture.is-whole img {
-  object-fit: contain;
-}
 
 /* ---- the page of a skin ---- */
 .rarity-gem {

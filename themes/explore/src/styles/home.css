@@ -307,8 +307,7 @@ html.js:not(.p-noart).pt-game #land:empty {
 }
 .tools {
   display: grid;
-  /* two rows of five */
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 32px 26px;
   max-width: 1180px;
   margin: 56px auto 48px;
@@ -321,7 +320,7 @@ html.js:not(.p-noart).pt-game #land:empty {
   text-align: left;
   align-items: flex-start;
 }
-/* five rows of two, and one below the other on a phone (responsive.css) */
+/* two rows of two, and one below the other on a phone (responsive.css) */
 @media (max-width: 1000px) {
   .tools {
     grid-template-columns: repeat(2, 1fr);

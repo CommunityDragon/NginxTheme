@@ -7,5 +7,18 @@ export default {
   description:
     "Finds text in files from each game’s latest patch and from the PBE for League and Teamfight Tactics.",
   page: true,
-  contributes: { view: true, places: { "view.center": true, "view.side": true } },
+  contributes: {
+    view: true,
+    places: { "view.center": true, "view.side": true },
+    library: [
+      {
+        match: "^(?:(?:lol|tft)/(?:latest|pbe)|(?:val|2xko|lor)/latest)/$",
+        group: "files",
+        order: 10,
+        links: [
+          { label: "tools.inside", href: "?view=inside" },
+        ],
+      },
+    ],
+  },
 } satisfies Manifest;

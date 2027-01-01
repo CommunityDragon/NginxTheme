@@ -786,5 +786,29 @@
       "compare": "{name} in {g}: was sich zwischen zwei Patches unterscheidet, Wert für Wert.",
       "model": "{name} in {g}: alle Skins in 3D zum Drehen, mit ihren Animationen und dem Modell zum Herunterladen."
     }
+  },
+  "library": {
+    "play": "Gameplay",
+    "collect": "Sammlung",
+    "watch": "Sehen und hören",
+    "patches": "Patches",
+    "files": "Dateien",
+    "models": "3D-Modelle",
+    "maps": "3D-Karten",
+    "stages": "3D-Arenen",
+    "interface": "Bilder der Oberfläche",
+    "screens": "Spielbildschirme",
+    "sounds": "Stimmen und Sounds",
+    "versions": "Alle Versionen",
+    "browse": "Dateien durchsuchen"
+  },
+  "sheet": {
+    "close": "Schließen",
+    "filters": "Filter",
+    "show": "{n} anzeigen",
+    "clear": "Filter zurücksetzen",
+    "before": "Vorheriges",
+    "after": "Nächstes",
+    "all": "Alle"
   }
 }

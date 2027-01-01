@@ -803,5 +803,29 @@
       "compare": "{name} in {g}: cosa cambia tra due patch, valore per valore.",
       "model": "{name} in {g}: tutti gli aspetti in 3D da ruotare, con le animazioni e il modello da scaricare."
     }
+  },
+  "library": {
+    "play": "Gameplay",
+    "collect": "Collezione",
+    "watch": "Guarda e ascolta",
+    "patches": "Patch",
+    "files": "File",
+    "models": "Modelli 3D",
+    "maps": "Mappe 3D",
+    "stages": "Arene 3D",
+    "interface": "Immagini dell’interfaccia",
+    "screens": "Schermate di gioco",
+    "sounds": "Voci e suoni",
+    "versions": "Tutte le versioni",
+    "browse": "Sfoglia i file"
+  },
+  "sheet": {
+    "close": "Chiudi",
+    "filters": "Filtri",
+    "show": "Mostra {n}",
+    "clear": "Azzera filtri",
+    "before": "Precedente",
+    "after": "Successivo",
+    "all": "Tutte"
   }
 }

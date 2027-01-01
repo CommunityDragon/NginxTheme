@@ -769,5 +769,29 @@
       "compare": "{g}の{name}：2つのパッチの違いを値ごとに。",
       "model": "{g}の{name}：すべてのスキンを3Dで回し、アニメーションを再生して、モデルをダウンロードできます。"
     }
+  },
+  "library": {
+    "play": "ゲームプレイ",
+    "collect": "コレクション",
+    "watch": "見る・聴く",
+    "patches": "パッチ",
+    "files": "ファイル",
+    "models": "3Dモデル",
+    "maps": "3Dマップ",
+    "stages": "3Dステージ",
+    "interface": "インターフェース画像",
+    "screens": "ゲーム画面",
+    "sounds": "ボイスとサウンド",
+    "versions": "すべてのバージョン",
+    "browse": "ファイルを見る"
+  },
+  "sheet": {
+    "close": "閉じる",
+    "filters": "フィルター",
+    "show": "{n}件を表示",
+    "clear": "フィルターを解除",
+    "before": "前へ",
+    "after": "次へ",
+    "all": "すべて"
   }
 }
