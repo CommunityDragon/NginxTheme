@@ -78,7 +78,7 @@ const NUMBERS: Change[] = [
     ],
   ]),
   {
-    path: /^\/lol\/17\.2\/cdragon\/champions\/\w+\/vexora\.json$/,
+    path: /^\/lol\/(?:latest|17\.2)\/cdragon\/champions\/\w+\/vexora\.json$/,
     change: (champion) => ({
       ...champion,
       ...CHAMPION,
@@ -385,7 +385,7 @@ export const LEAGUE: Game = {
   pages: [
     { path: "/lol/", words: ["17.2"] },
     { path: "", words: ["17.2"] },
-    { path: "?view=numbers&show=units", pictures: [MONSTER], choices: [MOUNTAIN] },
+    { path: "?view=numbers&show=units&map=77", pictures: [MONSTER], words: [MOUNTAIN] },
     { path: "?view=numbers&unit=peak_fox", words: [MONSTER, MOUNTAIN, "711"] },
     { path: "/lol/?view=numbers", pictures: [CHAMPION.name] },
     { path: "?view=numbers", pictures: [CHAMPION.name] },
