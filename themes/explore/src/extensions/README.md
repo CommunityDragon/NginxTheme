@@ -307,6 +307,37 @@ A view in `view.center` takes the place of the folder's list for good, so boot d
 (a folder may have thousands) and `CD.rowCount` is 0. A view that reads them (`lib/rows.ts`) says so:
 `contributes: {view: true, readsRows: true}`.
 
+### Lists and their things
+
+Most views are lists of things: skins, cards, agents. They all work in the same way, so that somebody who knows
+one knows all:
+
+- **The page** has the tabs of its lists and the version on top (`PageHeader` or `TopBar` of the view), then
+  `components/ListFilters`: the text, and a button to a sheet with everything else. A view only says what its filters
+  are (`ListFilter`). One that the version has nothing for does not show.
+- **A thing** opens in `components/ThingSheet`, a sheet over its list, which stays as it was. `lib/thing-steps.ts`
+  gives it the thing before and the one after in the order of the list.
+- **The state** is `createListPages` (`lib/list-pages.ts`: `picks` is what shows, `list` the list under it, and both
+  are in the address) and `createListState` (`lib/list-state.ts`: the files, what fits the filters).
+- **Movement** is in `lib/view-pages.ts`. Every page is an entry of the browser's history. A thing comes "up" over its
+  list and goes "down" again, two things or two lists pass each other.
+
+`components/Tearsheet` is every sheet of the site: "wide" for a page of its own, "short" for half of one, "narrow" for
+a few choices. One that is no page of the address opens and closes with `lib/sheet-switch.ts`, so that Back closes it.
+A sheet scrolls by itself (`.tearsheet__body`), not the window.
+
+### What a game has
+
+`contributes.library` says what a view has to offer: a name, the group (`play`, `collect`, `watch`, `patches`,
+`files`) and the versions. The home page of each game and the Tools sheet show all of them in the same groups
+(`components/LibraryGroups`), so a new view is in both by itself.
+
+### Addresses
+
+A page of the live version is at the game itself (`/tft/?view=tftset`), one of another version in its folder
+(`/tft/18.7/?view=tftset`). `viewRoot("tft/latest")` from `lib/view-root.ts` writes both. `latest/` is only for files
+and folders; a page's old address with it leads to the new one.
+
 ## Strings
 
 - **Its own strings** go in its folder: `i18n/en.json`, and one `<tag>.json` per language. `ext.t`
