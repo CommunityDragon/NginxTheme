@@ -65,6 +65,9 @@ export function readPicks(hash: string): Picks {
   };
 }
 
+/** whether a hash says anything of a map: others lead to a part of the page */
+export const hasPicks = (hash: string) => picksHash(readPicks(hash)) !== "";
+
 /** numbers with commas between them, none when one of them is something else */
 function readNumbers(text: string | null) {
   const numbers = (text || "none").split(",").map(Number);

@@ -72,6 +72,8 @@ export function createFlight(
   let whole: Stand = { x: 0, z: 0, distance: 1, ...START };
   let now = whole;
   let goal = whole;
+  /** where it was when `onRest` last heard of it */
+  let rested = whole;
   const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /** the fingers (or the mouse) on the canvas */
@@ -220,6 +222,13 @@ export function createFlight(
   listen("keyup", (e) => held.delete(e.code));
   listen("focusout", () => held.clear());
 
+  function rest() {
+    if (now !== rested) {
+      rested = now;
+      onRest();
+    }
+  }
+
   /** what the keys held down do in so many seconds */
   function steer(seconds: number) {
     let [ahead, aside, turn, zoomed] = [0, 0, 0, 0];
@@ -248,6 +257,10 @@ export function createFlight(
         return true;
       }
       if (now === goal) {
+        // a hand that holds it still has not let go yet
+        if (pointers.size === 0) {
+          rest();
+        }
         return false;
       }
 
@@ -267,7 +280,7 @@ export function createFlight(
         Math.abs(now.turn - goal.turn) + Math.abs(now.tilt - goal.tilt) < 0.0005;
       if (isThere) {
         now = goal;
-        onRest();
+        rest();
       }
       return !isThere;
     },
@@ -277,6 +290,7 @@ export function createFlight(
       lens = on.lens ?? LENS;
       whole = wholeOf(on, lens.angle, canvas.clientWidth / Math.max(1, canvas.clientHeight));
       put(stand ?? whole);
+      rested = now;
     },
     reset: () => go({ ...whole, turn: goal.turn + turnBetween(goal.turn, whole.turn) }),
     /** flies to a place on the ground, and no farther away from it than one is now */

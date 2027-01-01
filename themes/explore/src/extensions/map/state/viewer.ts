@@ -9,7 +9,7 @@ import { createSheetSwitch } from "../../../lib/sheet-switch.ts";
 import { FLOOR, machineFor, TILE_GUARD } from "../../../lib/tiles/machines.ts";
 import { isLikePhone, isLikeSmallPhone } from "../../../lib/viewer/device.ts";
 import { createGuard, tabStore, watchStage } from "../../../lib/viewer/guard.ts";
-import { askedIn, type Picks, picksHash, readPicks } from "./address.ts";
+import { askedIn, hasPicks, type Picks, picksHash, readPicks } from "./address.ts";
 import { createClock } from "./clock.ts";
 import { createExtras } from "./extras.ts";
 import { tilesIn } from "./files.ts";
@@ -265,6 +265,18 @@ export function createMapViewer(
     address.write(picked || pathname + search);
   }
 
+  const lists = createListSheet(ext.signal);
+  // another spot of a map that somebody puts into the address of this tab is an entry of its own, which has no state
+  window.addEventListener(
+    "hashchange",
+    () => {
+      if (!lists.isClosing() && window.history.state === null && hasPicks(location.hash)) {
+        location.reload();
+      }
+    },
+    { signal: ext.signal },
+  );
+
   /** hands the visitor what shows now as a .glb that this page makes */
   async function save() {
     if (!way?.save || saving.value) {
@@ -412,7 +424,7 @@ export function createMapViewer(
   }
 
   return {
-    lists: createListSheet(ext.signal),
+    lists,
     /** what shows on the stage */
     options: createSheetSwitch("options", ext.signal, writeAddress),
     status,
