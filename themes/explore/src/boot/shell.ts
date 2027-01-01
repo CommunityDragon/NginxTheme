@@ -5,7 +5,7 @@
 import { isPageView } from "../lib/view-root.ts";
 import { heroArt } from "./classes";
 import { $, doc, escapeHtml, getStored } from "./dom";
-import { pathname } from "./edition";
+import { base, pathname } from "./edition";
 import {
   CHANNEL_PATTERN,
   game,
@@ -39,12 +39,13 @@ export function setHeroClasses() {
   }
 }
 
-/** CD.fillHero: the hero's art, heading and blurb, inline right after </section class=hero>.
+/** CD.fillHero: the hero's art, heading and blurb (and where the nav's Tools leads), inline right after </section class=hero>.
  *  Until it adds .is-ready the hero's content stays hidden (main.css): a paint mid-stream never
  *  shows the shell's text */
 export function fillHero() {
   const hero = $("hero");
   try {
+    linkTools();
     showArt();
     const heading = $("heroH1");
     const blurb = $("heroP");
@@ -58,6 +59,13 @@ export function fillHero() {
     fillSearchLabels();
   } finally {
     hero.classList.add("is-ready");
+  }
+}
+
+/** the nav's Tools button, where nothing opens the sheet: the home page of the page's own game */
+function linkTools() {
+  if (otherGameRoot) {
+    ($("toolsBtn") as HTMLAnchorElement).href = `${base}/${otherGameRoot}/`;
   }
 }
 

@@ -2,6 +2,7 @@
    switch): the controls only it answers go, so nothing on the page does nothing. The patch crumb
    stays as a label */
 .is-extension-off-search [data-search],
+.is-extension-off-land #land,
 .is-extension-off-grid .segmented-control:has(> [data-view]),
 .is-extension-off-model .skin-picker__model,
 .is-extension-off-sounds .voice-panel__all,

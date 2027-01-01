@@ -17,6 +17,9 @@
 .tabs :is(button, a):hover {
   color: var(--fg);
 }
+.tabs :is(button, a):active {
+  opacity: 0.65;
+}
 .tabs :is(button, a).on {
   background: var(--glass-pop);
   color: var(--fg);

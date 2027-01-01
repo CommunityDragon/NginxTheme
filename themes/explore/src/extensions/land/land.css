@@ -527,6 +527,7 @@ html:not(.dark) .popular-index__links a:hover {
   }
   .channel-card:hover::before {
     transform: none;
+    filter: brightness(1.2);
   }
 }
 @media (pointer: coarse) {
@@ -534,8 +535,12 @@ html:not(.dark) .popular-index__links a:hover {
     min-height: 44px;
     padding: 0 10px;
   }
-  .popular-index__links a {
+  .popular-index__links a,
+  .popular-index__links .popular-index__placeholder {
     height: 44px;
+  }
+  .timeline__patches a {
+    padding-block: 11px;
   }
 }
 /* the narrowest phones: LoR's "6.x" label at its own width (LoL's year keeps 44px) and closer columns fit the whole range */
