@@ -10,7 +10,7 @@ const address = { search: "" };
 Object.assign(globalThis, { location: address });
 const { givenBy, statsOf } = await import("../../src/extensions/tftset/state/amounts.ts");
 const lists = await import("../../src/extensions/tftset/state/lists.ts");
-const { addressOf, picksInAddress, starsInAddress } = await import(
+const { addressOf, isList, onlyInAddress, picksInAddress, starsInAddress } = await import(
   "../../src/extensions/tftset/state/address.ts"
 );
 const { costColor } = await import("../../src/lib/tft-costs.ts");
@@ -214,6 +214,35 @@ test("an address leads back to what it was made from", () => {
   address.search = "?view=tftset&show=nothing&stars=9";
   assert.deepEqual(picksInAddress(), { kind: "champions", key: "" });
   assert.equal(starsInAddress(), 1);
+});
+
+test("the items have a stat in their address and the augments a tier, other lists neither", () => {
+  const all = { items: "&stat=health", augments: "&tier=health", traits: "" } as const;
+  for (const [kind, filter] of Object.entries(all)) {
+    const picks = { kind: kind as keyof typeof all, key: "" };
+    address.search = addressOf(picks, { only: "health" });
+    assert.equal(address.search, `?view=tftset&show=${kind}${filter}`);
+    assert.equal(onlyInAddress(picks.kind), filter && "health");
+  }
+});
+
+test("things come up over the lists and the shop, which is a page with a champion too", () => {
+  assert.equal(isList({ kind: "traits", key: "" }), true);
+  assert.equal(isList({ kind: "shop", key: "elise" }), true);
+  assert.equal(isList({ kind: "champions", key: "elise" }), false);
+});
+
+test("the text and the picked stat have to fit an item both", () => {
+  const item = (name: string, stats: object) => ({ key: name, name, stats, kind: "craftable" });
+  const items = [item("Blade", { attackDamageFlat: 10 }), item("Belt", { health: 150 })];
+  const left = (text: string, only: string) => {
+    const state = { ...stateWith(text), only: { value: only }, items: { value: items } };
+    const groups = lists.groupsIn.items({ ...state, words: { value: [] } } as unknown as SetState);
+    return groups.flatMap(({ things }) => things.map(({ name }) => name));
+  };
+  assert.deepEqual(left("", ""), ["Belt", "Blade"]);
+  assert.deepEqual(left("b", "attackDamage"), ["Blade"]);
+  assert.deepEqual(left("belt", "attackDamage"), []);
 });
 
 test("the table of all champions keeps its stars, and a champion's page says nothing of it", () => {
