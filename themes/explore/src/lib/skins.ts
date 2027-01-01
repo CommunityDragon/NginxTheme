@@ -1,6 +1,8 @@
 // Where League's skins, chromas, icons, emotes and everything else players collect are (src/extensions/skins),
 // for the pages that link to them, and the language of their texts.
+
 import { riotLocale } from "./localized.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** every patch we have, the first of which is 7.1; the extension's manifest has the same */
 const PATCHES = /^lol\/(?:latest|pbe|[7-9]\.\d+|\d\d\.\d+)$/;
@@ -12,7 +14,7 @@ export const hasSkins = (patch: string) =>
 /** the page of one of them: ("lol/latest", "skin", "103015"). That of a chroma is the one of its skin, which
  *  finds it by its number */
 export const skinsPageUrl = (patch: string, kind: string, key: string) =>
-  `/${patch}/?view=skins&${kind === "chroma" ? "skin" : kind}=${encodeURIComponent(key)}`;
+  `${viewRoot(patch)}?view=skins&${kind === "chroma" ? "skin" : kind}=${encodeURIComponent(key)}`;
 
 /** the numbers of the skins that game modes have copies of, which have no page */
 const COPIES_FROM = 1_000_000;
@@ -23,7 +25,7 @@ export const skinPageOf = (patch: string, id: number) =>
 
 /** all skins of a champion: `alias` is its name in the files ("MonkeyKing") */
 export const championSkinsUrl = (patch: string, alias: string) =>
-  `/${patch}/?view=skins&of=${alias.toLowerCase()}`;
+  `${viewRoot(patch)}?view=skins&of=${alias.toLowerCase()}`;
 
 /** Riot's name of the language the texts are in; a patch that does not have it yet is in English */
 export const skinsLocale = () => riotLocale() || "en_us";

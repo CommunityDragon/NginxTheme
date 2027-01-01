@@ -70,6 +70,7 @@
     "label": "검색",
     "loading": "불러오는 중…",
     "game": "LoL 파일 검색 (예: ahri.bin)",
+    "byGame": "{scope} 검색",
     "in": "{scope}에서 검색",
     "ctrlK": "Ctrl K",
     "loadFail": "검색을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."

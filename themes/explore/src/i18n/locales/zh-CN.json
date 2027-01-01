@@ -70,6 +70,7 @@
     "label": "搜索",
     "loading": "正在加载…",
     "game": "搜索英雄联盟文件，例如 ahri.bin",
+    "byGame": "搜索{scope}",
     "in": "在 {scope} 中搜索",
     "ctrlK": "Ctrl K",
     "loadFail": "搜索加载失败。请检查网络连接后重试。"

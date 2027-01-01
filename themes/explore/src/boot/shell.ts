@@ -1,6 +1,8 @@
 // What the inline calls in the shell run (CD.setHeroClasses, CD.fillHero, CD.fillSearchLabels,
 // CD.fillVersions): the hero, the search labels and the version pills, each filled before the
 // content under it is parsed.
+
+import { isPageView } from "../lib/view-root.ts";
 import { heroArt } from "./classes";
 import { $, doc, escapeHtml, getStored } from "./dom";
 import { pathname } from "./edition";
@@ -166,13 +168,10 @@ export function fillSearchLabels() {
 
   // outside a patch search looks in the home channel, LoL's latest: say that, not "every game"
   const homeLabel = escapeHtml(t("search.game", "Search LoL files, e.g. ahri.bin"));
-  const scopedLabel = segments[0]
-    ? format(escapeHtml(t("search.in", "Search in {scope}")), { scope: scopeMarkup() })
-    : homeLabel;
-  const isGameHome = pageType === "game" && !otherGameRoot && !pathBelowGameRoot[0];
+  const scopedLabel = segments[0] ? searchLabel() : homeLabel;
 
   if (heroSearch) {
-    heroSearch.innerHTML = pageType === "home" || isGameHome ? homeLabel : scopedLabel;
+    heroSearch.innerHTML = scopedLabel;
   }
   if (miniSearch) {
     miniSearch.innerHTML =
@@ -186,20 +185,17 @@ export function fillSearchLabels() {
   });
 }
 
-/** the search scope as markup: "<root>/<channel>" in a game root, else the first folder */
-function scopeMarkup() {
-  if (!segments[0]) {
-    return "";
-  }
-  return `<span class="search-scope-label">${escapeHtml(searchScope())}</span>`;
-}
-
-function searchScope() {
-  if (!gameRoot) {
-    return segments[0];
-  }
+/** Name the game on its home page and live views. In a patch keep the file search scope. */
+function searchLabel() {
   const channel = pathBelowGameRoot[0];
-  return `${gameRoot}/${CHANNEL_PATTERN.test(channel) ? channel : "latest"}`;
+  const atRoot =
+    gameRoot && (!channel || (isPageView(view) && channel === "latest" && segments.length === 2));
+  const gameName = t(`games.${game}`, $("heroH1").dataset[game] || game);
+  const folder = gameRoot && CHANNEL_PATTERN.test(channel) ? `${gameRoot}/${channel}` : segments[0];
+  const text = atRoot ? t("search.byGame", "Search {scope}") : t("search.in", "Search in {scope}");
+  return format(escapeHtml(text), {
+    scope: `<span class="search-scope-label">${escapeHtml(atRoot ? gameName : folder)}</span>`,
+  });
 }
 
 /** CD.fillVersions: fills [data-ver] from the cache core refreshes: a channel of this page's game

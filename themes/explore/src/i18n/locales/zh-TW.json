@@ -70,6 +70,7 @@
     "label": "搜尋",
     "loading": "正在載入…",
     "game": "搜尋英雄聯盟檔案，例如 ahri.bin",
+    "byGame": "搜尋{scope}",
     "in": "在 {scope} 中搜尋",
     "ctrlK": "Ctrl K",
     "loadFail": "無法載入搜尋。請檢查網路連線後再試一次。"

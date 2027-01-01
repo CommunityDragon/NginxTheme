@@ -38,4 +38,8 @@ export function gameUrl(patch: string, path: string) {
 }
 
 /** the folder's plain listing, without any view */
-export const plainListingUrl = () => `${window.CD.pathname}?view=files`;
+export function plainListingUrl() {
+  const { pathname, gameRoot } = window.CD;
+  const folder = gameRoot && pathname === `/${gameRoot}/` ? `/${gameRoot}/latest/` : pathname;
+  return `${folder}?view=files`;
+}

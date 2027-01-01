@@ -1,5 +1,7 @@
 // The addresses of the search for a picture (src/extensions/find), for the pages that link to it.
 
+import { viewRoot } from "./view-root.ts";
+
 /** what it knows by its ending */
 const PICTURE = /\.(?:png|jpe?g|webp|gif|avif)$/i;
 /** a folder of a version */
@@ -17,7 +19,7 @@ const isOff = () => Boolean(window.CD.disabledExtensions.find);
 /** the search in a patch's folder ("lol/latest"), for some words; "" when the visitor turned it off */
 export function findUrl(patch: string, words = "") {
   const question = words.trim() ? `&q=${encodeURIComponent(words.trim())}` : "";
-  return isOff() ? "" : `/${patch}/?view=find${question}`;
+  return isOff() ? "" : `${viewRoot(patch)}?view=find${question}`;
 }
 
 /** one of our pictures as the search calls it ("lol/latest/game/x.png"), "" for any other text */
@@ -34,7 +36,7 @@ export function similarUrl(href: string) {
   const [file] = href.split(/[?#]/);
   const like = ourPicture(decoded(file).replace(/^\//, ""));
   const [game, patch] = like.split("/");
-  return like && !isOff() ? `/${game}/${patch}/?view=find&like=${inQuery(like)}` : "";
+  return like && !isOff() ? `${viewRoot(`${game}/${patch}`)}?view=find&like=${inQuery(like)}` : "";
 }
 
 function decoded(text: string) {

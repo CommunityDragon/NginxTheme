@@ -70,6 +70,7 @@
     "label": "Buscar",
     "loading": "Carregando…",
     "game": "Buscar arquivos do LoL, ex.: ahri.bin",
+    "byGame": "Pesquisar em {scope}",
     "in": "Buscar em {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Não foi possível carregar a busca. Verifique sua conexão e tente novamente."

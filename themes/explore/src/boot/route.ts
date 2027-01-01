@@ -65,8 +65,12 @@ export const displayMode = pickDisplayMode();
 /** the special view on a folder URL (?view=cdn, ?bin= gives "bin", or a path view), "" for the
  *  plain listing; core/route.ts picks the extension for it */
 export const view = displayMode ? "" : askedView;
+
 /** the view is the whole page: the folder's list is not shown, and not kept */
-export const hasNoList = __EXT__.wholePageViews.includes(view);
+export const hasNoList =
+  __EXT__.wholePageViews.includes(view) ||
+  (view === "map" && (gameRoot === "val" || gameRoot === "2xko"));
+
 /** auto mode (no ?view=, no saved pref): skin folders, and image folders CD.enhanceListing found
  *  before (cd.gv), start as a grid; CD.enhanceListing decides a first visit */
 export const autoGrid = !displayMode && pageType === "dir" && !view;

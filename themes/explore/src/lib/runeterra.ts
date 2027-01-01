@@ -1,6 +1,8 @@
 // Where Legends of Runeterra's cards and The Path of Champions are (src/extensions/cards), for the pages
 // that link to them, and the language of their texts.
+
 import { localeIn } from "./game-language.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** the versions that have them; the extension's manifest has the same list */
 const VERSIONS = /^lor\/(?:latest|1\.1[1-9]\.\d+|[2-9]\.\d+\.\d+|\d{2,}\.\d+\.\d+)$/;
@@ -11,7 +13,7 @@ export const hasCards = (version: string) =>
 
 /** the page of one of them: ("lor/latest", "relic", "R0006") */
 export const cardsPageUrl = (version: string, kind: string, key: string) =>
-  `/${version}/?view=cards&${kind}=${encodeURIComponent(key)}`;
+  `${viewRoot(version)}?view=cards&${kind}=${encodeURIComponent(key)}`;
 
 /** the languages of the site that Legends of Runeterra has had texts in for long, besides English */
 const WITH_TEXTS =

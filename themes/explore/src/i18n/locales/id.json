@@ -70,6 +70,7 @@
     "label": "Cari",
     "loading": "Memuat…",
     "game": "Cari file LoL, mis. ahri.bin",
+    "byGame": "Cari di {scope}",
     "in": "Cari di {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Pencarian gagal dimuat. Periksa koneksimu, lalu coba lagi."

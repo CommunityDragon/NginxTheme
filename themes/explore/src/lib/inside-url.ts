@@ -1,5 +1,7 @@
 // The address of the search inside files (src/extensions/inside), for the pages that link to it.
 
+import { viewRoot } from "./view-root.ts";
+
 /** the patches it can search */
 export const SEARCHABLE = /^(?:(?:lol|tft)\/(?:latest|pbe)|(?:val|2xko|lor)\/latest)$/;
 
@@ -10,5 +12,5 @@ export function insideUrl(patch: string, text = "") {
     return "";
   }
   const query = text.trim() ? `&q=${encodeURIComponent(text.trim())}` : "";
-  return `/${patch}/?view=inside${query}`;
+  return `${viewRoot(patch)}?view=inside${query}`;
 }

@@ -10,8 +10,10 @@
 // the status pages carry their own static English head (pages/index.html, _404.html, _500.html);
 // other languages get their title and description from here.
 // game id -> English name, from the game extensions (tooling/extensions/games.ts)
+
 import GAME_NAMES from "virtual:cd-games-names";
 import { onEvent, SUBJECT_EVENT } from "../lib/events";
+import { isPageView, viewPath } from "../lib/view-root.ts";
 import { loadLazyDictionary } from "./ext/lazy-dict";
 import type { Route } from "./route";
 import { breadcrumbs } from "./seo-breadcrumbs";
@@ -34,6 +36,8 @@ interface Page {
   gameName: string;
   /** inside a game: "latest", "pbe" or a patch number; "" at the game's root */
   channel: string;
+  /** the canonical folder, without the edition prefix */
+  pathname: string;
   /** the channel as the menus label it: PBE in capitals, patch numbers as is */
   channelLabel: string;
   /** the folder's path with a trailing slash, "" at the root */
@@ -76,7 +80,7 @@ export function seo(CD: CDGlobal, route: Route) {
   if (/^\d/.test(page.channel) && page.folder) {
     setMeta("robots", "noindex,follow");
   }
-  breadcrumbs(document.head, CD.segments, page.gameName);
+  breadcrumbs(document.head, CD.segments, page.gameName, page.pathname);
 }
 
 // browser chrome follows the in-page theme, which can differ from the system one
@@ -111,7 +115,7 @@ function titleStaticPage(CD: CDGlobal, pageType: "home" | "nf") {
 
 function readPage(CD: CDGlobal, route: Route): Page {
   const segments = CD.segments;
-  const channel = route.patch ? segments[1] : "";
+  const channel = route.patch ? segments[1] || "latest" : "";
   const view = route.view;
   let folder = "";
   if (route.patch) {
@@ -121,6 +125,7 @@ function readPage(CD: CDGlobal, route: Route): Page {
   }
   return {
     CD,
+    pathname: isPageView(view) ? viewPath(CD.pathname) : CD.pathname,
     gameName: GAME_NAMES[CD.gameRoot] || CD.gameRoot.toUpperCase(),
     channel,
     channelLabel: channel === "pbe" ? "PBE" : channel,
@@ -273,7 +278,7 @@ function folderDescription(page: Page): string {
  *  display state, not pages. */
 function setCanonical(page: Page) {
   const { CD, bin } = page;
-  const canonicalUrl = new URL(CD.pathname, ORIGINS[CD.edition]);
+  const canonicalUrl = new URL(page.pathname, ORIGINS[CD.edition]);
   if (bin) {
     canonicalUrl.searchParams.set("bin", bin);
   } else if (CD.view && new URLSearchParams(location.search).get("view") === CD.view) {
@@ -290,22 +295,19 @@ function setCanonical(page: Page) {
     canonical.rel = "canonical";
   }
   canonical.href = canonicalUrl.href;
-  setAlternates(page.CD, canonicalUrl.search);
+  setAlternates(page.pathname + canonicalUrl.search);
 }
 
 /** the same page in the other edition: the global one speaks the visitor's language */
-function setAlternates(CD: CDGlobal, search: string) {
-  if (CD.pageType === "nf") {
-    return;
-  }
+function setAlternates(path: string) {
   for (const link of document.head.querySelectorAll("link[rel=alternate][hreflang]")) {
     link.remove();
   }
-  const globalUrl = ORIGINS.global + CD.pathname + search;
+  const globalUrl = ORIGINS.global + path;
   const alternates = {
     "x-default": globalUrl,
     en: globalUrl,
-    "zh-CN": ORIGINS.cn + CD.pathname + search,
+    "zh-CN": ORIGINS.cn + path,
   };
   for (const [hreflang, href] of Object.entries(alternates)) {
     const link = document.createElement("link");

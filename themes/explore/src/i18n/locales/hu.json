@@ -70,6 +70,7 @@
     "label": "Keresés",
     "loading": "Betöltés…",
     "game": "LoL-fájlok keresése, pl. ahri.bin",
+    "byGame": "Keresés itt: {scope}",
     "in": "Keresés itt: {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Nem sikerült betölteni a keresést. Ellenőrizd a kapcsolatot, és próbáld újra."

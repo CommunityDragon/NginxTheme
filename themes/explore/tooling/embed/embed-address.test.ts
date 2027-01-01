@@ -67,9 +67,11 @@ test("the full page has the view's own words and nothing of ours", () => {
     fullPageOf(
       "https://explore.example/val/latest/?view=map&map=ascent&embed=1&controls=0&background=ffffff&turn=1&lang=de#at=1,2,3,4,5,6",
     ),
-    "https://explore.example/val/latest/?view=map&map=ascent#at=1,2,3,4,5,6",
+    "https://explore.example/val/?view=map&map=ascent#at=1,2,3,4,5,6",
   );
   assert.equal(fullPageOf(AHRI), AHRI);
+  const folder = "https://explore.example/lol/latest/?view=files";
+  assert.equal(fullPageOf(folder), folder);
 });
 
 test("an embedded address says only what is not usual", () => {
@@ -123,4 +125,15 @@ test("a name cannot leave the line", () => {
     line,
     /title="K\/DA &quot;ALL OUT&quot; &lt;img src=x onerror=alert\(1\)&gt; &amp; more"/,
   );
+});
+
+test("both live addresses work directly in a frame", () => {
+  for (const path of ["/val/", "/val/latest/"]) {
+    const address = `https://explore.example${path}?view=map&map=ascent`;
+    assert.equal(embedAddress(address), `${address}&embed=1`);
+    assert.equal(
+      fullPageOf(embedAddress(address)),
+      "https://explore.example/val/?view=map&map=ascent",
+    );
+  }
 });

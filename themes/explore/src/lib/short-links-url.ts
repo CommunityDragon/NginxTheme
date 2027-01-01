@@ -1,6 +1,8 @@
 // The short links of cdn.communitydragon.org: the service's address, and where the page about them is
 // (src/extensions/cdn), for the pages that link to it.
 
+import { viewRoot } from "./view-root.ts";
+
 const HOSTS = {
   global: "https://cdn.communitydragon.org",
   cn: "https://cdn.communitydragon.cn",
@@ -38,4 +40,4 @@ export const hasShortLinks = (version: string) =>
 
 /** the page with all links of a thing: ("val/latest", "agent", "wushu"), with the kind as the links say it */
 export const shortLinksUrl = (version: string, kind: string, key: string) =>
-  `/${version}/?view=cdn&${kind}=${encodeURIComponent(key)}`;
+  `${viewRoot(version)}?view=cdn&${kind}=${encodeURIComponent(key)}`;

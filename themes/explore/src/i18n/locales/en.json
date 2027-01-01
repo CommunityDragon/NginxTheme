@@ -70,6 +70,7 @@
     "label": "Search",
     "loading": "Loading...",
     "game": "Search LoL files, e.g. ahri.bin",
+    "byGame": "Search {scope}",
     "in": "Search in {scope}",
     "ctrlK": "Ctrl K",
     "loadFail": "Search could not load. Check your connection and try again."

@@ -1,7 +1,9 @@
 // What the versions of VALORANT changed of the numbers of a match (src/extensions/agents shows them): where that
 // is, and which of it every page needs that leads there.
+
 import { askService, ServiceError } from "./service.ts";
 import { agentsLocale, hasAgents } from "./valorant.ts";
+import { viewRoot } from "./view-root.ts";
 
 /** the only version that knows what the others changed */
 export const NEWEST = "val/latest";
@@ -59,4 +61,6 @@ export const changesIn = ({ agents, weapons, rules }: ChangedNumbers) =>
 
 /** the page with all that a version changed; none when the visitor turned the extension off */
 export const changedNumbersUrl = (version: string) =>
-  hasAgents(NEWEST) ? `/${NEWEST}/?view=agents&patch=${encodeURIComponent(version)}` : undefined;
+  hasAgents(NEWEST)
+    ? `${viewRoot(NEWEST)}?view=agents&patch=${encodeURIComponent(version)}`
+    : undefined;
