@@ -332,12 +332,13 @@ const REST: Change[] = [
     }),
   },
   {
-    // a folder's page: its files are rows of a table
-    path: /^\/lol\/17\.2\/.*\/ranked-emblem\/$/,
-    change: (page: string) =>
-      page.replace(/<tr>(?:(?!<\/tr>).)*emblem-gold\.png.*?<\/tr>/s, (row) =>
-        [row, row.replaceAll("emblem-gold", "emblem-stardust")].join("\n"),
-      ),
+    path: /^\/json\/lol\/17\.2\/.*\/ranked-emblem\/$/,
+    change: (files: Thing[]) => [
+      ...files,
+      ...files
+        .filter(({ name }) => name === "emblem-gold.png")
+        .map((gold) => ({ ...gold, name: "emblem-stardust.png" })),
+    ],
   },
 ];
 

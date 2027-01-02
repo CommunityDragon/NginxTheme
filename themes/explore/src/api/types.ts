@@ -200,7 +200,7 @@ export interface FileAction {
   icon: string;
   /** link: {name} is the file name, {1}, {2}… the match's groups; {patch} is the patch's folder
    *  ("lol/latest") and {folder} the file's own ("lol/latest/game/"); each URL-encoded. One with
-   *  {patch} is only there within a patch */
+   *  either of them is only there within a patch */
   href: string;
   /** also in the panel of a folder that holds such a file, for the first one */
   folder?: true;
