@@ -284,8 +284,8 @@ Every place it uses must be in its manifest's `contributes.places`: `true`, or h
 place, boxes go in the order the manifests give: `after` and `before` name other extensions of the
 place (missing ones are ignored; a cycle stops the build), `stage: "first"` or `"last"` puts it
 before or after every other, and boxes of the same order go in the order they came. `view`,
-`view.side` and `view.details` are in the sheet of a page, so only `definePage` has them. Breaking a
-rule throws in development and is logged in production.
+`view.side` and `view.details` are in the sheet of a page, so only `definePage` has them, and only
+`definePreview` has `preview`. Breaking a rule throws in development and is logged in production.
 
 | Place            | Kind  | Element                 | For                                                     | Starts an extension               | Used by                                          |
 | ---------------- | ----- | ----------------------- | ------------------------------------------------------- | --------------------------------- | ------------------------------------------------ |
@@ -295,6 +295,7 @@ rule throws in development and is logged in production.
 | `view`           | stack | `#view`                 | a page of an extension                                  | (its route)                       | every extension with pages                       |
 | `view.side`      | stack | `#viewSide`             | the column before it, 1241px and up                     | (its route)                       | bin, docs, store                                 |
 | `view.details`   | stack | `#viewDetails`          | the column after it; on a narrower screen under it      | (its route)                       | bin                                              |
+| `preview`        | stack | `#preview`              | a page in small in the details panel                    | (an action with `preview`)        | model, models                                    |
 | `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar of a folder                     |                                   | store                                            |
 | `details`        | owned | `#details`              | the details panel                                       | folder pages                      | details                                          |
 | `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | store                                            |
@@ -442,6 +443,41 @@ A link is an `<a href>`, in any component: `#/champions/ahri` stays over the pag
 is another version's. The form with `?view=` works as well: links drawn with Preact get the route by themselves, one set by hand calls
 `pageUrl()`. To another module, use its function in `lib/` when it has one (`championNumbersUrl`, `skinsPageUrl`,
 `soundsUrl`, …), so that its parameters are written in one place. From code it is `ext.navigate(url)`.
+
+### A page in small: previews
+
+The details panel can show in small what its button leads to: on a champion's folder the model with its skins, on a
+`.glb` that model. What is picked there goes into the button, which then opens the page with just that.
+
+1. In the manifest, the action gets `preview`, the height in px that the panel keeps free for it from the start, and the
+   extension the place: `places: { view: true, preview: true }`. The `href` has to be one of the extension's own routes.
+
+   ```ts
+   fileActions: [
+     { match: "^(.+)\\.glb$", href: "#/models/{1}", preview: 300, label: "details.model", en: "View in 3D", icon: "cube" },
+   ],
+   ```
+
+2. `index.tsx` exports it beside the page:
+
+   ```tsx
+   export const preview = definePreview<typeof manifest>((ext, { address, isSeen, leave }) => {
+     const state = createThing(ext, address);
+     ext.page.render("preview", <ThingPreview t={ext.t} state={state} isSeen={isSeen} />);
+     return state.follow;
+   });
+   ```
+
+- **`address`** is that of the page's view, as `pageAddress` has it on the page: read from it what to show, and write
+  into it what is picked. Nothing of it is in the browser's address, only in the button.
+- **The function it returns** runs when another file of the same folder is chosen: `address` says which. Another folder
+  or another extension ends it (`ext.signal`).
+- **`isSeen`** is false while it is scrolled away or a page is open over it. Then nothing may be drawn or loaded.
+  `components/PreviewStage` does this for everything with a player.
+- **`leave()`** when there is nothing to show after all: the panel shows the file as if there were no preview.
+
+It runs when somebody sees it and the page has nothing else to do, not on a phone and not where the visitor saves data:
+there the button is all there is. `core/ext/previews.ts` is core's part of it.
 
 ### Old addresses
 
