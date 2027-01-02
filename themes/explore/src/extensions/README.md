@@ -295,7 +295,7 @@ before or after every other, and boxes of the same order go in the order they ca
 | `view`           | stack | `#view`                 | a page of an extension                                  | (its route)                       | every extension with pages                       |
 | `view.side`      | stack | `#viewSide`             | the column before it, 1241px and up                     | (its route)                       | bin, docs, store                                 |
 | `view.details`   | stack | `#viewDetails`          | the column after it; on a narrower screen under it      | (its route)                       | bin                                              |
-| `preview`        | stack | `#preview`              | a page in small in the details panel                    | (an action with `preview`)        | model, models                                    |
+| `preview`        | stack | `#preview`              | a page in small in the details panel                    | (an action with `preview`)        | map, model, models                               |
 | `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar of a folder                     |                                   | store                                            |
 | `details`        | owned | `#details`              | the details panel                                       | folder pages                      | details                                          |
 | `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | store                                            |
@@ -475,6 +475,7 @@ The details panel can show in small what its button leads to: on a champion's fo
 - **`isSeen`** is false while it is scrolled away or a page is open over it. Then nothing may be drawn or loaded.
   `components/PreviewStage` does this for everything with a player.
 - **`leave()`** when there is nothing to show after all: the panel shows the file as if there were no preview.
+  `leave("?view=map&map=ascent")` when it is a matter of another extension, whose preview then comes in its place.
 
 It runs when somebody sees it and the page has nothing else to do, not on a phone and not where the visitor saves data:
 there the button is all there is. `core/ext/previews.ts` is core's part of it.
