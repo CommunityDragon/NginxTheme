@@ -73,8 +73,10 @@ if (hasClass("edge") && navHolder && viewport) {
     const steps = hadStopped ? 1 : frames;
     const y = scrollTop();
     // zoomed, typing or the keyboard still leaving: nothing to go by
-    const paused = Math.abs(viewport.scale - 1) > 0.01 || isTyping() || now < holdUntil;
-    const diff = paused ? 0 : innerHeight - viewport.height;
+    const isZoomed = Math.abs(viewport.scale - 1) > 0.01;
+    const paused = isZoomed || isTyping() || now < holdUntil;
+    const hidden = isZoomed ? 0 : innerHeight - viewport.height; // by a keyboard, there or stale
+    const diff = paused ? 0 : hidden;
     const step = y - prevScroll;
 
     if (framesLeft === 0) {
@@ -95,7 +97,8 @@ if (hasClass("edge") && navHolder && viewport) {
       lift = clamp(lift + step, 0, diff);
       target = clamp(lift + lead(step, prevStep, steps), 0, diff);
     } else {
-      lift = 0;
+      // over a keyboard the page can move further up, and stays there when it leaves
+      lift = clamp(lift + step, 0, hidden);
       if (!paused && barOut < gap - 1) {
         keepGap(Math.max(barOut, 0));
       }
@@ -141,6 +144,7 @@ if (hasClass("edge") && navHolder && viewport) {
     () => {
       holdUntil = performance.now() + KEYBOARD_LEAVE_MS;
       look();
+      setTimeout(look, KEYBOARD_LEAVE_MS + FRAME_MS);
     },
     true,
   );

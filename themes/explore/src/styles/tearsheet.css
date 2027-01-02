@@ -206,7 +206,7 @@ html.has-route #tear:not([open]) {
   flex: 1;
   min-height: 0;
   overflow: hidden auto;
-  padding: 24px 32px calc(40px + env(safe-area-inset-bottom));
+  padding: 24px 32px calc(40px + env(safe-area-inset-bottom) + var(--keyboard, 0px));
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
@@ -229,19 +229,6 @@ html.has-route #tear:not([open]) {
 }
 .tearsheet--narrow:has(.tearsheet__footer) .tearsheet__body {
   padding-bottom: 16px;
-}
-
-/* iPhone Safari 26 (html.edge): the backdrop ends under the status bar, which the nav reaches up into (main.css) */
-html.edge:has(.tearsheet[open]) #nav::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--over, 0px)) 0 auto;
-  height: var(--over, 0px);
-  background: rgba(0, 0, 0, 0.42);
-  pointer-events: none;
-}
-html.edge.dark:has(.tearsheet[open]) #nav::after {
-  background: rgba(0, 0, 0, 0.62);
 }
 
 /* ---- phones: as wide as the screen, with a grabber over the bar, which pulls it down (lib/sheet-drag) ---- */
@@ -316,10 +303,59 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
   }
   .tearsheet__body {
     --over-page: -16px;
-    padding: 16px 20px calc(28px + env(safe-area-inset-bottom));
+    padding: 16px 20px calc(28px + env(safe-area-inset-bottom) + var(--keyboard, 0px));
   }
   .tearsheet--narrow .tearsheet__body,
   .tearsheet__footer {
     padding-inline: 20px;
+  }
+}
+
+/* iPhone Safari 26 (html.edge): it cuts what is fixed off at the status bar and at its own toolbar, where the page
+   then shows; what is absolute it does not. So the sheet runs on --over below the screen's end, under the toolbar,
+   and its shade over the whole screen. Both hang on the page, which stands still and is scrolled by --page-y
+   (lib/page-lock). Above a page at its top there is only the body's colour (nav.css, rule 3) */
+@media (max-width: 47.99rem) {
+  html.edge .tearsheet {
+    /* of Safari's toolbar, when it is large */
+    --toolbar: calc(var(--over) + 100lvh - 100svh);
+    position: absolute;
+    bottom: calc(100% - var(--page-y, 0px) - 100dvh - var(--over));
+  }
+  html.edge.has-route #tear:not([open]) {
+    position: fixed;
+  }
+  html.edge .tearsheet:not(.tearsheet--narrow) {
+    bottom: calc(100% - var(--page-y, 0px) - 100lvh - var(--over));
+    height: calc(100lvh - 28px + var(--over));
+  }
+  html.edge .tearsheet--narrow {
+    max-height: calc(100dvh - 76px + var(--over));
+  }
+  html.edge .tearsheet::backdrop {
+    position: absolute;
+    inset: calc(var(--page-y, 0px) - var(--over)) 0 auto;
+    height: calc(100lvh + 2 * var(--over));
+  }
+  html.edge:has(.tearsheet[open]) body {
+    background: color-mix(in srgb, #000 42%, var(--sbc));
+  }
+  html.edge:has(.tearsheet .tearsheet[open]) body {
+    background: color-mix(in srgb, #000 60%, var(--sbc));
+  }
+  html.edge.dark:has(.tearsheet[open]) body {
+    background: color-mix(in srgb, #000 62%, var(--sbc));
+  }
+  html.edge .tearsheet:not(.tearsheet--narrow) .tearsheet__body {
+    padding-bottom: calc(28px + max(var(--toolbar), var(--over) + var(--keyboard, 0px)));
+  }
+  html.edge .tearsheet--narrow:not(:has(.tearsheet__footer)) .tearsheet__body {
+    padding-bottom: calc(24px + var(--over));
+  }
+  html.edge .tearsheet:not(.tearsheet--narrow) .tearsheet__footer {
+    padding-bottom: calc(12px + var(--toolbar));
+  }
+  html.edge .tearsheet--narrow .tearsheet__footer {
+    padding-bottom: calc(12px + var(--over));
   }
 }

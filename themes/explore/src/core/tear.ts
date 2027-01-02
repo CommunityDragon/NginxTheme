@@ -177,11 +177,12 @@ function scrollBack() {
 
 /** the title of the tab, and what a search engine reads */
 async function describe(host: Host, page?: OpenPage) {
+  // what the last page was about; the new one says its own
+  delete CD.subject;
   const { seo } = await import("./seo");
   if (page) {
     seo(CD, routeOf(page.address.pathname, page.entry.view), page.address);
   } else {
-    delete CD.subject;
     seo(CD, host.route);
   }
 }

@@ -3,8 +3,13 @@
 import type { Row } from "../../../lib/rows";
 
 /** the selection's #f= hash for this folder's rows: read, write and Back */
-export function selectionHash(rows: Row[]) {
+export function selectionHash(rows: Row[], signal: AbortSignal) {
   let pushed = false;
+  // from another page the browser does put the list back, as it does for any page
+  const putBack = () => {
+    history.scrollRestoration = "auto";
+  };
+  addEventListener("pagehide", putBack, { signal });
   return {
     /** the file a #f= hash names, if it is in this folder */
     read(): Row | null {
@@ -25,7 +30,11 @@ export function selectionHash(rows: Row[]) {
         if (hadSelection) {
           history.replaceState(history.state, "", url);
         } else {
+          // Back to the folder leaves the list where it is by then: the browser would put it where it was when the
+          // file was pressed, which is somewhere else once the row was brought into view (reveal.ts)
+          history.scrollRestoration = "manual";
           history.pushState(history.state, "", url);
+          putBack();
           pushed = true;
         }
       } else if (pushed) {

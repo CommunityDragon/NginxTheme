@@ -49,6 +49,7 @@ import { fileActions } from "./state/file-actions";
 import { selectedRule, selectionHash } from "./state/hash";
 import { listenKeys } from "./state/keys";
 import { type ContentOptions, panelContent } from "./state/panel-content";
+import { panelPlace } from "./state/place";
 import type { Preview } from "./state/preview";
 import { reveal } from "./state/reveal";
 import { sheet } from "./state/sheet";
@@ -80,7 +81,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   if (signal.aborted) {
     return;
   }
-  const hash = selectionHash(rows);
+  const hash = selectionHash(rows, signal);
   let selected: Row | null = null;
   const panel = ext.page.claim("details");
   const wasHidden = panel.hidden;
@@ -109,6 +110,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   });
 
   const selectionStyle = ext.page.style();
+  const place = panelPlace(panel, signal);
   const close = sheet({ panel, bar, signal, selected: () => selected, clear: () => select(null) });
 
   listenClicks({
@@ -189,6 +191,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
     view.forgetPreview();
 
     markSelection(row, CD);
+    place(row !== null);
     if (cause !== "pop") {
       hash.write(row, hadSelection);
     }

@@ -147,10 +147,32 @@
     animation: search-fade-out 0.12s ease-out 0.08s forwards;
   }
 }
+/* iPhone Safari 26 (html.edge): like the sheets (styles/tearsheet.css) it hangs on the page, which stands still: what
+   is fixed Safari 26.0 draws too high once a keyboard has been up, and cuts off at its toolbar */
 @media (max-width: 47.99rem) {
+  html.edge .search-layer {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    height: 0;
+    max-height: none;
+    overflow: visible;
+  }
   html.edge .search-palette__scrim {
+    position: absolute;
+    inset: calc(var(--page-y, 0px) - var(--over)) 0 auto;
+    height: calc(100lvh + 2 * var(--over));
     overscroll-behavior: contain;
     touch-action: none;
+  }
+  html.edge .search-palette__dialog {
+    position: absolute;
+    top: var(--page-y, 0px);
+    height: 100dvh;
+  }
+  html.edge .is-keyboard-open .search-palette__dialog {
+    height: var(--vvh);
   }
 }
 @media (prefers-reduced-motion: reduce) {

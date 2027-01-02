@@ -1,10 +1,11 @@
-// Stylesheets: their game tokens (__game__ …) written out per game, before Vite's CSS plugin
-// reads them.
+// Stylesheets: their game tokens (__game__ …) written out per game, and what they do under a mouse
+// for a finger (touch.ts), before Vite's CSS plugin reads them.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
 import { gameCss } from "../extensions/game-css";
 import { type State, type Watch, watchManifests } from "./common";
+import { forTouch } from "./touch";
 
 /** a sheet's relative `@import "./x.css";` lines replaced by the files' text, so the game tokens in
  *  partials (src/styles/main.css lists them) are written out like those in the sheet itself.
@@ -16,7 +17,7 @@ const inlineImports = (code: string, file: string, ctx: Watch): string =>
     return inlineImports(readFileSync(importedFile, "utf8"), importedFile, ctx);
   });
 
-/** the plugin that writes out a stylesheet's game tokens (game-css.ts) */
+/** the plugin that writes out a stylesheet's game tokens (game-css.ts) and its styles for touch */
 export const cssPlugin = (state: State): Plugin => ({
   name: "cd-theme-css",
   enforce: "pre",
@@ -25,11 +26,11 @@ export const cssPlugin = (state: State): Plugin => ({
     if (!file.endsWith(".css")) {
       return null;
     }
-    const css = gameCss(inlineImports(code, file, this), state.games);
-    if (css === null) {
-      return null;
+    const sheet = inlineImports(code, file, this);
+    const css = gameCss(sheet, state.games);
+    if (css !== null) {
+      watchManifests(this, state);
     }
-    watchManifests(this, state);
-    return { code: css, map: null };
+    return { code: forTouch(css ?? sheet), map: null };
   },
 });

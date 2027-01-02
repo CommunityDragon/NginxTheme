@@ -10,6 +10,7 @@
 //   previews the words of the link previews, for the server
 //   virtual  the virtual:cd-* modules
 //   css      a stylesheet's game tokens
+//   touch    what it does under a mouse, for a finger
 //   embed    the page in a frame on somebody else's page, a bundle of its own
 //   preload  how a chunk that is imported later gets its styles
 //   strings  an extension's own strings

@@ -29,6 +29,8 @@ export const CompareHeader: FunctionComponent<CompareHeaderProps> = ({ t, compar
           <Icon name="search" class="sm" />
           <input
             type="search"
+            autocapitalize="off"
+            autocorrect="off"
             value={filter.value}
             placeholder={t("filter")}
             aria-label={t("filter")}

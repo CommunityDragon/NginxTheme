@@ -19,6 +19,8 @@ export const Toolbar: FunctionComponent<ToolbarProps> = ({ t, jsonUrl }) => (
       <input
         id="binq"
         type="search"
+        autocapitalize="off"
+        autocorrect="off"
         autocomplete="off"
         spellcheck={false}
         placeholder={t("find")}

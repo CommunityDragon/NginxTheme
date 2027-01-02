@@ -63,6 +63,8 @@ export const ListFilters: FunctionComponent<ListFiltersProps> = (props) => {
         <Icon name="search" class="sm" />
         <input
           type="search"
+          autocapitalize="off"
+          autocorrect="off"
           value={state.text.value}
           placeholder={find}
           aria-label={find}

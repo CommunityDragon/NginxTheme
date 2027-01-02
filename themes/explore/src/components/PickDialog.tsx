@@ -45,6 +45,8 @@ function Inside({ find, children }: Pick<PickDialogProps, "find" | "children">) 
         <Icon name="search" class="sm" />
         <input
           type="search"
+          autocapitalize="off"
+          autocorrect="off"
           value={filter}
           placeholder={find}
           aria-label={find}

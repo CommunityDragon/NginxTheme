@@ -4,6 +4,7 @@
 
 import type { PageExt } from "../../../api";
 import { NAV_OPEN_HOOK } from "../../../lib/events";
+import { lockPage } from "../../../lib/page-lock";
 import { type PhoneSheet, phoneSheet, type Toggle } from "./phone-sheet";
 import { onAbort, restoreAttributes } from "./restore";
 import type { SheetHistory } from "./sheet-history";
@@ -97,6 +98,9 @@ export function phoneMenu(deps: MenuDeps): PhoneMenu {
     const wasOpen = isMenuOpen();
     clearTimeout(hideTimer);
     html.classList.remove("is-phone-menu-open", "is-phone-menu-closing-quickly");
+    if (menuSheet) {
+      lockPage(menuSheet.sheet, false);
+    }
     if (wasOpen) {
       // core's nav state: solid and blurred while the menu is open
       dispatchEvent(new Event("scroll"));
@@ -163,6 +167,7 @@ function openSheet(
   sheet.hidden = false;
   sheet.scrollTop = 0;
   void sheet.offsetWidth;
+  lockPage(sheet, true);
   document.documentElement.classList.add("is-phone-menu-open");
   entry.hold();
   if (byKeyboard) {
@@ -189,6 +194,7 @@ function closeSheet(
     }, SHEET_FADE_MS);
   }
   html.classList.remove("is-phone-menu-open");
+  lockPage(sheet, false);
   entry.release();
   if (byKeyboard) {
     menuButton?.focus();

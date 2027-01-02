@@ -37,6 +37,8 @@ body {
   /* how far the site's bar reaches over what scrolls, for what sticks below it; in a sheet there is none */
   --over-page: 60px;
   overflow-x: hidden;
+  /* (not hidden where clip is known: with the page locked body would scroll by itself, and what is sticky let go) */
+  overflow-x: clip;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   background: var(--bg);
   color: var(--fg);

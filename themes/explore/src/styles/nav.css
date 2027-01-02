@@ -34,6 +34,9 @@ html:not(.js) #nav {
    3. Nothing paints above the document's top: with the page at 0 the strip is the body colour
       (--sbc), flat. #nx::after feathers that colour into the page, so no line shows where it starts
       (a layer of its own, so that #nx, as long as the document, has nothing to paint).
+   4. A wide part that is pinned (fixed or sticky) and lies in the middle of the lower edge, if only while it slides
+      by, makes Safari paint one flat colour over everything under its toolbar, for as long as that part is there.
+      So on these phones nothing like that may lie there: see #no::after in extensions/details/details.css.
    The bar hangs from the bottom of the layout viewport rather than its top: #nx is as long as the
    document, #no sticks to the screen's lower edge in it and is 100lvh high less --k, and #nw sticks
    to the screen's top in #no. So the bar is at the top of the screen, or at #no's top where that
@@ -158,22 +161,8 @@ html:not(.js) #nav {
       --sbc: #000;
     }
   }
-  /* The phone menu (#mm, inside #nx under the bar) and search (.search-palette__dialog, above
-     everything) are the screen's size, and Safari's strip and toolbar lie outside it. #nx::before is
-     their curtain: fixed and not clipped (rule 1), it runs --over above and 120px below the screen
-     in the sheet's colour. With the page at 0 the strip is the body's colour (rule 3), which takes
-     the sheet's too. */
-  html.edge.is-phone-menu-open #nx::before,
-  html.edge:has(.search-palette:not(.is-closing)) #nx::before {
-    content: "";
-    position: fixed;
-    inset: calc(-1 * var(--over)) 0 -120px;
-    background: var(--bg);
-  }
-  html.edge:has(.search-palette:not(.is-closing)) #nx::before {
-    z-index: 3;
-    background: var(--elevated);
-  }
+  /* The phone menu (#mm) and the search cover the strip themselves, but not with the page at 0: it is the body's colour
+     then (rule 3), which takes theirs */
   html.edge.is-phone-menu-open body {
     background: var(--bg);
   }

@@ -170,7 +170,7 @@ function passesEdges(geometry: MapGeometry, mesh: MapMesh): [boolean, boolean] {
 /** undefined where the browser has no WebGL 2 */
 export function createMapRenderer(canvas: HTMLCanvasElement) {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, stencil: true });
-  if (!context) {
+  if (!context || context.isContextLost()) {
     return undefined;
   }
   const gl = context;

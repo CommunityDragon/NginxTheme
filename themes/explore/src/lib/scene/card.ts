@@ -11,7 +11,7 @@ let isThere: boolean | undefined;
 
 /** The WebGL 2 of a canvas. Smooth edges (`antialias`) cost a picture that is kept four times, which is half of the
  *  time that the processor needs for one: only a graphics card makes them. Undefined for a browser that has no
- *  WebGL 2 */
+ *  WebGL 2, or that takes it back in the same moment: Safari does, once its graphics have given up */
 export function openCard(
   canvas: HTMLCanvasElement,
   options: WebGLContextAttributes,
@@ -20,7 +20,8 @@ export function openCard(
     options.antialias && hasCard()
       ? canvas.getContext("webgl2", { ...options, failIfMajorPerformanceCaveat: true })
       : undefined;
-  return smooth ?? canvas.getContext("webgl2", { ...options, antialias: false }) ?? undefined;
+  const gl = smooth ?? canvas.getContext("webgl2", { ...options, antialias: false });
+  return gl && !gl.isContextLost() ? gl : undefined;
 }
 
 /** Whether there is a card that draws. Some browsers say so when there is none, and others only have a name for what
@@ -29,7 +30,7 @@ export function hasCard() {
   if (isThere === undefined) {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    isThere = gl !== null && !isSoftware(gl);
+    isThere = gl !== null && !gl.isContextLost() && !isSoftware(gl);
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
   }
   return isThere;

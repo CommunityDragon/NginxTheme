@@ -48,6 +48,8 @@ export const DevMode: FunctionComponent<DevModeProps> = ({ ext }) => {
           <span>{t("dev.address")}</span>
           <input
             type="text"
+            autocapitalize="off"
+            autocorrect="off"
             inputMode="url"
             spellcheck={false}
             value={typed}

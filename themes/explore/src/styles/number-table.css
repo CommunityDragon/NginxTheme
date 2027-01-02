@@ -281,6 +281,10 @@
   margin-top: 12px;
   pointer-events: none;
 }
+/* the sheet's room for Safari's toolbar has the phone's own edge in it (styles/tearsheet.css) */
+html.edge .number-picks {
+  bottom: 12px;
+}
 .number-picks p {
   display: flex;
   align-items: center;

@@ -476,18 +476,42 @@ html:not(.dark) #details .tabs button.on {
   html.has-selection #toast {
     bottom: calc(64vh + 12px);
   }
-  /* iPhone Safari 26 (html.edge): fixed boxes end at the toolbar's top, so the sheet runs on --over
-     below it, under the toolbar to the screen's bottom; the actions and content stay above it */
-  html.edge.has-selection #details {
-    bottom: calc(-1 * var(--bot, var(--over, 0px)));
-    max-height: calc(64vh + var(--bot, var(--over, 0px)));
+  /* iPhone Safari 26 (html.edge): the sheet hangs in the layer of the site's bar (state/place.ts), under it, and runs on
+     --over below the screen's end, under Safari's toolbar; the actions stay above that */
+  html.edge.has-selection #page #details {
+    position: absolute;
+    visibility: hidden;
   }
-  html.edge.has-selection #details .details-actions {
-    bottom: var(--bot, var(--over, 0px));
+  html.edge.has-selection #no > #details {
+    position: absolute;
+    z-index: -1;
+    bottom: calc(-1 * var(--over));
+    max-height: calc(64vh + var(--over));
+    pointer-events: auto;
+    transition: opacity 0.2s;
+  }
+  /* the sheet's bar and actions stick and are wide (rule 4 in styles/nav.css): Safari looks for such parts in the
+     middle of the lower edge, and finds this hair in front of them, between the two buttons */
+  html.edge #no:has(> #details)::after {
+    content: "";
+    position: absolute;
+    bottom: calc(-1 * var(--over));
+    left: calc(50% - 1px);
+    width: 2px;
+    height: calc(100lvh - 100svh + 12px + var(--over));
+    pointer-events: auto;
+  }
+  html.edge.has-selection #no > #details .details-actions {
+    bottom: var(--over);
     padding-bottom: 10px;
   }
-  html.edge.has-selection #details .details-body {
-    padding-bottom: calc(24px + var(--bot, var(--over, 0px)));
+  html.edge.has-selection #no > #details .details-body {
+    padding-bottom: calc(24px + var(--over));
+  }
+  /* the menu opens below that layer */
+  html.edge.is-phone-menu-open #no > #details {
+    opacity: 0;
+    pointer-events: none;
   }
   /* past the pathbar the folder toolbar rides under the nav, shown while scrolling back up (html.is-toolbar-stuck,
      .is-toolbar-shown: state/sticky-toolbar.ts); the glass is a ::before, so the row keeps its box and the list

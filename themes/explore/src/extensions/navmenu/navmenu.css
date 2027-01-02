@@ -129,9 +129,6 @@
   .is-phone-menu-open #projBtn .site-nav__burger-icon path:nth-child(3) {
     transform: rotate(-45deg) translateY(-6px);
   }
-  html.is-phone-menu-open {
-    overflow: hidden;
-  }
   #mm {
     display: block;
     position: fixed;
@@ -394,13 +391,14 @@
     background: var(--hover-strong);
   }
 }
-/* iPhone Safari 26 (html.edge): the page keeps its native scroll (html overflow stays visible).
-   #mm is mounted inside #nx (main.css), above its curtain and under the bar. */
+/* iPhone Safari 26 (html.edge): #mm is mounted inside #nx (main.css), which starts 300px over the page, under the bar.
+   It hangs on the page like the sheets (styles/tearsheet.css) and covers the whole screen: what is in it goes on under
+   the clock and under Safari's toolbar */
 @media (max-width: 47.99rem) {
-  html.edge.is-phone-menu-open {
-    overflow: visible;
-  }
   html.edge #mm {
+    position: absolute;
+    inset: calc(300px + var(--page-y, 0px) - var(--over)) 0 auto;
+    height: calc(100lvh + 2 * var(--over));
     z-index: 1;
     pointer-events: auto;
     scrollbar-width: none;
@@ -410,6 +408,8 @@
   }
   html.edge .phone-menu__inner {
     min-height: calc(100% + 1px);
+    padding-top: calc(72px + var(--over));
+    padding-bottom: calc(14px + var(--over) + 100lvh - 100svh);
   }
 }
 @keyframes phone-menu-in {
