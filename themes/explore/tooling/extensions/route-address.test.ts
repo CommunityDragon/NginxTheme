@@ -33,10 +33,10 @@ test("the page of a champion has its game mode behind it", () => {
   );
 });
 
-test("a model in a skin's folder keeps the folder, the file and what plays", () => {
+test("a model of a file keeps the folder, the file and what plays", () => {
   const folder = "/lol/latest/game/assets/characters/ahri/skins/base/";
   const view = `${folder}?view=model&file=ahri_base.skn#skin=97&clip=Idle_In`;
-  const route = "#/models/ahri?file=ahri_base.skn&skin=97&clip=Idle_In";
+  const route = "#/models/file/ahri_base.skn?skin=97&clip=Idle_In";
   assert.equal(routeOf(view), route);
   assert.equal(viewOf(folder, route), view);
   // another champion's has a folder of its own
@@ -169,14 +169,13 @@ const inEachGame = (check: (entry: RouteEntry, game: string) => void) => {
 test("every route comes back as it was", () => {
   inEachGame((entry, game) => {
     const { path, first, view, thing, here } = entry;
-    // the page of a file, which is its whole address, is none without one
-    if (!(here && view === thing)) {
-      const isFirst = first ? `/${first}` : "";
-      assert.equal(thereAndBack(entry, game, ""), `#/${path}${isFirst}`);
-      assert.equal(thereAndBack(entry, game, "?q=a%26b"), `#/${path}${isFirst}?q=a%26b`);
-    }
+    // the page of a file of the folder is none without one, or another
+    const file = here && (view === thing || thing === "file") ? "/a.bin" : "";
+    const start = first ? `/${first}` : file;
+    assert.equal(thereAndBack(entry, game, file), `#/${path}${start}`);
+    assert.equal(thereAndBack(entry, game, `${file}?q=a%26b`), `#/${path}${start}?q=a%26b`);
     for (const word of entry.hash ?? []) {
-      const rest = `${first ? `/${first}` : ""}?${word}=1,2`;
+      const rest = `${start}?${word}=1,2`;
       assert.equal(thereAndBack(entry, game, rest), `#/${path}${rest}`);
     }
   });

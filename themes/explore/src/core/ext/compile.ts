@@ -114,6 +114,7 @@ function entry(manifest: Manifest): Entry {
     api: manifest.api,
     activate,
     prefetch: prefetch.length ? prefetch : undefined,
+
     places: placeEntries(contributes.places),
     triggers: contributes.triggers,
     routes: contributes.routes,

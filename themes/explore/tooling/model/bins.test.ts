@@ -229,11 +229,19 @@ test("the character, skin and mesh of an address", () => {
     character: "ahri",
     skin: 7,
     file: "assets/characters/ahri/skins/skin07/ahri_skin07.skn",
+    animation: "",
+  });
+  assert.deepEqual(subjectOf(`${folder}animations/`, "?view=model&file=Ahri_Run.anm"), {
+    character: "ahri",
+    skin: 7,
+    file: "",
+    animation: "assets/characters/ahri/skins/skin07/animations/ahri_run.anm",
   });
   assert.deepEqual(subjectOf("game/data/characters/ahri/", "?view=model&file=../x.skn"), {
     character: "ahri",
     skin: 0,
     file: "",
+    animation: "",
   });
 });
 

@@ -44,6 +44,7 @@ export async function loadModel(
   if (!figure) {
     return undefined;
   }
+
   const { clips } = figure.clips;
   if (animation && figure.skeleton && !clips.some(({ file }) => file === animation)) {
     clips.push(clipOfFile(animation, character));
