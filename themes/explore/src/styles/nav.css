@@ -35,7 +35,8 @@ html:not(.js) #nav {
       (a layer of its own, so that #nx, as long as the document, has nothing to paint).
    4. A wide part that is pinned (fixed or sticky) and lies in the middle of the lower edge, if only while it slides
       by, makes Safari paint one flat colour over everything under its toolbar, for as long as that part is there.
-      So on these phones nothing like that may lie there: see #no::after in extensions/details/details.css.
+      So on these phones something else lies at that point: #no::after in extensions/details/details.css, and
+      .tearsheet::after in tearsheet.css.
    The bar hangs from the bottom of the layout viewport rather than its top: #nx is as long as the
    document, #no sticks to the screen's lower edge in it and is 100lvh high less --k, and #nw sticks
    to the screen's top in #no. So the bar is at the top of the screen, or at #no's top where that

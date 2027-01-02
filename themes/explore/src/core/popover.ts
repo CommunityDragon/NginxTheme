@@ -87,9 +87,7 @@ addEventListener("resize", closePopovers, { passive: true });
 
 doc.addEventListener("pointerdown", (press) => {
   const open = [...popovers].find((popover) => popover.matches(":popover-open"));
-  const isOwn = (press.target as Element).closest(
-    `#${open?.id}, [popovertarget="${open?.id}"]`,
-  );
+  const isOwn = (press.target as Element).closest(`#${open?.id}, [popovertarget="${open?.id}"]`);
   if (open && !isOwn) {
     spendTap(press);
   }

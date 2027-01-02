@@ -480,7 +480,8 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       drawNext();
       return;
     }
-    const isRunning = playing.value && !isResting && isAnythingMoving() && !isLent;
+    const isRunning =
+      renderer !== undefined && playing.value && !isResting && isAnythingMoving() && !isLent;
     if (hasJumped) {
       company?.player()?.replay(time.value, playMomentAt);
       hasJumped = false;

@@ -205,7 +205,6 @@ function FilterControl({ filter }: { filter: ListFilter }) {
       );
     default:
       return (
-        // biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a row of its own in every browser
         <div class="filter-signs" role="group" aria-label={label}>
           {choices.map(({ id, name, picture, sign = name }) => (
             <FilterToggle key={id} id={id} title={name} picked={picked} onPick={onPick}>

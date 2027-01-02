@@ -14,9 +14,12 @@ export interface PlayerBarProps {
 
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2];
 
-/** the player's row; its controls wait, switched off, until there is an animation */
+/** the player's row; its controls wait, switched off, until there is an animation. None in a browser without 3D */
 export const PlayerBar: FunctionComponent<PlayerBarProps> = ({ t, player, children }) => {
   const isIdle = player.duration.value === 0;
+  if (!player.canDraw.value) {
+    return null;
+  }
 
   return (
     <div class="model-player">
@@ -51,6 +54,10 @@ if (import.meta.env.MODE === "development") {
 export function PlayToggle({ t, player }: Omit<PlayerBarProps, "children">) {
   const isPlaying = player.playing.value;
   const label = t(isPlaying ? "pause" : "play");
+  if (!player.canDraw.value) {
+    return null;
+  }
+
   return (
     <button
       type="button"
