@@ -54,6 +54,8 @@ const INSERTIONS = new Set([
 
 /** extension files that put something in the page's body themselves, each with its reason */
 const OWN_MOUNTS: Record<string, string> = {
+  "extensions/details/state/place.ts":
+    "moves the panel the page already has, between its column and the layer of the bar",
   "extensions/search/state/copy.ts":
     "the copy fallback's hidden textarea, removed in the same task",
   "extensions/vlist/state/names.ts": "the hidden boxes that measure a font's letter widths",
