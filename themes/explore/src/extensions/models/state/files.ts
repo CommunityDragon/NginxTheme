@@ -1,6 +1,7 @@
 // The 3D models of a version of a game, which a program on the server makes of the game's own files:
 // cdragon/models/models.json has all of them, and each is a .glb beside it. The light list has only what tells them
 // apart, and the rest about one of them comes when it is on the stage (details.ts).
+import type { Translate } from "../../../lib/dict.ts";
 import type { ListedIn } from "../../../lib/list-state.ts";
 
 /** an animation of a model */
@@ -113,6 +114,14 @@ export interface Unit {
   /** the names of the fighter's moves by their ids, which are those of the animations (2XKO) */
   moves?: Map<string, string>;
 }
+
+/** the model of the unit that has this key, else its first */
+export const formOf = ({ forms }: Unit, key: string): Form | undefined =>
+  forms.find(({ keys }) => keys.includes(key)) ?? forms[0];
+
+/** what a model is called among the others of its unit */
+export const nameOf = (t: Translate, { name, level }: Form) =>
+  level ? t("level", { n: level }) : name || t("defaultForm");
 
 /** everything there is, by file */
 export interface Lists {

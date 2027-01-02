@@ -237,6 +237,17 @@
   visibility: hidden;
 }
 
+.preview-stage__name {
+  height: 20px;
+  margin: 10px 0 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ---- the player ---- */
 .model-player {
   display: flex;

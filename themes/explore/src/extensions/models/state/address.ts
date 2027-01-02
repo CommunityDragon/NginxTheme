@@ -36,6 +36,10 @@ export function lookIn(part: string): Look {
   return { colour, clip };
 }
 
+/** the animation that the hash of an address asks for */
+export const clipIn = (hash: string) =>
+  new URLSearchParams(hash.replace(/^#/, "")).get("clip") ?? "";
+
 /** what the lists of a game can be narrowed down by */
 export type FilterList = Pick<ModelList, "id" | "filter">;
 
@@ -63,7 +67,7 @@ export function createModelAddress(lists: readonly FilterList[]) {
     /** the place in the page's address */
     read(): ListPlace<Kind, Filters> {
       const place = address.read();
-      const clip = new URLSearchParams(pageAddress.now().hash.replace(/^#/, "")).get("clip") ?? "";
+      const clip = clipIn(pageAddress.now().hash);
       const colour = addressWords().get("colour") ?? "";
       return { ...place, part: place.key && partOf({ colour, clip }) };
     },

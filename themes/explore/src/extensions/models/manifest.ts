@@ -12,7 +12,7 @@ export default {
     routes: [
       { path: "models", games: ["tft", "val", "2xko", "lor"], thing: "model", hash: ["clip"] },
     ],
-    places: { view: true },
+    places: { view: true, preview: true },
     // the files are in cdragon/models/, and the view is on their version's own folder
     fileActions: [
       {
@@ -21,6 +21,7 @@ export default {
         en: "View in 3D",
         icon: "cube",
         href: "#/models/{1}",
+        preview: 300,
       },
     ],
     folderActions: [

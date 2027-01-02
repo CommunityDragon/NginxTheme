@@ -10,11 +10,13 @@ import type { ModelsState } from "../state/models";
 /** ColourRow's props */
 export interface ColourRowProps {
   t: Translate;
-  state: ModelsState;
+  state: Pick<ModelsState, "form" | "colour" | "paints" | "prepareColour" | "pickColour">;
+  /** what shows most likely has several: its place is kept until that is known */
+  isExpected: boolean;
 }
 
 /** nothing for a model with one colour; the model changes at once, as its file has all of them */
-export const ColourRow: FunctionComponent<ColourRowProps> = ({ t, state }) => {
+export const ColourRow: FunctionComponent<ColourRowProps> = ({ t, state, isExpected }) => {
   const { colours = [] } = state.form.value ?? {};
   const picked = state.colour.value;
   const row = useRef<HTMLDivElement>(null);
@@ -26,7 +28,7 @@ export const ColourRow: FunctionComponent<ColourRowProps> = ({ t, state }) => {
     }
   }, [picked]);
 
-  if (!state.form.value && state.listShown.value.hasColours) {
+  if (!state.form.value && isExpected) {
     return <div class="model-colours" />;
   }
   if (colours.length < 2 || !picked) {
@@ -64,7 +66,7 @@ if (import.meta.env.MODE === "development") {
 }
 
 /** the game's own swatch, or the colours that the model's pictures have most of */
-function Swatch({ state, colour }: { state: ModelsState; colour: Colour }) {
+function Swatch({ state, colour }: Pick<ColourRowProps, "state"> & { colour: Colour }) {
   const { id, swatch } = colour;
   if (swatch) {
     return <img src={swatch} alt="" width={36} height={36} />;

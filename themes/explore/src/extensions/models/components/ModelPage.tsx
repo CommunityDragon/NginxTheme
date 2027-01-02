@@ -11,7 +11,7 @@ import { TakeMenu } from "../../../components/TakeMenu";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
 import { partNames } from "../state/clips";
-import type { Form } from "../state/files";
+import { nameOf } from "../state/files";
 import { folderOf } from "../state/library";
 import type { ModelsState } from "../state/models";
 import { ColourRow } from "./ColourRow";
@@ -25,7 +25,7 @@ export interface ModelPageProps {
 /** the whole page */
 export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
   const { game, player } = state;
-  const { hasNoPlayer } = state.listShown.value;
+  const { hasNoPlayer, hasColours = false } = state.listShown.value;
   const unit = state.shown.value?.thing;
   const { key = "" } = state.form.value?.model ?? {};
 
@@ -41,7 +41,7 @@ export const ModelPage: FunctionComponent<ModelPageProps> = ({ t, state }) => {
             forms={formsOf(t, state)}
             onRetry={state.retry}
           />
-          <ColourRow t={t} state={state} />
+          <ColourRow t={t} state={state} isExpected={hasColours} />
           {!hasNoPlayer && <PlayerBar t={t} player={player} />}
         </div>
         {/* what it has shows once it is known: an arena has no animations */}
@@ -141,9 +141,6 @@ function About({ t, state: { game, version, shown, form } }: ModelPageProps) {
     </Fragment>
   ));
 }
-
-const nameOf = (t: Translate, { name, level }: Form) =>
-  level ? t("level", { n: level }) : name || t("defaultForm");
 
 /** the stars of a little legend, what a champion turns into, the levels of a gun, what a fighter throws */
 function formsOf(t: Translate, { shown, form, pickForm }: ModelsState): StageForms {

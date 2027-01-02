@@ -10,11 +10,11 @@ import { pageUrl } from "../../../lib/page-url";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { createModelAddress, type Filters, type Kind, lookIn, PARAMETERS, partOf } from "./address";
 import { clipsByName } from "./clips";
-import type { Colour, Form, ListedModel, Lists, Unit } from "./files";
+import { type Colour, type Form, formOf, type ListedModel, type Lists, type Unit } from "./files";
 import { gameOf, type ModelList } from "./games";
 import { createLibrary } from "./library";
 import { entriesOf, type Group, groupsOf } from "./lists";
-import { createModelStage } from "./stage";
+import { createModelStage, createPaints } from "./stage";
 
 export type ModelsState = ReturnType<typeof createModels>;
 
@@ -65,9 +65,8 @@ export function createModels(ext: PageExt) {
 
   /** the model that the address asks for, else the unit's first */
   const form = computed((): Form | undefined => {
-    const forms = list.shown.value?.thing.forms ?? [];
-    const key = lookupKey(list.picks.value.key);
-    return forms.find(({ keys }) => keys.includes(key)) ?? forms[0];
+    const unit = list.shown.value?.thing;
+    return unit && formOf(unit, lookupKey(list.picks.value.key));
   });
 
   /** what is picked on the page: the colour and the animation */
@@ -140,18 +139,6 @@ export function createModels(ext: PageExt) {
     }
   });
 
-  /** the paints of the colours that the game has no swatch of, by their ids */
-  const paints = signal<ReadonlyMap<string, string[]>>(new Map());
-  effect(() => {
-    const model = player.model.value;
-    const plain = untracked(() => form.value?.colours ?? []).filter(({ swatch }) => !swatch);
-    if (model && plain.length > 1) {
-      model.paintsOf(plain.map(({ id }) => id)).then((found) => {
-        paints.value = new Map([...paints.peek(), ...found]);
-      });
-    }
-  });
-
   /** the folder with the pictures that the model wears; undefined until it is found */
   const textures = signal<string | undefined>(undefined);
   effect(() => {
@@ -200,7 +187,7 @@ export function createModels(ext: PageExt) {
     listShown: computed(listShown),
     form,
     colour,
-    paints,
+    paints: createPaints(player, form),
     textures,
     player,
     clips,

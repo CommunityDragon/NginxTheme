@@ -1,6 +1,6 @@
 // The stage of a model: the player, and how a model gets there, from its light files or from its .glb. The page has the
 // lists besides (models.ts); a frame on somebody else's page has one model and nothing else (alone.ts).
-import { effect } from "@preact/signals";
+import { effect, type ReadonlySignal, signal } from "@preact/signals";
 import { loadClipWords } from "../../../lib/character/clip-names";
 import type { ClipList } from "../../../lib/character/clips";
 import type { ViewHost } from "../../../lib/embed-view";
@@ -9,7 +9,7 @@ import type { LightCard } from "../../../lib/light-model/reader";
 import { isLikePhone } from "../../../lib/viewer/device";
 import { createModelPlayer } from "../../../lib/viewer/player";
 import { type Model, openDressed, openModel } from "./figure";
-import type { Colour, ListedModel, Unit } from "./files";
+import type { Colour, Form, ListedModel, Unit } from "./files";
 import type { Game } from "./games";
 import { folderOf, lightFolderOf } from "./library";
 import { type LightRequest, openLight } from "./light";
@@ -95,6 +95,26 @@ export function createModelStage(
     }, clip || undefined);
 
   return { player, open };
+}
+
+/** the paints of the colours that the game has no swatch of, by their ids: the model on the stage has to say them */
+export function createPaints(
+  player: { model: ReadonlySignal<StagedModel | undefined> },
+  form: ReadonlySignal<Form | undefined>,
+) {
+  const paints = signal<ReadonlyMap<string, string[]>>(new Map());
+  effect(() => {
+    const model = player.model.value;
+    const { colours = [], keys = [] } = form.value ?? {};
+    const plain = colours.filter(({ swatch }) => !swatch);
+    // the one before stays on the stage until the next one is there
+    if (model && keys.includes(model.listed.key) && plain.length > 1) {
+      model.paintsOf(plain.map(({ id }) => id)).then((found) => {
+        paints.value = new Map([...paints.peek(), ...found]);
+      });
+    }
+  });
+  return paints;
 }
 
 /** a model without light files, from its .glb */

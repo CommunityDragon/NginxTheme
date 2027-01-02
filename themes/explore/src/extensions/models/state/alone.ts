@@ -1,15 +1,16 @@
-// One model without the lists around it, for a frame on somebody else's page (../embed.tsx). The short links know a
-// model by its key, which is a few KB. Any other address that the page of the models understands (the key of a
-// champion, the number of a little legend, a model that looks like another one) takes the list of all of them.
+// One model without the lists around it, for a frame on somebody else's page (../embed.tsx) and for the preview of its
+// file (preview.ts). The short links know a model by its key, which is a few KB. Any other address that the page of the
+// models understands (the key of a champion, the number of a little legend, a model that looks like another one) takes
+// the list of all of them.
 import { effect, signal } from "@preact/signals";
 import type { Clip, ClipList } from "../../../lib/character/clips.ts";
 import type { EmbedHost } from "../../../lib/embed-view.ts";
 import { lookupKey } from "../../../lib/file-library.ts";
 import { isMap, mapPageUrl } from "../../../lib/models-url.ts";
 import { askForThings } from "../../../lib/one-thing.ts";
-import { type Look, PARAMETERS } from "./address.ts";
+import { clipIn, PARAMETERS } from "./address.ts";
 import { clipsByName } from "./clips.ts";
-import type { ListedModel, Unit } from "./files.ts";
+import { formOf, type ListedModel, type Unit } from "./files.ts";
 import { gameOf } from "./games.ts";
 import { createLibrary, lightFolderOf } from "./library.ts";
 import { createModelStage, type Wanted } from "./stage.ts";
@@ -18,16 +19,14 @@ export function createAlone(host: EmbedHost) {
   const { route, signal: ended, t, stage } = host;
   const version = route.patch || "tft/latest";
   const game = gameOf(version);
-  const { search, hash } = stage.address.now();
-  const query = new URLSearchParams(search);
-  const asked = lookupKey(query.get(PARAMETERS.models) ?? "");
-  const first: Look = {
-    colour: query.get("colour") ?? "",
-    clip: new URLSearchParams(hash.replace(/^#/, "")).get("clip") ?? "",
-  };
+  const library = createLibrary(game, version, host);
+  /** the key that the address asks for */
+  let asked = "";
+  /** the id of the colour that it wears, "" for the one it comes in */
+  const colour = signal("");
   const name = signal("");
 
-  const { player, open } = createModelStage(host, { version, game, onPlay: writeClip, clipsOf });
+  const { player, open } = createModelStage(host, { version, game, onPlay: writeLook, clipsOf });
 
   /** the light list says nothing about the animations: then they have the names in the model's file */
   function clipsOf(model: ListedModel, unit: Unit, names: string[]): ClipList {
@@ -40,7 +39,17 @@ export function createAlone(host: EmbedHost) {
     return { ...list, idle: list.idle ?? list.clips[0] };
   }
 
-  const load = (clip = first.clip) =>
+  /** shows what the address asks for */
+  function start() {
+    const { search, hash } = stage.address.now();
+    const words = new URLSearchParams(search);
+    asked = lookupKey(words.get(PARAMETERS.models) ?? "");
+    colour.value = words.get("colour") ?? "";
+    name.value = "";
+    return load(clipIn(hash));
+  }
+
+  const load = (clip: string) =>
     open(async () => {
       const found = asked ? ((await findByKey()) ?? (await findInList())) : undefined;
       if (found) {
@@ -64,13 +73,12 @@ export function createAlone(host: EmbedHost) {
   }
 
   const colourIn = ({ variants = [] }: ListedModel) =>
-    variants.find((id) => id === first.colour) ?? variants[0] ?? "";
+    variants.find((id) => id === colour.peek()) ?? variants[0] ?? "";
 
   async function findInList(): Promise<Wanted | undefined> {
-    const library = createLibrary(game, version, host);
     await library.want("models");
     const unit = library.byId.models.value.get(asked);
-    const form = unit?.forms.find(({ keys }) => keys.includes(asked)) ?? unit?.forms[0];
+    const form = unit && formOf(unit, asked);
     if (!unit || !form) {
       return undefined;
     }
@@ -80,31 +88,46 @@ export function createAlone(host: EmbedHost) {
     return {
       model: { ...model, animations: whole?.animations },
       unit,
-      colour: colours.find(({ id }) => id === first.colour) ?? colours[0],
+      colour: colours.find(({ id }) => id === colour.peek()) ?? colours[0],
     };
   }
 
-  /** the address has the clip that plays, unless it is the one that every visitor sees first */
-  function writeClip() {
+  /** the address has the colour and the clip that plays, unless it is the one that every visitor sees first */
+  function writeLook() {
+    const words = new URLSearchParams(stage.address.now().search);
+    words.delete("colour");
+    if (colour.peek()) {
+      words.set("colour", colour.peek());
+    }
     const clip = player.clip.peek()?.name ?? "";
     const { clips } = player.model.peek() ?? {};
-    const picked = new URLSearchParams(clip === clips?.idle?.name ? {} : { clip });
-    stage.address.write(`${search}${picked.size > 0 ? `#${picked}` : ""}`);
+    const picked = new URLSearchParams(!clip || clip === clips?.idle?.name ? {} : { clip });
+    stage.address.write(`?${words}${picked.size > 0 ? `#${picked}` : ""}`);
+  }
+
+  function pickColour(id: string) {
+    colour.value = id;
+    writeLook();
   }
 
   effect(() => {
     const { value: shown } = player.model;
-    if (shown && first.colour) {
-      shown.wear(first.colour).then(player.redraw);
+    const id = colour.value || shown?.listed.variants?.[0];
+    if (shown && id) {
+      shown.wear(id).then(player.redraw);
     }
   });
-  load();
+  start();
 
   return {
+    library,
     player,
+    colour,
     name,
+    pickColour,
+    start,
     clips: (): Clip[] => player.model.value?.clips.clips ?? [],
-    retry: () => load(player.clip.peek()?.name),
+    retry: () => load(player.clip.peek()?.name ?? clipIn(stage.address.now().hash)),
     // without a name nobody knows the key
     missing: () => t(name.value ? "missing" : "notHere"),
   };
