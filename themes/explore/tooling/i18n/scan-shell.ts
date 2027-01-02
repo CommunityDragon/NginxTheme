@@ -44,9 +44,8 @@ export function scanShell(
       }
     }
     const id = attributeValue("id")?.slice(1).find(Boolean);
-    // data-<game> is the game's copy, data-v<view> a tool view's (vbin, vcdn, vdocs)
-    const isGame = (name: string) => `games.${name}` in english;
-    const keyFor = dataKeyFor(id, isGame);
+    // data-<game> is the game's copy, data-v<view> the name of a page in the sheet (vbin, vmodels_val)
+    const keyFor = dataKeyFor(id);
     if (keyFor) {
       for (const dataAttribute of tag.matchAll(/\sdata-([\w-]+)=(?:"([^"]*)"|([^\s>]+))/g)) {
         if (!/^(i|ia)$/.test(dataAttribute[1])) {
@@ -63,15 +62,15 @@ export function scanShell(
 
 /** the i18n key of a data-<name> attribute on the element with this id; null when its data
  *  attributes carry no copy */
-function dataKeyFor(
-  id: string | undefined,
-  isGame: (name: string) => boolean,
-): ((name: string) => string) | null {
+function dataKeyFor(id: string | undefined): ((name: string) => string) | null {
   if (id === "heroH1") {
-    return (name) => (isGame(name) ? `games.${name}` : `tools.${name.slice(1)}`);
+    return (name) => `games.${name}`;
   }
   if (id === "heroP") {
-    return (name) => (isGame(name) || name === "hub" ? `hero.${name}` : `views.${name.slice(1)}`);
+    return (name) => `hero.${name}`;
+  }
+  if (id === "tearName") {
+    return (name) => `tools.${name.slice(1)}`;
   }
   if (id === "nfacts" || id === "erracts") {
     const prefix = id === "nfacts" ? "nf" : "err";
