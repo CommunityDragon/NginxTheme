@@ -33,7 +33,7 @@ export const SearchBar: FunctionComponent<SearchBarProps> = ({ palette, onClose 
         aria-keyshortcuts="Shift+Enter"
         autocomplete="off"
         autocapitalize="off"
-        autocorrect="off"
+        autoCorrect="off"
         spellcheck={false}
         enterKeyHint="go"
         onInput={(e) => palette.onType(e.currentTarget.value)}

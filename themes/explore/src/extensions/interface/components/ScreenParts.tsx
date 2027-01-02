@@ -77,7 +77,7 @@ export const ScreenParts: FunctionComponent<ScreenPartsProps> = ({ state, screen
           <input
             type="search"
             autocapitalize="off"
-            autocorrect="off"
+            autoCorrect="off"
             value={typed}
             placeholder={t("findPart")}
             aria-label={t("findPart")}

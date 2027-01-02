@@ -76,7 +76,7 @@ const Browse: FunctionComponent<StorePageProps> = ({ ext }) => {
           enterkeyhint="search"
           autocomplete="off"
           autocapitalize="off"
-          autocorrect="off"
+          autoCorrect="off"
           spellcheck={false}
           placeholder={t("search")}
           aria-label={t("search")}

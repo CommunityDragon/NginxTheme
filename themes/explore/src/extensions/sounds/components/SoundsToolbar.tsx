@@ -44,7 +44,7 @@ export const SoundsToolbar: FunctionComponent<SoundsToolbarProps> = ({ t, sounds
         <input
           type="search"
           autocapitalize="off"
-          autocorrect="off"
+          autoCorrect="off"
           value={sounds.filter.value}
           placeholder={find}
           aria-label={find}

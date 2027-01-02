@@ -42,7 +42,7 @@ export const PlayRows: FunctionComponent<PlayRowsProps> = ({ rows, find, none, c
         <input
           type="search"
           autocapitalize="off"
-          autocorrect="off"
+          autoCorrect="off"
           value={filter}
           disabled={rows.length === 0}
           placeholder={find}

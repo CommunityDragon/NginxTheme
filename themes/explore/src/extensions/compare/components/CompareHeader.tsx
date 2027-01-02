@@ -30,7 +30,7 @@ export const CompareHeader: FunctionComponent<CompareHeaderProps> = ({ t, compar
           <input
             type="search"
             autocapitalize="off"
-            autocorrect="off"
+            autoCorrect="off"
             value={filter.value}
             placeholder={t("filter")}
             aria-label={t("filter")}

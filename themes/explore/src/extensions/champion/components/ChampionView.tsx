@@ -187,7 +187,7 @@ function FilterField({ filter, onFilter }: { filter: string; onFilter: (text: st
       <input
         type="search"
         autocapitalize="off"
-        autocorrect="off"
+        autoCorrect="off"
         value={filter}
         placeholder={t("champion.filter")}
         aria-label={t("champion.filter")}

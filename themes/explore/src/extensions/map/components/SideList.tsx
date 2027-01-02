@@ -37,7 +37,7 @@ export const SideList: FunctionComponent<SideListProps> = ({ t, label, isLoaded,
         <input
           type="search"
           autocapitalize="off"
-          autocorrect="off"
+          autoCorrect="off"
           value={filter}
           placeholder={label}
           aria-label={label}

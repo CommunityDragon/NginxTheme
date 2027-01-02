@@ -49,7 +49,7 @@ export const DevMode: FunctionComponent<DevModeProps> = ({ ext }) => {
           <input
             type="text"
             autocapitalize="off"
-            autocorrect="off"
+            autoCorrect="off"
             inputMode="url"
             spellcheck={false}
             value={typed}

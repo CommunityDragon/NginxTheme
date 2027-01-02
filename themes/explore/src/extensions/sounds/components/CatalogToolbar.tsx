@@ -26,7 +26,7 @@ export const CatalogToolbar: FunctionComponent<CatalogToolbarProps> = ({ t, cata
           <input
             type="search"
             autocapitalize="off"
-            autocorrect="off"
+            autoCorrect="off"
             value={catalog.picked.value.text ?? ""}
             placeholder={find}
             aria-label={find}

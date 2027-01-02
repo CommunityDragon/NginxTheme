@@ -20,7 +20,7 @@ export const Toolbar: FunctionComponent<ToolbarProps> = ({ t, jsonUrl }) => (
         id="binq"
         type="search"
         autocapitalize="off"
-        autocorrect="off"
+        autoCorrect="off"
         autocomplete="off"
         spellcheck={false}
         placeholder={t("find")}

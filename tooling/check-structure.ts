@@ -2,7 +2,8 @@
 // and writing a file"): no import cycles, no `export let`, no `&&` or `||` as a statement, no `++`
 // or `--` inside another expression, an extension list that names every extension folder, a blank
 // line around each top-level declaration that spans several lines, no new long function without
-// a blank line in it, and no extension that puts things in the page by hand (the places, below).
+// a blank line in it, no extension that puts things in the page by hand (the places, below), and
+// no `autocorrect` in JSX.
 // Each theme's `npm run lint` runs it; it prints every break and exits 1.
 //
 //   node ../../tooling/check-structure.ts            (from themes/<theme>/)
@@ -228,6 +229,9 @@ function checkStatements(source: SourceFile) {
     if (isNestedIncrement(node)) {
       report(source, node, "`++` or `--` inside an expression: make it its own statement (R7)");
     }
+    if (isLostAutocorrect(node)) {
+      report(source, node, '`autocorrect` in JSX: write `autoCorrect="off"`');
+    }
     typescript.forEachChild(node, visit);
   }
 }
@@ -264,6 +268,11 @@ function isNestedIncrement(node: typescript.Node) {
     node.operator === typescript.SyntaxKind.PlusPlusToken ||
     node.operator === typescript.SyntaxKind.MinusMinusToken;
   return isStep && !standsAlone(node);
+}
+
+/** Preact sets the property of that name, a boolean: "off" counts as true and switches it on */
+function isLostAutocorrect(node: typescript.Node) {
+  return typescript.isJsxAttribute(node) && node.name.getText() === "autocorrect";
 }
 
 /** `i++;`, or the step of a for loop (`i++` or `i++, j--`) */
