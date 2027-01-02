@@ -33,8 +33,9 @@ export interface Host {
   closePage(): void;
   /** the small one of a page in the details panel (previews.ts) */
   preview: PageApi["preview"];
-  /** its code did not come: says so, or loads the page once more when a new version of the site is why */
-  failToLoad(id: string): void;
+  /** the code of the page that is open did not come: closes it and says so, or loads everything once more when a new
+   *  version of the site is why */
+  failPage(id: string): void;
   /** a run-time extension: started, prefetched and run like a built-in one from now on */
   add(id: string, entry: Entry, load: () => Promise<ExtensionModule>): void;
 }
@@ -174,7 +175,11 @@ function createHost(
     preview: (action, onLink) => {
       import("./previews").then(({ showPreview }) => showPreview(host, action, onLink));
     },
-    failToLoad: (id) => failToLoad(host, id, 0),
+    failPage: async (id) => {
+      if (!(await failToLoad(host, id, 0))) {
+        host.closePage();
+      }
+    },
     add: (id, entry, load) => add(host, id, entry, load),
     activations: {},
     commandsWaiting: {},
@@ -426,20 +431,22 @@ function boundCommand(e: KeyboardEvent): string | undefined {
 /** A press or command whose extension did not load, not even under a fresh URL (vite.config.ts).
  *  Server unreachable: say so (the next press tries again; the string is in the blocking
  *  dictionary, so it is there offline). Reachable: most likely a deploy replaced this build's
- *  files, so reload (once per tab), and run the command again on the fresh page. */
+ *  files, so reload (once per tab), and run the command again on the fresh page. Says whether it
+ *  reloads. */
 async function failToLoad(
   host: PageHost,
   id: string,
   command: string | 0,
   element?: Element | null,
-) {
+): Promise<boolean> {
   if ((await serverIsReachable()) && reloadOnce(command)) {
-    return;
+    return true;
   }
   (element as HTMLElement | null)?.focus?.();
   const english =
     entries[id]?.loadFail || "This could not load. Check your connection and try again.";
   host.toast(host.CD.t(`${id}.loadFail`, english), LOAD_FAIL_TOAST_MS);
+  return false;
 }
 
 /** whether the server answers at all, with any status (a network error or offline: no) */

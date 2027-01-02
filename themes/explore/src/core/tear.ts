@@ -62,8 +62,7 @@ async function change(host: Host, { page, isMoved, isStill }: Showing, isBack: b
     return;
   }
   if (!module || !runtime) {
-    host.closePage();
-    host.failToLoad(owner);
+    host.failPage(owner);
     return;
   }
 

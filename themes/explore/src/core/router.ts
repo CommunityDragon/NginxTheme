@@ -43,7 +43,8 @@ const isInSheet = () => {
   return Boolean(sheets?.length || isInMenu);
 };
 
-const loadTear = () => import("./tear");
+/** undefined when it did not come; the next page asks again */
+const loadTear = () => import("./tear").catch(() => undefined);
 
 /** a run-time extension joins (window.CDE) */
 export function addRoutes(owner: string, routes: PageRoute[] = []) {
@@ -112,7 +113,15 @@ export function startRouter(host: Host) {
 
   async function show(isMoved = false) {
     const page = open;
-    (await loadTear()).showPage(host, { page, isMoved, isStill: () => open === page });
+    const tear = await loadTear();
+    if (tear) {
+      tear.showPage(host, { page, isMoved, isStill: () => open === page });
+    } else if (page) {
+      host.failPage(page.entry.owner);
+    } else {
+      // the sheet that stood there from the first paint on
+      htmlClasses.remove("has-route");
+    }
   }
 
   /** opens the page that an address means over this one; false when that address has to be loaded */
