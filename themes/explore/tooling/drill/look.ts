@@ -166,9 +166,11 @@ export async function lookAtPage({
   }
 
   const optionsOf = () =>
-    [...document.querySelectorAll("option, [role=option], [role=menuitemradio]")].map(
-      (option) => option.textContent ?? "",
-    );
+    [
+      ...document.querySelectorAll(
+        "option, [role=option], [role=menuitemradio], .filter-row button",
+      ),
+    ].map((option) => option.textContent || option.getAttribute("aria-label") || "");
 
   const NOTHING = /\bundefined\b|\bNaN\b|\[object Object\]|^\?$|^null$/;
   const KEY = /^[a-z][A-Za-z\d]*(?:[._][A-Za-z\d]+)+$/;

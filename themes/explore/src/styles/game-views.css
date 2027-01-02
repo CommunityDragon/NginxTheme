@@ -207,7 +207,7 @@
   }
 }
 @supports (animation-timeline: scroll(self inline)) {
-  :is(.tabs, .list-filters__row, .numbers-chips, .numbers-links, .changes-jumps) {
+  :is(.tabs, .numbers-chips, .numbers-links, .changes-jumps) {
     -webkit-mask-image: linear-gradient(
       90deg,
       transparent,

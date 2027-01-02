@@ -386,14 +386,14 @@ export const LEAGUE: Game = {
   pages: [
     { path: "/lol/", words: ["17.2"] },
     { path: "", words: ["17.2"] },
-    { path: "?view=numbers&show=units&map=77", pictures: [MONSTER], words: [MOUNTAIN] },
+    { path: "?view=numbers&show=units&map=77", pictures: [MONSTER], choices: [MOUNTAIN] },
     { path: "?view=numbers&unit=peak_fox", words: [MONSTER, MOUNTAIN, "711"] },
     { path: "/lol/?view=numbers", pictures: [CHAMPION.name] },
     { path: "?view=numbers", pictures: [CHAMPION.name] },
     {
       path: "?view=numbers&only=warden&lane=ROAMING",
       pictures: [CHAMPION.name],
-      words: ["Roaming", "Warden"],
+      choices: ["Roaming", "Warden"],
     },
     { path: "?view=numbers&champion=vexora", pictures: [CHAMPION.name], words: ["Warden"] },
     { path: "?view=numbers&as=table&sort=-health", pictures: [CHAMPION.name], words: ["Armor"] },
@@ -412,7 +412,7 @@ export const LEAGUE: Game = {
     { path: "?view=numbers&augment=9905", pictures: [AUGMENT], words: ["Celestial", "Snow fight"] },
     { path: "?view=skins", pictures: [SKIN], choices: ["Starforged", LINE] },
     { path: "?view=skins&rarity=starforged", pictures: [SKIN] },
-    { path: "?view=skins&own=recall", pictures: [SKIN], words: ["Own recall"] },
+    { path: "?view=skins&own=recall", pictures: [SKIN], choices: ["Own recall"] },
     {
       path: "?view=skins&skin=990001",
       pictures: [SKIN],
