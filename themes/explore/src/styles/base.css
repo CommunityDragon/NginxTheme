@@ -39,6 +39,9 @@ body {
   overflow-x: hidden;
   /* (not hidden where clip is known: with the page locked body would scroll by itself, and what is sticky let go) */
   overflow-x: clip;
+  /* Safari made long lines bigger on a phone on its side */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   background: var(--bg);
   color: var(--fg);

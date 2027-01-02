@@ -23,6 +23,7 @@
 // theme around the listings from RAW (raw.communitydragon.org), and pass everything else on to RAW.
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { touchRules } from "../../shared/tooling/touch.ts";
 import { fancyindexDev, upstreamProxy } from "./tooling/vite/fancyindex-dev.ts";
 import { games } from "./tooling/vite/games.ts";
 import { inlineScript } from "./tooling/vite/inline-script.ts";
@@ -119,6 +120,8 @@ export default defineConfig({
     // /json/, the thumbnails (/t/) and the theme's own files are passed on, not themed.
     fancyindexDev({ upstream: UPSTREAM, skip: /^\/(json|t|\.theme)\// }),
   ],
+  // what a mouse does over something, a finger does while it is down
+  css: { postcss: { plugins: [{ postcssPlugin: "touch", OnceExit: touchRules }] } },
   server: { port: PORT, strictPort: true, proxy: upstreamProxy(UPSTREAM, BASE) },
   preview: { port: PORT, strictPort: true, proxy: upstreamProxy(UPSTREAM, BASE) },
   // ascii: non-ASCII characters are escaped, as they were before Vite

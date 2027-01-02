@@ -77,10 +77,11 @@ export function initSafariFix() {
   look();
 }
 
-/** A text field lost the focus: give the keyboard 600 ms to go away before measuring. */
+/** A text field lost the focus: give the keyboard 600 ms to go away before measuring, and look again then. */
 function onFocusOut() {
   keyboardLeavingUntil = performance.now() + 600;
   look();
+  setTimeout(look, 600 + FRAME_MS);
 }
 
 /** Looks now, and then once a frame (onFrame()) for as long as framesToWatch says. */
@@ -114,9 +115,11 @@ function updateOffset() {
   const stepFrames = !framesToWatch && lastLookTime ? 1 : framesSinceLook;
   const currentScrollY = scrollY;
   // Zoomed in, typing, or the keyboard still leaving: there is nothing to go by.
-  const unmeasurable =
-    Math.abs(visualViewport.scale - 1) > 0.01 || isTyping() || now < keyboardLeavingUntil;
-  const gap = unmeasurable ? 0 : innerHeight - visualViewport.height;
+  const isZoomed = Math.abs(visualViewport.scale - 1) > 0.01;
+  const unmeasurable = isZoomed || isTyping() || now < keyboardLeavingUntil;
+  // What a keyboard hides, one that is there or a stale one.
+  const hidden = isZoomed ? 0 : innerHeight - visualViewport.height;
+  const gap = unmeasurable ? 0 : hidden;
   const scrollStep = currentScrollY - lastScrollY;
 
   // Safari can lay a page out before its own toolbars are in place, so 100lvh is read again
@@ -133,6 +136,8 @@ function updateOffset() {
   if (gap > 0.5 && gap < 60) {
     offset = followScroll({ gap, toolbarExtent, scrollStep, stepFrames });
   } else {
+    // Over a keyboard the page can move further up, and stays there when the keyboard leaves.
+    drawnTooHighBy = clamp(drawnTooHighBy + scrollStep, 0, hidden);
     onNoGap(unmeasurable, toolbarExtent);
   }
   // Add the toolbar's extent, round to whole device pixels, and keep it between 0 and G.
@@ -219,11 +224,10 @@ function scrollLead(scrollStep: number, stepFrames: number) {
 }
 
 /**
- * No gap: nothing is drawn too high. No gap although Safari's toolbar is further in than G means
+ * No gap, or a keyboard. No gap although Safari's toolbar is further in than G means
  * this tab has no (or a smaller) stale gap.
  */
 function onNoGap(unmeasurable: boolean, toolbarExtent: number) {
-  drawnTooHighBy = 0;
   if (!unmeasurable && toolbarExtent < staleGap - 1) {
     rememberStaleGap(Math.max(toolbarExtent, 0));
   }

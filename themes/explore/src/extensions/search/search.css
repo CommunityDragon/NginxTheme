@@ -163,6 +163,9 @@
     position: absolute;
     inset: calc(var(--page-y, 0px) - var(--over)) 0 auto;
     height: calc(100lvh + 2 * var(--over));
+    background:
+      linear-gradient(var(--clock, transparent) var(--over), transparent calc(24px + var(--over))),
+      var(--elevated);
     overscroll-behavior: contain;
     touch-action: none;
   }
@@ -170,6 +173,7 @@
     position: absolute;
     top: var(--page-y, 0px);
     height: 100dvh;
+    background: none;
   }
   html.edge .is-keyboard-open .search-palette__dialog {
     height: var(--vvh);

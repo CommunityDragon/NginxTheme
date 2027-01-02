@@ -6,17 +6,11 @@ import { $ } from "../../shared/dom.ts";
 import { rootElement } from "../../shared/page.ts";
 import { updateNavLooks } from "./scroll-look.ts";
 
-/**
- * Switches the page to the dark or the light theme and keeps the choice in localStorage.t ('d' or
- * 'l'), which head/head.ts reads on the next page load.
- */
-export const setTheme = (dark: boolean) => {
+/** Switches the page to the dark or the light theme. */
+const showTheme = (dark: boolean) => {
   // The animations already running before the switch; only the ones it starts are finished.
   const runningBefore = new Set(document.getAnimations?.());
   rootElement.classList.toggle("is-dark-theme", dark);
-  try {
-    localStorage.t = dark ? "d" : "l";
-  } catch {}
   updateNavLooks();
   for (const animation of document.getAnimations?.() ?? []) {
     if ("transitionProperty" in animation && !runningBefore.has(animation)) {
@@ -25,7 +19,30 @@ export const setTheme = (dark: boolean) => {
   }
 };
 
-/** Sets up the nav's theme button (#nav-theme-toggle). */
+/**
+ * Switches the theme and keeps the choice in localStorage.t ('d' or 'l'), which head/head.ts reads
+ * on the next page load.
+ */
+export const setTheme = (dark: boolean) => {
+  showTheme(dark);
+  try {
+    localStorage.t = dark ? "d" : "l";
+  } catch {}
+};
+
+/** Without a choice of its own the page goes with the system, also when that changes (at sunset). */
+function followSystem({ matches }: MediaQueryListEvent) {
+  let choice: unknown;
+  try {
+    choice = localStorage.t;
+  } catch {}
+  if (!choice) {
+    showTheme(matches);
+  }
+}
+
+/** Sets up the nav's theme button (#nav-theme-toggle), and follows the system without a choice. */
 export function initThemeToggle() {
   $("#nav-theme-toggle").onclick = () => setTheme(!rootElement.classList.contains("is-dark-theme"));
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", followSystem);
 }

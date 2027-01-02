@@ -326,6 +326,7 @@ html.has-route #tear:not([open]) {
     --toolbar: calc(var(--over) + 100lvh - 100svh);
     --page-top: calc(var(--over) - var(--page-y, 0px));
     --shade-below-clock: linear-gradient(
+      to bottom,
       transparent var(--page-top),
       var(--shade) calc(var(--page-top) + 64px)
     );

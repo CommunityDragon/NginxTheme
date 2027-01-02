@@ -53,7 +53,8 @@
     flex-direction: column;
     gap: 24px;
     min-height: 100%;
-    padding: 72px 14px calc(14px + env(safe-area-inset-bottom));
+    padding: 72px calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom))
+      calc(14px + env(safe-area-inset-left));
   }
   .is-phone-menu-open .phone-menu__inner > * {
     animation: mmIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -250,13 +251,21 @@
     background: var(--hover-strong);
   }
 }
-/* iPhone Safari 26 (html.is-iphone-safari): the page keeps its native scroll (html overflow stays visible).
-   #phone-menu is mounted inside #nav-edge-outer, above its curtain and under the bar. */
+/* iPhone Safari 26 (html.is-iphone-safari): #phone-menu is mounted inside #nav-edge-outer (parts/nav.css), which starts
+   300px over the page, under the bar. It hangs on the page (--page-y, set by phone-menu.ts) and covers the whole screen:
+   what is in it goes on under the clock and under Safari's toolbar. A fixed one is cut at both, and hangs too high once a
+   keyboard has been up. Same as explore's navmenu.css. */
 @media (max-width: 47.99rem) {
-  html.is-iphone-safari.is-phone-menu-open {
-    overflow: visible;
-  }
   html.is-iphone-safari #phone-menu {
+    position: absolute;
+    inset: calc(300px + var(--page-y, 0px) - var(--overscan)) 0 auto;
+    height: calc(100lvh + 2 * var(--overscan));
+    background:
+      linear-gradient(
+        var(--clock-color, transparent) var(--overscan),
+        transparent calc(40px + var(--overscan))
+      ),
+      var(--bg);
     z-index: 1;
     pointer-events: auto;
     scrollbar-width: none;
@@ -266,6 +275,8 @@
   }
   html.is-iphone-safari .phone-menu__inner {
     min-height: calc(100% + 1px);
+    padding-top: calc(72px + var(--overscan));
+    padding-bottom: calc(14px + var(--overscan) + 100lvh - 100svh);
   }
 }
 @keyframes mmIn {

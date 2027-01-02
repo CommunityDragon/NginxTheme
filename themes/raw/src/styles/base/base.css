@@ -11,7 +11,11 @@
 }
 body {
   margin: 0;
-  overflow-x: hidden;
+  /* Safari made long lines bigger on a phone on its side */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* clip, not hidden: the body would scroll by itself, and let go of its sticky parts, while the page is locked */
+  overflow-x: clip;
   font:
     14px / 1.5 Inter,
     ui-sans-serif,
@@ -97,7 +101,8 @@ kbd {
 .container {
   max-width: 1480px;
   margin: 0 auto;
-  padding: 0 28px;
+  /* past the notch of a phone on its side, too */
+  padding: 0 calc(28px + env(safe-area-inset-right)) 0 calc(28px + env(safe-area-inset-left));
 }
 .container--narrow {
   max-width: 1096px;
@@ -138,7 +143,7 @@ kbd {
 /* ---- Phones ---- */
 @media (max-width: 860px) {
   .container {
-    padding: 0 14px;
+    padding: 0 calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left));
   }
 }
 

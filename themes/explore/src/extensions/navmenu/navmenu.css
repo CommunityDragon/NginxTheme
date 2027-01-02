@@ -400,6 +400,9 @@
     position: absolute;
     inset: calc(300px + var(--page-y, 0px) - var(--over)) 0 auto;
     height: calc(100lvh + 2 * var(--over));
+    background:
+      linear-gradient(var(--clock, transparent) var(--over), transparent calc(40px + var(--over))),
+      var(--bg);
     z-index: 1;
     pointer-events: auto;
     scrollbar-width: none;

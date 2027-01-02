@@ -21,7 +21,7 @@ html:not(.js) #nav {
 }
 /* iPhone Safari 26+ at phone width (boot sets html.edge). The window scrolls natively and rests at
    0, so Safari shrinks its bar and scrolls to the top on a status-bar tap by itself: no script moves
-   or re-seats anything. Three WebKit rules shape the rest (RenderLayerCompositor
+   or re-seats anything. Four WebKit rules shape the rest (RenderLayerCompositor
    viewportConstrainedSublayers, LocalFrameView fixedContainerEdges, WKContentView
    updateFixedClippingView):
    1. A fixed layer whose compositing ancestor is the root is clipped to the layout viewport, so it
@@ -47,7 +47,7 @@ html:not(.js) #nav {
 @media (max-width: 47.99rem) {
   html.edge {
     --over: 100px;
-    --sbc: var(--bg);
+    --sbc: var(--clock, var(--bg));
   }
   html.edge body {
     position: relative;
@@ -144,29 +144,25 @@ html:not(.js) #nav {
   }
   /* Safari draws its clock and toolbar glyphs for the phone's appearance, whatever the page declares
      (the color-scheme meta changes nothing). So the page's colour is #sc's, and the strip (--sbc)
-     takes the phone's wherever the page's would leave the glyphs unreadable: a theme that is not
-     the phone's, and 404 in light mode. */
+     takes the phone's (--clock) wherever the page's would leave the glyphs unreadable: a theme that
+     is not the phone's, and 404 in light mode. The menu and the search begin with it too. */
   html.edge.js:not(.dark):not(.p-noart).pt-nf #sc {
     background: #000;
   }
   @media (prefers-color-scheme: light) {
     html.edge.dark,
     html.edge.js:not(.dark):not(.p-noart).pt-nf {
-      --sbc: #e9e9e9;
+      --clock: #e9e9e9;
     }
   }
   @media (prefers-color-scheme: dark) {
     html.edge.js:not(.dark) {
-      --sbc: #000;
+      --clock: #000;
     }
   }
-  /* The phone menu (#mm) and the search cover the strip themselves, but not with the page at 0: it is the body's colour
-     then (rule 3), which takes theirs */
-  html.edge.is-phone-menu-open body {
-    background: var(--bg);
-  }
+  /* The search covers the strip itself, but not with the page at 0: it is the body's colour then (rule 3) */
   html.edge:has(.search-palette:not(.is-closing)) body {
-    background: var(--elevated);
+    background: var(--clock, var(--elevated));
   }
 }
 #nav .wrap {

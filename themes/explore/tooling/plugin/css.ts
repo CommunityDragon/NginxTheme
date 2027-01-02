@@ -1,11 +1,11 @@
 // Stylesheets: their game tokens (__game__ …) written out per game, and what they do under a mouse
-// for a finger (touch.ts), before Vite's CSS plugin reads them.
+// for a finger (shared/tooling/touch.ts), before Vite's CSS plugin reads them.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Plugin } from "vite";
+import { forTouch } from "../../../../shared/tooling/touch";
 import { gameCss } from "../extensions/game-css";
 import { type State, type Watch, watchManifests } from "./common";
-import { forTouch } from "./touch";
 
 /** a sheet's relative `@import "./x.css";` lines replaced by the files' text, so the game tokens in
  *  partials (src/styles/main.css lists them) are written out like those in the sheet itself.

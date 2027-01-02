@@ -1,7 +1,7 @@
 // What the styles do with something under the mouse (:hover) would stay on a touch screen after the finger has left,
 // until the next tap somewhere else. There they last for as long as the finger is down (:active) instead. Styles that
 // ask for (hover: hover) themselves are left as they are.
-import postcss, { type AtRule, type Rule } from "postcss";
+import postcss, { type AtRule, type Root, type Rule } from "postcss";
 
 const HOVER = /:hover\b/g;
 
@@ -19,12 +19,8 @@ function asksForMouse(rule: Rule): boolean {
   return false;
 }
 
-/** the stylesheet with each :hover for a mouse, and as :active for a finger */
-export function forTouch(css: string): string {
-  if (!isHover(css)) {
-    return css;
-  }
-  const sheet = postcss.parse(css);
+/** writes each :hover of the stylesheet for a mouse, and as :active for a finger */
+export function touchRules(sheet: Root): void {
   const rules: Rule[] = [];
   sheet.walkRules((rule) => {
     if (isHover(rule.selector) && !asksForMouse(rule)) {
@@ -46,5 +42,14 @@ export function forTouch(css: string): string {
       rule.remove();
     }
   }
+}
+
+/** the same for a stylesheet that is still text */
+export function forTouch(css: string): string {
+  if (!isHover(css)) {
+    return css;
+  }
+  const sheet = postcss.parse(css);
+  touchRules(sheet);
   return sheet.toString();
 }

@@ -1,7 +1,7 @@
 // The styles for a mouse, and the same for a finger.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { forTouch } from "./touch.ts";
+import { forTouch } from "../../../../shared/tooling/touch.ts";
 
 const plain = (css: string) => forTouch(css).replace(/\s+/g, "");
 

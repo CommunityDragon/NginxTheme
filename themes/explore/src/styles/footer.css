@@ -125,3 +125,13 @@ footer.site-footer .site-footer__legal {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+/* iPhone Safari 26 (html.edge, styles/nav.css): below the end of the page there is only the body's colour, as above its
+   top. The footer runs out into it */
+@media (max-width: 47.99rem) {
+  html.edge footer.site-footer {
+    background-image: linear-gradient(transparent, var(--sbc));
+    background-position: bottom;
+    background-size: 100% 28px;
+    background-repeat: no-repeat;
+  }
+}

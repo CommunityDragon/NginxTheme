@@ -263,6 +263,8 @@ function showSheet(fromKeyboard?: boolean) {
 
   sheet.hidden = false;
   sheet.scrollTop = 0;
+  // where the page is scrolled to, for the sheet that hangs on it (iPhone Safari, parts/nav-phone-menu.css)
+  rootElement.style.setProperty("--page-y", `${scrollY}px`);
   void sheet.offsetWidth; // force a layout, so the fade-in starts from the hidden state
   rootElement.classList.add("is-phone-menu-open");
   if (fromKeyboard) {

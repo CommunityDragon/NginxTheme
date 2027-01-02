@@ -165,3 +165,13 @@ footer.site-footer {
     padding: 0 18px;
   }
 }
+/* iPhone Safari 26 (html.is-iphone-safari, parts/nav.css): below the end of the page there is only the body's colour, as above its
+   top. The footer runs out into it */
+@media (max-width: 47.99rem) {
+  html.is-iphone-safari footer.site-footer {
+    background-image: linear-gradient(transparent, var(--strip-color));
+    background-position: bottom;
+    background-size: 100% 28px;
+    background-repeat: no-repeat;
+  }
+}
