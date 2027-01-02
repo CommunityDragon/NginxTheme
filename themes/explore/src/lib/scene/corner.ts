@@ -1,7 +1,7 @@
 // Draws fewer pixels on a canvas that keeps its size. For a canvas of another size a page has to wait until the
 // card has drawn all that it was given before, which can be half a second. So the canvas always has room for the
-// sharpest picture; a smaller one is drawn into its lower left corner and shown larger. The canvas needs
-// `transform-origin: 0 100%`, in a box that hides what sticks out.
+// sharpest picture; a smaller one is drawn into its lower left corner and shown larger from there. The canvas
+// needs a box that hides what sticks out.
 import { fitCanvas } from "./graphics.ts";
 
 export type Corner = ReturnType<typeof createCorner>;
@@ -10,6 +10,8 @@ export function createCorner(canvas: HTMLCanvasElement) {
   /** the part of the canvas that is drawn */
   let wide = 0;
   let high = 0;
+  canvas.style.transformOrigin = "0 100%";
+
   return {
     wide: () => wide,
     high: () => high,

@@ -7,10 +7,6 @@
   /* the site's bar is over the page's upper edge */
   scroll-margin-block: 72px 16px;
 }
-/* a picture with fewer pixels lies in its lower left corner, and is shown larger (tiles/renderer.ts) */
-.map-stage__view > .map-stage__canvas {
-  transform-origin: 0 100%;
-}
 .map-stage__view > .map-stage__canvas:focus-visible {
   outline: none;
 }
