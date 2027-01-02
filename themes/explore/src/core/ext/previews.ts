@@ -167,8 +167,9 @@ function watch() {
     isInView = entries.at(-1)?.isIntersecting === true;
     look();
   }).observe(place);
-  // the router keeps the one that closes a page to itself (core/router.ts)
-  addEventListener("popstate", look, { capture: true });
+  addEventListener("popstate", look);
+  // the router keeps the event of a page that closes to itself
+  document.getElementById("tear")?.addEventListener("close", look);
 }
 
 /** until somebody sees it, or it is `gone` */
