@@ -10,7 +10,7 @@
   gap: 4px;
 }
 .champion-view__prompt {
-  margin: 0 2px 6px;
+  margin: 0 0 8px;
 }
 .champion-grid {
   display: grid;

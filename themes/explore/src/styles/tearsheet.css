@@ -108,7 +108,8 @@ html.has-route #tear:not([open]) {
   align-items: center;
   gap: 8px;
   min-height: 60px;
-  padding: 8px 12px 8px 24px;
+  /* the name and the cross stand over the edges of the page under them */
+  padding: 8px 24px 8px 32px;
   box-shadow: 0 1px 0 var(--hover-strong);
 }
 .tearsheet__bar .tabs {
@@ -131,12 +132,12 @@ html.has-route #tear:not([open]) {
   align-items: center;
   gap: 6px;
   max-width: 100%;
-  height: 36px;
+  height: 34px;
   padding: 0 12px 0 8px;
   border-radius: 10px;
 }
 .tearsheet__bar h2:has(.tearsheet__list) {
-  margin-left: -10px;
+  margin-left: -12px;
 }
 .tearsheet__list span {
   overflow: hidden;
@@ -193,7 +194,7 @@ html.has-route #tear:not([open]) {
   justify-content: space-between;
   min-width: 84px;
   max-width: 200px;
-  height: 36px;
+  height: 34px;
   border-radius: 12px;
   font-size: 13px;
 }
@@ -208,6 +209,9 @@ html.has-route #tear:not([open]) {
   padding: 24px 32px calc(40px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+.tearsheet--narrow .tearsheet__bar {
+  padding-inline: 24px 16px;
 }
 .tearsheet--narrow .tearsheet__body {
   padding: 16px 24px calc(24px + env(safe-area-inset-bottom));
@@ -277,7 +281,8 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
     background: var(--hover-strong);
     pointer-events: none;
   }
-  .tearsheet__bar {
+  .tearsheet__bar,
+  .tearsheet--narrow .tearsheet__bar {
     padding: 14px 8px 4px 20px;
     touch-action: none;
     -webkit-user-select: none;
@@ -311,9 +316,10 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
   }
   .tearsheet__body {
     --over-page: -16px;
-    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    padding: 16px 20px calc(28px + env(safe-area-inset-bottom));
   }
-  .tearsheet--narrow .tearsheet__body {
+  .tearsheet--narrow .tearsheet__body,
+  .tearsheet__footer {
     padding-inline: 20px;
   }
 }

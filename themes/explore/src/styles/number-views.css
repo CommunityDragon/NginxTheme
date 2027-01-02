@@ -116,16 +116,18 @@
 }
 .numbers-faces {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 6px;
-  margin: 0 -6px;
+  /* the first and the last picture of a row stand at the edges of the page, with their names around them */
+  grid-template-columns: repeat(auto-fill, 84px);
+  justify-content: space-between;
+  gap: 4px;
+  margin: -8px -10px 0;
 }
 .numbers-face {
   display: grid;
   justify-items: center;
   align-content: start;
   gap: 7px;
-  padding: 10px 4px 9px;
+  padding: 8px 0;
   border-radius: 14px;
   color: var(--muted);
   font-size: 12.5px;
@@ -146,11 +148,15 @@
   margin: 24px 0;
 }
 .numbers-group > h3 {
-  margin: 0 2px 8px;
+  margin: 0 0 8px;
   font-size: 17px;
   font-weight: 620;
   letter-spacing: -0.01em;
   line-height: 24px;
+}
+/* right under the row over the list */
+.view-page > .numbers-group:first-child {
+  margin-top: 0;
 }
 .numbers-group > h3 .num {
   margin-left: 6px;
@@ -178,9 +184,17 @@
 }
 /* a rune tree has a row for each choice */
 .numbers-tiles + .numbers-tiles {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--hover-strong);
+  position: relative;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+/* the tiles stand out over the edges for their hover, the line does not */
+.numbers-tiles + .numbers-tiles::before {
+  content: "";
+  position: absolute;
+  inset: 0 6px auto;
+  height: 1px;
+  background: var(--hover-strong);
 }
 .numbers-tile {
   display: flex;
@@ -239,7 +253,7 @@
   display: grid;
   justify-items: start;
   gap: 12px;
-  margin: 22px 2px;
+  margin: 24px 0;
   color: var(--muted);
 }
 .list-none p {
@@ -254,14 +268,14 @@
   display: none;
 }
 .numbers-none {
-  margin: 22px 2px;
+  margin: 24px 0;
   color: var(--muted);
 }
 .numbers-notice p {
   margin: 0 0 14px;
 }
 .numbers-notice .btn {
-  margin: 0 3px 6px;
+  margin: 0 4px 8px;
 }
 
 /* ---- cards ---- */

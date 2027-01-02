@@ -264,10 +264,10 @@
   object-fit: contain;
 }
 :is(.number-table, .number-sides) + .about-text {
-  margin: 12px 2px 0;
+  margin: 12px 0 0;
 }
 .about-text + .about-text {
-  margin: 6px 2px 0;
+  margin: 8px 0 0;
 }
 
 /* what is picked in the table, at the window's end as long as the table goes on below it */
