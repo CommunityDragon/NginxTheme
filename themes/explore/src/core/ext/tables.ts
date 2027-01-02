@@ -21,8 +21,9 @@ export interface PlaceSpec<Kind extends "stack" | "owned" = "stack" | "owned"> {
   box?: string;
   /** some pages do not have it: what an extension puts there is then not shown, and nobody is told */
   optional?: true;
-  /** in the sheet of a page of an extension (contributes.routes): only for that one, while it is open */
-  view?: true;
+  /** Only for what runs for a while: in the sheet of a page of an extension (contributes.routes) while that is open,
+   *  or in the details panel for the preview of one */
+  for?: "page" | "preview";
   /** what core put in an owned place is not put back when its owner turns off */
   keep?: false;
   /** names nothing of the page's own markup: an extension a visitor added may use it too
@@ -49,9 +50,9 @@ export const PLACES: { [P in StackPlace]: PlaceSpec<"stack"> } & {
   "side.panel": { at: "#sidex", kind: "owned", start: WIDE_FOLDER },
   side: { at: "#side", kind: "stack", public: true, start: WIDE_FOLDER },
   // core/tear.ts
-  view: { at: "#view", kind: "stack", view: true },
-  "view.side": { at: "#viewSide", kind: "stack", view: true },
-  "view.details": { at: "#viewDetails", kind: "stack", view: true },
+  view: { at: "#view", kind: "stack", for: "page" },
+  "view.side": { at: "#viewSide", kind: "stack", for: "page" },
+  "view.details": { at: "#viewDetails", kind: "stack", for: "page" },
   "view.actions": {
     at: "#center>.pathbar",
     kind: "stack",
@@ -60,6 +61,8 @@ export const PLACES: { [P in StackPlace]: PlaceSpec<"stack"> } & {
   },
   details: { at: "#details", kind: "owned", start: [{ when: { page: "dir" } }] },
   "details.top": { at: "#dw", kind: "stack", public: true },
+  // core/ext/previews.ts; the details extension makes it
+  preview: { at: "#preview", kind: "stack", for: "preview" },
   list: { at: "#list>tbody", kind: "owned", keep: false, start: ROWS },
   "list.body": { at: "#list>tbody", kind: "stack", after: true, start: ROWS },
   "list.after": { at: "#list", kind: "stack", after: true },

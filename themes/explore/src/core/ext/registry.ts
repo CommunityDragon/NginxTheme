@@ -4,7 +4,7 @@
 import entries from "virtual:cd-extensions";
 import GAME_NAMES from "virtual:cd-games-names";
 import { signal } from "@preact/signals-core";
-import type { ExtInfo, FileAction } from "../../api/types";
+import type { ExtInfo, FileAction, FolderAction } from "../../api/types";
 import type { Entry } from "./compile";
 import type { Host } from "./host";
 
@@ -18,6 +18,8 @@ export const log = (...args: unknown[]) => isDebug && console.debug("[ext]", ...
 export const activeExtensions = new Map<string, AbortController>();
 /** the extension whose page is open (core/tear.ts), which goes on its own */
 export const openPages = new Map<string, AbortController>();
+/** the extensions that have a preview in the details panel (previews.ts) */
+export const openPreviews = new Map<string, AbortController>();
 
 /** extensions that came at run time (window.CDE), compiled */
 export const extraEntries: Record<string, Entry> = {};
@@ -59,6 +61,7 @@ interface Row {
   isDefault: boolean;
   isRequired: boolean;
   fileActions?: FileAction[];
+  folderActions?: FolderAction[];
   isGame?: boolean;
 }
 
@@ -71,6 +74,7 @@ const rowOf = (entry: Entry): Row => ({
   isDefault: entry.default !== false,
   isRequired: entry.required === true,
   fileActions: entry.fileActions,
+  folderActions: entry.folderActions,
 });
 
 /** every extension's row: the built-in ones and the games, in id order, then those that came at
@@ -169,6 +173,7 @@ export function switchOffNow(id: string) {
   activeExtensions.delete(id);
   abortController?.abort();
   currentHost.CD.disabledExtensions[id] = 1;
+  openPreviews.get(id)?.abort();
   if (openPages.has(id)) {
     currentHost.closePage();
   }

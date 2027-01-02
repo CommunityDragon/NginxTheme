@@ -281,6 +281,10 @@ function readClip(key: string, data: GraphClip, character: string): Clip | undef
   };
 }
 
+/** the clip of a file that no name of the graph stands for: all of it, and nothing with it */
+export const clipOfFile = (file: string, character: string) =>
+  readClip("{}", { mAnimationResourceData: { mAnimationFilePath: file } }, character) as Clip;
+
 /** the frames an event lasts: from the first one and to the last one unless it says so */
 function framesOf({ mStartFrame = 0, mEndFrame = -1 }: GraphEvent) {
   return { from: mStartFrame, to: mEndFrame < 0 ? Number.POSITIVE_INFINITY : mEndFrame };

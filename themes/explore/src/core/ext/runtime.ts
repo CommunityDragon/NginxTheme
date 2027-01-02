@@ -11,6 +11,8 @@ import type {
   Manifest,
   PageExt,
   Place,
+  PreviewOptions,
+  PreviewSetup,
   RunTimeExtension,
   Setup,
   TriggerName,
@@ -32,6 +34,7 @@ import {
   fail,
   log,
   openPages,
+  openPreviews,
   savedSwitches,
   setHost,
 } from "./registry";
@@ -45,6 +48,10 @@ export const defineExtension = <M extends Manifest = Manifest>(setup: Setup<M>) 
 /** The code of its pages (contributes.routes): `export const page = definePage<typeof manifest>((ext) => ...)`. It runs
  *  each time one of them opens, with the places of the sheet they are in, and what it did is undone when that closes */
 export const definePage = <M extends Manifest = Manifest>(setup: Setup<M>) => setup;
+
+/** The code of its previews (the actions with `preview`): `export const preview = definePreview<typeof manifest>((ext,
+ *  { address }) => ...)`. It runs while the details panel has one, with the preview place */
+export const definePreview = <M extends Manifest = Manifest>(setup: PreviewSetup<M>) => setup;
 
 /** what a setup returned, whatever its manifest: contribute() checks it against the manifest */
 interface Returned {
@@ -98,15 +105,28 @@ export async function openPage(
 ) {
   setHost(host);
   log("page", id, route.view);
-  ended.signal.addEventListener("abort", () => {
-    if (openPages.get(id) === ended) {
-      openPages.delete(id);
-    }
-  });
   await start(openPages, ended, { id, setup: module.page, module, startedBy: { page: route } });
 }
 
-/** what starts: the setup of an extension or of its pages */
+/** previews.ts: one of its previews is there, until `ended` aborts. Gives back what its setup did */
+export async function openPreview(
+  host: Host,
+  id: string,
+  module: ExtensionModule,
+  route: Route,
+  { ended, ...options }: PreviewOptions & { ended: AbortController },
+) {
+  setHost(host);
+  log("preview", id, route.view);
+  let follow: unknown;
+  const setup = async (ext: PageExt) => {
+    follow = await module.preview?.(ext, options);
+  };
+  await start(openPreviews, ended, { id, setup, module, startedBy: { preview: route } });
+  return follow as (() => void) | undefined;
+}
+
+/** what starts: the setup of an extension, of one of its pages or of a preview */
 interface Starting {
   id: string;
   setup: ((ext: PageExt) => unknown) | undefined;
@@ -121,6 +141,11 @@ async function start(
   { id, setup, module, startedBy }: Starting,
 ) {
   running.set(id, abortController);
+  abortController.signal.addEventListener("abort", () => {
+    if (running.get(id) === abortController) {
+      running.delete(id);
+    }
+  });
   try {
     // what it says before its first render: the view words, its own strings
     await module.__words?.();
@@ -134,9 +159,6 @@ async function start(
       contribute(id, ext, contributions as Returned);
     }
   } catch (e) {
-    if (running.get(id) === abortController) {
-      running.delete(id);
-    }
     abortController.abort();
     throw e;
   }

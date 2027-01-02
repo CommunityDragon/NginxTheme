@@ -7,21 +7,20 @@ import type { Skeleton } from "../../../lib/character/skl.ts";
 import type { StageOptions, ViewHost } from "../../../lib/embed-view.ts";
 import { pageAddress } from "../../../lib/page-address.ts";
 import { createModelPlayer } from "../../../lib/viewer/player.ts";
-import { type Picks, picksHash, readPicks, subjectOf } from "./address.ts";
+import { type Picks, picksHash, readPicks, type Subject, subjectOf } from "./address.ts";
 import { createEffects, type Effects } from "./effects.ts";
 import { loadModel, type Model } from "./model.ts";
 
 export function createChampion(host: ViewHost, { address = pageAddress }: StageOptions = {}) {
-  const { search, hash } = address.now();
-  const subject = subjectOf(host.route.prefix, search);
+  const asked = () => subjectOf(host.route.prefix, address.now().search);
+  const { character } = asked();
   const patch = host.route.patch || host.route.home;
   const root = `/${patch}/game/`;
-  const first = readPicks(hash);
-  const skin = signal(first.skin ?? subject.skin);
+  const skin = signal(0);
 
   const effects: Effects = createEffects({
     root,
-    character: subject.character,
+    character,
     signal: host.signal,
     redraw: () => player.redraw(),
     now: () => player.now(),
@@ -35,12 +34,39 @@ export function createChampion(host: ViewHost, { address = pageAddress }: StageO
     onFailed: ({ label }) => host.toast(host.t("clipFailed", { name: label })),
   });
 
-  const open = ({ form = "", clip, file = "" }: Picks & { file?: string }) =>
+  const open = ({ form = "", clip, file = "", animation = "" }: Picks & Partial<Subject>) =>
     player.open(
       (downloads) =>
-        loadModel({ root, character: subject.character, skin: skin.value, file, form }, downloads),
-      clip,
+        loadModel({ root, character, skin: skin.value, file, form, animation }, downloads),
+      // one that was picked since has its name in the address
+      clip ?? (animation ? (each) => each.file === animation : undefined),
     );
+
+  /** what the address asks for: its file counts until the visitor picks something else */
+  function start() {
+    const picks = readPicks(address.now().hash);
+    const subject = asked();
+    skin.value = picks.skin ?? subject.skin;
+    return open({
+      ...picks,
+      file: picks.skin === undefined ? subject.file : "",
+      animation: subject.animation,
+    });
+  }
+
+  /** The address asks for something else of the same character. An animation plays on the skin that is there, when
+   *  that has it, and for no file at all everything stays */
+  function follow() {
+    const { animation } = asked();
+    const clip = player.model.value?.clips.clips.find(({ file }) => file === animation);
+    if (clip) {
+      player.play(clip);
+    } else if (new URLSearchParams(address.now().search).has("file")) {
+      start();
+    } else {
+      writeAddress();
+    }
+  }
 
   function writeAddress() {
     const { look, looks, clips } = player.model.value ?? {};
@@ -67,12 +93,12 @@ export function createChampion(host: ViewHost, { address = pageAddress }: StageO
     ...player,
     patch,
     root,
-    character: subject.character,
+    character,
     skin,
     effects,
     pick,
-    /** what the address asks for: ?file= is the mesh until the visitor picks a skin */
-    start: () => open({ ...first, file: first.skin === undefined ? subject.file : "" }),
+    start,
+    follow,
     retry: () => pick({ skin: skin.value }),
   };
 }

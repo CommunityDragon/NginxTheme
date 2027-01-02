@@ -2,7 +2,7 @@
 // services and commands, scoped to its id, and its places (places.ts, ext.page). What it
 // subscribes, provides or puts in places goes when its abortController aborts.
 import { type Signal, signal } from "@preact/signals-core";
-import type { FileAction, PageExt } from "../../api/types";
+import type { PageExt } from "../../api/types";
 import type { Translate } from "../../lib/dict";
 import type { Route } from "../route";
 import { addEntry, emit, hooks, provide, use } from "./hooks";
@@ -17,22 +17,25 @@ import {
   setEnabled,
 } from "./registry";
 
-/** what started it: a trigger's element, or for one of its pages where that is */
+/** what started it: a trigger's element, or for one of its pages, or a preview of one, where that is */
 interface StartedBy {
   element?: Element;
   page?: Route;
+  preview?: Route;
 }
 
 /** the ext for extension `id`; `t` its own strings */
 export function makeExt(
   id: string,
-  { element, page }: StartedBy,
+  { element, page, preview }: StartedBy,
   abortController: AbortController,
   t: Translate,
 ): PageExt {
   const host = coreHost();
   const { CD } = host;
   const abortSignal = abortController.signal;
+  const ownPart = preview ? "preview" : "always";
+  const part = page ? "page" : ownPart;
 
   /** runs the callback when the extension turns off (at once when it is off already: an await
    *  that came back late) */
@@ -47,7 +50,7 @@ export function makeExt(
   return {
     id,
     CD,
-    route: page ?? host.route,
+    route: page ?? preview ?? host.route,
     element,
     toast: host.toast,
     t,
@@ -67,10 +70,13 @@ export function makeExt(
     provide: (service, value) => onAbort(provide(id, service, value)),
     use,
     extensions: { list: listExtensions, set: setEnabled, version: extensionsVersion },
-    contributions: () => enabledFileActions(),
+    contributions: enabledActions as PageExt["contributions"],
     navigate: host.navigate,
     fetch: (...args) => fetch(...args),
-    page: placesApi({ id, entry: entryOf(id), isPage: page !== undefined, signal: abortSignal }),
+    page: {
+      ...placesApi({ id, entry: entryOf(id), part, signal: abortSignal }),
+      preview: host.preview,
+    },
   };
 }
 
@@ -132,12 +138,12 @@ function defaultOf(id: string, key: string) {
   return entryOf(id)?.settings?.[key]?.default;
 }
 
-/** every enabled extension's file actions, each marked with its extension */
-function enabledFileActions(): (FileAction & { ext: string })[] {
+/** every enabled extension's file or folder actions, each marked with its extension */
+function enabledActions(kind: "fileActions" | "folderActions") {
   const { CD } = coreHost();
   return Object.entries(extensionRows())
     .filter(([extensionId]) => !CD.disabledExtensions[extensionId])
     .flatMap(([extensionId, row]) =>
-      (row.fileActions || []).map((action) => ({ ...action, ext: extensionId })),
+      (row[kind] || []).map((action) => ({ ...action, ext: extensionId })),
     );
 }

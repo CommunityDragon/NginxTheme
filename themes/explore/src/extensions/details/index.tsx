@@ -12,6 +12,8 @@
 //   - `cd:sel` on document, detail {name, href, url, kb} | null, after each selection change
 //   - the details.top place (#dw): an empty slot above the panel body for other extensions' boxes;
 //     this extension never touches it
+//   - the preview place (#preview) under it: what the file's or the folder's button leads to, in small
+//     (the actions with `preview`), which core shows there (core/ext/previews.ts)
 //   - `cd:pins` on document after the pin button changed localStorage cd.pins (pins extension)
 //
 // mount() sets up, in order:
@@ -60,6 +62,12 @@ const html = doc.documentElement;
 /** at this width and below a selection turns the panel into a bottom sheet over the list */
 const SHEET_MAX_WIDTH = 860;
 
+/** On a phone the list comes first, and the button is enough. So it is for who saves data: a model is a few MB */
+const hasRoomForPreview = () => {
+  const { connection } = navigator as { connection?: { saveData?: boolean } };
+  return innerWidth > SHEET_MAX_WIDTH && !connection?.saveData;
+};
+
 /** what made a selection: a click, a key, or Back/Forward (and a #f= link on load) */
 type Cause = "click" | "kb" | "pop";
 
@@ -78,7 +86,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   let selected: Row | null = null;
   const panel = ext.page.claim("details");
   const wasHidden = panel.hidden;
-  const { bar, main } = renderFrame(panel, render);
+  const { bar, slot, main } = renderFrame(panel, render);
   ext.provide(DETAILS_PANEL, true);
 
   const view = panelView({
@@ -95,8 +103,9 @@ export default defineExtension<typeof manifest>(async (ext) => {
       version: () => currentVersion(CD, route.patch),
     },
     bar,
+    slot,
     main,
-    render,
+    page: ext.page,
     selected: () => selected,
     signal,
   });
@@ -223,6 +232,7 @@ function renderFrame(panel: HTMLElement, render: PageExt["page"]["render"]) {
       <div class="details-bar" />
       <div class="details-body">
         <div id="dw" style={reservedRoom()} />
+        <div id="preview" hidden />
         <div class="details-main" />
       </div>
     </>,
@@ -230,6 +240,7 @@ function renderFrame(panel: HTMLElement, render: PageExt["page"]["render"]) {
   panel.hidden = false;
   return {
     bar: panel.firstElementChild as HTMLElement,
+    slot: panel.querySelector("#preview") as HTMLElement,
     main: panel.querySelector(".details-main") as HTMLElement,
   };
 }
@@ -245,25 +256,35 @@ function reservedRoom() {
 
 /** what the panel is drawn from and into */
 interface ViewOptions {
-  /** what panelContent takes, but the tab and the preview, which the view keeps */
-  content: Omit<ContentOptions, "tab" | "loaded">;
+  /** what panelContent takes, but the tab and the previews, which the view keeps */
+  content: Omit<ContentOptions, "tab" | "loaded" | "previewed">;
   bar: HTMLElement;
+  /** for the preview of another extension */
+  slot: HTMLElement;
   main: HTMLElement;
-  render: PageExt["page"]["render"];
+  page: PageExt["page"];
   /** the selected file, null for "This folder" */
   selected: () => Row | null;
   signal: AbortSignal;
 }
 
 /** draws the panel: "This folder" or the selected file, on the tab picked, with its text preview
- *  and its short link once they are there */
-function panelView({ content: contentOptions, bar, main, render, selected, signal }: ViewOptions) {
+ *  and its short link once they are there, or the preview that another extension has of it */
+function panelView(options: ViewOptions) {
+  const { content: contentOptions, bar, slot, main, page, selected, signal } = options;
   let tab = "latest";
   // the loaded preview of a text file (or its .bin's JSON), once it is in; null when it failed
   let loaded: Preview | null | undefined;
   // counts the previews asked for: one that comes in after a newer selection is dropped
   let token = 0;
-  const content = panelContent({ ...contentOptions, tab: () => tab, loaded: () => loaded });
+  // where the preview of another extension leads to, while there is one
+  let previewed: string | undefined;
+  const content = panelContent({
+    ...contentOptions,
+    tab: () => tab,
+    loaded: () => loaded,
+    previewed: () => previewed,
+  });
 
   return { draw: () => draw(), show, pickTab, forgetPreview, preview, shortLink };
 
@@ -272,13 +293,24 @@ function panelView({ content: contentOptions, bar, main, render, selected, signa
   function draw(fresh = false) {
     const row = selected();
     const [barContent, bodyContent] = row ? content.file(row) : content.folder();
-    render(bar, barContent, { fresh });
-    render(main, bodyContent, { fresh });
+    page.render(bar, barContent, { fresh });
+    page.render(main, bodyContent, { fresh });
   }
 
   /** each selection or tab is a new panel */
   function show() {
+    const { actions, rows } = contentOptions;
+    const names = rows.map(({ name }) => name);
+    const action = hasRoomForPreview() ? actions.previewFor(selected()?.name, names) : undefined;
+    previewed = action?.href;
+    slot.hidden = action === undefined;
+    slot.style.height = action ? `${action.preview}px` : "";
     draw(true);
+    page.preview(action, (href) => {
+      previewed = href;
+      slot.hidden = href === undefined;
+      draw();
+    });
   }
 
   function pickTab(picked: string) {

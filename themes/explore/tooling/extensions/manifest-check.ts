@@ -218,6 +218,24 @@ function checkFileActions(bad: Bad, actions: FileAction[]) {
         bad(`fileActions ${action.label}.${field}: true, or left out`);
       }
     }
+    checkPreview(bad, `fileActions ${action.label}`, action);
+  }
+}
+
+/** an action's preview: a height, and a link to one of the extension's own pages */
+function checkPreview(
+  bad: Bad,
+  where: string,
+  { preview, href }: { preview?: unknown; href: string },
+) {
+  if (preview === undefined) {
+    return;
+  }
+  if (typeof preview !== "number" || !(preview > 0)) {
+    bad(`${where}.preview: a height, px`);
+  }
+  if (!href.startsWith("#/")) {
+    bad(`${where}.preview: its link is one of its own pages, "#/..."`);
   }
 }
 
@@ -235,6 +253,7 @@ function checkData(bad: Bad, contributes: NonNullable<Manifest["contributes"]>) 
   checkFileActions(bad, contributes.fileActions || []);
   for (const { match, ...texts } of contributes.folderActions || []) {
     new RegExp(match);
+    checkPreview(bad, `folderActions ${match}`, texts);
     for (const field of ["label", "en", "icon", "href"] as const) {
       if (typeof texts[field] !== "string") {
         bad(`folderActions ${match}.${field}: a string`);
@@ -273,8 +292,8 @@ function checkPlace(
   if (!spec.public) {
     needsPage(`places.${place}`);
   }
-  if (spec.view && !contributes.routes) {
-    bad(`places.${place}: a view place, for an extension with contributes.routes`);
+  if (spec.for && !contributes.routes) {
+    bad(`places.${place}: for the pages of an extension, which has contributes.routes`);
   }
   if (use === true) {
     return;

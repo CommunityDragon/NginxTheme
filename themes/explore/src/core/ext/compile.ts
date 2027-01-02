@@ -6,6 +6,7 @@
 import type {
   Command,
   FileAction,
+  FolderAction,
   Manifest,
   PageRoute,
   Place,
@@ -72,6 +73,8 @@ export interface Entry {
   commands?: Record<string, Command>;
   settings?: Record<string, Setting>;
   fileActions?: FileAction[];
+  /** those with a preview: the boot script has the others (tooling/extensions/manifests.ts) */
+  folderActions?: FolderAction[];
   reserve?: string[];
   provides?: string[];
 }
@@ -101,6 +104,7 @@ export function compile(
 function entry(manifest: Manifest): Entry {
   const contributes = manifest.contributes || {};
   const { activate, prefetch } = conditions(manifest);
+  const previewed = contributes.folderActions?.filter(({ preview }) => preview) ?? [];
   const result: Entry = {
     name: manifest.name,
     description: manifest.description,
@@ -116,6 +120,7 @@ function entry(manifest: Manifest): Entry {
     commands: contributes.commands,
     settings: contributes.settings,
     fileActions: contributes.fileActions,
+    folderActions: previewed.length ? previewed : undefined,
     reserve: contributes.reserve,
     provides: contributes.provides,
   };

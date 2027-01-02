@@ -19,6 +19,7 @@ import type { Game } from "../../../../shared/games/types.ts";
 import type { Route } from "../core/route";
 import type { Translate } from "../lib/dict";
 import type { Service } from "../lib/events";
+import type { PageAddress } from "../lib/page-address";
 
 /** an extension's manifest.ts default export */
 export interface Manifest {
@@ -206,6 +207,9 @@ export interface FileAction {
   /** a quieter link under the file's two buttons: something to do besides opening it. All that
    *  match are there */
   isExtra?: true;
+  /** The details panel shows what the link leads to, one of its pages, in small above the file's name: so many px high.
+   *  Its code draws it (definePreview) */
+  preview?: number;
 }
 
 /** a button in the bar above the list, before "Copy URL", in the folders whose path matches. The boot
@@ -223,6 +227,8 @@ export interface FolderAction {
   href: string;
   /** a trigger it is the button of (core/ext/tables.ts, data-opens): the link is for when that is off */
   opens?: string;
+  /** the details panel of the folder shows what the link leads to, as with FileAction.preview */
+  preview?: number;
 }
 
 /** the groups of what there is to see of a game, which are the same for every game: its rules and numbers, what
@@ -259,6 +265,7 @@ export type StackPlace =
   | "view.details"
   | "view.actions"
   | "details.top"
+  | "preview"
   | "list.body"
   | "list.after"
   | "nav.after"
@@ -378,8 +385,10 @@ export interface PublicExt {
     /** changes to the list (a toggle) */
     version: ReadonlySignal<number>;
   };
-  /** every enabled extension's file actions, each marked with its extension */
+  /** every enabled extension's file actions, each marked with its extension; or those of its folder actions that have a
+   *  preview */
   contributions(kind: "fileActions"): (FileAction & { ext: string })[];
+  contributions(kind: "folderActions"): (FolderAction & { ext: string })[];
   /** goes to the URL. A page of an extension opens over this one when both are of the same version, and then it says
    *  true */
   navigate(url: string): boolean;
@@ -422,6 +431,25 @@ export interface PageApi {
   move(element: Element, parent: Element, before?: Node | null): void;
   /** a stylesheet of its own in <head>, removed when the extension turns off */
   style(css?: string): { set(css: string): void };
+  /** For the details panel, which has the place of previews: shows the one of an action there, or none. `onLink` hears
+   *  where it leads to now that something was picked in it, and undefined when there is nothing to show after all */
+  preview(action: PreviewedAction | undefined, onLink: (href: string | undefined) => void): void;
+}
+
+/** an action with a preview: which extension draws it, and the page that it is a small one of */
+export interface PreviewedAction {
+  ext: string;
+  href: string;
+}
+
+/** what a preview has besides ext, whose route is that of the page it leads to */
+export interface PreviewOptions {
+  /** the address of that page's view: it says what to show, and is told what is picked */
+  address: PageAddress;
+  /** somebody sees it: it is not scrolled away, and no page is open over it */
+  isSeen: ReadonlySignal<boolean>;
+  /** there is nothing to show after all */
+  leave(): void;
 }
 
 type PlaceOf<M> = M extends { contributes: { places: infer P } } ? keyof P & Place : never;
@@ -449,6 +477,13 @@ export type Setup<M = Manifest> = (
   // biome-ignore lint/suspicious/noConfusingVoidType: most setups return nothing, which only void allows
 ) => Contributions<M> | void | Promise<Contributions<M> | void>;
 
+/** the setup of an extension's preview in the details panel: its index's `preview`. It gives back what to do when the
+ *  address asks for something else of the same page, because another file was chosen */
+export type PreviewSetup<M = Manifest> = (
+  ext: Ext<M>,
+  options: PreviewOptions,
+) => (() => void) | Promise<() => void>;
+
 /** an extension's chunk. The build adds its own strings (i18n/) as __en and __strings, and to a
  *  view that shows game data the loader of the view words (core/ext/words.ts) as __words */
 /** An extension from outside the bundle, pushed to window.CDE as itself (or as its module's URL):
@@ -462,6 +497,7 @@ export interface RunTimeExtension {
 export interface ExtensionModule {
   default?: (ext: PageExt) => unknown;
   page?: (ext: PageExt) => unknown;
+  preview?: (ext: PageExt, options: PreviewOptions) => unknown;
   __en?: Record<string, unknown>;
   __strings?: Record<string, () => Promise<unknown>>;
   __words?: () => Promise<unknown>;

@@ -18,5 +18,6 @@ export const page = definePage<typeof manifest>(({ route, page }) => {
     "view",
     <ViewFrame subtitle={t("runes.sub")}>
       <RuneView patch={route.patch} src={src} />
-    </ViewFrame>);
+    </ViewFrame>,
+  );
 });

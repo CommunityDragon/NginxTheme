@@ -52,6 +52,20 @@
 .model-skins__header .model-view__label {
   flex: none;
 }
+/* in the details panel, in place of how many there are */
+.model-skins__name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.preview-stage .model-skins {
+  margin-top: 10px;
+}
+.preview-stage .model-skins__chromas {
+  flex: 1 0 45%;
+}
 .model-skins__chromas {
   display: flex;
   gap: 8px;

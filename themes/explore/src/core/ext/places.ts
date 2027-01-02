@@ -30,14 +30,14 @@ const freshCounts = new WeakMap<Element, number>();
 interface Owner {
   id: string;
   entry: Entry | undefined;
-  /** it is one of its pages, in the sheet over the page (core/tear.ts) */
-  isPage: boolean;
+  /** what of it runs: always, or for a while one of its pages (core/tear.ts) or a preview of one (previews.ts) */
+  part: "always" | "page" | "preview";
   signal: AbortSignal;
 }
 
 /** ext.page for one extension: whatever it does is undone, last first, when its signal aborts;
  *  after that (an await that comes back late) it does nothing */
-export function placesApi({ id, entry, isPage, signal }: Owner): PageApi {
+export function placesApi({ id, entry, part, signal }: Owner): Omit<PageApi, "preview"> {
   const undo: (() => void)[] = [];
   const claimed = new Map<OwnedPlace, HTMLElement>();
   /** what it mounted or claimed: it renders only into these */
@@ -73,8 +73,8 @@ export function placesApi({ id, entry, isPage, signal }: Owner): PageApi {
     if (entry?.places?.[place] === undefined) {
       fail(id, `place ${place} is not in its manifest's contributes.places`);
     }
-    if (spec.view && !isPage) {
-      fail(id, `place ${place} is for definePage, while the page is open`);
+    if (spec.for && spec.for !== part) {
+      fail(id, `place ${place} is only for a ${spec.for} of an extension, while that is there`);
     }
     const element = document.querySelector<HTMLElement>(spec.at);
     if (!element && !spec.optional) {

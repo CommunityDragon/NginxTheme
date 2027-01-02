@@ -210,6 +210,33 @@
   background: var(--fg);
 }
 
+/* ---- in small, in the details panel (components/PreviewStage.tsx) ---- */
+.preview-stage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.preview-stage__main {
+  --stage: 100%;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.preview-stage__main .model-player__toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  height: 36px;
+  background: rgb(0 0 0 / 0.4);
+  color: #fff;
+}
+.preview-stage__main .model-player__toggle:hover {
+  background: rgb(0 0 0 / 0.6);
+}
+.preview-stage__main .model-player__toggle:disabled {
+  visibility: hidden;
+}
+
 /* ---- the player ---- */
 .model-player {
   display: flex;

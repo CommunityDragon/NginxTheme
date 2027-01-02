@@ -192,11 +192,12 @@ function best({ routes }: RouteTable, params: URLSearchParams, place: PagePlace,
       const words = [...new URLSearchParams(entry.query)];
       const isSaid = words.every(([name, value]) => params.get(name) === value);
       const inFolder = thingIn(entry, place.folder);
-      const thing = (entry.thing && params.get(entry.thing)) || inFolder || "";
+      const named = entry.thing && params.get(entry.thing);
+      const thing = named || inFolder || "";
       if (!isSaid && !thing) {
         return { entry, thing, score: 0 };
       }
-      const score = 1 + (isSaid && words.length > 0 ? 8 : 0) + (thing ? 4 : 0);
+      const score = 1 + (isSaid && words.length > 0 ? 8 : 0) + (thing ? 4 : 0) + (named ? 1 : 0);
       return { entry, thing, score };
     })
     .filter(({ score }) => score > 0);

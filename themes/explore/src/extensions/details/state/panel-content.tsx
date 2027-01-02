@@ -14,7 +14,7 @@ import { FolderDownload } from "../components/FolderDownload";
 import { LinkBlock } from "../components/LinkBlock";
 import { PanelBar } from "../components/PanelBar";
 import type { CdnLinks } from "./cdn-link";
-import type { FileActions } from "./file-actions";
+import type { FileActionLink, FileActions } from "./file-actions";
 import type { Preview } from "./preview";
 import { readPins } from "./storage";
 import { fileSummary, folderSummary } from "./summary";
@@ -42,6 +42,8 @@ export interface ContentOptions {
   tab: () => string;
   /** the selected text file's preview: undefined while it loads, null when it failed */
   loaded: () => Preview | null | undefined;
+  /** while another extension has a preview above the panel's body: where that leads to now */
+  previewed: () => string | undefined;
 }
 
 /** the panel's content: folder() and file() are [bar, body]; binJsonOf() finds a .bin's JSON */
@@ -58,6 +60,7 @@ export function panelContent({
   version,
   tab,
   loaded,
+  previewed,
 }: ContentOptions) {
   const binJsonOf = (row: Row) =>
     kindOf(row.name) === "bin"
@@ -67,6 +70,10 @@ export function panelContent({
     <LinkBlock url={url} patch={route.patch} version={version()} tab={tab()} />
   );
 
+  /** the button of what has a preview leads to what was picked in it */
+  const upToDate = <Link extends FileActionLink | undefined>(link: Link): Link =>
+    link?.preview ? { ...link, href: previewed() ?? link.href } : link;
+
   // "This folder": [bar, body]
   const folder = () => [
     <PanelBar title={t("details.folder")} pinPath={base} pinned={readPins().includes(base)} />,
@@ -74,7 +81,7 @@ export function panelContent({
       name={CD.segments[CD.segments.length - 1] || "/"}
       summary={folderSummary(CD, rows)}
       url={location.origin + pageUrl(base)}
-      action={actions.forFolder(rows.map((row) => row.name))}
+      action={upToDate(actions.forFolder(rows.map((row) => row.name)))}
       download={
         rows.length > 0 &&
         zipUrl(base) && <FolderDownload folder={base} toast={toast} signal={signal} />
@@ -86,9 +93,9 @@ export function panelContent({
   const file = (row: Row) => {
     const url = absoluteUrl(row.href);
     const kind = kindOf(row.name);
-    const action = actions.forFile(row.name);
+    const action = upToDate(actions.forFile(row.name));
     const sound = kind === "audio" ? playableOf(row, rows) : undefined;
-    const preview = (
+    const preview = previewed() === undefined && (
       <FilePreview
         kind={kind}
         url={url}
@@ -115,7 +122,7 @@ export function panelContent({
         size={CD.formatSize(row.size)}
         modified={CD.formatDate(row.date, 1)}
         action={action}
-        extras={actions.extrasForFile(row.name)}
+        extras={actions.extrasForFile(row.name).map(upToDate)}
         preview={preview}
         link={linkBlock(url)}
         cdn={cdn.canHave(row.name, kind) && <CdnLink url={cdn.linkOf(row.name)} />}

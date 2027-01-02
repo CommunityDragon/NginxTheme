@@ -1,5 +1,6 @@
 // Loads what the viewer shows: a model of a skin, or a mesh that no skin names.
 import { loadClipWords, nameClips } from "../../../lib/character/clip-names.ts";
+import { clipOfFile } from "../../../lib/character/clips.ts";
 import { type Figure, loadFigure } from "../../../lib/character/figure.ts";
 import { bareLook, type SkinModel } from "../../../lib/character/skin.ts";
 import type { Downloads } from "../../../lib/scene/downloads.ts";
@@ -22,6 +23,8 @@ export interface ModelRequest {
   file: string;
   /** one of the skin's models by name, "" for the first */
   form: string;
+  /** an .anm that it has among its clips, whether the game plays it or not, "" for none */
+  animation: string;
 }
 
 /** the skin's model; undefined when there is none */
@@ -29,7 +32,7 @@ export async function loadModel(
   request: ModelRequest,
   downloads: Downloads,
 ): Promise<Model | undefined> {
-  const { root, character, skin, file } = request;
+  const { root, character, skin, file, animation } = request;
   // a mesh no skin names: its skeleton has its name, as they all do
   const pick = (looks: SkinModel[]) =>
     pickLook(looks, request) ?? (file ? bareLook(file, file.replace(/\.skn$/, ".skl")) : undefined);
@@ -41,7 +44,11 @@ export async function loadModel(
   if (!figure) {
     return undefined;
   }
-  nameClips(figure.clips.clips);
+  const { clips } = figure.clips;
+  if (animation && figure.skeleton && !clips.some(({ file }) => file === animation)) {
+    clips.push(clipOfFile(animation, character));
+  }
+  nameClips(clips);
   pictures.wornBy(figure);
   return {
     ...figure,

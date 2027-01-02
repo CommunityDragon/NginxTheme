@@ -16,24 +16,11 @@ const SPEEDS = [0.25, 0.5, 1, 1.5, 2];
 
 /** the player's row; its controls wait, switched off, until there is an animation */
 export const PlayerBar: FunctionComponent<PlayerBarProps> = ({ t, player, children }) => {
-  const isPlaying = player.playing.value;
   const isIdle = player.duration.value === 0;
-  const label = t(isPlaying ? "pause" : "play");
 
   return (
     <div class="model-player">
-      <button
-        type="button"
-        class="chip model-player__toggle"
-        disabled={isIdle}
-        aria-label={label}
-        title={label}
-        onClick={player.togglePlay}
-      >
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
-          <path d={isPlaying ? "M8 5v14M16 5v14" : "M7 4.5v15l12-7.5z"} />
-        </svg>
-      </button>
+      <PlayToggle t={t} player={player} />
       <Position t={t} player={player} />
       {children}
       <select
@@ -58,6 +45,26 @@ export const PlayerBar: FunctionComponent<PlayerBarProps> = ({ t, player, childr
 
 if (import.meta.env.MODE === "development") {
   PlayerBar.displayName = "PlayerBar";
+}
+
+/** play or pause */
+export function PlayToggle({ t, player }: Omit<PlayerBarProps, "children">) {
+  const isPlaying = player.playing.value;
+  const label = t(isPlaying ? "pause" : "play");
+  return (
+    <button
+      type="button"
+      class="chip model-player__toggle"
+      disabled={player.duration.value === 0}
+      aria-label={label}
+      title={label}
+      onClick={player.togglePlay}
+    >
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+        <path d={isPlaying ? "M8 5v14M16 5v14" : "M7 4.5v15l12-7.5z"} />
+      </svg>
+    </button>
+  );
 }
 
 /** the slider and the seconds: the only part that is drawn again on every frame */

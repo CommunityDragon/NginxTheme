@@ -1,6 +1,6 @@
-// What the page's address says to show. The folder names the character and the skin, ?file= a mesh of
-// that folder, and the hash what the visitor picked since: #skin=7&form=magma&clip=Spell1. The hash is
-// kept up to date, so the address can be shared.
+// What the page's address says to show. The folder names the character and the skin, ?file= a file of that folder (a
+// mesh, an animation or what the game says of a skin), and the hash what the visitor picked since:
+// #skin=7&form=magma&clip=Spell1. The hash is kept up to date, so the address can be shared.
 
 /** what to show */
 export interface Subject {
@@ -9,6 +9,8 @@ export interface Subject {
   skin: number;
   /** the .skn the visitor opened, under game/, "" for the skin's own */
   file: string;
+  /** the .anm the visitor opened, "" for what it does at rest */
+  animation: string;
 }
 
 /** what the visitor picked, undefined where they have not */
@@ -22,10 +24,15 @@ export interface Picks {
 export function subjectOf(prefix: string, search: string): Subject {
   const folder = prefix.replace(/^game\//, "");
   const character = /(?:^|\/)characters\/([^/]+)\//.exec(folder)?.[1] ?? "";
-  const skin = Number(/\/skins\/skin_?(\d+)\//.exec(folder)?.[1] ?? 0);
   const name = new URLSearchParams(search).get("file") ?? "";
-  const isMesh = /^[^/]+\.skn$/i.test(name);
-  return { character, skin, file: isMesh ? (folder + name).toLowerCase() : "" };
+  const skin = /^skin(\d+)\.bin/.exec(name) ?? /\/skins\/skin_?(\d+)\//.exec(folder);
+  const fileOf = (kind: RegExp) => (kind.test(name) ? (folder + name).toLowerCase() : "");
+  return {
+    character,
+    skin: Number(skin?.[1] ?? 0),
+    file: fileOf(/^[^/]+\.skn$/i),
+    animation: fileOf(/^[^/]+\.anm$/i),
+  };
 }
 
 export function readPicks(hash: string): Picks {

@@ -5,9 +5,13 @@
 //   state/model     fetches all that for one skin; state/glb and save write it
 //   state/effects   plays the game's effects on it: the orb in a hand, a spell, a hit
 //   state/viewer    ties them together for the components
-import { definePage } from "../../api";
+import { signal } from "@preact/signals";
+import { definePage, definePreview } from "../../api";
+import { loadSkins, type SkinList } from "../../lib/champion-skins";
+import { ModelPreview } from "./components/ModelPreview";
 import { ModelView } from "./components/ModelView";
 import type manifest from "./manifest";
+import { createChampion } from "./state/champion";
 import { createViewer } from "./state/viewer";
 import "../../styles/game-views.css";
 import "../../styles/model-views.css";
@@ -16,4 +20,18 @@ import "./model.css";
 export const page = definePage<typeof manifest>((ext) => {
   const viewer = createViewer(ext);
   ext.page.render("view", <ModelView t={ext.t} viewer={viewer} files={ext.route.folder} />);
+});
+
+export const preview = definePreview<typeof manifest>((ext, { address, isSeen }) => {
+  const champion = createChampion(ext, { address });
+  const skins = signal<SkinList | undefined>(undefined);
+  loadSkins(champion.patch, champion.character).then((list) => {
+    skins.value = list;
+  });
+  champion.start();
+  ext.page.render(
+    "preview",
+    <ModelPreview t={ext.t} champion={champion} skins={skins} isSeen={isSeen} />,
+  );
+  return champion.follow;
 });

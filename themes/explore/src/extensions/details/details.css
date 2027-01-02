@@ -34,6 +34,18 @@ html {
 #dw:empty {
   min-height: var(--reserved, 0);
 }
+/* what the button under it leads to, in small: its height is there from the start (index.tsx) */
+#preview {
+  margin-bottom: 18px;
+}
+#preview > * {
+  height: 100%;
+}
+@media (max-width: 860px) {
+  #preview {
+    display: none;
+  }
+}
 .file-preview {
   border-radius: 14px;
   overflow: hidden;

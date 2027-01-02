@@ -2,7 +2,11 @@
 // character.
 import type { Manifest } from "../../api";
 
-/** #/models/ahri; on a folder of a character it shows what is there, and the details panel offers it for .skn files */
+/** how high the character is in the details panel, with its skins */
+const PREVIEW = 340;
+
+/** #/models/ahri; on a folder of a character it shows what is there, and #/models/file/ahri_base.skn a file of the
+ *  folder one is on. The details panel has both in small */
 export default {
   name: "3D models",
   description:
@@ -18,8 +22,15 @@ export default {
         match: "^game/(?:data|assets)/characters/([^/]+)/",
         hash: ["skin", "form", "clip"],
       },
+      {
+        path: "models/file",
+        games: ["lol"],
+        thing: "file",
+        here: true,
+        hash: ["skin", "form", "clip"],
+      },
     ],
-    places: { view: true },
+    places: { view: true, preview: true },
     library: [
       {
         match: "^lol/(?:latest|pbe|10\\.(?:1[2-9]|2\\d)|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/$",
@@ -34,8 +45,27 @@ export default {
         label: "details.model",
         en: "View in 3D",
         icon: "cube",
-        href: "#/models?file={name}",
+        href: "#/models/file/{name}",
         folder: true,
+        preview: PREVIEW,
+      },
+      {
+        match: "\\.anm$",
+        label: "details.model",
+        en: "View in 3D",
+        icon: "cube",
+        href: "#/models/file/{name}",
+        preview: PREVIEW,
+      },
+      {
+        // what the game says of a skin: the button for that is the BIN viewer's
+        match: "^skin\\d+\\.bin(?:\\.json)?$",
+        label: "details.model",
+        en: "View in 3D",
+        icon: "cube",
+        href: "#/models/file/{name}",
+        isExtra: true,
+        preview: PREVIEW,
       },
     ],
     folderActions: [
@@ -47,6 +77,7 @@ export default {
         en: "View in 3D",
         icon: "cube",
         href: "#/models/{1}",
+        preview: PREVIEW,
       },
     ],
   },

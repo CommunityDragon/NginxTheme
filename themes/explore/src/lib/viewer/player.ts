@@ -173,6 +173,10 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   /** the parts the visitor switched, by name; the others are as the model has them */
   const switched = signal<ReadonlyMap<string, boolean>>(new Map());
   const canDraw = signal(true);
+  /** there is no graphics card: every picture takes the processor's time */
+  const isSoftware = signal(false);
+  /** time stands still although it plays: nobody looks */
+  let isResting = false;
   /** off for a look at the effects alone */
   const isModelShown = signal(true);
 
@@ -212,11 +216,12 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
   ended.addEventListener("abort", () => load.abort(), { once: true });
 
   /** shows another model once `loadModel` has it: undefined when there is none. It starts with the clip of
-   *  that name, or with what the last one played, or at rest */
+   *  that name or the one that `wanted` means, or with what the last one played, or at rest */
   async function open(
     loadModel: (downloads: CountedDownloads) => Promise<Model | undefined>,
-    clipName = clip.value?.name,
+    wanted: string | ((clip: Clip) => boolean) | undefined = clip.value?.name,
   ) {
+    const isWanted = typeof wanted === "function" ? wanted : ({ name }: Clip) => name === wanted;
     load.abort();
     if (isHeld) {
       isHeld = false;
@@ -237,7 +242,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
 
     try {
       const loaded = await loadModel(mine);
-      const start = loaded?.clips.clips.find(({ name }) => name === clipName) ?? loaded?.clips.idle;
+      const start = loaded?.clips.clips.find(isWanted) ?? loaded?.clips.idle;
       // the first animation comes with the model, so it never shows its bind pose first
       const fitted =
         loaded?.skeleton && start
@@ -366,6 +371,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     const start = () => {
       renderer = createRenderer(canvas, (gl) => createPainter(gl, isLeast()));
       canDraw.value = renderer !== undefined;
+      isSoftware.value = renderer?.isSoftware === true;
       pace = undefined;
       isEmpty = true;
       if (renderer) {
@@ -474,7 +480,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
       drawNext();
       return;
     }
-    const isRunning = playing.value && isAnythingMoving() && !isLent;
+    const isRunning = playing.value && !isResting && isAnythingMoving() && !isLent;
     if (hasJumped) {
       company?.player()?.replay(time.value, playMomentAt);
       hasJumped = false;
@@ -648,6 +654,7 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     speed,
     time,
     canDraw,
+    isSoftware,
     isModelShown,
     isOn,
     open,
@@ -670,6 +677,11 @@ export function createModelPlayer<Model extends StagedFigure>(options: ModelPlay
     turnBy: (angle: number) => camera?.turnBy(angle) === true,
     togglePlay() {
       playing.value = !playing.value;
+      redraw();
+    },
+    /** for as long as nobody looks */
+    rest(isIt: boolean) {
+      isResting = isIt;
       redraw();
     },
     seek(to: number) {

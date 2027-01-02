@@ -6,7 +6,7 @@
 // extension the user turned off (CD.disabledExtensions, decided by the boot script) is never loaded.
 // Run-time extensions (window.CDE, runtime.ts) join through add, and start the same way.
 import entries from "virtual:cd-extensions";
-import type { ExtensionModule } from "../../api/types";
+import type { ExtensionModule, PageApi } from "../../api/types";
 import type { Route } from "../route";
 import { addRoutes, startRouter } from "../router";
 import type { Condition, Entry } from "./compile";
@@ -31,6 +31,8 @@ export interface Host {
   navigate(url: string): boolean;
   /** the page of an extension that is open goes */
   closePage(): void;
+  /** the small one of a page in the details panel (previews.ts) */
+  preview: PageApi["preview"];
   /** its code did not come: says so, or loads the page once more when a new version of the site is why */
   failToLoad(id: string): void;
   /** a run-time extension: started, prefetched and run like a built-in one from now on */
@@ -169,6 +171,9 @@ function createHost(
     // the router's (start)
     navigate: () => false,
     closePage: () => undefined,
+    preview: (action, onLink) => {
+      import("./previews").then(({ showPreview }) => showPreview(host, action, onLink));
+    },
     failToLoad: (id) => failToLoad(host, id, 0),
     add: (id, entry, load) => add(host, id, entry, load),
     activations: {},
