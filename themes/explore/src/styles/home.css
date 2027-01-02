@@ -34,8 +34,11 @@ html:not(.lroot):not(.pt-home) .land {
   overflow: hidden;
   height: 136px;
   border-radius: 14px;
-  display: flex;
-  align-items: flex-end;
+  /* at the foot of the card, the badge in the middle of both lines */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: end;
+  align-items: center;
   gap: 10px;
   padding: 12px 14px;
   color: #fff;
