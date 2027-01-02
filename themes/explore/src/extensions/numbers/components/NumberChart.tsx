@@ -1,6 +1,7 @@
 // One number of a champion or a thing through all patches: which one, at which rank, what it is now, and
 // its line.
 import type { FunctionComponent } from "preact";
+import { FilterSelect } from "../../../components/FilterSelect";
 import type { Translate } from "../../../lib/dict";
 import { heldAt } from "../state/chart";
 import { monthOf, patchName } from "../state/names";
@@ -8,7 +9,6 @@ import type { NumbersState } from "../state/numbers";
 import type { Series } from "../state/series";
 import { exact } from "../state/since";
 import { STATS_STEPS } from "../state/steps";
-import { Choice } from "./Choice";
 import { nameOfNumber } from "./Differences";
 import { RankTabs } from "./RankTabs";
 import { StepLine } from "./StepLine";
@@ -85,30 +85,18 @@ function titleOf(series: Series, t: Translate) {
 function NumberChoice({ t, state }: NumberChartProps) {
   const { series, shown } = state.story;
   const named = series.value.filter((one) => nameOfNumber(one, t) !== "");
-  const owners = [...new Set(named.map(({ owner }) => owner))];
   return (
-    <Choice
+    <FilterSelect
       label={t("number")}
-      value={shown.value?.id ?? ""}
+      choices={named.map((one) => ({
+        id: one.id,
+        name: titleOf(one, t),
+        group: one.owner ?? (one.part === STATS_STEPS ? t("baseStats") : undefined),
+      }))}
+      picked={shown.value?.id ?? ""}
       onPick={(number) => state.pickOfHistory({ number, rank: 0 })}
-    >
-      {owners.map((owner) => {
-        const own = named.filter((one) => one.owner === owner);
-        const options = own.map((one) => (
-          <option key={one.id} value={one.id}>
-            {titleOf(one, t)}
-          </option>
-        ));
-        const title = owner ?? (own[0].part === STATS_STEPS ? t("baseStats") : "");
-        return title ? (
-          <optgroup key={title} label={title}>
-            {options}
-          </optgroup>
-        ) : (
-          options
-        );
-      })}
-    </Choice>
+      isAlwaysPicked
+    />
   );
 }
 

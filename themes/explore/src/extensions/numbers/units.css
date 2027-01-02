@@ -3,17 +3,6 @@
 .unit-page {
   font-variant-numeric: tabular-nums;
 }
-.unit-page .numbers-choice {
-  position: relative;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0;
-}
-.unit-page .numbers-choice select {
-  width: 100%;
-  min-width: 0;
-  text-overflow: ellipsis;
-}
 .unit-grid__tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(126px, 100%), 1fr));
@@ -111,7 +100,7 @@
   height: auto;
   min-height: 36px;
 }
-.unit-page .numbers-choice {
+.unit-page .filter-select {
   height: 36px;
   margin-left: auto;
 }
@@ -175,11 +164,8 @@
   }
 }
 @media (pointer: coarse) {
-  .unit-page :is(.chip, .numbers-choice, h3 a) {
+  .unit-page :is(.chip, h3 a) {
     min-height: 44px;
-  }
-  .unit-page select {
-    font-size: 16px;
   }
   .unit-page h3 a {
     display: inline-flex;

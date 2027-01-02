@@ -39,6 +39,15 @@
   font-size: 16px;
   cursor: pointer;
 }
+/* it only says what counts */
+.filter-select:has(select:disabled) {
+  background: var(--hover);
+  color: var(--muted);
+}
+.filter-select:has(select:disabled) > .i,
+.filter-select select:disabled {
+  visibility: hidden;
+}
 .filter-select option {
   background: var(--panel);
   color: var(--fg);

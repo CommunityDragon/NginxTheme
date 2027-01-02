@@ -7,40 +7,14 @@
   gap: 8px;
   margin-left: auto;
 }
-.numbers-choices .numbers-choice {
-  position: relative;
+.numbers-choices .chip {
+  justify-content: space-between;
+  min-width: 128px;
   height: 36px;
-  padding: 0;
-}
-.numbers-choice select {
-  height: 100%;
-  min-width: 96px;
-  padding: 0 32px 0 12px;
-  border: 0;
-  border-radius: inherit;
-  appearance: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.numbers-choice select:disabled {
-  opacity: 1;
-  color: var(--muted);
-  cursor: default;
-}
-.numbers-choice option {
-  background: var(--panel);
-  color: var(--fg);
-}
-.numbers-choice .i {
-  position: absolute;
-  right: 11px;
-  pointer-events: none;
+  font-size: 13px;
 }
 .numbers-modes {
-  margin: 0 2px;
+  margin: 0;
   color: var(--muted);
 }
 .numbers-cards--half {
@@ -341,11 +315,8 @@
     flex: 1 1 100%;
     margin-left: 0;
   }
-  .numbers-choices .numbers-choice {
+  .numbers-choices .chip {
     flex: 1 1 auto;
-  }
-  .numbers-choice select {
-    width: 100%;
   }
   .numbers-fields__title {
     flex: 1 1 100%;
@@ -391,11 +362,10 @@
   }
 }
 @media (pointer: coarse) {
-  .numbers-choices .numbers-choice,
+  .numbers-choices .chip,
   .number-field input {
     height: 44px;
   }
-  .numbers-choice select,
   .number-field input {
     font-size: 16px;
   }

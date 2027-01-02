@@ -25,16 +25,11 @@
   --gutter: 48px;
   margin-bottom: 12px;
 }
-.number-chart .numbers-choice {
-  position: relative;
+.number-chart .filter-select {
+  justify-content: space-between;
   width: min(100%, 460px);
   height: 36px;
-  padding: 0;
-}
-.number-chart .numbers-choice select {
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 13px;
 }
 .number-chart__facts {
   display: flex;
@@ -246,7 +241,7 @@
   margin-top: 26px;
 }
 .year-notes > h3 {
-  margin: 0 2px 8px;
+  margin: 0 0 8px;
   font-size: 17px;
   font-weight: 620;
   letter-spacing: -0.01em;
@@ -356,7 +351,7 @@
     --plot: 180px;
     --gutter: 40px;
   }
-  .number-chart .numbers-choice {
+  .number-chart .filter-select {
     width: 100%;
   }
   .patch-note,
@@ -368,7 +363,7 @@
   }
 }
 @media (pointer: coarse) {
-  .number-chart .numbers-choice {
+  .number-chart .filter-select {
     height: 44px;
   }
   .year-bar__years {

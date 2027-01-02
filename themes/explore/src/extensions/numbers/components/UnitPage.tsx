@@ -1,5 +1,6 @@
 // A unit: its numbers, where it stands, its model and what the patches changed.
 import type { FunctionComponent } from "preact";
+import { FilterSelect } from "../../../components/FilterSelect";
 import type { Translate } from "../../../lib/dict";
 import type { Unit } from "../../../lib/league-units";
 import { modeName as nameOfMode } from "../../../lib/mode-names";
@@ -9,7 +10,6 @@ import { modeName } from "../state/modes";
 import { statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import { campLink } from "../state/units";
-import { Choice } from "./Choice";
 import { Notice } from "./Notice";
 import { PageHeader } from "./PageHeader";
 import { UnitChanges } from "./UnitChanges";
@@ -112,14 +112,13 @@ function UnitStats({ unit, t, state: { picks, pickMode } }: OfUnit) {
       <div class="unit-page__row">
         <h3>{t(unit.variants ? "numbers" : "baseStats")}</h3>
         {unit.variants && (
-          <Choice label={t("mode")} value={variant} onPick={pickMode}>
-            <option value="">{t("baseStats")}</option>
-            {Object.keys(unit.variants).map((id) => (
-              <option key={id} value={id}>
-                {nameOfMode(t, id)}
-              </option>
-            ))}
-          </Choice>
+          <FilterSelect
+            label={t("mode")}
+            none={t("baseStats")}
+            choices={Object.keys(unit.variants).map((id) => ({ id, name: nameOfMode(t, id) }))}
+            picked={variant}
+            onPick={pickMode}
+          />
         )}
       </div>
       {names.length === 0 && <p>{t("notHere")}</p>}
