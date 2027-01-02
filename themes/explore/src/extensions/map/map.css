@@ -3,7 +3,6 @@
 /* the name of the map that shows, which opens the lists */
 .map-view__pick {
   min-width: 0;
-  height: 36px;
 }
 .map-view__pick span {
   overflow: hidden;
@@ -13,12 +12,14 @@
 .map-view__pick .i {
   flex: none;
 }
-.map-view .view-frame__tools .chip {
+/* one height for the whole row */
+.map-view :is(.map-view__pick, .map-view__save, .view-frame__tools .chip) {
   height: 32px;
 }
 /* as wide while it counts the pictures */
 .map-view__save {
   min-width: 156px;
+  border-radius: 10px;
   font-size: 12.5px;
 }
 .map-view__main {
@@ -377,8 +378,7 @@
   }
 }
 @media (pointer: coarse) {
-  .map-view .view-frame__tools .chip,
-  .map-view__pick {
+  .map-view :is(.map-view__pick, .map-view__save, .view-frame__tools .chip) {
     height: 44px;
   }
   .map-bar {
