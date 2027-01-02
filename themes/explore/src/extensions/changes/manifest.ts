@@ -19,7 +19,7 @@ export default {
       { path: "changes/files", games: ["lol", "tft"], query: "show=files", thing: "files" },
       { path: "changes/texts", games: ["lol", "tft"], thing: "texts", first: "all" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match:

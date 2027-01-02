@@ -11,6 +11,7 @@ import "../../styles/number-views.css";
 import "../../styles/list-views.css";
 import "./interface.css";
 import "./screen.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { InterfaceView } from "./components/InterfaceView";
 import type manifest from "./manifest";
 import { createInterface } from "./state/interface";
@@ -18,6 +19,7 @@ import { createInterface } from "./state/interface";
 export const page = definePage<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
   const state = createInterface(route.patch || "lol/latest", t, signal);
+  page.render("view.bar", <VersionSelect label={t("version")} state={state} />);
   const center = page.render("view", <InterfaceView state={state} />, {
     class: "numbers list-view list-pages interface",
   });

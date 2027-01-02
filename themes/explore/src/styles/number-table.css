@@ -3,40 +3,17 @@
   margin: 0;
   border: 0;
 }
-/* the choice between tiles, table and side by side, and what the numbers are for */
-.number-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 24px;
-  min-height: 36px;
-  margin-bottom: 12px;
-}
-/* beside the field that finds something in the list. What it has more in a table comes before the forms, which stay
-   where they were pressed */
-.list-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0 24px;
-}
-.list-top .list-filters {
-  flex: 1 1 360px;
-}
-.list-top .number-bar {
-  flex-direction: row-reverse;
-  min-height: 40px;
-}
-.list-top .number-bar:only-child {
-  flex: 1;
-}
-/* over the table */
+/* over the table: what its numbers are for, and on the right the way to take them along */
 .number-tools {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 40px;
   margin-bottom: 8px;
+}
+.number-tools > .copy-button,
+.number-tools > .chip {
+  margin-left: auto;
 }
 /* read out, not drawn */
 .number-table .number-table__add > span,
@@ -433,11 +410,6 @@
 }
 
 @media (max-width: 640px) {
-  .list-top .number-bar {
-    flex: 1 1 100%;
-    flex-direction: row;
-    order: -1;
-  }
   .number-table {
     --name: 136px;
     --cell: 70px;

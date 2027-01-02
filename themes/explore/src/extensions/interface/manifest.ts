@@ -13,7 +13,7 @@ export default {
       { path: "interface", games: ["lol", "tft"], thing: "picture" },
       { path: "interface/screens", games: ["lol", "tft"], query: "show=screens", thing: "screen" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match:

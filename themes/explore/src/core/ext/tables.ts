@@ -51,6 +51,7 @@ export const PLACES: { [P in StackPlace]: PlaceSpec<"stack"> } & {
   side: { at: "#side", kind: "stack", public: true, start: WIDE_FOLDER },
   // core/tear.ts
   view: { at: "#view", kind: "stack", for: "page" },
+  "view.bar": { at: "#tearTools", kind: "stack", for: "page" },
   "view.side": { at: "#viewSide", kind: "stack", for: "page" },
   "view.details": { at: "#viewDetails", kind: "stack", for: "page" },
   "view.actions": {

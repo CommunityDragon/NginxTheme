@@ -12,16 +12,6 @@
   margin: 0 auto;
 }
 
-/* ---- the choice of a version, beside the names of the lists ---- */
-.view-version {
-  margin-left: auto;
-}
-.view-version .chip {
-  justify-content: space-between;
-  min-width: 96px;
-  height: 36px;
-}
-
 /* ---- rows of which only those near the window are drawn (components/RowsInSight) ---- */
 .rows-in-sight {
   display: flow-root;
@@ -582,9 +572,6 @@ a.name-row:hover {
   .art-page.is-banner img {
     object-position: right;
   }
-  .view-version {
-    flex: 1 1 100%;
-  }
   /* as high for a long name as for a short one, and for one link as for two: it is there before them */
   .list-view .title-select {
     min-height: 40px;
@@ -601,14 +588,8 @@ a.name-row:hover {
   .list-view .numbers-links:has(> :only-child) {
     flex: 1 1 100%;
   }
-  .view-version .chip {
-    width: 100%;
-  }
 }
 @media (pointer: coarse) {
-  .view-version .chip {
-    height: 44px;
-  }
   .list-pages :is(.numbers-chips, .numbers-links) .chip,
   .list-pages .btn {
     height: 44px;

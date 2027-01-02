@@ -1,22 +1,9 @@
 /* What only the Teamfight Tactics set has (?view=tftset); the rest is in styles/number-views.css */
 
-/* ---- the set and the patch, as wide before their names are there ---- */
-.set-select {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
+/* ---- the set, as wide before its name is there ---- */
 .set-select .chip {
   justify-content: space-between;
-  width: 150px;
-  height: 36px;
-}
-.set-select > .chip {
-  width: 220px;
-}
-.set-select .chip > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  width: 210px;
 }
 
 /* ---- champions: a ring in the colour of the cost ---- */
@@ -51,11 +38,8 @@
   margin: 0 0 14px;
 }
 /* over the table of all champions */
-.tftset .number-bar .star-switch {
+.tftset .number-tools .star-switch {
   margin: 0;
-}
-.number-bar.is-early .star-switch {
-  visibility: hidden;
 }
 .star-switch button {
   min-width: 52px;
@@ -791,18 +775,9 @@
   }
 }
 @media (max-width: 640px) {
-  .set-select {
-    flex: 1 1 100%;
-  }
-  .set-select > .chip {
-    flex: 1 1 0;
-    width: 0;
-  }
-  .set-select .view-version {
-    flex: none;
-  }
-  .set-select .view-version .chip {
-    width: 150px;
+  /* its number is in front of its name */
+  .set-select .chip {
+    width: 92px;
   }
   .tftset .is-two-line .numbers-tile__name {
     -webkit-line-clamp: 2;
@@ -844,9 +819,6 @@
   }
 }
 @media (pointer: coarse) {
-  .set-select .chip {
-    height: 44px;
-  }
   .stepper {
     grid-template-columns: minmax(0, 1fr) 44px 58px 44px;
     min-height: 44px;
@@ -885,7 +857,7 @@
   font-size: 13.5px;
   line-height: 20px;
 }
-.list-top ~ .fourth-star {
+.view-page > .fourth-star {
   margin: 0 0 10px;
 }
 .fourth-star > [role="img"] {

@@ -35,9 +35,8 @@ export const ShortLinksView: FunctionComponent<ShortLinksViewProps> = ({ t, stat
         shown={list === PATTERNS ? PATTERNS : START}
         onShow={(id) => state.pick({ kind: id, key: "" })}
       >
-        <VersionSelect label={t("version")} state={state} />
+        <FilterBar t={t} state={state} />
       </KindBar>
-      <FilterBar t={t} state={state} />
       <div key={list} class="view-page">
         <List t={t} state={state} />
       </div>

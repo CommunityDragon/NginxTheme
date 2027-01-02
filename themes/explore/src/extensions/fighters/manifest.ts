@@ -23,7 +23,7 @@ export default {
       { path: "finishers", games: ["2xko"], query: "show=finishers", thing: "finisher" },
       { path: "stages", games: ["2xko"], query: "show=stages", thing: "stage" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: "^2xko/(?:latest|\\d+\\.\\d+\\.\\d+)/$",

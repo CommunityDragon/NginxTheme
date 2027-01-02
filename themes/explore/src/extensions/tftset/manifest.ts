@@ -26,7 +26,7 @@ export default {
       { path: "tft/augments", games: ["lol"], query: "show=augments", thing: "augment" },
       { path: "tft/shop", games: ["lol"], query: "show=shop" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: `^tft/${VERSIONS}/$`,

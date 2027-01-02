@@ -16,15 +16,20 @@ export interface FilterSelectProps {
   onPick: (id: string) => void;
   /** without a choice for all */
   isAlwaysPicked?: boolean;
+  /** stands there alone on a phone, in the place of the text */
+  icon?: string;
 }
 
 /** a chip with an arrow, dark while something is picked */
 export const FilterSelect: FunctionComponent<FilterSelectProps> = (props) => {
-  const { label, none = label, choices, picked, onPick, isAlwaysPicked = false } = props;
+  const { icon, label, none = label, choices, picked, onPick, isAlwaysPicked = false } = props;
   const name = choices.find(({ id }) => id === picked)?.name ?? "";
   const isPicked = picked !== "" && !isAlwaysPicked;
+  const look = ["chip filter-select", isPicked && "is-picked", icon && "icon-chip"];
+
   return (
-    <span class={isPicked ? "chip filter-select is-picked" : "chip filter-select"}>
+    <span class={look.filter(Boolean).join(" ")}>
+      {icon && <Icon name={icon} class="sm icon-chip__icon" />}
       <span>{name || none}</span>
       <Icon name="down" class="sm" />
       <select

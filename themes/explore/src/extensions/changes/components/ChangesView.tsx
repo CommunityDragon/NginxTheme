@@ -20,7 +20,7 @@ import { NewThings } from "./NewThings";
 import { NothingFits } from "./NothingFits";
 import { Notice } from "./Notice";
 import { NumberChanges } from "./NumberChanges";
-import { ComparedWith, PatchChoice } from "./PatchChoice";
+import { ComparedWith } from "./PatchChoice";
 import { TextChanges } from "./TextChanges";
 
 /** ChangesView's props */
@@ -43,10 +43,9 @@ export const ChangesView: FunctionComponent<ChangesViewProps> = ({ t, changes })
         shown={tab}
         onShow={(id) => changes.showTab(tabs.find((one) => one === id) ?? tab)}
       >
-        <PatchChoice t={t} changes={changes} />
+        <FilterBar t={t} changes={changes} />
       </KindBar>
       <div key={tab} class="view-page">
-        <FilterBar t={t} changes={changes} />
         {tab !== "champions" && <ComparedWith t={t} changes={changes} />}
         <List t={t} changes={changes} />
       </div>

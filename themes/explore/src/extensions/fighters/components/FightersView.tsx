@@ -1,6 +1,6 @@
 // The view: a list with its filters, and one of its things in a sheet over it.
 import type { FunctionComponent } from "preact";
-import { FilterChips } from "../../../components/FilterChips";
+import { FilterSelect } from "../../../components/FilterSelect";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingChanges } from "../../../components/ThingChanges";
@@ -10,7 +10,7 @@ import { placeOf } from "../../../lib/changes/files";
 import type { Translate } from "../../../lib/dict";
 import { sheetOf } from "../../../lib/thing-steps";
 import { fightersLocale } from "../../../lib/two-xko";
-import { COLLECTIBLES, TABS, tabOf } from "../state/address";
+import { COLLECTIBLES, type Kind, TABS, tabOf } from "../state/address";
 import type { FightersState } from "../state/fighters";
 import type { Listed } from "../state/files";
 import { zipsOf } from "../state/picture-zips";
@@ -27,6 +27,9 @@ export interface FightersViewProps {
   state: FightersState;
 }
 
+/** all of them, and each kind */
+const COLLECTED: Kind[] = ["collectibles", ...COLLECTIBLES];
+
 /** everything in the sheet; the lists slide from one to the next */
 export const FightersView: FunctionComponent<FightersViewProps> = ({ t, state }) => {
   const list = state.list.value;
@@ -38,16 +41,20 @@ export const FightersView: FunctionComponent<FightersViewProps> = ({ t, state })
         shown={tab}
         onShow={(id) => state.pick({ kind: TABS.find((one) => one === id) ?? "fighters", key: "" })}
       >
+        {tab === "collectibles" && (
+          <FilterSelect
+            label={t(tab)}
+            choices={COLLECTED.map((id) => ({ id, name: t(id) }))}
+            picked={list}
+            onPick={(id) =>
+              state.pick({ kind: COLLECTED.find((one) => one === id) ?? list, key: "" })
+            }
+            isAlwaysPicked
+          />
+        )}
+        <FilterBar t={t} state={state} />
         <PictureMenu groups={zipsOf(t)} locale={fightersLocale()} />
-        <VersionSelect label={t("version")} state={state} />
       </KindBar>
-      {tab === "collectibles" && (
-        <FilterChips
-          chips={COLLECTIBLES.map((id) => ({ id, name: t(id) }))}
-          picked={list}
-          onPick={pickCollectible}
-        />
-      )}
       <div key={list} class="view-page">
         <List t={t} state={state} />
       </div>
@@ -60,12 +67,6 @@ export const FightersView: FunctionComponent<FightersViewProps> = ({ t, state })
       </ThingSheet>
     </>
   );
-
-  /** the picked one leads to all collectibles */
-  function pickCollectible(id: string) {
-    const picked = COLLECTIBLES.find((one) => one === id);
-    state.pick({ kind: picked ?? "collectibles", key: "" });
-  }
 };
 
 if (import.meta.env.MODE === "development") {
@@ -73,11 +74,10 @@ if (import.meta.env.MODE === "development") {
 }
 
 function List({ t, state }: FightersViewProps) {
-  return (
-    <>
-      <FilterBar t={t} state={state} />
-      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Overview t={t} state={state} />}
-    </>
+  return state.isListFailed.value ? (
+    <Notice t={t} state={state} />
+  ) : (
+    <Overview t={t} state={state} />
   );
 }
 

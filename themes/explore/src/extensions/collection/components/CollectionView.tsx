@@ -29,7 +29,7 @@ export const CollectionView: FunctionComponent<CollectionViewProps> = ({ t, stat
         shown={list}
         onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) ?? list, key: "" })}
       >
-        <VersionSelect label={t("version")} state={state} />
+        {!state.isTooOld && <FilterBar t={t} state={state} />}
       </KindBar>
       <div key={list} class="view-page">
         <List t={t} state={state} />
@@ -60,11 +60,10 @@ function List({ t, state }: CollectionViewProps) {
       </CardsNotice>
     );
   }
-  return (
-    <>
-      <FilterBar t={t} state={state} />
-      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Overview t={t} state={state} />}
-    </>
+  return state.isListFailed.value ? (
+    <Notice t={t} state={state} />
+  ) : (
+    <Overview t={t} state={state} />
   );
 }
 

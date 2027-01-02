@@ -39,13 +39,16 @@ export function setsWith(ownVersions: string[], testSet = ""): SetOfPatches[] {
 /** what sets are called, by their number */
 export type SetNames = Record<string, string>;
 
-/** "Set 6.5 · Neon Nights". A set that came after the dictionaries has the name that the game's files say,
- *  and only its number before they do */
-export function nameOfSet(set: string, t: Translate, inFiles: SetNames = {}) {
+/** "Neon Nights". A set that came after the dictionaries has the name that the game's files say, and none before */
+export function titleOfSet(set: string, t: Translate, inFiles: SetNames = {}) {
   const key = `set_${set.replace(".", "_")}`;
-  const name = t(key);
-  return [t("set", { n: set }), name === key ? inFiles[set] : name].filter(Boolean).join(" · ");
+  const title = t(key);
+  return title === key ? inFiles[set] : title;
 }
+
+/** "Set 6.5 · Neon Nights" */
+export const nameOfSet = (set: string, t: Translate, inFiles?: SetNames) =>
+  [t("set", { n: set }), titleOfSet(set, t, inFiles)].filter(Boolean).join(" · ");
 
 /** where the names of all sets of its own client are; the test server is the first to know a new one */
 const NAMES_FILE = `/tft/${TEST_SERVER}/cdragon/sets`;
@@ -129,6 +132,8 @@ export function createSetChoice(page: Page, ended: AbortSignal) {
     names,
     /** the set that shows, undefined until it is known */
     shown,
+    /** the patches of that set */
+    versions: computed(() => shown.value?.versions ?? []),
     versionInUse,
     /** the same page in another patch of the set */
     toVersion(version: string) {

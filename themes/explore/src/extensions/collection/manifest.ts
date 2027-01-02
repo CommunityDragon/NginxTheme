@@ -17,7 +17,7 @@ export default {
       { path: "emotes", games: ["tft"], query: "show=emotes", thing: "emote" },
       { path: "icons", games: ["tft"], query: "show=icons", thing: "icon" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: "^tft/(?:latest|pbe|18\\.7|(?:19|[2-9]\\d)\\.\\d+)/$",

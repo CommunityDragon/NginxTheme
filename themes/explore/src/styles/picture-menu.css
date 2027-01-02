@@ -1,16 +1,6 @@
 /* All pictures of one kind as a zip (components/PictureMenu.tsx) */
 .picture-menu {
   position: relative;
-  margin-left: auto;
-}
-.numbers-bar .picture-menu + * {
-  margin-left: 0;
-}
-.picture-menu .picture-menu__button {
-  height: 36px;
-}
-.picture-menu__button .i {
-  color: var(--faint);
 }
 .picture-menu .picture-menu__button[aria-expanded="true"] {
   background: var(--fg);
@@ -72,27 +62,15 @@
   font-weight: 400;
 }
 
-/* a phone: the row over the page is as wide as the page, and so is the list */
+/* a phone: as wide as the page, under the row that the button is in */
 @media (max-width: 640px) {
-  .numbers-bar:has(.picture-menu) {
-    position: relative;
-  }
   .picture-menu {
     position: static;
-    margin-left: 0;
   }
   .picture-menu__list {
     right: 0;
     left: 0;
     width: auto;
-  }
-  .picture-menu__button span {
-    display: none;
-  }
-  /* beside the button, and nothing else in their row */
-  .numbers-bar .picture-menu + * {
-    flex: 1 1 calc(100% - 60px);
-    width: 0;
   }
 }
 @media (pointer: coarse) {

@@ -167,30 +167,35 @@ html.has-route #tear:not([open]) {
   gap: 4px;
   margin-left: auto;
 }
-.tearsheet__tools + .tearsheet__close {
+/* a page without any has an empty one */
+.tearsheet__tools:empty {
+  display: none;
+}
+.tearsheet__tools:not(:empty) + .tearsheet__close {
   margin-left: 4px;
 }
-.tearsheet__tools .iconbtn:disabled {
+#tearTools > div {
+  display: contents;
+}
+.tearsheet__tools .iconbtn:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.3;
-  cursor: default;
+  pointer-events: none;
 }
 .tearsheet__tools .is-before .i {
   transform: scaleX(-1);
 }
 
-/* the version: the chip of the row over the lists, as wide as its name */
-.tearsheet__tools .view-version {
+/* the version (components/VersionSelect): as wide as its number, and as a short one before that is known */
+.view-version {
   flex: none;
-  margin-left: 0;
 }
-.tearsheet__tools .view-version .chip {
-  width: auto;
-  min-width: 0;
+.view-version .chip {
+  justify-content: space-between;
+  min-width: 84px;
   max-width: 200px;
-}
-.tearsheet__tools .view-version .chip > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  height: 36px;
+  border-radius: 12px;
+  font-size: 13px;
 }
 
 /* ---- what scrolls ---- */
@@ -241,7 +246,8 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
     width: 44px;
     height: 44px;
   }
-  .tearsheet__list {
+  .tearsheet__list,
+  .view-version .chip {
     height: 44px;
   }
 }
@@ -291,14 +297,16 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
   .tearsheet__bar h2 {
     font-size: 16px;
   }
-  .tearsheet__tools .view-version {
+  .view-version {
     margin-right: 6px;
   }
-  .tearsheet__tools .view-version .chip {
+  .view-version .chip {
+    justify-content: center;
+    min-width: 58px;
     max-width: 88px;
     padding-inline: 10px;
   }
-  .tearsheet__tools .view-version .chip > .i {
+  .view-version .chip > .i {
     display: none;
   }
   .tearsheet__body {

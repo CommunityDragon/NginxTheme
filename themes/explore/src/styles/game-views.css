@@ -238,6 +238,19 @@
     width: auto;
   }
 }
+/* in the row over a list and in a sheet's bar, where a phone has room for the sign only */
+@media (max-width: 640px) {
+  :is(.numbers-bar__tools, .tearsheet__tools) .icon-chip {
+    flex: none;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  :is(.numbers-bar__tools, .tearsheet__tools) .icon-chip > :not(.icon-chip__icon, select) {
+    display: none;
+  }
+}
 /* touch: 40px chips and filter field */
 @media (pointer: coarse) {
   .chip {

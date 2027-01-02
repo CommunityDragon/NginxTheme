@@ -38,9 +38,8 @@ export const SoundsView: FunctionComponent<SoundsViewProps> = ({ t, sounds }) =>
         shown={list}
         onShow={(id) => sounds.pick({ kind: id as List, key: "" })}
       >
-        <VersionSelect label={t("patch")} state={sounds} />
+        <ListFilters state={sounds} find={t(list === "others" ? "findOther" : "findChampion")} />
       </KindBar>
-      <ListFilters state={sounds} find={t(list === "others" ? "findOther" : "findChampion")} />
       <div key={list} class="view-page">
         <Names t={t} sounds={sounds} />
       </div>

@@ -29,7 +29,7 @@ export const ModelsView: FunctionComponent<ModelsViewProps> = ({ t, state }) => 
         shown={list}
         onShow={(id) => state.pick({ kind: id, key: "" }, { filters: {} })}
       >
-        <VersionSelect label={t("version")} state={state} />
+        {!state.isEmpty.value && <FilterBar t={t} state={state} />}
       </KindBar>
       <div key={list} class="view-page">
         <List t={t} state={state} />
@@ -62,11 +62,10 @@ function List({ t, state }: ModelsViewProps) {
       </CardsNotice>
     );
   }
-  return (
-    <>
-      <FilterBar t={t} state={state} />
-      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Overview t={t} state={state} />}
-    </>
+  return state.isListFailed.value ? (
+    <Notice t={t} state={state} />
+  ) : (
+    <Overview t={t} state={state} />
   );
 }
 

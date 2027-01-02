@@ -116,8 +116,9 @@
   background: var(--hover);
 }
 /* over the table of all champions */
-.number-bar .level-field {
-  max-width: 320px;
+.number-tools .level-field {
+  width: 320px;
+  max-width: 100%;
 }
 /* read out, not drawn */
 .build-bar__label {
@@ -366,10 +367,9 @@
   .level-field {
     flex: 1 1 100%;
   }
-  /* as high as the choice beside it, over the table */
-  .number-bar .level-field {
-    max-width: none;
-    height: 44px;
+  .number-tools .level-field {
+    flex: 1 1 0;
+    width: auto;
   }
   .ability-card {
     scroll-margin-top: calc(max(var(--over-page), 0px) + 128px);

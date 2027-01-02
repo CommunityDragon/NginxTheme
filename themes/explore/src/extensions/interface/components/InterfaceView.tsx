@@ -30,7 +30,7 @@ export const InterfaceView: FunctionComponent<InterfaceViewProps> = ({ state }) 
         shown={list}
         onShow={(id) => state.pick({ kind: KINDS.find((one) => one === id) ?? list, key: "" })}
       >
-        <VersionSelect label={t("version")} state={state} />
+        {!isWithout(state) && <FilterBar state={state} />}
       </KindBar>
       <div key={list} class="view-page">
         <List state={state} />
@@ -50,9 +50,12 @@ if (import.meta.env.MODE === "development") {
   InterfaceView.displayName = "InterfaceView";
 }
 
+/** the version has no files, or is older than any that has */
+const isWithout = ({ folder, hasNone }: InterfaceState) => !folder || hasNone.value;
+
 function List({ state }: InterfaceViewProps) {
   const { t, game, folder } = state;
-  if (!folder || state.hasNone.value) {
+  if (isWithout(state)) {
     return (
       <CardsNotice>
         <p>{t(folder ? "noFiles" : `tooOld_${game}`)}</p>
@@ -62,12 +65,7 @@ function List({ state }: InterfaceViewProps) {
       </CardsNotice>
     );
   }
-  return (
-    <>
-      <FilterBar state={state} />
-      {state.isListFailed.value ? <Notice state={state} /> : <Overview state={state} />}
-    </>
-  );
+  return state.isListFailed.value ? <Notice state={state} /> : <Overview state={state} />;
 }
 
 function Page({ state }: InterfaceViewProps) {

@@ -2,7 +2,6 @@
   "patches": "Patches",
   "champions": "Champions",
   "findChampion": "Champion zoeken",
-  "testServer": "Testserver",
   "set": "Set {n}",
   "compared": "Vergeleken met patch {patch}",
   "comparedTest": "Vergeleken met patch {patch}. Cijfers op de testserver kunnen nog veranderen.",

@@ -1,6 +1,11 @@
 /* The short links (?view=cdn): what the lists and pages of a game's things do not have already
    (styles/list-views.css, number-views.css) */
 
+/* ---- the field and the kinds, in the row over the lists ---- */
+.link-search {
+  display: contents;
+}
+
 /* ---- the other games, where nothing is found ---- */
 .link-games [aria-current] {
   background: var(--fg);

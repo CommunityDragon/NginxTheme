@@ -2,7 +2,6 @@
   "patches": "Patch-uri",
   "champions": "Campioni",
   "findChampion": "Caută un campion",
-  "testServer": "Server de test",
   "set": "Setul {n}",
   "compared": "Comparat cu patch-ul {patch}",
   "comparedTest": "Comparat cu patch-ul {patch}. Cifrele de pe serverul de test se mai pot schimba.",

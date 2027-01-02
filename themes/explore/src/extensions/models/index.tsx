@@ -13,6 +13,7 @@ import "../../styles/number-views.css";
 import "../../styles/list-views.css";
 import "../../styles/model-views.css";
 import "./models.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { FilePreview } from "./components/FilePreview";
 import { ModelsView } from "./components/ModelsView";
 import type manifest from "./manifest";
@@ -22,6 +23,7 @@ import { createPreview } from "./state/preview";
 export const page = definePage<typeof manifest>((ext) => {
   const { page, signal, t } = ext;
   const state = createModels(ext);
+  page.render("view.bar", <VersionSelect label={t("version")} state={state} />);
   const center = page.render("view", <ModelsView t={t} state={state} />, {
     class: "numbers list-view list-pages models",
   });

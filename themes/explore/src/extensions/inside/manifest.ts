@@ -9,7 +9,7 @@ export default {
   page: true,
   contributes: {
     routes: [{ path: "inside" }],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: "^(?:(?:lol|tft)/(?:latest|pbe)|(?:val|2xko|lor)/latest)/$",

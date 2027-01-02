@@ -12,6 +12,7 @@ import "../../styles/number-views.css";
 import "../../styles/filter-select.css";
 import "../../styles/list-views.css";
 import "./cdn.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { ShortLinksView } from "./components/ShortLinksView";
 import type manifest from "./manifest";
 import { createShortLinks } from "./state/short-links";
@@ -19,6 +20,7 @@ import { createShortLinks } from "./state/short-links";
 export const page = definePage<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
   const state = createShortLinks(route.patch || "lol/latest", signal);
+  page.render("view.bar", <VersionSelect label={t("version")} state={state} />);
   const center = page.render("view", <ShortLinksView t={t} state={state} />, {
     class: "numbers list-view list-pages short-links",
   });

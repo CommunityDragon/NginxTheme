@@ -19,7 +19,7 @@ export default {
       { path: "trophies", games: ["lol"], query: "show=trophies", thing: "trophy" },
       { path: "finishers", games: ["lol"], query: "show=finishers", thing: "finisher" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: "^lol/(?:latest|pbe|[7-9]\\.\\d+|\\d\\d\\.\\d+)/$",

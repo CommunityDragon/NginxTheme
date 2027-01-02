@@ -15,7 +15,7 @@ export default {
       { path: "augments", games: ["lol"], query: "show=augments", thing: "augment" },
       { path: "units", games: ["lol"], query: "show=units", thing: "unit" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: "^lol/(?:latest|pbe|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/$",

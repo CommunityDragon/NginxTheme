@@ -2,7 +2,6 @@
   "patches": "版本",
   "champions": "英雄",
   "findChampion": "尋找英雄",
-  "testServer": "測試伺服器",
   "set": "S{n}",
   "compared": "與 {patch} 版本比較",
   "comparedTest": "與 {patch} 版本比較。測試伺服器的數值仍可能調整。",

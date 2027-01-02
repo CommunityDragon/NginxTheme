@@ -1,34 +1,19 @@
-// What numbers are of: the patch, the one to compare with and the game mode, over a list and on the page of a thing.
+// What the numbers of a thing are of: the patch to compare with and the game mode, over its page.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
-import { TEST_SERVER } from "../../../lib/versions";
 import { modeName, USUAL_MODE } from "../state/modes";
-import { patchName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 import { Choice } from "./Choice";
 
-/** ListChoices' and ThingChoices' props */
+/** ThingChoices' props */
 export interface ChoicesProps {
   t: Translate;
   state: NumbersState;
 }
 
-/** units are the same in every mode */
-export const ListChoices: FunctionComponent<ChoicesProps> = ({ t, state }) => (
-  <div class="numbers-choices">
-    <PatchChoice t={t} state={state} />
-    <ModeChoice t={t} state={state} modes={state.listModes.value} mode={state.listMode.value} />
-  </div>
-);
-
-if (import.meta.env.MODE === "development") {
-  ListChoices.displayName = "ListChoices";
-}
-
-/** a thing has links to its modes on its page: a choice that comes with the numbers would push it down on a phone */
+/** an item has links to its modes on its page: a choice that comes with the numbers would push it down on a phone */
 export const ThingChoices: FunctionComponent<ChoicesProps> = ({ t, state }) => (
   <div class="numbers-choices">
-    <PatchChoice t={t} state={state} />
     <SinceChoice t={t} state={state} />
     {state.picks.value.kind === "champions" && (
       <ModeChoice
@@ -44,24 +29,6 @@ export const ThingChoices: FunctionComponent<ChoicesProps> = ({ t, state }) => (
 
 if (import.meta.env.MODE === "development") {
   ThingChoices.displayName = "ThingChoices";
-}
-
-/** as wide as "16.24", with nothing to see */
-const NO_NUMBER = "\u2007\u2007\u2008\u2007\u2007";
-
-/** the same page in another patch; as wide before the patches are known */
-function PatchChoice({ t, state }: ChoicesProps) {
-  const shown = state.shown.value || NO_NUMBER;
-  const versions = state.versions.value;
-  return (
-    <Choice label={t("patch")} value={shown} onPick={state.toPatch}>
-      {(versions.length > 0 ? versions : [shown, TEST_SERVER]).map((version) => (
-        <option key={version} value={version}>
-          {patchName(version, t)}
-        </option>
-      ))}
-    </Choice>
-  );
 }
 
 /** the older patch to compare with */

@@ -36,7 +36,7 @@ export default {
       { path: "collection", games: ["val"], query: "show=collection" },
       { path: "world", games: ["val"], query: "show=world" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: "^val/(?:latest|(?!11\\.00\\.00\\.3635925/)\\d+\\.\\d+\\.\\d+\\.\\d+)/$",

@@ -13,6 +13,7 @@ import "../../styles/picture-menu.css";
 import "../../styles/list-views.css";
 import "../../styles/video-screen.css";
 import "./skins.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { SkinsView } from "./components/SkinsView";
 import type manifest from "./manifest";
 import { createSkins } from "./state/skins";
@@ -20,6 +21,7 @@ import { createSkins } from "./state/skins";
 export const page = definePage<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
   const state = createSkins(route.patch || "lol/latest", t, signal);
+  page.render("view.bar", <VersionSelect label={t("version")} state={state} />);
   const center = page.render("view", <SkinsView t={t} state={state} />, {
     class: "numbers list-view list-pages skins",
   });

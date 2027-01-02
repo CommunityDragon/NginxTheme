@@ -8,6 +8,7 @@ import { mostStarsOfAll } from "../state/fourth-star";
 import type { SetState } from "../state/tftset";
 import { FourthStar } from "./FourthStar";
 import { NothingFound } from "./NothingFound";
+import { StarSwitch } from "./StarSwitch";
 
 /** ChampionNumbers' props */
 export interface ChampionNumbersProps {
@@ -15,7 +16,7 @@ export interface ChampionNumbersProps {
   state: SetState;
 }
 
-/** with the stars of the bar over it; the cheapest first, like the tiles */
+/** the cheapest first, like the tiles */
 export const ChampionNumbers: FunctionComponent<ChampionNumbersProps> = ({ t, state }) => {
   const { value: champions } = state.champions;
   const { rows, columns, rareColumns } = state.numbers.value;
@@ -41,6 +42,7 @@ export const ChampionNumbers: FunctionComponent<ChampionNumbersProps> = ({ t, st
         onPicks={state.pickInTable}
         onSides={() => state.pickForm("side")}
         linkTo={state.linkToChampion}
+        tools={<StarSwitch t={t} state={state} most={mostStarsOfAll(champions)} />}
         nothing={<NothingFound t={t} state={state} />}
       >
         <p class="about-text is-small">{t("tableAbout")}</p>

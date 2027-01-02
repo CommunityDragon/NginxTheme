@@ -15,6 +15,7 @@ import "../../styles/augment-tints.css";
 import "../../styles/list-views.css";
 import "../../styles/number-table.css";
 import "./tftset.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { TftsetView } from "./components/TftsetView";
 import type manifest from "./manifest";
 import { createTftset } from "./state/tftset";
@@ -22,6 +23,7 @@ import { createTftset } from "./state/tftset";
 export const page = definePage<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
   const state = createTftset(route.patch || "tft/latest", t, signal);
+  page.render("view.bar", <VersionSelect label={t("patches")} state={state.choice} />);
   const center = page.render("view", <TftsetView t={t} state={state} />, {
     class: "numbers list-view list-pages tftset",
   });

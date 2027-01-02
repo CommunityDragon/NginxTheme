@@ -2,7 +2,6 @@
   "patches": "パッチ",
   "champions": "チャンピオン",
   "findChampion": "チャンピオンを探す",
-  "testServer": "テストサーバー",
   "set": "セット{n}",
   "compared": "パッチ{patch}との比較",
   "comparedTest": "パッチ{patch}との比較。テストサーバーの数値は今後変わる可能性があります。",

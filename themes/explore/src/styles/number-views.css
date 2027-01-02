@@ -29,30 +29,66 @@
   background: #26262c;
 }
 
-/* ---- which list shows; on narrow pages the filter (components/KindBar) ---- */
+/* ---- the row over a list (components/KindBar): which one shows, and what is about it. One height and one radius for
+   everything in it; what does not fit beside the names goes under them, as wide as the page ---- */
 .numbers-bar {
+  --control: 40px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+.numbers-bar .tabs {
+  height: var(--control);
+  margin: 0;
+  border-radius: 12px;
+}
+.numbers-bar .tabs button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 0;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.numbers-bar__tools {
+  flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  min-height: 36px;
-  margin-bottom: 18px;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
 }
-.numbers-bar .numbers-bar__kinds {
-  margin: 0;
-}
-.numbers-bar .numbers-bar__kinds button {
-  padding: 4px 13px;
-  font-size: 13.5px;
-}
-.numbers-bar .numbers-bar__find {
+.numbers-bar__tools:empty {
   display: none;
-  height: 40px;
 }
-@media (max-width: 1240px) {
-  .numbers-bar .numbers-bar__find {
-    display: flex;
+.numbers-bar__tools .chip {
+  height: var(--control);
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+/* a phone has the names in one row and the rest in the next, with signs in the place of words */
+@media (max-width: 640px) {
+  .numbers-bar {
+    --control: 44px;
+  }
+  .numbers-bar__kinds,
+  .numbers-bar__tools {
     flex: 1 1 100%;
+  }
+  .numbers-bar .numbers-bar__kinds button {
+    flex: 1 0 auto;
+    justify-content: center;
+  }
+}
+@media (pointer: coarse) {
+  .numbers-bar {
+    --control: 44px;
   }
 }
 

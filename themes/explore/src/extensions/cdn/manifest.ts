@@ -12,7 +12,7 @@ export default {
       { path: "cdn", kinds: true },
       { path: "cdn/docs", query: "show=patterns" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: "^(?:(?:lol|tft)/(?:latest|pbe)|(?:val|2xko|lor)/latest)/$",

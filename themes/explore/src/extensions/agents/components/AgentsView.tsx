@@ -1,7 +1,8 @@
 // The view: a list with its filters, and one of its things in a sheet over it.
 import type { FunctionComponent } from "preact";
-import { FilterChips } from "../../../components/FilterChips";
+import { FilterSelect } from "../../../components/FilterSelect";
 import { KindBar } from "../../../components/KindBar";
+import { ListForms } from "../../../components/ListForms";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingChanges } from "../../../components/ThingChanges";
 import { ThingId } from "../../../components/ThingId";
@@ -12,7 +13,7 @@ import type { Translate } from "../../../lib/dict";
 import { picturesOfList, picturesOfThing } from "../../../lib/picture-zips";
 import { sheetOf, stepsIn } from "../../../lib/thing-steps";
 import { agentsLocale } from "../../../lib/valorant";
-import { type Kind, TABS, type Tab, tabOf } from "../state/address";
+import { TABS, type Tab, tabOf } from "../state/address";
 import type { AgentsState } from "../state/agents";
 import type { Listed } from "../state/files";
 import { isLight } from "../state/library";
@@ -36,7 +37,7 @@ import { SeasonPage } from "./SeasonPage";
 import { SeasonTimeline } from "./SeasonTimeline";
 import { SkinPage } from "./SkinPage";
 import { ThemePage } from "./ThemePage";
-import { WeaponNumbers } from "./WeaponNumbers";
+import { WeaponNumbers, weaponForm, weaponForms } from "./WeaponNumbers";
 import { WeaponPage } from "./WeaponPage";
 
 /** AgentsView's props */
@@ -62,18 +63,29 @@ export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => 
         shown={tab}
         onShow={(id) => state.pick({ kind: TAB_NAMES.find((one) => one === id) ?? tab, key: "" })}
       >
+        {lists.length > 1 && (
+          <FilterSelect
+            key={tab}
+            label={t(tab)}
+            choices={lists.map((id) => ({ id, name: t(id === "skins" ? "all_skins" : id) }))}
+            picked={list}
+            onPick={(id) => state.pick({ kind: lists.find((one) => one === id) ?? tab, key: "" })}
+            isAlwaysPicked
+          />
+        )}
+        {hasFilters(state) && <FilterBar t={t} state={state} />}
+        {list === "numbers" && (
+          <ListForms
+            label={t("numbers")}
+            choices={weaponForms(t, state)}
+            picked={weaponForm(state)}
+            onPick={(id) => state.openFilter("as", id ? [id] : [])}
+          />
+        )}
         <PictureMenu groups={zips} shown={picturesOfList(zips, state)} locale={agentsLocale()} />
-        <VersionSelect label={t("version")} state={state} />
       </KindBar>
-      <FilterChips
-        key={tab}
-        chips={lists.map((id) => ({ id, name: t(id === "skins" ? "all_skins" : id) }))}
-        picked={list}
-        // the picked one leads to what the name on top has
-        onPick={(id) => state.pick({ kind: lists.find((one) => one === id) ?? tab, key: "" })}
-      />
       <div key={list} class="view-page">
-        <List t={t} state={state} />
+        <Things t={t} state={state} />
       </div>
       <ThingSheet
         {...sheetOf(state)}
@@ -110,16 +122,17 @@ function patchSteps(state: AgentsState) {
   );
 }
 
-/** those where the text finds nothing, or that have it in another place */
-const WITHOUT_BAR: Kind[] = ["rules", "numbers", "missions"];
-
-function List({ t, state }: AgentsViewProps) {
-  return (
-    <>
-      {!WITHOUT_BAR.includes(state.list.value) && <FilterBar t={t} state={state} />}
-      <Things t={t} state={state} />
-    </>
-  );
+/** not where the text finds nothing; a comparison has those that were picked for it */
+function hasFilters(state: AgentsState) {
+  switch (state.list.value) {
+    case "rules":
+    case "missions":
+      return false;
+    case "numbers":
+      return weaponForm(state) === "";
+    default:
+      return true;
+  }
 }
 
 /** what the filters leave, or why there is nothing */

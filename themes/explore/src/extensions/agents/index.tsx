@@ -15,6 +15,7 @@ import "../../styles/list-views.css";
 import "../../styles/number-table.css";
 import "./agents.css";
 import "./match.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { AgentsView } from "./components/AgentsView";
 import type manifest from "./manifest";
 import { createAgents } from "./state/agents";
@@ -22,6 +23,7 @@ import { createAgents } from "./state/agents";
 export const page = definePage<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
   const state = createAgents(route.patch || "val/latest", signal);
+  page.render("view.bar", <VersionSelect label={t("version")} state={state} />);
   const center = page.render("view", <AgentsView t={t} state={state} />, {
     class: "numbers list-view list-pages agents",
   });

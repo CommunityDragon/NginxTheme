@@ -251,12 +251,16 @@ export function createPicked(patch: string, ended: AbortSignal) {
     batch(() => {
       text.value = "";
       chips.value = NO_CHIPS;
+      pickMode("");
     });
     writeAddress();
   }
 
   const isFiltered = computed(
-    () => text.value !== "" || Object.values(chips.value).some((one) => one !== ""),
+    () =>
+      text.value !== "" ||
+      list.value.mode !== "" ||
+      Object.values(chips.value).some((one) => one !== ""),
   );
 
   /** the same page for another mode */

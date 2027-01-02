@@ -37,11 +37,15 @@ export const SkinsView: FunctionComponent<SkinsViewProps> = ({ t, state }) => {
         shown={list}
         onShow={(id) => state.pick({ kind: kinds.find((one) => one === id) ?? list, key: "" })}
       >
+        <FilterBar t={t} state={state} />
         <PictureMenu groups={zips} shown={picturesOfList(zips, state)} locale={skinsLocale()} />
-        <VersionSelect label={t("version")} state={state} />
       </KindBar>
       <div key={list} class="view-page">
-        <List t={t} state={state} />
+        {state.isListFailed.value ? (
+          <Notice t={t} state={state} />
+        ) : (
+          <Overview t={t} state={state} />
+        )}
       </div>
       <ThingSheet
         {...sheetOf(state)}
@@ -75,15 +79,6 @@ function Pictures({ t, state }: SkinsViewProps) {
     );
   const shown = kind === "lines" ? ofLine() : picturesOfThing(zips, state);
   return shown ? <PictureMenu shown={shown} locale={skinsLocale()} /> : null;
-}
-
-function List({ t, state }: SkinsViewProps) {
-  return (
-    <>
-      <FilterBar t={t} state={state} />
-      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Overview t={t} state={state} />}
-    </>
-  );
 }
 
 function Page({ t, state }: SkinsViewProps) {

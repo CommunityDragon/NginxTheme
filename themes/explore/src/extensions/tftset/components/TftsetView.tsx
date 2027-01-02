@@ -2,10 +2,13 @@
 import type { FunctionComponent } from "preact";
 import { AugmentTints } from "../../../components/AugmentTints";
 import { KindBar } from "../../../components/KindBar";
+import { ListForms } from "../../../components/ListForms";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingChanges } from "../../../components/ThingChanges";
 import { ThingSheet } from "../../../components/ThingSheet";
+import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
+import { FORMS } from "../../../lib/number-pages";
 import { setLocale } from "../../../lib/tft-set";
 import { stepsIn } from "../../../lib/thing-steps";
 import { isList, KINDS } from "../state/address";
@@ -17,11 +20,9 @@ import { AugmentsOverview } from "./AugmentsOverview";
 import { ChampionPage } from "./ChampionPage";
 import { ChampionsOverview } from "./ChampionsOverview";
 import { FilterBar } from "./FilterBar";
-import { FormBar } from "./FormBar";
 import { ItemPage } from "./ItemPage";
 import { ItemsOverview } from "./ItemsOverview";
 import { Notice } from "./Notice";
-import { PatchSelect } from "./PatchSelect";
 import { SetSelect } from "./SetSelect";
 import { ShopPage } from "./ShopPage";
 import { TraitPage } from "./TraitPage";
@@ -37,6 +38,9 @@ export interface TftsetViewProps {
 export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => {
   const list = state.list.value;
   const { kind, key } = state.picks.value;
+  const { form } = state.table.value;
+  // a comparison has those that were picked for it
+  const isCompared = list === "champions" && form === "side";
   return (
     <>
       <KindBar
@@ -46,9 +50,18 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
           state.pick({ kind: KINDS.find((one) => one === id) ?? "champions", key: "" })
         }
       >
+        <SetSelect t={t} choice={state.choice} />
+        {list !== "shop" && !isCompared && <FilterBar t={t} state={state} />}
+        {list === "champions" && (
+          <ListForms
+            label={t("form")}
+            choices={formsOf(t, state)}
+            picked={form}
+            onPick={(id) => state.pickForm(FORMS.find((one) => one === id) ?? "")}
+          />
+        )}
         {/* the sets of when it was a part of League have no zips */}
         {!state.isOld && <PictureMenu groups={zipsOf(t)} locale={setLocale(state.version)} />}
-        <SetSelect t={t} choice={state.choice} />
       </KindBar>
 
       <AugmentTints />
@@ -64,7 +77,7 @@ export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => 
           (one, isBack) => state.pick({ kind: one.kind, key: one.thing.key }, { isBack }),
         )}
         name={t(kind)}
-        tools={<PatchSelect t={t} choice={state.choice} />}
+        tools={<VersionSelect label={t("patches")} state={state.choice} />}
       >
         {state.status.value === "done" ? (
           <>
@@ -103,25 +116,26 @@ const OVERVIEWS = {
   augments: AugmentsOverview,
 };
 
+/** with how many the table has put side by side */
+function formsOf(t: Translate, state: SetState) {
+  const { length } = state.besideEachOther.value;
+  const names = {
+    "": t("tiles"),
+    table: t("table"),
+    side: t("sideBySide") + (length > 0 ? ` (${length})` : ""),
+  };
+  return FORMS.map((id) => ({ id, name: names[id] }));
+}
+
 function List({ t, state }: TftsetViewProps) {
   const list = state.list.value;
   const status = state.listStatus.value;
   // the shop of an old set has fewer cards, so its blank page would not be as high
   const isBlankShop = list === "shop" && status === "waiting" && !state.isOld;
-  // a comparison has those that were picked for it
-  const isCompared = list === "champions" && state.table.value.form === "side";
-  return (
-    <>
-      <div class="list-top">
-        {list !== "shop" && !isCompared && <FilterBar t={t} state={state} />}
-        {list === "champions" && <FormBar t={t} state={state} />}
-      </div>
-      {status === "done" || isBlankShop ? (
-        <Overview t={t} state={state} />
-      ) : (
-        <Notice t={t} state={state} kind={list} status={status} />
-      )}
-    </>
+  return status === "done" || isBlankShop ? (
+    <Overview t={t} state={state} />
+  ) : (
+    <Notice t={t} state={state} kind={list} status={status} />
   );
 }
 

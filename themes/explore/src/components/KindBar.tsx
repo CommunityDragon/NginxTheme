@@ -1,9 +1,9 @@
-// The row over a view with several lists: which of them shows, and on a phone, where there is no side
-// column, the filter. Its styles are in styles/number-views.css.
+// The one row over a view with lists: on the left which of them shows, on the right everything that is about that list:
+// what finds and narrows (components/ListFilters), how it shows, its pictures. On a phone these are two rows. Its
+// styles are in styles/number-views.css; the version is in the sheet's bar (components/VersionSelect).
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { toMiddle } from "../lib/scroll-row";
-import { Icon } from "./Icon";
 
 /** KindBar's props */
 export interface KindBarProps {
@@ -11,15 +11,12 @@ export interface KindBarProps {
   /** the list that shows */
   shown: string;
   onShow: (id: string) => void;
-  /** none on the page of a single thing */
-  filter?: { value: string; hint: string; onInput: (value: string) => void };
-  /** what stands beside the lists */
+  /** what is about the list that shows */
   children?: ComponentChildren;
 }
 
 /** as high with or without something beside the lists */
-export const KindBar: FunctionComponent<KindBarProps> = (props) => {
-  const { kinds, shown, onShow, filter, children } = props;
+export const KindBar: FunctionComponent<KindBarProps> = ({ kinds, shown, onShow, children }) => {
   const row = useRef<HTMLDivElement>(null);
   // on a phone there can be more than fit
   useLayoutEffect(() => {
@@ -44,19 +41,7 @@ export const KindBar: FunctionComponent<KindBarProps> = (props) => {
           </button>
         ))}
       </div>
-      {children}
-      {filter && (
-        <label class="view-frame__find numbers-bar__find">
-          <Icon name="search" class="sm" />
-          <input
-            type="search"
-            value={filter.value}
-            placeholder={filter.hint}
-            aria-label={filter.hint}
-            onInput={(e) => filter.onInput(e.currentTarget.value)}
-          />
-        </label>
-      )}
+      <div class="numbers-bar__tools">{children}</div>
     </div>
   );
 };

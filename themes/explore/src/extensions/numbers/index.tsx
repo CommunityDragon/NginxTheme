@@ -15,6 +15,7 @@ import "../../styles/number-table.css";
 import "./numbers.css";
 import "./units.css";
 import "./history.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { NumbersView } from "./components/NumbersView";
 import type manifest from "./manifest";
 import { createNumbers } from "./state/numbers";
@@ -22,6 +23,7 @@ import { createNumbers } from "./state/numbers";
 export const page = definePage<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
   const state = createNumbers(route.patch || route.home, t, signal);
+  page.render("view.bar", <VersionSelect label={t("patch")} state={state} />);
   const center = page.render("view", <NumbersView t={t} state={state} />, {
     class: "numbers list-view list-pages",
   });

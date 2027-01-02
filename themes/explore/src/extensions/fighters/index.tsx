@@ -15,6 +15,7 @@ import "../../styles/picture-menu.css";
 import "../../styles/list-views.css";
 import "../../styles/video-screen.css";
 import "./fighters.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { FightersView } from "./components/FightersView";
 import type manifest from "./manifest";
 import { createFighters } from "./state/fighters";
@@ -22,6 +23,7 @@ import { createFighters } from "./state/fighters";
 export const page = definePage<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
   const state = createFighters(route.patch || "2xko/latest", signal);
+  page.render("view.bar", <VersionSelect label={t("version")} state={state} />);
   const center = page.render("view", <FightersView t={t} state={state} />, {
     class: "numbers list-view list-pages fighters",
   });

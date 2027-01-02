@@ -2,7 +2,6 @@
   "patches": "Εκδόσεις",
   "champions": "Ήρωες",
   "findChampion": "Εύρεση ήρωα",
-  "testServer": "Δοκιμαστικός server",
   "set": "Σετ {n}",
   "compared": "Σύγκριση με την έκδοση {patch}",
   "comparedTest": "Σύγκριση με την έκδοση {patch}. Οι αριθμοί στον δοκιμαστικό server μπορεί να αλλάξουν ακόμα.",

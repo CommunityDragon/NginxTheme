@@ -26,7 +26,7 @@ export default {
       { path: "emotes", games: ["lor"], query: "show=emotes", thing: "emote" },
       { path: "icons", games: ["lor"], query: "show=icons", thing: "icon" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match: `^lor/${VERSIONS}/$`,

@@ -15,6 +15,7 @@ import "../../styles/number-views.css";
 import "../../styles/list-views.css";
 import "./changes.css";
 import { ChangesView } from "./components/ChangesView";
+import { PatchChoice } from "./components/PatchChoice";
 import type manifest from "./manifest";
 import { createChanges } from "./state/changes";
 
@@ -28,6 +29,7 @@ export const page = definePage<typeof manifest>(async (ext) => {
     return;
   }
   const changes = createChanges(route.patch || route.home, t, signal);
+  page.render("view.bar", <PatchChoice t={t} changes={changes} />);
   const center = page.render("view", <ChangesView t={t} changes={changes} />, {
     class: "numbers list-view list-pages changes",
   });

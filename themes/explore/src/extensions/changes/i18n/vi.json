@@ -2,7 +2,6 @@
   "patches": "Phiên bản",
   "champions": "Tướng",
   "findChampion": "Tìm tướng",
-  "testServer": "Máy chủ thử nghiệm",
   "set": "Mùa {n}",
   "compared": "So với phiên bản {patch}",
   "comparedTest": "So với phiên bản {patch}. Chỉ số trên máy chủ thử nghiệm vẫn có thể đổi.",

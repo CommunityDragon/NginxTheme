@@ -2,7 +2,6 @@
   "patches": "Patch",
   "champions": "Champion",
   "findChampion": "Cari champion",
-  "testServer": "Server uji",
   "set": "Set {n}",
   "compared": "Dibandingkan dengan patch {patch}",
   "comparedTest": "Dibandingkan dengan patch {patch}. Angka di server uji masih bisa berubah.",

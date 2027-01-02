@@ -2,7 +2,6 @@
   "patches": "Patchs",
   "champions": "Champions",
   "findChampion": "Trouver un champion",
-  "testServer": "Serveur de test",
   "set": "Set {n}",
   "compared": "Comparé au patch {patch}",
   "comparedTest": "Comparé au patch {patch}. Les valeurs du serveur de test peuvent encore changer.",

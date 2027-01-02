@@ -49,8 +49,8 @@ export interface NumberFormsProps<Thing extends TableThing> {
   moreOf?: (compared: Thing[]) => SideRow[];
   /** says which stand side by side, to load what else the rows need */
   onCompared?: (keys: string[]) => void;
-  /** over the table: what narrows it down */
-  filters?: ComponentChildren;
+  /** what the numbers are for, over them */
+  tools?: ComponentChildren;
   /** in the place of the table when the filters leave nothing */
   nothing: ComponentChildren;
   /** what to know about the numbers, under them */
@@ -72,7 +72,7 @@ export function NumberForms<Thing extends TableThing>(props: NumberFormsProps<Th
     atFirst,
     moreOf,
     onCompared,
-    filters,
+    tools,
     nothing,
     children,
   } = props;
@@ -99,6 +99,7 @@ export function NumberForms<Thing extends TableThing>(props: NumberFormsProps<Th
   if (isSideBySide) {
     return (
       <>
+        {tools && <div class="number-tools">{tools}</div>}
         <NumberSides
           words={words}
           columns={[...columns, ...rareColumns.filter((one) => isDifferentIn(one, compared))]}
@@ -118,8 +119,8 @@ export function NumberForms<Thing extends TableThing>(props: NumberFormsProps<Th
   const sorted = found && sortedBy(columns, found, order);
   return (
     <>
-      {filters}
       <div class="number-tools">
+        {tools}
         <CopyButton
           text={() => tableText(words.name, [...columns, ...rareColumns], sorted ?? [])}
           label={t("list.copyTable")}

@@ -1,6 +1,7 @@
 // The view's column: a list of champions, items, runes, augments or units, and one of them in a sheet over it.
 import type { FunctionComponent } from "preact";
 import { ThingSheet } from "../../../components/ThingSheet";
+import { VersionSelect } from "../../../components/VersionSelect";
 import type { Translate } from "../../../lib/dict";
 import { sheetOf } from "../../../lib/thing-steps";
 import type { Kind } from "../state/address";
@@ -31,6 +32,7 @@ export const NumbersView: FunctionComponent<NumbersViewProps> = ({ t, state }) =
       <ThingSheet
         {...sheetOf<Kind>({ ...state, shown: state.inSheet })}
         name={t(state.picks.value.kind)}
+        tools={<VersionSelect label={t("patch")} state={state} />}
       >
         <Page t={t} state={state} />
       </ThingSheet>

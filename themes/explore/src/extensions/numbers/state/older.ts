@@ -104,11 +104,11 @@ export function createOlder(
       isListed.value = true;
     });
   /** the page's patch by its number: latest is the newest one that is live */
-  const shown = computed(() => versionShown(versions.value, channel));
+  const versionInUse = computed(() => versionShown(versions.value, channel));
   /** the patches before the page's own, newest first */
   const before = computed(() =>
     versions.value
-      .slice(versions.value.indexOf(shown.value) + 1)
+      .slice(versions.value.indexOf(versionInUse.value) + 1)
       .filter((one) => one !== TEST_SERVER),
   );
 
@@ -158,7 +158,7 @@ export function createOlder(
   });
 
   /** the page of the same thing in another patch */
-  function toPatch(version: string) {
+  function toVersion(version: string) {
     const newest = versionShown(versions.value, "latest");
     const { since } = picks.peek();
     const isOlder = versions.value.indexOf(since) > versions.value.indexOf(version);
@@ -175,5 +175,14 @@ export function createOlder(
     location.assign(pageUrl(`${folder}?${params}`));
   }
 
-  return { versions, times, isListed, shown, before, sinceStatus: status, compared, toPatch };
+  return {
+    versions,
+    versionInUse,
+    toVersion,
+    times,
+    isListed,
+    before,
+    sinceStatus: status,
+    compared,
+  };
 }

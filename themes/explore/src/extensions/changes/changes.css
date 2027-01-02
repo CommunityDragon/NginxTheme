@@ -4,23 +4,13 @@
   pointer-events: none;
 }
 
-/* ---- which patch ---- */
-.changes-patch {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
+/* ---- what it is compared with ---- */
 .changes-compared {
   min-height: 20px;
   margin: -4px 2px 14px;
   color: var(--muted);
   font-size: 13.5px;
   line-height: 20px;
-}
-.changes-step {
-  width: 36px;
-  padding: 0;
-  justify-content: center;
 }
 /* read out, not drawn */
 .changes-unseen {
@@ -470,12 +460,6 @@ section.changes-card {
     flex: 1 1 0;
     max-width: max-content;
   }
-  .changes-patch {
-    flex: 1 1 100%;
-  }
-  .changes-patch .view-version {
-    flex: 1;
-  }
   .changes-skins,
   .changes-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -503,10 +487,6 @@ section.changes-card {
 @media (pointer: coarse) {
   .changes-file {
     min-height: 44px;
-  }
-  .changes-step {
-    width: 44px;
-    height: 44px;
   }
   .changes .text-link {
     padding: 12px 0;

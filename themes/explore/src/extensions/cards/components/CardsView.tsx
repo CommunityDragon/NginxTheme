@@ -1,6 +1,6 @@
 // The view: a list with its filters, and one of its things in a sheet over it.
 import type { FunctionComponent } from "preact";
-import { FilterChips } from "../../../components/FilterChips";
+import { FilterSelect } from "../../../components/FilterSelect";
 import { KindBar } from "../../../components/KindBar";
 import { PictureMenu } from "../../../components/PictureMenu";
 import { ThingChanges } from "../../../components/ThingChanges";
@@ -33,6 +33,9 @@ export interface CardsViewProps {
   state: CardsState;
 }
 
+/** the whole collection, and each kind in it */
+const COLLECTED: Kind[] = ["collection", ...COLLECTIBLES];
+
 /** everything in the sheet; the lists slide from one to the next */
 export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
   const list = state.listed.value;
@@ -40,6 +43,7 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
   const zips = zipsOf(t);
   const pictures = picturesOfThing(zips, state);
   const pageLook = (kind: Kind) => (tabOf(kind) === "collection" ? "list-pages" : "");
+
   return (
     <>
       <KindBar
@@ -47,16 +51,20 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
         shown={tab}
         onShow={(id) => state.pick({ kind: TABS.find((one) => one === id) ?? "cards", key: "" })}
       >
+        {tab === "collection" && (
+          <FilterSelect
+            label={t(tab)}
+            choices={COLLECTED.map((id) => ({ id, name: t(id) }))}
+            picked={list}
+            onPick={(id) =>
+              state.pick({ kind: COLLECTED.find((one) => one === id) ?? list, key: "" })
+            }
+            isAlwaysPicked
+          />
+        )}
+        {!isMissing(state) && <FilterBar t={t} state={state} />}
         <PictureMenu groups={zips} shown={picturesOfList(zips, state)} locale={cardsLocale()} />
-        <VersionSelect label={t("version")} state={state} />
       </KindBar>
-      {tab === "collection" && (
-        <FilterChips
-          chips={COLLECTIBLES.map((id) => ({ id, name: t(id) }))}
-          picked={list}
-          onPick={pickCollectible}
-        />
-      )}
       <div key={list} class={`view-page ${pageLook(list)}`}>
         <List t={t} state={state} />
       </div>
@@ -77,32 +85,20 @@ export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
       <Meaning t={t} state={state} />
     </>
   );
-
-  /** the picked one leads to the whole collection */
-  function pickCollectible(id: string) {
-    const picked = COLLECTIBLES.find((one) => one === id);
-    state.pick({ kind: picked ?? "collection", key: "" });
-  }
 };
 
 if (import.meta.env.MODE === "development") {
   CardsView.displayName = "CardsView";
 }
 
+/** the version has no such list: there is nothing to look through */
+const isMissing = ({ picks, status }: CardsState) =>
+  picks.value.key === "" && status.value === "none";
+
 function List({ t, state }: CardsViewProps) {
-  // the version has no such list: there is nothing to look through
-  if (state.picks.value.key === "" && state.status.value === "none") {
+  if (isMissing(state) || state.isListFailed.value) {
     return <Notice t={t} state={state} />;
   }
-  return (
-    <>
-      <FilterBar t={t} state={state} />
-      {state.isListFailed.value ? <Notice t={t} state={state} /> : <Things t={t} state={state} />}
-    </>
-  );
-}
-
-function Things({ t, state }: CardsViewProps) {
   return tabOf(state.listed.value) === "collection" ? (
     <CollectibleShelves t={t} state={state} />
   ) : (

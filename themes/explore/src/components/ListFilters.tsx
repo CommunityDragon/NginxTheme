@@ -1,5 +1,5 @@
-// What narrows a list of a view down (lib/list-state): the text, and a button to a sheet with everything else. What
-// is picked there stands beside it. Its styles are in styles/list-filters.css.
+// What narrows a list of a view down (lib/list-state), in the row over it (components/KindBar): the text, and a button
+// to a sheet with everything else. What is picked there stands under it. Its styles are in styles/list-filters.css.
 import type { ReadonlySignal } from "@preact/signals";
 import type { FunctionComponent } from "preact";
 import { t } from "../api";
@@ -32,6 +32,8 @@ export interface ListFilter {
   /** the ids of those that are picked */
   picked: string[];
   onPick: (ids: string[]) => void;
+  /** what a list shows while none is picked, when that is not everything: "Summoner's Rift" */
+  none?: string;
   /** "list": the browser's own, for one of them. "chips": one of a few, all in sight. "signs": several, by their
    *  pictures or as short as a number */
   look?: "list" | "chips" | "signs";
@@ -48,7 +50,7 @@ export interface ListFiltersProps {
   filters?: ListFilter[];
 }
 
-/** as high with and without something picked; an only filter needs no sheet */
+/** an only filter needs no sheet */
 export const ListFilters: FunctionComponent<ListFiltersProps> = (props) => {
   const { state, find, filters = [] } = props;
   const [first] = filters;
@@ -56,7 +58,7 @@ export const ListFilters: FunctionComponent<ListFiltersProps> = (props) => {
   const count = filters.reduce((sum, { picked }) => sum + picked.length, 0);
 
   return (
-    <div class="list-filters">
+    <>
       <label class="view-frame__find list-filters__find">
         <Icon name="search" class="sm" />
         <input
@@ -67,23 +69,26 @@ export const ListFilters: FunctionComponent<ListFiltersProps> = (props) => {
           onInput={(e) => state.type(e.currentTarget.value)}
         />
       </label>
-      {isAlone && <OneOfList filter={first} />}
+      {isAlone && (
+        <OneOfList filter={first} none={first.none} icon={first.none ? undefined : "filters"} />
+      )}
       {!isAlone && filters.length > 0 && (
         <>
           <button
             type="button"
-            class="chip list-filters__open"
+            class={`chip icon-chip list-filters__open ${count > 0 ? "is-picked" : ""}`}
             aria-haspopup="dialog"
+            aria-label={t("sheet.filters")}
             onClick={state.filterSheet.open}
           >
-            <Icon name="filters" class="sm" />
-            {t("sheet.filters")}
+            <Icon name="filters" class="sm icon-chip__icon" />
+            <span>{t("sheet.filters")}</span>
           </button>
           {count > 0 && <PickedOnes filters={filters} onClear={state.clearFilters} />}
           <FilterSheet state={state} filters={filters} />
         </>
       )}
-    </div>
+    </>
   );
 };
 
@@ -91,12 +96,20 @@ if (import.meta.env.MODE === "development") {
   ListFilters.displayName = "ListFilters";
 }
 
-function OneOfList({ filter, none }: { filter: ListFilter; none?: string }) {
+/** OneOfList's props */
+interface OneOfListProps {
+  filter: ListFilter;
+  none?: string;
+  icon?: string;
+}
+
+function OneOfList({ filter, none, icon }: OneOfListProps) {
   const { label, choices, picked, onPick } = filter;
   return (
     <FilterSelect
       label={label}
       none={none}
+      icon={icon}
       choices={choices}
       picked={picked[0] ?? ""}
       onPick={(id) => onPick(id ? [id] : [])}
@@ -179,7 +192,7 @@ function FilterControl({ filter }: { filter: ListFilter }) {
   const { look = "list", label, choices, picked, onPick } = filter;
   switch (look) {
     case "list":
-      return <OneOfList filter={filter} none={t("sheet.all")} />;
+      return <OneOfList filter={filter} none={filter.none ?? t("sheet.all")} />;
     case "chips":
       return (
         <FilterChips

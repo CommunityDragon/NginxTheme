@@ -261,6 +261,7 @@ export type Place = StackPlace | OwnedPlace;
 export type StackPlace =
   | "side"
   | "view"
+  | "view.bar"
   | "view.side"
   | "view.details"
   | "view.actions"

@@ -13,6 +13,7 @@ import "../../styles/side-views.css";
 import "../../styles/number-views.css";
 import "../../styles/filter-select.css";
 import "../../styles/list-views.css";
+import { VersionSelect } from "../../components/VersionSelect";
 import { SoundsView } from "./components/SoundsView";
 import type manifest from "./manifest";
 import { createSounds } from "./state/sounds";
@@ -33,6 +34,7 @@ export const page = definePage<typeof manifest>(async (ext) => {
   }
 
   const sounds = createSounds(patch, t, signal);
+  page.render("view.bar", <VersionSelect label={t("patch")} state={sounds} />);
   const center = page.render("view", <SoundsView t={t} sounds={sounds} />, {
     class: "numbers list-view list-pages sounds",
   });

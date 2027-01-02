@@ -27,6 +27,7 @@ export const FilterBar: FunctionComponent<FilterBarProps> = ({ t, state }) => {
   return (
     <form
       ref={form}
+      class="link-search"
       role="search"
       onFocusCapture={state.wantAll}
       onSubmit={(e) => {

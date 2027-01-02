@@ -1,41 +1,33 @@
 /* What narrows a list down (components/ListFilters): the text, a button to all filters, and those that are picked */
-.list-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-.list-filters .list-filters__find {
-  flex: 0 1 340px;
-  height: 40px;
+.numbers-bar__tools .list-filters__find {
+  flex: 1 1 auto;
+  width: 220px;
+  height: var(--control);
   padding: 0 13px;
   border-radius: 12px;
 }
-.list-filters .chip {
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 12px;
-  font-size: 13px;
-}
-.list-filters__open .i {
-  color: var(--muted);
+.list-filters__find input {
+  font-size: 13.5px;
 }
 .list-filters__picked {
+  order: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
+  /* a row of its own, which takes no room beside the names of the lists */
+  width: 0;
+  min-width: 100%;
 }
-.list-filters .chip.is-picked {
+.list-filters__picked .is-picked {
   gap: 4px;
   padding-right: 9px;
   background: var(--fg);
   color: var(--bg);
 }
-.list-filters .chip.is-picked .i {
+.list-filters__picked .is-picked .i {
   opacity: 0.7;
 }
-.list-filters .chip.is-picked:hover .i {
+.list-filters__picked .is-picked:hover .i {
   opacity: 1;
 }
 
@@ -116,25 +108,20 @@
   object-fit: contain;
 }
 
+/* there the button says that something is picked, and the sheet what */
 @media (max-width: 640px) {
-  .list-filters .list-filters__find {
+  .numbers-bar__tools .list-filters__find {
     flex: 1 1 0;
-    min-width: 150px;
-  }
-  .list-filters > .filter-select {
-    max-width: 46%;
-  }
-  .list-filters > .filter-select > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-width: 84px;
   }
   .list-filters__picked {
-    flex-basis: 100%;
+    display: none;
   }
 }
 @media (pointer: coarse) {
-  .list-filters .list-filters__find,
-  .list-filters .chip,
+  .list-filters__find input {
+    font-size: 16px;
+  }
   .filter-row .filter-select,
   .filter-row .numbers-chips .chip {
     height: 44px;

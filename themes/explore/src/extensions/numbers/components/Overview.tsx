@@ -4,13 +4,11 @@ import type { FunctionComponent } from "preact";
 import { ThingTile, type TileThing } from "../../../components/ThingTile";
 import type { Translate } from "../../../lib/dict";
 import { smallPicture } from "../../../lib/small-picture";
-import { hasTable, type Kind } from "../state/address";
+import type { Kind } from "../state/address";
 import { type ListedAugment, type ListedItem, type Rune, textLang } from "../state/files";
 import { foundChampions, pictureOf } from "../state/lists";
 import { rarityName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
-import { FilterBar } from "./FilterBar";
-import { FormBar } from "./FormBar";
 import { ChampionNumbers, ItemNumbers } from "./ListNumbers";
 import { NothingFound } from "./NothingFound";
 import { Notice } from "./Notice";
@@ -22,20 +20,13 @@ export interface OverviewProps {
   state: NumbersState;
 }
 
-/** what narrows it down and how it shows stand there before the list does */
-export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) => {
-  const { kind } = state.list.value;
-  const isTable = state.form.value !== "";
-  return (
-    <>
-      <div class="list-top">
-        {!isTable && <FilterBar t={t} state={state} />}
-        {hasTable(kind) && <FormBar t={t} state={state} />}
-      </div>
-      {hasAny(state, kind) ? <List t={t} state={state} /> : <Notice t={t} state={state} isOfList />}
-    </>
+/** or why there are none */
+export const Overview: FunctionComponent<OverviewProps> = ({ t, state }) =>
+  hasAny(state, state.list.value.kind) ? (
+    <List t={t} state={state} />
+  ) : (
+    <Notice t={t} state={state} isOfList />
   );
-};
 
 if (import.meta.env.MODE === "development") {
   Overview.displayName = "Overview";
@@ -46,7 +37,7 @@ const hasAny = (state: NumbersState, kind: Kind) =>
     ? state.champions.value.champions.length > 0
     : kind !== "units" && state[kind].value.length > 0;
 
-/** what the bar over it says: the tiles, or a table with the filters in it */
+/** what the bar over it says: the tiles or a table */
 function List({ t, state }: OverviewProps) {
   const isOfChampions = state.list.value.kind === "champions";
   if (state.form.value !== "") {

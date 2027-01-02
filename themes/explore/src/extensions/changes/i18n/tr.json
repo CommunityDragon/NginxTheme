@@ -2,7 +2,6 @@
   "patches": "Yamalar",
   "champions": "Şampiyonlar",
   "findChampion": "Şampiyon bul",
-  "testServer": "Test sunucusu",
   "set": "{n}. Set",
   "compared": "{patch} yamasıyla karşılaştırıldı",
   "comparedTest": "{patch} yamasıyla karşılaştırıldı. Test sunucusundaki sayılar henüz değişebilir.",

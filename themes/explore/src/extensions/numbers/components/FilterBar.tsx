@@ -1,5 +1,5 @@
-// What narrows a list down: the text, a role and a lane of the champions, a stat of the items, a kind and a map of
-// the units.
+// What narrows a list down: the text, a role and a lane of the champions, a stat of the items, the game mode that items
+// and augments are from, a kind and a map of the units.
 import type { FunctionComponent } from "preact";
 import { type ListFilter, ListFilters } from "../../../components/ListFilters";
 import type { Translate } from "../../../lib/dict";
@@ -8,6 +8,7 @@ import type { Chips } from "../state/address";
 import type { Lane } from "../state/files";
 import { STATS } from "../state/item-table";
 import { listed } from "../state/lists";
+import { modeName } from "../state/modes";
 import { laterStats, statName } from "../state/names";
 import type { NumbersState } from "../state/numbers";
 
@@ -47,8 +48,13 @@ function filtersOf(t: Translate, state: NumbersState): ListFilter[] {
     case "items": {
       const stats = [...STATS, ...laterStats(listed(state).items, t)];
       const choices = stats.map((id) => ({ id, name: statName(id, t) }));
-      return [filterBy("only", { label: t("filter_stat"), choices, look: "list" })];
+      return [
+        filterBy("only", { label: t("filter_stat"), choices, look: "list" }),
+        modeOf(t, state),
+      ];
     }
+    case "augments":
+      return [modeOf(t, state)];
     case "units": {
       const { kinds, maps } = state.units;
       const choices = kinds.value.map((id) => ({ id, name: wordFor(t, "unit", id) }));
@@ -61,6 +67,22 @@ function filtersOf(t: Translate, state: NumbersState): ListFilter[] {
     default:
       return [];
   }
+}
+
+/** the usual one is what shows while none is picked */
+function modeOf(t: Translate, { listModes, listMode, pickMode, words }: NumbersState): ListFilter {
+  const [usual, ...others] = listModes.value.map((id) => ({
+    id,
+    name: modeName(id, t, words.value),
+  }));
+  return {
+    id: "mode",
+    label: t("mode"),
+    none: usual?.name,
+    choices: others,
+    picked: others.some(({ id }) => id === listMode.value) ? [listMode.value] : [],
+    onPick: ([id = ""]) => pickMode(id),
+  };
 }
 
 const ROLES = ["fighter", "tank", "mage", "assassin", "marksman", "support"];

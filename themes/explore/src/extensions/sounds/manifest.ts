@@ -13,7 +13,7 @@ export default {
       { path: "sounds/others", games: ["lol"], query: "show=others", thing: "bank" },
       { path: "sounds", games: ["tft", "val", "2xko", "lor"], thing: "list" },
     ],
-    places: { view: true },
+    places: { view: true, "view.bar": true },
     library: [
       {
         match:

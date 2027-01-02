@@ -1,4 +1,4 @@
-// The page: the parts of the game and its patches, the fields, then the files found or the one notice that fits.
+// The page: the parts of the game, the fields, then the files found or the one notice that fits.
 import type { FunctionComponent } from "preact";
 import type { Translate } from "../../../lib/dict";
 import type { Search } from "../state/search";
@@ -9,7 +9,7 @@ import { Placeholder } from "./Placeholder";
 import { PlacesBar } from "./PlacesBar";
 import { SearchFields } from "./SearchFields";
 
-/** Inside's props */
+/** Inside's and PatchSelect's props */
 export interface InsideProps {
   /** the extension's strings */
   t: Translate;
@@ -20,9 +20,9 @@ export interface InsideProps {
 }
 
 /** the fields and what the search gave */
-export const Inside: FunctionComponent<InsideProps> = ({ t, search, ended }) => (
+export const Inside: FunctionComponent<Pick<InsideProps, "t" | "search">> = ({ t, search }) => (
   <>
-    <PlacesBar t={t} search={search} ended={ended} />
+    <PlacesBar t={t} search={search} />
     <SearchFields t={t} search={search} />
     {results(t, search)}
   </>

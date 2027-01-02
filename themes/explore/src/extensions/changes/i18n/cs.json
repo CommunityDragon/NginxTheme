@@ -2,7 +2,6 @@
   "patches": "Patche",
   "champions": "Šampioni",
   "findChampion": "Najít šampiona",
-  "testServer": "Testovací server",
   "set": "{n}. sada",
   "compared": "Porovnáno s patchem {patch}",
   "comparedTest": "Porovnáno s patchem {patch}. Čísla na testovacím serveru se ještě můžou změnit.",

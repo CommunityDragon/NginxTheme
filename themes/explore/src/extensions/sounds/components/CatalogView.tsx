@@ -37,9 +37,8 @@ export const CatalogView: FunctionComponent<CatalogViewProps> = ({ t, catalog })
         shown={group}
         onShow={(id) => catalog.pick({ kind: id, key: "" })}
       >
-        <VersionSelect label={t("version")} state={catalog} />
+        <ListFilters state={catalog} find={t("findList")} />
       </KindBar>
-      <ListFilters state={catalog} find={t("findList")} />
       <div key={group} class="view-page">
         <CatalogNames t={t} catalog={catalog} />
       </div>

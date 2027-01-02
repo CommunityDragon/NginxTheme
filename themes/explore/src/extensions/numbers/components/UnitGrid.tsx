@@ -7,7 +7,6 @@ import { textLang } from "../state/files";
 import { foundUnits, pictureOf } from "../state/lists";
 import { modeName } from "../state/modes";
 import type { NumbersState } from "../state/numbers";
-import { FilterBar } from "./FilterBar";
 import { NothingFound } from "./NothingFound";
 import { PageLink } from "./PageLink";
 
@@ -19,7 +18,7 @@ export interface UnitGridProps {
 
 const PLACEHOLDERS = 32;
 
-/** the filters stand there before the units do */
+/** tiles stand there before the units do */
 export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
   const { units, patch, listStatus } = state;
   const { maps } = units;
@@ -28,7 +27,6 @@ export const UnitGrid: FunctionComponent<UnitGridProps> = ({ t, state }) => {
 
   return (
     <section class="unit-grid">
-      <FilterBar t={t} state={state} />
       {waiting && (
         <div class="unit-grid__tiles" role="status" aria-label={t("loading")} aria-busy="true">
           {Array.from({ length: PLACEHOLDERS }, (_, index) => (

@@ -2,7 +2,6 @@
   "patches": "版本",
   "champions": "英雄",
   "findChampion": "查找英雄",
-  "testServer": "测试服",
   "set": "第 {n} 赛季",
   "compared": "与 {patch} 版本对比",
   "comparedTest": "与 {patch} 版本对比。测试服的数值仍可能调整。",

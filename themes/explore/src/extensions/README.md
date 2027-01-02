@@ -283,7 +283,7 @@ Every place it uses must be in its manifest's `contributes.places`: `true`, or h
 `class`, `id` and `tag` style its box (`class` also the element of an owned place). In a stack
 place, boxes go in the order the manifests give: `after` and `before` name other extensions of the
 place (missing ones are ignored; a cycle stops the build), `stage: "first"` or `"last"` puts it
-before or after every other, and boxes of the same order go in the order they came. `view`,
+before or after every other, and boxes of the same order go in the order they came. `view`, `view.bar`,
 `view.side` and `view.details` are in the sheet of a page, so only `definePage` has them, and only
 `definePreview` has `preview`. Breaking a rule throws in development and is logged in production.
 
@@ -293,6 +293,7 @@ before or after every other, and boxes of the same order go in the order they ca
 | `side.panel`     | owned | `#sidex`                | the side column's extras: where you are, recent folders | folder pages, 1241px and up, idle | side                                             |
 | `side`           | stack | `#side`                 | blocks in the side column                               | folder pages, 1241px and up, idle | pins, store                                      |
 | `view`           | stack | `#view`                 | a page of an extension                                  | (its route)                       | every extension with pages                       |
+| `view.bar`       | stack | `#tearTools`            | the sheet's bar, before the cross: the version          | (its route)                       | every extension with lists                       |
 | `view.side`      | stack | `#viewSide`             | the column before it, 1241px and up                     | (its route)                       | bin, docs, store                                 |
 | `view.details`   | stack | `#viewDetails`          | the column after it; on a narrower screen under it      | (its route)                       | bin                                              |
 | `preview`        | stack | `#preview`              | a page in small in the details panel                    | (an action with `preview`)        | map, model, models                               |
@@ -406,7 +407,7 @@ for the selected file stays, and an animation already running finishes.
 A page of an extension comes up in a sheet over the page one is on, and has an address behind the # of that:
 `/lol/#/champions/ahri`. `src/core/router.ts` knows which one is open, `src/core/tear.ts` shows it. `definePage` renders
 into the places of the sheet: `view` is the page itself, `view.side` and `view.details` are a column on either side. The
-sheet's bar has its name, and the page under it stays as it was.
+sheet's bar has its name and what a page puts there (`view.bar`), and the page under it stays as it was.
 
 ### Routes
 
@@ -496,9 +497,11 @@ also when its `path` changes. `?view=grid` and `?view=list` are no pages but the
 Most pages are lists of things: skins, cards, agents. They all work in the same way, so that somebody who knows
 one knows all:
 
-- **The page** has the tabs of its lists and the version on top (`PageHeader` or `TopBar` of the view), then
-  `components/ListFilters`: the text, and a button to a sheet with everything else. A view only says what its filters
-  are (`ListFilter`). One that the version has nothing for does not show.
+- **The version** is in the bar of the sheet, for the list (`view.bar`) as for a thing: `components/VersionSelect`.
+- **The page** begins with one row, `components/KindBar`: the tabs of its lists, and after them what is about the one
+  that shows. That is `ListFilters` (the text, and a button to a sheet with everything else), `ListForms` (tiles or a
+  table) and `PictureMenu`. On a phone these are two rows, with signs for words. A view only says what its filters are
+  (`ListFilter`). One that the version has nothing for does not show.
 - **A thing** opens in `components/ThingSheet`, a sheet over its list, which stays as it was. `lib/thing-steps.ts`
   gives it the thing before and the one after in the order of the list.
 - **The state** is `createListPages` (`lib/list-pages.ts`: `picks` is what shows, `list` the list under it, and both

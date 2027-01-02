@@ -105,7 +105,7 @@ export function createStory(history: History, older: Older, picks: ReadonlySigna
       return [];
     }
     const all = versions.map(({ patch }) => patch);
-    const newest = older.shown.value || all[0];
+    const newest = older.versionInUse.value || all[0];
     return patchesFrom(all[all.length - 1], newest, older.versions.value, all);
   });
   const held = computed(() =>

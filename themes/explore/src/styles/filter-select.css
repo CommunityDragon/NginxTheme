@@ -2,10 +2,27 @@
 .filter-select {
   position: relative;
 }
+.icon-chip .i,
 .filter-select .i {
-  color: var(--faint);
+  color: var(--muted);
 }
-.filter-select.is-picked {
+.chip.is-picked > .i {
+  color: inherit;
+}
+.filter-select > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the icon that stands for a chip on a phone (the row over a list, number-views.css) */
+.filter-select .icon-chip__icon {
+  display: none;
+}
+@media (max-width: 640px) {
+  .filter-select .icon-chip__icon {
+    display: block;
+  }
+}
+.chip.is-picked {
   background: var(--fg);
   color: var(--bg);
 }

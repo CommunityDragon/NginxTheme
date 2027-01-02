@@ -39,7 +39,7 @@ export const PictureMenu: FunctionComponent<PictureMenuProps> = (props) => {
     <div class="picture-menu" ref={box}>
       <button
         type="button"
-        class="chip picture-menu__button"
+        class="chip icon-chip picture-menu__button"
         title={label}
         aria-label={label}
         aria-expanded={isOpen}
@@ -51,7 +51,7 @@ export const PictureMenu: FunctionComponent<PictureMenuProps> = (props) => {
           files.load(groups.flatMap(({ zips }) => Object.keys(zips)));
         }}
       >
-        <Icon name="download" class="sm" />
+        <Icon name="download" class="sm icon-chip__icon" />
         <span>{t("pictures.button")}</span>
       </button>
       {isOpen && (

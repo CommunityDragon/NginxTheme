@@ -12,7 +12,7 @@ import { basicItems, combineColumn } from "../state/item-table";
 import { foundChampions, foundItems } from "../state/lists";
 import type { NumbersState } from "../state/numbers";
 import { atRank, has, highestRank } from "../state/work-out";
-import { FilterBar } from "./FilterBar";
+import { LevelField } from "./LevelField";
 import { NothingFound } from "./NothingFound";
 
 /** ChampionNumbers' and ItemNumbers' props */
@@ -35,11 +35,10 @@ const shared = ({ t, state }: ListNumbersProps, kind: keyof typeof STARTS) => ({
   onPicks: state.pickInTable,
   onSides: () => state.pickForm("side"),
   linkTo: (key: string) => state.linkTo({ kind, key }, state.list.value),
-  filters: <FilterBar t={t} state={state} />,
   nothing: <NothingFound t={t} state={state} />,
 });
 
-/** at the level of the bar over it, without items */
+/** without items */
 export const ChampionNumbers: FunctionComponent<ListNumbersProps> = (props) => {
   const { t, state } = props;
   const { rows, ...columns } = state.championTable.value;
@@ -51,6 +50,7 @@ export const ChampionNumbers: FunctionComponent<ListNumbersProps> = (props) => {
       {...columns}
       things={rows}
       found={rows.filter(({ key }) => found.has(key))}
+      tools={<LevelField t={t} state={state} level={state.listLevel.value} />}
       moreOf={(compared) => cooldownRows(t, state, compared)}
       onCompared={state.wantBeside}
     >

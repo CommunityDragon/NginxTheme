@@ -1,6 +1,7 @@
 // Which patch shows: the one before, the one after, and all others with the most telling numbers of each.
 import type { FunctionComponent } from "preact";
 import { FilterSelect } from "../../../components/FilterSelect";
+import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
 import { pageUrl } from "../../../lib/page-url";
 import { pageAt } from "../state/address";
@@ -15,12 +16,12 @@ export interface PatchChoiceProps {
   changes: Changes;
 }
 
-/** beside the names of the lists, as wide before the patches are known */
+/** in the bar of the sheet, as wide before the patches are known */
 export const PatchChoice: FunctionComponent<PatchChoiceProps> = ({ t, changes }) => {
   const { game, nameOfVersion } = changes;
   const patches = changes.patches.value.map((info) => ({
     id: changes.pageOfPatch(info.patch),
-    name: info.patch === TEST_SERVER ? t("testServer") : nameOfVersion(info.patch),
+    name: info.patch === TEST_SERVER ? "PBE" : nameOfVersion(info.patch),
     about: isOtherGame(game) ? mostTelling(game, info, t) : inShort(info, t),
   }));
   const builds = changes.builds.value.map((info) => ({
@@ -39,9 +40,9 @@ export const PatchChoice: FunctionComponent<PatchChoiceProps> = ({ t, changes })
   const newer = list[at - 1];
 
   return (
-    <div class="changes-patch">
-      <Step label={t("older")} icon="left" name={older?.name} href={older?.id} />
-      <Step label={t("newer")} icon="right" name={newer?.name} href={newer?.id} />
+    <>
+      <Step label={t("older")} look="is-before" name={older?.name} href={older?.id} />
+      <Step label={t("newer")} name={newer?.name} href={newer?.id} />
       <div class="view-version">
         <FilterSelect
           label={t("patches")}
@@ -51,7 +52,7 @@ export const PatchChoice: FunctionComponent<PatchChoiceProps> = ({ t, changes })
           isAlwaysPicked
         />
       </div>
-    </div>
+    </>
   );
 };
 
@@ -124,20 +125,18 @@ function mostTelling(game: string, { changed = {}, new: added = {} }: PatchInfo,
 /** Step's props */
 interface StepProps {
   label: string;
-  icon: "left" | "right";
+  look?: string;
   /** of the patch or build it leads to */
   name?: string;
   href?: string;
 }
 
 /** a link to the patch or build before or after; it stays, greyed out, when there is none */
-function Step({ label, icon, name, href }: StepProps) {
+function Step({ label, look = "", name, href }: StepProps) {
+  const title = name ? `${label}: ${name}` : label;
   return (
-    <a class="btn changes-step" href={href} aria-disabled={!href} title={label}>
-      <svg class="i sm" viewBox="0 0 24 24" aria-hidden="true">
-        <path d={icon === "left" ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6"} />
-      </svg>
-      <span class="changes-unseen">{name ? `${label}: ${name}` : label}</span>
+    <a class={`iconbtn ${look}`} href={href} aria-disabled={!href} aria-label={title} title={title}>
+      <Icon name="right" />
     </a>
   );
 }

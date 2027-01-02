@@ -2,7 +2,6 @@
   "patches": "Frissítések",
   "champions": "Hősök",
   "findChampion": "Hős keresése",
-  "testServer": "Tesztszerver",
   "set": "{n}. készlet",
   "compared": "Összevetve ezzel: {patch}",
   "comparedTest": "Összevetve ezzel: {patch}. A tesztszerver számai még változhatnak.",
