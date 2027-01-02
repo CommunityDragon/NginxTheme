@@ -39,7 +39,7 @@ export function fileActions(ext: Pick<PageExt, "contributions" | "CD" | "route">
   /** the links of those that match one of the names */
   const linksFor = (names: string[], candidates: Candidate[]) =>
     candidates
-      .filter(({ href }) => patch !== "" || !href.includes("{patch}"))
+      .filter(({ href }) => patch !== "" || !/\{(?:patch|folder)\}/.test(href))
       .flatMap((action): FileActionLink[] => {
         const match = names.map((name) => action.pattern.exec(name)).find(Boolean);
         if (!match) {
