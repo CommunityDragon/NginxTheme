@@ -35,7 +35,7 @@ export interface PagePlace {
 /** what every route begins with */
 const START = "#/";
 /** the word of a plain hash, such as the part of a page to go to */
-const TO = "to";
+const PLAIN_WORD = "to";
 /** the rest of the path is the plain hash of the view (PageRoute.thing) */
 const PLAIN = "#";
 /** what a kind of things in the path is not (PageRoute.kinds) */
@@ -59,6 +59,9 @@ export function placeOf(pathname: string, { games }: Pick<RouteTable, "games">):
 
 const isIn = ({ games }: RouteEntry, game: string) => games === undefined || games.includes(game);
 
+/** ?bin=ahri.bin says which view it is by itself */
+const isNamedByThing = ({ view, thing, here }: RouteEntry) => here === true && view === thing;
+
 // ---- from the route to the view's address -----------------------------------------------------------
 
 /** the view's address for the route of a page, and which route that is; undefined for none of them */
@@ -79,8 +82,8 @@ export function fromRoute(
   const rest = parts.slice(entry.path.split("/").length);
   const thing = rest.join("/") || thingIn(entry, place.folder) || entry.first || "";
   const params = new URLSearchParams(query.join("?"));
-  const plain = entry.thing === PLAIN ? thing : params.get(TO);
-  params.delete(TO);
+  const plain = entry.thing === PLAIN ? thing : params.get(PLAIN_WORD);
+  params.delete(PLAIN_WORD);
 
   const behind = new URLSearchParams();
   for (const name of entry.hash ?? []) {
@@ -93,7 +96,7 @@ export function fromRoute(
   const address: PageParts = {
     pathname: folderOf(entry, pathname, place, thing),
     search: `?${readable(new URLSearchParams([...before, ...params]))}`,
-    hash: plain ? `${PLAIN}${plain}` : hashOf(behind),
+    hash: plain ? `${PLAIN}${encoded(plain)}` : hashOf(behind),
   };
   return { entry, thing, address };
 }
@@ -117,8 +120,7 @@ function entryAt({ routes }: RouteTable, parts: string[], game: string) {
 
 /** what the path says, in the words of the view's address */
 function ownWords(entry: RouteEntry, rest: string[], thing: string) {
-  // ?bin=ahri.bin says which view it is by itself
-  const words: [string, string][] = entry.view === entry.thing ? [] : [["view", entry.view]];
+  const words: [string, string][] = isNamedByThing(entry) ? [] : [["view", entry.view]];
   if (entry.kinds && rest.length > 0) {
     const [kind, ...key] = rest;
     words.push(key.length > 0 ? [kind, key.join("/")] : ["show", kind]);
@@ -145,7 +147,7 @@ function folderOf(entry: RouteEntry, pathname: string, place: PagePlace, thing: 
  *  that names none */
 function thingIn({ match }: RouteEntry, folder: string) {
   const found = match === undefined ? null : new RegExp(match).exec(folder);
-  return found ? (found[1] ?? "") : undefined;
+  return found ? decoded(found[1] ?? "") : undefined;
 }
 
 // ---- from the view's address to the route -----------------------------------------------------------
@@ -177,7 +179,7 @@ export function toRoute(table: RouteTable, { pathname, search, hash }: PageParts
       params.set(name, value);
     }
   } else if (plain && entry.thing !== PLAIN) {
-    params.set(TO, decoded(plain));
+    params.set(PLAIN_WORD, decoded(plain));
   }
   const query = readable(params);
   return START + path.map(encoded).join("/") + (query && `?${query}`);
@@ -218,7 +220,7 @@ function isAsked(
     // these had the folder's address and a word behind the #, without one of a view
     return /^[\w/]+$/.test(plain) && thingIn(entry, place.folder) !== undefined;
   }
-  return entry.view === entry.thing && params.has(entry.thing);
+  return isNamedByThing(entry) && params.has(entry.view);
 }
 
 /** what comes after the route's own path, which the parameters then no longer have to say */
