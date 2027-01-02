@@ -60,6 +60,12 @@
 .map-stage__canvas:active {
   cursor: grabbing;
 }
+/* in small on a phone the page has one finger (components/MapPreview.tsx) */
+@media (pointer: coarse) {
+  .preview-stage :is(.map-stage, .map-stage__view, .map-stage__canvas) {
+    touch-action: inherit;
+  }
+}
 .map-stage__canvas:focus-visible {
   outline-offset: -2px;
   border-radius: 14px;

@@ -62,11 +62,9 @@ const html = doc.documentElement;
 /** at this width and below a selection turns the panel into a bottom sheet over the list */
 const SHEET_MAX_WIDTH = 860;
 
-/** On a phone the list comes first, and the button is enough. So it is for who saves data: a model is a few MB */
-const hasRoomForPreview = () => {
-  const { connection } = navigator as { connection?: { saveData?: boolean } };
-  return innerWidth > SHEET_MAX_WIDTH && !connection?.saveData;
-};
+/** A model is up to a few MB: for who saves data the button is enough */
+const wantsPreview = () =>
+  !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
 /** what made a selection: a click, a key, or Back/Forward (and a #f= link on load) */
 type Cause = "click" | "kb" | "pop";
@@ -301,10 +299,10 @@ function panelView(options: ViewOptions) {
   function show() {
     const { actions, rows } = contentOptions;
     const names = rows.map(({ name }) => name);
-    const action = hasRoomForPreview() ? actions.previewFor(selected()?.name, names) : undefined;
+    const action = wantsPreview() ? actions.previewFor(selected()?.name, names) : undefined;
     previewed = action?.href;
     slot.hidden = action === undefined;
-    slot.style.height = action ? `${action.preview}px` : "";
+    slot.style.setProperty("--height", `${action?.preview ?? 0}px`);
     draw(true);
     page.preview(action, (href) => {
       previewed = href;

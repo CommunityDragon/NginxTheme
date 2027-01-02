@@ -36,15 +36,11 @@ html {
 }
 /* what the button under it leads to, in small: its height is there from the start (index.tsx) */
 #preview {
+  height: var(--height);
   margin-bottom: 18px;
 }
 #preview > * {
   height: 100%;
-}
-@media (max-width: 860px) {
-  #preview {
-    display: none;
-  }
 }
 .file-preview {
   border-radius: 14px;
@@ -432,10 +428,16 @@ html:not(.dark) #details .tabs button.on {
     flex: 1;
     height: 44px;
   }
-  /* in the sheet the name and its facts come first, over a short preview */
-  .has-selection #details .details-main {
+  /* in the sheet the name and its facts come first, over a short preview: the file's own or that of a page (#preview) */
+  .has-selection #details .details-body {
     display: flex;
     flex-direction: column;
+  }
+  .has-selection #details .details-main {
+    display: contents;
+  }
+  .has-selection #details #dw {
+    order: -3;
   }
   .has-selection #details .details-main > h3 {
     order: -2;
@@ -444,6 +446,11 @@ html:not(.dark) #details .tabs button.on {
   .has-selection #details .details-main > .sub {
     order: -1;
     margin-bottom: 14px;
+  }
+  .has-selection #details #preview {
+    flex: none;
+    height: clamp(240px, 36vh, var(--height));
+    margin-bottom: 0;
   }
   .has-selection #details .details-main > .file-preview {
     min-height: 96px;

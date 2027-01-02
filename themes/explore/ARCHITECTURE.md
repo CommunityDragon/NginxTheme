@@ -1327,8 +1327,9 @@ controls can do. Nothing else lists it.
 - `sight.ts`: off the screen or in a hidden tab nothing is drawn (`lib/viewer/frames.ts`). After 20
   seconds the canvas goes too, because a browser has only some 16 WebGL contexts for all frames. It
   comes back with the camera, the animation and the picks it had.
-- `gestures.ts`: the wheel belongs to the page around it until somebody presses into the frame. One
+- `lib/gestures.ts`: the wheel belongs to the page around it until somebody presses into the frame. One
   finger scrolls that page; it turns a model only sideways (`touch-action: pan-y`), and a map takes two.
+  The small maps in the details panel of a phone do the same.
 - `address.ts`: what is picked goes into the address of the link to the full page, not into the
   history of the page around the frame.
 - `lib/viewer/device.ts`: a frame narrower than 640 px gets the budget of a phone.

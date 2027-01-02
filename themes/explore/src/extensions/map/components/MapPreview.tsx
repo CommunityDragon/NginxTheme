@@ -2,8 +2,11 @@
 import type { ReadonlySignal } from "@preact/signals";
 import { useSignalEffect } from "@preact/signals";
 import type { FunctionComponent } from "preact";
+import { useEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
 import type { EmbedView } from "../../../lib/embed-view";
+import { shareGestures } from "../../../lib/gestures";
+import { isLikePhone } from "../../../lib/viewer/device";
 import { LoadingBar } from "./LoadingBar";
 import { StageMessage } from "./StageMessage";
 
@@ -26,13 +29,22 @@ export interface MapPreviewProps {
 
 /** the stage, which has all the room */
 export const MapPreview: FunctionComponent<MapPreviewProps> = ({ t, view, isSeen }) => {
-  const { Stage, Picker } = view;
+  const { Stage, Picker, oneFinger } = view;
+  const main = useRef<HTMLDivElement>(null);
   useSignalEffect(() => view.rest(!isSeen.value));
+  useEffect(() => {
+    const gone = new AbortController();
+    if (main.current && isLikePhone()) {
+      // a finger that scrolls the page must not get stuck on the map
+      shareGestures(main.current, { oneFinger, signal: gone.signal });
+    }
+    return () => gone.abort();
+  }, []);
 
   const { kind, text, progress = 0, canRetry } = view.status.value;
   return (
     <div class="preview-stage">
-      <div class="preview-stage__main">
+      <div ref={main} class="preview-stage__main">
         <div class="map-stage dark" aria-busy={kind === "loading"}>
           <Stage />
           {Picker && (

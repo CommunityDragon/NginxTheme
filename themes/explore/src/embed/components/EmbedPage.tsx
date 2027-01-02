@@ -5,7 +5,7 @@ import { useEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../lib/dict";
 import type { EmbedWords } from "../../lib/embed-address";
 import type { EmbedView } from "../../lib/embed-view";
-import { type Hint, shareGestures } from "../state/gestures";
+import { type Hint, shareGestures } from "../../lib/gestures";
 import { turnSlowly } from "../state/turning";
 import { EmbedControls } from "./EmbedControls";
 import { EmbedNotice } from "./EmbedNotice";
@@ -48,7 +48,11 @@ export const EmbedPage: FunctionComponent<EmbedPageProps> = ({
     if (!stage.current) {
       return;
     }
-    shareGestures(stage.current, { oneFinger, onRefused: (hint) => say(t(HINTS[hint])) });
+    shareGestures(stage.current, {
+      oneFinger,
+      isAlone: window.parent === window,
+      onRefused: (hint) => say(t(HINTS[hint])),
+    });
     if (words.isTurning) {
       const isReady = () => status.peek().kind === "ready" && isAwake.peek();
       turnSlowly(stage.current, { isReady, turnBy });

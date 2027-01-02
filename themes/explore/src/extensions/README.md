@@ -477,8 +477,12 @@ The details panel can show in small what its button leads to: on a champion's fo
 - **`leave()`** when there is nothing to show after all: the panel shows the file as if there were no preview.
   `leave("?view=map&map=ascent")` when it is a matter of another extension, whose preview then comes in its place.
 
-It runs when somebody sees it and the page has nothing else to do, not on a phone and not where the visitor saves data:
-there the button is all there is. `core/ext/previews.ts` is core's part of it.
+It runs when somebody sees it and the page has nothing else to do, but not where the visitor saves data: there the button
+is all there is. `core/ext/previews.ts` is core's part of it.
+
+On a phone the panel is under the list, and a sheet over it once a file is chosen, in which the preview may be lower than
+`preview` says (240 px at least). One finger scrolls the page there, also over the preview: a model turns only sideways
+(`touch-action: pan-y`), and a map takes two fingers (`lib/gestures.ts`).
 
 ### Old addresses
 
