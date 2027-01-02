@@ -161,6 +161,7 @@ function scrollBack() {
   const touch = () => {
     isTouched = true;
   };
+
   for (const type of ["wheel", "pointerdown", "keydown"]) {
     body.addEventListener(type, touch, { once: true, passive: true, signal: ended });
   }

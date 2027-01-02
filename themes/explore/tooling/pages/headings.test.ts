@@ -1,17 +1,24 @@
-// Every view has its name and a line about it over the page (boot/shell.ts fills them in).
+// Every view has its name in the bar of the sheet (core/tear.ts), and a title for the tab.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { VIEW_TITLES } from "../../src/core/seo-tables.ts";
+import { readManifests } from "../extensions/manifests.ts";
+import { routesOf } from "../extensions/routes.ts";
 
-const read = (path: string) => readFileSync(new URL(`../../src/${path}`, import.meta.url), "utf8");
+const src = fileURLToPath(new URL("../../src", import.meta.url));
+const read = (path: string) => readFileSync(`${src}/${path}`, "utf8");
 
-test("every view has a heading and a line below it, in the page and in the dictionary", () => {
+test("the page of every route has a name, in the page and in the dictionary, and a title", async () => {
   const layout = read("pages/_layout.html");
-  const { views } = JSON.parse(read("i18n/locales/en.json"));
-  for (const view of Object.keys(VIEW_TITLES)) {
-    const texts = layout.match(new RegExp(`\\sdata-v${view}=`, "g")) ?? [];
-    assert.equal(texts.length, 2, view);
-    assert.ok(view in views, view);
+  const { tools } = JSON.parse(read("i18n/locales/en.json"));
+  const views = new Set(routesOf(await readManifests(src)).map(({ view }) => view));
+  for (const view of views) {
+    const names = layout.match(new RegExp(`\\sdata-v${view}=`, "g")) ?? [];
+    assert.equal(names.length, 1, view);
+    assert.ok(view in tools, view);
+    assert.ok(view in VIEW_TITLES, view);
   }
+  assert.deepEqual([...views].sort(), Object.keys(VIEW_TITLES).sort());
 });

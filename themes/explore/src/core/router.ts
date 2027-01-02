@@ -33,14 +33,16 @@ interface EntryState {
   viewUnder?: number;
   /** how many of them the page under the sheet has; none when the address was opened with the sheet */
   tearUnder?: number;
-  /** other sheets that are open in it (lib/sheet-switch.ts), and the phone's menu (src/extensions/navmenu) */
-  sheets?: string[];
-  mm?: 1;
 }
 
 const entryNow = (): EntryState => history.state ?? {};
-/** whether a sheet or the phone's menu is open that is no page */
-const isInSheet = () => Boolean(entryNow().sheets?.length || entryNow().mm);
+
+/** whether a sheet (lib/sheet-switch.ts) or the phone's menu (src/extensions/navmenu) is open that is no page */
+const isInSheet = () => {
+  const { sheets, mm: isInMenu } = history.state ?? {};
+  return Boolean(sheets?.length || isInMenu);
+};
+
 const loadTear = () => import("./tear");
 
 /** a run-time extension joins (window.CDE) */
@@ -251,4 +253,5 @@ export function startRouter(host: Host) {
 
 const linkOf = (event: Event) =>
   (event.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
+
 const hrefOf = (link: HTMLAnchorElement) => link.getAttribute("href") ?? "";

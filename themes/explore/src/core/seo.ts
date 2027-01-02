@@ -145,12 +145,14 @@ function readPage(CD: CDGlobal, route: Route, address?: PageParts): Page {
   const game = CD.gameRoot && segments[0] ? segments[0] : "";
   const channel = route.patch ? segments[1] || "latest" : "";
   const view = route.view;
+
   let folder = "";
   if (route.patch) {
     folder = route.prefix;
   } else if (segments.length > 0) {
     folder = `${segments.join("/")}/`;
   }
+
   return {
     CD,
     game,

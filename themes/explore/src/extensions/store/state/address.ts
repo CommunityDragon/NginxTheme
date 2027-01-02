@@ -3,7 +3,7 @@
 // part slides in from the right, and going back slides it out again.
 import { signal } from "@preact/signals";
 import { extensionsUrl } from "../../../lib/extensions-url";
-import { addressWords, pageAddress } from "../../../lib/page-address";
+import { addressWords, pageAddress } from "../../../lib/page-address.ts";
 import { newPage, pageDepth, scrollBack, slideTo, toTop } from "../../../lib/view-pages";
 
 export interface StoreAddress {

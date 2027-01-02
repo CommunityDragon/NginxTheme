@@ -124,7 +124,7 @@ export interface Contributes {
 
 /** A page of an extension: it comes up in a sheet over the page one is on, at "#/<path>". Which one that is depends on
  *  the game: "#/models" is something else in /tft/ than in /val/. The extension reads and writes the address of its
- *  view, as if the page had no other: "?view=numbers&champion=ahri" (lib/route-address.ts, lib/view-location.ts) */
+ *  view, as if the page had no other: "?view=numbers&champion=ahri" (lib/route-address.ts, lib/page-address.ts) */
 export interface PageRoute {
   /** what stands after "#/": "champions", "cdn/docs". Of several that fit, the longest is meant */
   path: string;

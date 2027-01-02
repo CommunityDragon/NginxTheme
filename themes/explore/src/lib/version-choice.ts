@@ -2,7 +2,7 @@
 
 import { computed, signal } from "@preact/signals";
 import { pageAddress } from "./page-address.ts";
-import { pageUrl } from "./page-url";
+import { pageUrl } from "./page-url.ts";
 import { versionShown, versionsOf } from "./versions";
 import { viewRoot } from "./view-root.ts";
 

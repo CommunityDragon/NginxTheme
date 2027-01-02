@@ -43,10 +43,12 @@ export const disabledExtensions = offExtensions();
 export const status = (window as { CDS?: number }).CDS || 0;
 /** how to show the folder's list, asked for in the address */
 const askedView = searchParams.get("view") || "";
+
 /** a page of an extension is open over this one: its route behind the #, or an address from before there were routes.
  *  Which one that is, core finds out (core/router.ts) */
 export const hasRoute =
   location.hash.startsWith("#/") || bin !== "" || !/^(grid|list|files|)$/.test(askedView);
+
 /** the page type (types.d.ts PageType) */
 export const pageType = pickPageType();
 /** an old /?game=<root> link is being sent on to its root; nothing else may run */

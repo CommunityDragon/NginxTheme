@@ -179,9 +179,9 @@ test("the files of both have the button of the models", () => {
       new RegExp(match, "i").test(file),
     )?.href;
   for (const key of ["ascent", "brandnew", "ak_dragon"]) {
-    assert.equal(actionOf(`${key}.glb`), "../../?view=models&model={1}", key);
+    assert.equal(actionOf(`${key}.glb`), "#/models/{1}", key);
   }
-  assert.equal(actionOf("room.mapgeo"), "?view=map&file={name}");
+  assert.equal(actionOf("room.mapgeo"), "#/map?file={name}");
 });
 
 // ---- moving about ----

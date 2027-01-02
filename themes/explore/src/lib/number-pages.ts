@@ -1,6 +1,6 @@
 // How a list of things shows: as tiles, in a table to sort or a few of them side by side, and what of the address says
 // so: &as=table&sort=-armor, and &as=side&compare=ahri,syndra.
-import { addressWords } from "./page-address";
+import { addressWords } from "./page-address.ts";
 
 /** "" for the tiles */
 export type Form = "" | "table" | "side";

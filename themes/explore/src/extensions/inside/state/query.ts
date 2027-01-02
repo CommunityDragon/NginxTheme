@@ -1,5 +1,5 @@
 // What is searched for, and its address (?view=inside&q=…&in=…&case=1).
-import { addressWords } from "../../../lib/page-address";
+import { addressWords } from "../../../lib/page-address.ts";
 
 /** one search */
 export interface Query {

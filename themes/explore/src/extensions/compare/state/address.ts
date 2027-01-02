@@ -1,6 +1,6 @@
 // Which file the page compares and with which patch: ?view=compare&file=ahri.bin.json&with=16.23 on the
 // folder of the newer version (lib/compare-url.ts writes it).
-import { addressWords } from "../../../lib/page-address";
+import { addressWords } from "../../../lib/page-address.ts";
 
 export interface Picks {
   /** the file's name in this folder */

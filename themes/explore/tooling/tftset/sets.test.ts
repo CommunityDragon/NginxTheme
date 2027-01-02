@@ -45,12 +45,13 @@ test("a version is found below League up to 16.16, and in its own client after t
 });
 
 test("every version that has a set has it among its tools, and no other", () => {
-  const pattern = new RegExp(manifest.contributes.library[0].match);
+  const [newSets, oldSets] = manifest.contributes.library.map(({ match }) => new RegExp(match));
   for (const patch of OLD_SETS.flatMap((one) => one.patches)) {
-    assert.match(`lol/${patch}/`, pattern);
+    assert.match(`lol/${patch}/`, oldSets);
   }
   for (const other of ["lol/10.18/", "lol/16.17/", "lol/latest/", "tft/16.16/", "lol/12.4/game/"]) {
-    assert.doesNotMatch(other, pattern);
+    assert.doesNotMatch(other, newSets);
+    assert.doesNotMatch(other, oldSets);
   }
 });
 

@@ -3,7 +3,7 @@
 
 import { batch, signal } from "@preact/signals";
 import { lookupKey } from "./file-library";
-import { pageAddress } from "./page-address";
+import { pageAddress } from "./page-address.ts";
 import { createSheetSwitch } from "./sheet-switch";
 import {
   directionOf,

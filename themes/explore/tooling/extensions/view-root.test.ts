@@ -1,23 +1,40 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { patchRoot, route } from "../../src/core/route.ts";
+import { fileURLToPath } from "node:url";
+import { patchRoot, route, routeOf } from "../../src/core/route.ts";
 import { hasNumbers } from "../../src/lib/numbers-url.ts";
+import { fromRoute } from "../../src/lib/route-address.ts";
 import { isPageView, viewLink, viewPath, viewRoot } from "../../src/lib/view-root.ts";
+import { readManifests } from "./manifests.ts";
+import { gamesOf, routesOf } from "./routes.ts";
 
-test("live views read exactly the same files at either address", () => {
+const src = fileURLToPath(new URL("../../src", import.meta.url));
+const manifests = await readManifests(src);
+const table = { games: gamesOf(manifests), routes: routesOf(manifests) };
+
+test("live views read exactly the same files over either page", () => {
   for (const game of ["lol", "tft", "val", "2xko", "lor"]) {
     const home = `${game}/latest`;
     assert.equal(viewRoot(home), `/${game}/`);
-    for (const segments of [[game], [game, "latest"]]) {
-      const page = { segments, gameRoot: game, view: "cdn" } as CDGlobal;
-      assert.deepEqual(route(page), { patch: home, home, prefix: "", view: "cdn" });
+    for (const pathname of [`/${game}/`, `/${home}/`]) {
+      const { address, entry } = fromRoute(table, { pathname, hash: "#/cdn" }) ?? {};
+      assert.deepEqual(routeOf(address?.pathname ?? "", entry?.view ?? ""), {
+        patch: home,
+        home,
+        prefix: "",
+        view: "cdn",
+        folder: `/${home}/`,
+      });
+      const segments = pathname.split("/").filter(Boolean);
+      const page = { segments, gameRoot: game, view: "", pathname } as unknown as CDGlobal;
       assert.equal(patchRoot(page), `/${home}/`);
     }
   }
-  const page = { gameRoot: "lol", segments: ["lol"], view: "numbers" } as CDGlobal;
   Object.assign(globalThis, { window: { CD: { disabledExtensions: {} } } });
-  assert.ok(hasNumbers(route(page).patch));
-  assert.equal(route({ ...page, view: "" }).patch, "");
+  assert.ok(hasNumbers(routeOf("/lol/latest/", "numbers").patch));
+  // the page under it lists the versions, and is in none
+  const page = { gameRoot: "lol", segments: ["lol"], view: "" } as unknown as CDGlobal;
+  assert.equal(route(page).patch, "");
 });
 
 test("only the live version is implicit, and only for pages", () => {
