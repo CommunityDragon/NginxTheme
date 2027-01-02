@@ -24,6 +24,11 @@
 .tearsheet:focus {
   outline: 0;
 }
+/* past the notch of a phone on its side; what has a colour of its own goes on under it */
+.tearsheet > :not(dialog) {
+  border: solid transparent;
+  border-width: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
 /* as high for each of its tabs, which stay where they are */
 .tearsheet--short {
   height: min(660px, 100dvh - 76px);
@@ -314,11 +319,16 @@ html.has-route #tear:not([open]) {
 /* iPhone Safari 26 (html.edge): it cuts what is fixed off at the status bar and at its own toolbar, where the page
    then shows; what is absolute it does not. So the sheet runs on --over below the screen's end, under the toolbar,
    and its shade over the whole screen. Both hang on the page, which stands still and is scrolled by --page-y
-   (lib/page-lock). Above a page at its top there is only the body's colour (nav.css, rule 3) */
+   (lib/page-lock) */
 @media (max-width: 47.99rem) {
   html.edge .tearsheet {
     /* of Safari's toolbar, when it is large */
     --toolbar: calc(var(--over) + 100lvh - 100svh);
+    --page-top: calc(var(--over) - var(--page-y, 0px));
+    --shade-below-clock: linear-gradient(
+      transparent var(--page-top),
+      var(--shade) calc(var(--page-top) + 64px)
+    );
     position: absolute;
     bottom: calc(100% - var(--page-y, 0px) - 100dvh - var(--over));
   }
@@ -337,14 +347,15 @@ html.has-route #tear:not([open]) {
     inset: calc(var(--page-y, 0px) - var(--over)) 0 auto;
     height: calc(100lvh + 2 * var(--over));
   }
-  html.edge:has(.tearsheet[open]) body {
-    background: color-mix(in srgb, #000 42%, var(--sbc));
+  /* Above a page at its top there is only the body's colour (nav.css, rule 3). Safari tints the glass of its toolbar
+     with it too, over the sheet, so it stays as it is: where it is light, the shade begins below the clock */
+  html.edge:not(.dark) .tearsheet::backdrop {
+    background: var(--shade-below-clock);
   }
-  html.edge:has(.tearsheet .tearsheet[open]) body {
-    background: color-mix(in srgb, #000 60%, var(--sbc));
-  }
-  html.edge.dark:has(.tearsheet[open]) body {
-    background: color-mix(in srgb, #000 62%, var(--sbc));
+  @media (prefers-color-scheme: light) {
+    html.edge.dark .tearsheet::backdrop {
+      background: var(--shade-below-clock);
+    }
   }
   html.edge .tearsheet:not(.tearsheet--narrow) .tearsheet__body {
     padding-bottom: calc(28px + max(var(--toolbar), var(--over) + var(--keyboard, 0px)));

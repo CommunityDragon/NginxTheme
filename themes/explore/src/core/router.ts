@@ -56,6 +56,8 @@ export function startRouter(host: Host) {
   let open: OpenPage | undefined;
   /** on the way back to the page under the sheet, which takes the browser a moment */
   let isLeaving = false;
+  /** the address that was followed last */
+  let followed = "";
 
   setRoutes(table);
   setPageAddress({
@@ -97,6 +99,7 @@ export function startRouter(host: Host) {
 
   /** Back and Forward, and everything that opens or closes here */
   function follow(event: PopStateEvent) {
+    followed = location.href;
     isLeaving = false;
     const next = read();
     if (next?.key === open?.key) {
@@ -200,6 +203,12 @@ export function startRouter(host: Host) {
     takeOldAddress();
     // before every other: see follow
     addEventListener("popstate", follow, { capture: true });
+    // Safari may say only this of an address that is opened from outside: typed, or a link in another app
+    addEventListener("hashchange", ({ newURL }) => {
+      if (newURL !== followed) {
+        dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+      }
+    });
     document.addEventListener("click", (event) => {
       const link = linkOf(event);
       const isPlain = event.button === 0 && !(event.ctrlKey || event.metaKey || event.shiftKey);

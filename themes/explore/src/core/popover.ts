@@ -1,6 +1,7 @@
 // Popover placement: native [popover] elements (they work without JS) open under their button here.
 // main.ts imports it for that alone.
 
+import { spendTap } from "../lib/close-outside";
 import { onScroll, scrollTop } from "../lib/scroll";
 import { doc, rectOf } from "./dom";
 
@@ -83,3 +84,13 @@ const closePopovers = () => {
 
 onScroll(() => Math.abs(scrollTop() - openScrollY) > 8 && closePopovers());
 addEventListener("resize", closePopovers, { passive: true });
+
+doc.addEventListener("pointerdown", (press) => {
+  const open = [...popovers].find((popover) => popover.matches(":popover-open"));
+  const isOwn = (press.target as Element).closest(
+    `#${open?.id}, [popovertarget="${open?.id}"]`,
+  );
+  if (open && !isOwn) {
+    spendTap(press);
+  }
+});

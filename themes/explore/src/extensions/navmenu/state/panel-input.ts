@@ -1,5 +1,6 @@
 // The desktop popup's input: opens on hover (mouse) or click, closes on leave, outside press or
 // Esc; arrows and Tab move through it.
+import { spendTap } from "../../../lib/close-outside";
 import type { Panel } from "./panel";
 import type { Toggle } from "./phone-sheet";
 import type { Popup } from "./popup";
@@ -285,6 +286,7 @@ function listenClosers(popup: Popup, panel: Panel, signal: AbortSignal) {
     "pointerdown",
     (e) => {
       if (panel.current >= 0 && isOutside(e.target as Node, popup)) {
+        spendTap(e);
         panel.hide();
       }
     },

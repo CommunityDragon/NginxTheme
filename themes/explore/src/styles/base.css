@@ -111,7 +111,8 @@ html:not(.js) .js-only {
 .wrap {
   max-width: 1480px;
   margin: 0 auto;
-  padding: 0 28px;
+  /* past the notch of a phone on its side, too */
+  padding: 0 calc(28px + env(safe-area-inset-right)) 0 calc(28px + env(safe-area-inset-left));
 }
 .glass {
   position: relative;

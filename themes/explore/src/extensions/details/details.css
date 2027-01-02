@@ -389,7 +389,8 @@ html:not(.dark) #details .tabs button.on {
     inset: auto 0 0;
     max-width: 640px;
     margin: auto;
-    max-height: 64vh;
+    /* below the site's bar on a phone that lies on its side, too */
+    max-height: min(64vh, 100dvh - 68px);
     border-radius: 20px 20px 0 0;
     box-shadow:
       0 -1px 0 var(--hover-strong),
@@ -476,6 +477,38 @@ html:not(.dark) #details .tabs button.on {
   html.has-selection #toast {
     bottom: calc(64vh + 12px);
   }
+  /* past the pathbar the folder toolbar rides under the nav, shown while scrolling back up (html.is-toolbar-stuck,
+     .is-toolbar-shown: state/sticky-toolbar.ts); the glass is a ::before, so the row keeps its box and the list
+     never moves. html.edge needs no other top: sticky counts from #sc's padding edge, which is
+     --over down */
+  html.is-toolbar-stuck #center > .toolbar {
+    position: sticky;
+    top: 60px;
+    z-index: 30;
+    transform: translateY(-130%);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.2s;
+  }
+  html.is-toolbar-stuck.is-toolbar-shown #center > .toolbar {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* blur only, like the nav above it (no tint); a solid page colour where transparency is reduced */
+  html.is-toolbar-stuck #center > .toolbar::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -8px -14px;
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: 0 1px 0 var(--hover-strong);
+  }
+}
+@media (max-width: 47.99rem) {
   /* iPhone Safari 26 (html.edge): the sheet hangs in the layer of the site's bar (state/place.ts), under it, and runs on
      --over below the screen's end, under Safari's toolbar; the actions stay above that */
   html.edge.has-selection #page #details {
@@ -512,36 +545,6 @@ html:not(.dark) #details .tabs button.on {
   html.edge.is-phone-menu-open #no > #details {
     opacity: 0;
     pointer-events: none;
-  }
-  /* past the pathbar the folder toolbar rides under the nav, shown while scrolling back up (html.is-toolbar-stuck,
-     .is-toolbar-shown: state/sticky-toolbar.ts); the glass is a ::before, so the row keeps its box and the list
-     never moves. html.edge needs no other top: sticky counts from #sc's padding edge, which is
-     --over down */
-  html.is-toolbar-stuck #center > .toolbar {
-    position: sticky;
-    top: 60px;
-    z-index: 30;
-    transform: translateY(-130%);
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 0.2s;
-  }
-  html.is-toolbar-stuck.is-toolbar-shown #center > .toolbar {
-    transform: none;
-    opacity: 1;
-    pointer-events: auto;
-  }
-  /* blur only, like the nav above it (no tint); a solid page colour where transparency is reduced */
-  html.is-toolbar-stuck #center > .toolbar::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -8px -14px;
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
-    backdrop-filter: blur(20px) saturate(1.4);
-    box-shadow: 0 1px 0 var(--hover-strong);
   }
 }
 @media (max-width: 860px) and (prefers-reduced-transparency: reduce) {

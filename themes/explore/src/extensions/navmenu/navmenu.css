@@ -156,7 +156,8 @@
     flex-direction: column;
     gap: 24px;
     min-height: 100%;
-    padding: 72px 14px calc(14px + env(safe-area-inset-bottom));
+    padding: 72px calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom))
+      calc(14px + env(safe-area-inset-left));
   }
   .is-phone-menu-open .phone-menu__inner > * {
     animation: phone-menu-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;

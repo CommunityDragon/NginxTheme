@@ -34,11 +34,12 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
 
   const { layers: versions = [], pits = [] } = viewer.map.value?.choices ?? {};
   const { layer, pit } = viewer.layers.value;
+  const isLoading = viewer.canDraw.value && viewer.status.value === "loading";
   const percent = Math.round(viewer.progress.value * 100);
   const isTouched = matchMedia("(pointer: coarse)").matches;
   return (
     <div class="map-view__main">
-      <div class="map-stage dark" ref={stage} aria-busy={viewer.status.value === "loading"}>
+      <div class="map-stage dark" ref={stage} aria-busy={isLoading}>
         <canvas
           key={drawnAs}
           ref={canvas}
@@ -71,11 +72,7 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
           />
         </div>
         <Message t={t} viewer={viewer} />
-        <LoadingBar
-          isLoading={viewer.status.value === "loading"}
-          percent={percent}
-          text={t("loading", { percent })}
-        />
+        <LoadingBar isLoading={isLoading} percent={percent} text={t("loading", { percent })} />
       </div>
       <StageBar
         t={t}

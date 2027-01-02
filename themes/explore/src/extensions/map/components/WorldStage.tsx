@@ -38,7 +38,7 @@ export const WorldStage: FunctionComponent<WorldStageProps> = ({ t, viewer }) =>
   }, []);
 
   const { texts } = viewer.game;
-  const isLoading = viewer.status.value === "loading";
+  const isLoading = viewer.canDraw.value && viewer.status.value === "loading";
   const isWalking = viewer.isWalking.value;
   const isTouched = matchMedia("(pointer: coarse)").matches;
   const [walkHint, viewHint] = isTouched

@@ -18,12 +18,6 @@ const IN_PLACE = { transform: "none" };
 const BRIGHT = { opacity: 0 };
 const DARK = { opacity: 1 };
 
-/** the strip behind the iPhone's clock with the page at its top: the body's own colour, which the styles darken for as
- *  long as a sheet is open (tearsheet.css) */
-const STRIP_BRIGHT = { backgroundColor: "var(--sbc)" };
-
-const isOverPage = (sheet: HTMLDialogElement) => !sheet.parentElement?.closest("dialog[open]");
-
 /** all stop at once for who wants nothing to move */
 function move(sheet: HTMLDialogElement, isUp: boolean) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -32,15 +26,10 @@ function move(sheet: HTMLDialogElement, isUp: boolean) {
   const options = isUp ? GOING_UP : GOING_DOWN;
   const shading = { ...options, easing: "linear" };
   const inTurn = (first: Keyframe, second: Keyframe) => (isUp ? [first, second] : [second, first]);
-  const moves = [
+  return [
     sheet.animate(inTurn(BELOW, IN_PLACE), options),
     sheet.animate(inTurn(BRIGHT, DARK), { ...shading, pseudoElement: "::backdrop" }),
   ];
-  if (document.documentElement.classList.contains("edge") && isOverPage(sheet)) {
-    const { backgroundColor } = getComputedStyle(document.body);
-    moves.push(document.body.animate(inTurn(STRIP_BRIGHT, { backgroundColor }), shading));
-  }
-  return moves;
 }
 
 let isRising = false;
