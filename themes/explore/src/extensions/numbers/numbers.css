@@ -357,7 +357,8 @@
     padding: 0;
   }
   .build-bar__slot {
-    width: 40px;
+    flex: 0 1 40px;
+    min-width: 0;
     height: 40px;
   }
 }

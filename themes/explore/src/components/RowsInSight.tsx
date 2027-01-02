@@ -33,6 +33,10 @@ interface Sight {
   last: number;
 }
 
+/** two that nearly fit stand beside each other: one alone is drawn larger than its picture is */
+const columnsIn = (width: number, column: number) =>
+  Math.max(1, Math.floor(width / column), Math.min(2, Math.floor(width / column + 0.4)));
+
 /** things in rows; it follows every scroll of the page or of a column around it */
 export function RowsInSight<T>(props: RowsInSightProps<T>) {
   const { things, keyOf, columnWidth, gap = 0, rowHeight, mostRows, picked = -1, children } = props;
@@ -40,7 +44,7 @@ export function RowsInSight<T>(props: RowsInSightProps<T>) {
   const [sight, setSight] = useState<Sight>({ width: 0, first: 0, last: 0 });
 
   const layoutFor = (width: number) => {
-    const columns = columnWidth ? Math.max(1, Math.floor((width + gap) / (columnWidth + gap))) : 1;
+    const columns = columnWidth ? columnsIn(width + gap, columnWidth + gap) : 1;
     const step = rowHeight((width - gap * (columns - 1)) / columns) + gap;
     const rows = Math.ceil(things.length / columns);
     return { columns, step, rows: Math.min(rows, mostRows ?? rows) };

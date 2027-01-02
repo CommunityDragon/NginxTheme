@@ -85,6 +85,13 @@
     flex: 1 0 auto;
     justify-content: center;
   }
+  .numbers-bar__tools {
+    flex-wrap: nowrap;
+  }
+  .numbers-bar__tools .filter-select {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
 }
 @media (pointer: coarse) {
   .numbers-bar {
@@ -522,9 +529,6 @@
   .numbers-bar .numbers-bar__kinds button {
     flex: 1 0 auto;
     padding: 4px 8px;
-  }
-  .numbers-bar .numbers-bar__find {
-    flex: 1 1 150px;
   }
   .numbers-chips,
   .numbers-links {

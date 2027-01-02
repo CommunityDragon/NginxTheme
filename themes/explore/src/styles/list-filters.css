@@ -112,7 +112,7 @@
 @media (max-width: 640px) {
   .numbers-bar__tools .list-filters__find {
     flex: 1 1 0;
-    min-width: 84px;
+    min-width: 72px;
   }
   .list-filters__picked {
     display: none;

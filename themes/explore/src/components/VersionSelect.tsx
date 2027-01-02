@@ -2,6 +2,7 @@
 // (the place view.bar) and of one of its things (components/ThingSheet). Its styles are in styles/tearsheet.css.
 import type { ReadonlySignal } from "@preact/signals";
 import type { FunctionComponent } from "preact";
+import { useNarrow } from "../lib/narrow";
 import { TEST_SERVER } from "../lib/versions";
 import { FilterSelect } from "./FilterSelect";
 
@@ -17,20 +18,32 @@ export interface VersionSelectProps {
 }
 
 /** its number and nothing else, which is as wide before the versions are known */
-export const VersionSelect: FunctionComponent<VersionSelectProps> = ({ label, state }) => (
-  <div class="view-version">
-    <FilterSelect
-      label={label}
-      choices={state.versions.value.map((version) => ({ id: version, name: numberOf(version) }))}
-      picked={state.versionInUse.value}
-      onPick={state.toVersion}
-      isAlwaysPicked
-    />
-  </div>
-);
+export const VersionSelect: FunctionComponent<VersionSelectProps> = ({ label, state }) => {
+  const isNarrow = useNarrow();
+  return (
+    <div class="view-version">
+      <FilterSelect
+        label={label}
+        choices={state.versions.value.map((version) => choiceOf(version, isNarrow))}
+        picked={state.versionInUse.value}
+        onPick={state.toVersion}
+        isAlwaysPicked
+      />
+    </div>
+  );
+};
 
 if (import.meta.env.MODE === "development") {
   VersionSelect.displayName = "VersionSelect";
+}
+
+/** VALORANT's "13.11.00.6022148" has its end in the open list only on a phone */
+function choiceOf(id: string, isNarrow: boolean) {
+  const number = numberOf(id);
+  const [patch, part, ...build] = number.split(".");
+  return isNarrow && build.length > 1
+    ? { id, name: `${patch}.${part}`, about: number }
+    : { id, name: number };
 }
 
 function numberOf(version: string) {
