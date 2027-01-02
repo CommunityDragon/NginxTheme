@@ -6,7 +6,7 @@ import type { StageOptions, ViewHost } from "../../../lib/embed-view.ts";
 import { pageAddress } from "../../../lib/page-address.ts";
 import { viewFrom } from "../../../lib/scene/view.ts";
 import { createSheetSwitch } from "../../../lib/sheet-switch.ts";
-import { FLOOR, machineFor, TILE_GUARD } from "../../../lib/tiles/machines.ts";
+import { FLOOR, machineFor, SMALL, TILE_GUARD } from "../../../lib/tiles/machines.ts";
 import { isLikePhone, isLikeSmallPhone } from "../../../lib/viewer/device.ts";
 import { createGuard, tabStore, watchStage } from "../../../lib/viewer/guard.ts";
 import { askedIn, hasPicks, type Picks, picksHash, readPicks } from "./address.ts";
@@ -38,7 +38,7 @@ interface PlaceName extends Named {
 
 export function createMapViewer(
   ext: ViewHost,
-  { address = pageAddress, isClear = false, isAlone = false }: StageOptions = {},
+  { address = pageAddress, isClear = false, isAlone = false, isSmall = false }: StageOptions = {},
 ) {
   const patch = ext.route.patch || ext.route.home;
   const root = `/${patch}/`;
@@ -167,7 +167,10 @@ export function createMapViewer(
       }
     },
     onTrouble(trouble) {
-      if (trouble === "untiled") {
+      if (trouble === "untiled" && isSmall) {
+        // whole it is far too much for that
+        status.value = "missing";
+      } else if (trouble === "untiled") {
         // the other way has a canvas of its own: `attach` goes on with that
         tiled ??= tilesIn(root);
         drawnAs.value = "whole";
@@ -265,7 +268,9 @@ export function createMapViewer(
     address.write(picked || pathname + search);
   }
 
-  const lists = createListSheet(ext.signal);
+  /** a stage that is alone has no sheets, and no part in the history of the page */
+  const pageEnded = isAlone ? AbortSignal.abort() : ext.signal;
+  const lists = createListSheet(pageEnded);
   // another spot of a map that somebody puts into the address of this tab is an entry of its own, which has no state
   window.addEventListener(
     "popstate",
@@ -274,7 +279,7 @@ export function createMapViewer(
         location.reload();
       }
     },
-    { signal: ext.signal },
+    { signal: pageEnded },
   );
 
   /** hands the visitor what shows now as a .glb that this page makes */
@@ -327,7 +332,8 @@ export function createMapViewer(
 
   /** what the machine can do, once its card is known. After a crash it gets as little as there is */
   function machineWith(isSoftware: boolean, isTrusted: boolean) {
-    const machine = isTrusted ? machineFor({ isSoftware, isPhone }) : FLOOR;
+    const most = isSmall ? SMALL : machineFor({ isSoftware, isPhone });
+    const machine = isTrusted ? most : FLOOR;
     allowance.value = machine.allowance;
     return machine;
   }
@@ -423,10 +429,50 @@ export function createMapViewer(
     return isFlying || goesOn;
   }
 
+  async function pick(wanted: string) {
+    batch(() => {
+      id.value = wanted;
+      map.value = undefined;
+      places.value = [];
+      mark.value = undefined;
+    });
+    picks = { layers: {} };
+    // where the last map had no tiles this one may have some
+    const isTiled = !tiled || (await tiled).has(wanted);
+    if (id.value !== wanted) {
+      return;
+    }
+    if (isTiled === (drawnAs.value === "tiled")) {
+      open(picks);
+    } else {
+      load.abort();
+      status.value = "loading";
+      drawnAs.value = isTiled ? "tiled" : "whole";
+    }
+  }
+
+  /** The address asks for another map of the folder. For none of them the one that shows stays */
+  function follow() {
+    opened = askedIn(ext.route.prefix, address.now().search).map;
+    if (opened && opened !== id.value) {
+      pick(opened);
+    } else {
+      writeAddress();
+    }
+  }
+
+  /** nothing is drawn or fetched while nobody looks */
+  function rest(isOutOfSight: boolean) {
+    clock.rest(isOutOfSight);
+    if (isOutOfSight) {
+      way?.rest?.();
+    }
+  }
+
   return {
     lists,
     /** what shows on the stage */
-    options: createSheetSwitch("options", ext.signal, writeAddress),
+    options: createSheetSwitch("options", pageEnded, writeAddress),
     status,
     progress,
     id,
@@ -465,27 +511,9 @@ export function createMapViewer(
         });
       }
     },
-    async pick(wanted: string) {
-      batch(() => {
-        id.value = wanted;
-        map.value = undefined;
-        places.value = [];
-        mark.value = undefined;
-      });
-      picks = { layers: {} };
-      // where the last map had no tiles this one may have some
-      const isTiled = !tiled || (await tiled).has(wanted);
-      if (id.value !== wanted) {
-        return;
-      }
-      if (isTiled === (drawnAs.value === "tiled")) {
-        open(picks);
-      } else {
-        load.abort();
-        status.value = "loading";
-        drawnAs.value = isTiled ? "tiled" : "whole";
-      }
-    },
+    pick,
+    follow,
+    rest,
     setLayers(wanted: Partial<Layers>) {
       layers.value = { ...layers.value, ...wanted };
       extras.refresh();

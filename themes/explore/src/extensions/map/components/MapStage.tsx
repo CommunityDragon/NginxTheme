@@ -2,7 +2,6 @@
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
-import type { Option } from "../state/layers";
 import type { MapViewer } from "../state/viewer";
 import { LoadingBar } from "./LoadingBar";
 import { MapMark } from "./MapMark";
@@ -11,6 +10,7 @@ import { PlaceNames } from "./PlaceNames";
 import { StageBar } from "./StageBar";
 import { StageMessage } from "./StageMessage";
 import { TooLarge } from "./TooLarge";
+import { Versions } from "./Versions";
 
 /** MapStage's props */
 export interface MapStageProps {
@@ -106,33 +106,6 @@ export const MapStage: FunctionComponent<MapStageProps> = ({ t, viewer }) => {
 
 if (import.meta.env.MODE === "development") {
   MapStage.displayName = "MapStage";
-}
-
-interface VersionsProps {
-  t: Translate;
-  label: string;
-  options: Option[];
-  picked: number;
-  onPick(bit: number): void;
-}
-
-/** the versions of a map, one row; none for a map with one version */
-function Versions({ t, label, options, picked, onPick }: VersionsProps) {
-  return options.length === 0 ? null : (
-    <div class="tabs" role="group" aria-label={label}>
-      {options.map(({ bit, text }) => (
-        <button
-          key={bit}
-          type="button"
-          class={bit === picked ? "on" : ""}
-          aria-pressed={bit === picked}
-          onClick={() => onPick(bit)}
-        >
-          {t(text)}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 /** why there is nothing to see */

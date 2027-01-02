@@ -3,10 +3,12 @@ import { computed } from "@preact/signals";
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
-import type { EmbedHost, EmbedStatus, EmbedView } from "../../../lib/embed-view";
+import type { EmbedHost, EmbedStatus } from "../../../lib/embed-view";
 import { createMapViewer, type MapViewer } from "../state/viewer";
 import { MapMark } from "./MapMark";
+import type { SmallView } from "./MapPreview";
 import { PlaceNames } from "./PlaceNames";
+import { Versions } from "./Versions";
 
 /** MapAlone's props */
 export interface MapAloneProps {
@@ -52,14 +54,25 @@ if (import.meta.env.MODE === "development") {
   MapAlone.displayName = "MapAlone";
 }
 
-export function openAlone({ stage, ...host }: EmbedHost): EmbedView {
+export function openAlone({ stage, ...host }: EmbedHost): SmallView {
   const { t } = host;
   const viewer = createMapViewer(host, stage);
   return {
     name: viewer.name,
     status: computed(() => statusOf(t, viewer)),
     Stage: () => <MapAlone t={t} viewer={viewer} />,
+    Picker: () => (
+      <Versions
+        t={t}
+        label={t("version")}
+        options={viewer.map.value?.choices.layers ?? []}
+        picked={viewer.layers.value.layer}
+        onPick={(layer) => viewer.setLayers({ layer })}
+      />
+    ),
     retry: viewer.retry,
+    follow: viewer.follow,
+    rest: viewer.rest,
     turnBy: viewer.turnBy,
     oneFinger: "nothing",
     zoomBy: viewer.zoomBy,

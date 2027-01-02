@@ -250,6 +250,11 @@ export function createTiles<Plan extends AnyPlan, Look>(
       }
       return isMoving;
     },
+    /** nobody looks: nothing more is asked for until the next picture */
+    rest() {
+      stopWaiting();
+      map?.rest();
+    },
     clear() {
       stopped.abort();
       stopWaiting();
@@ -459,6 +464,11 @@ function createMap<Plan extends AnyPlan, Look>(
         hasAskedWalk = true;
         reader.walk();
       }
+    },
+    /** takes back what is asked for; the next picture is chosen anew, and asks again */
+    rest() {
+      reader.wish(new Uint32Array());
+      last.height = 0;
     },
     setViews: (views: Views) => hidden.setViews(views),
     /** something that has arrived still waits */

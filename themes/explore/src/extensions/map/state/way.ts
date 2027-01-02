@@ -45,5 +45,7 @@ export interface Way {
   draw(scene: MapScene): boolean;
   /** hands the visitor what shows as a .glb; undefined for a way that leaves that to the server */
   save?(name: string, onProgress: (done: number, total: number) => void): Promise<number>;
+  /** nobody looks: it asks for no more files until the next picture */
+  rest?(): void;
   dispose(): void;
 }

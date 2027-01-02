@@ -100,6 +100,10 @@ const PROCESSOR: Machine = {
   },
 };
 
+/** for a map in small beside a list of files, whatever the machine is: the map and nothing on it, so that it is a few MB
+ *  and stands still */
+export const SMALL: Machine = { ...PROCESSOR, allowance: NOTHING };
+
 const PHONE: Machine = {
   pages: 4608,
   pictureBytes: 24 * MEGABYTE,

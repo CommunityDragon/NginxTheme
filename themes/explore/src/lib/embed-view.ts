@@ -16,11 +16,13 @@ export interface StageOptions {
   isClear?: boolean;
   /** no lists are beside it: what only those need is not loaded, and nothing leads to another page */
   isAlone?: boolean;
+  /** it is one of the details panel, in small: a machine with a card does no more for it than one without */
+  isSmall?: boolean;
 }
 
 /** what the frame has for a view */
 export interface EmbedHost extends ViewHost {
-  stage: Required<StageOptions>;
+  stage: StageOptions & Required<Pick<StageOptions, "address">>;
   /** what the address asks for has a page of another view: the frame goes there and stays a frame */
   leaveFor(url: string): void;
 }

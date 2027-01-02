@@ -136,6 +136,7 @@ export function createTiledWay(canvas: HTMLCanvasElement, options: Options): Way
         isLively: extras.isChanged(),
       });
     },
+    rest: tiles.rest,
     dispose() {
       tiles.clear();
       renderer.dispose();

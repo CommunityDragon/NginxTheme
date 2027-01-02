@@ -3,11 +3,13 @@ import { computed } from "@preact/signals";
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Translate } from "../../../lib/dict";
-import type { EmbedHost, EmbedStatus, EmbedView } from "../../../lib/embed-view";
+import type { EmbedHost, EmbedStatus } from "../../../lib/embed-view";
 import { type WorldNames, worldGameOf } from "../state/world/games";
 import { createWorldViewer, type WorldViewer } from "../state/world/viewer";
+import type { SmallView } from "./MapPreview";
 import { PlaceNames } from "./PlaceNames";
 import { WalkPad } from "./WalkPad";
+import "../worlds.css";
 
 /** WorldAlone's props */
 export interface WorldAloneProps {
@@ -29,7 +31,8 @@ export const WorldAlone: FunctionComponent<WorldAloneProps> = ({ t, viewer }) =>
     return () => gone.abort();
   }, []);
 
-  const hasNames = viewer.status.value === "ready" && !viewer.isWalking.value;
+  const hasNames =
+    viewer.hasNames.value && viewer.status.value === "ready" && !viewer.isWalking.value;
   const callouts = hasNames ? viewer.callouts.value : [];
   return (
     <>
@@ -60,16 +63,18 @@ if (import.meta.env.MODE === "development") {
 /** the names are a file more, which only the places of a map need, and not those in English */
 const noNames = async (): Promise<WorldNames> => ({ names: new Map(), lang: undefined });
 
-export function openAlone({ stage, ...host }: EmbedHost): EmbedView {
+export function openAlone({ stage, ...host }: EmbedHost): SmallView {
   const { t } = host;
   const game = worldGameOf(host.route.patch);
-  const hasWords = game.hasCallouts && window.CD.lang !== "en";
+  const hasWords = !stage.isSmall && game.hasCallouts && window.CD.lang !== "en";
   const viewer = createWorldViewer(host, hasWords ? game : { ...game, loadNames: noNames }, stage);
   return {
     name: viewer.name,
     status: computed(() => statusOf(t, viewer)),
     Stage: () => <WorldAlone t={t} viewer={viewer} />,
     retry: viewer.retry,
+    follow: viewer.retry,
+    rest: viewer.rest,
     turnBy: viewer.turnBy,
     oneFinger: "nothing",
     zoomBy: viewer.zoomBy,

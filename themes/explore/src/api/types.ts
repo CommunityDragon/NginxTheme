@@ -448,8 +448,9 @@ export interface PreviewOptions {
   address: PageAddress;
   /** somebody sees it: it is not scrolled away, and no page is open over it */
   isSeen: ReadonlySignal<boolean>;
-  /** there is nothing to show after all */
-  leave(): void;
+  /** there is nothing to show after all; or what there is has a page of another extension, whose preview comes instead.
+   *  `instead` is the address of its view */
+  leave(instead?: string): void;
 }
 
 type PlaceOf<M> = M extends { contributes: { places: infer P } } ? keyof P & Place : never;

@@ -22,12 +22,15 @@
 //
 // VALORANT's maps and 2XKO's stages (?view=map on a version of theirs) are finished .glb files, which one can
 // also walk through: worlds.tsx shows them, with the same frame, camera and clock, and state/world for the rest.
-import { definePage } from "../../api";
+import { effect, signal } from "@preact/signals";
+import { definePage, definePreview } from "../../api";
+import { MapPreview } from "./components/MapPreview";
 import { MapView } from "./components/MapView";
 import type manifest from "./manifest";
 import { createMapViewer } from "./state/viewer";
 import { WITH_WORLDS } from "./state/world/with-worlds";
 import "../../styles/game-views.css";
+import "../../styles/model-views.css";
 import "../../styles/tearsheet.css";
 import "../../styles/toggle-switch.css";
 import "./map.css";
@@ -40,4 +43,34 @@ export const page = definePage<typeof manifest>(async (ext) => {
   }
   const viewer = createMapViewer(ext);
   ext.page.render("view", <MapView t={ext.t} viewer={viewer} files={ext.route.folder} />);
+});
+
+export const preview = definePreview<typeof manifest>(async (ext, { address, isSeen, leave }) => {
+  const { open } = await import("./embed");
+  const stage = { address, isClear: false, isAlone: true, isSmall: true };
+  const view = await open({ ...ext, stage, leaveFor: leave });
+  /** another file was chosen; its map waits until somebody sees it */
+  const isOther = signal(false);
+  if (!ext.signal.aborted) {
+    ext.page.render("preview", <MapPreview t={ext.t} view={view} isSeen={isSeen} />);
+  }
+
+  const stops = [
+    effect(() => {
+      if (isSeen.value && isOther.value) {
+        isOther.value = false;
+        queueMicrotask(view.follow);
+      }
+    }),
+    effect(() => {
+      const { kind, canRetry } = view.status.value;
+      if (kind === "noWebgl" || (kind === "trouble" && !canRetry)) {
+        queueMicrotask(leave);
+      }
+    }),
+  ];
+  ext.signal.addEventListener("abort", () => stops.map((stop) => stop()));
+  return () => {
+    isOther.value = true;
+  };
 });

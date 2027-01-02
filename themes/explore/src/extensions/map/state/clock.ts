@@ -29,9 +29,11 @@ export function createClock({ draw, isLively = never, ease = never }: Work) {
   let late = 0;
   let isSlow = false;
   let seconds = 0;
+  /** nobody looks */
+  let isResting = false;
 
   function schedule() {
-    if (next === 0) {
+    if (next === 0 && !isResting) {
       next = askFrame(tick);
     }
   }
@@ -73,6 +75,18 @@ export function createClock({ draw, isLively = never, ease = never }: Work) {
     redraw() {
       isWanted = true;
       schedule();
+    },
+    /** no pictures from now on; or the one that somebody asked for meanwhile */
+    rest(isOutOfSight: boolean) {
+      isResting = isOutOfSight;
+      if (isResting && next !== 0) {
+        isWanted = true;
+        dropFrame(next);
+        next = 0;
+        last = 0;
+      } else if (!isResting && isWanted) {
+        schedule();
+      }
     },
     stop() {
       dropFrame(next);

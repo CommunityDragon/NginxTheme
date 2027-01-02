@@ -3,6 +3,9 @@
 // view (extensions/models) has a button for every .glb and sends the visitor on to this one for a map.
 import type { Manifest } from "../../api";
 
+/** how high a map is in the details panel */
+const PREVIEW = 240;
+
 /** #/map/map11, and #/map/ascent in VALORANT; the details panel offers it for the files of League's maps */
 export default {
   name: "3D maps",
@@ -21,7 +24,7 @@ export default {
       },
       { path: "map", games: ["val", "2xko"], thing: "map", hash: ["at", "eyes"] },
     ],
-    places: { view: true },
+    places: { view: true, preview: true },
     library: [
       {
         match: "^lol/(?:latest|pbe)/$",
@@ -50,15 +53,24 @@ export default {
         icon: "cube",
         href: "#/map?file={name}",
         folder: true,
+        preview: PREVIEW,
       },
     ],
     folderActions: [
       {
-        match: "^lol/(?:latest|pbe)/game/data/maps/mapgeometry/(?:([^/]+)/)?",
+        match: "^lol/(?:latest|pbe)/game/data/maps/mapgeometry/$",
+        label: "details.model",
+        en: "View in 3D",
+        icon: "cube",
+        href: "#/map",
+      },
+      {
+        match: "^lol/(?:latest|pbe)/game/data/maps/mapgeometry/([^/]+)/",
         label: "details.model",
         en: "View in 3D",
         icon: "cube",
         href: "#/map/{1}",
+        preview: PREVIEW,
       },
       {
         match: "^val/[^/]+/cdragon/models/$",

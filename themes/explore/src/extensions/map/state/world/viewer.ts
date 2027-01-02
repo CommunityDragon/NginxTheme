@@ -6,7 +6,7 @@ import { batch, computed, signal } from "@preact/signals";
 import type { StageOptions, ViewHost } from "../../../../lib/embed-view.ts";
 import { pageAddress } from "../../../../lib/page-address.ts";
 import { type Shot, viewFrom } from "../../../../lib/scene/view.ts";
-import { FLOOR, machineFor, TILE_GUARD } from "../../../../lib/tiles/machines.ts";
+import { FLOOR, machineFor, SMALL, TILE_GUARD } from "../../../../lib/tiles/machines.ts";
 import { createTileRenderer, type TileRenderer } from "../../../../lib/tiles/renderer.ts";
 import { createTiles, type Tiles } from "../../../../lib/tiles/tiles.ts";
 import { newPage, pageDepth } from "../../../../lib/view-pages.ts";
@@ -49,7 +49,7 @@ export interface StageParts {
 export function createWorldViewer(
   ext: ViewHost,
   game: WorldGame,
-  { address = pageAddress, isClear = false, isAlone = false }: StageOptions = {},
+  { address = pageAddress, isClear = false, isAlone = false, isSmall = false }: StageOptions = {},
 ) {
   const version = ext.route.patch || ext.route.home;
   const isPhone = isLikePhone();
@@ -63,7 +63,7 @@ export function createWorldViewer(
   const asked = () => readAddress(address.now());
   const id = signal(asked().map || game.first);
   const isWalking = signal(false);
-  const hasNames = signal(true);
+  const hasNames = signal(!isSmall);
   const canDraw = signal(true);
   /** the finger that walks, on a touch screen */
   const stick = signal<Stick | undefined>(undefined);
@@ -113,7 +113,9 @@ export function createWorldViewer(
       stopped.throwIfAborted();
       id.value = map || usual();
       const { value: opened } = entry;
-      showSubject(map && opened ? { name: opened.name, params: { map } } : undefined);
+      if (!isAlone) {
+        showSubject(map && opened ? { name: opened.name, params: { map } } : undefined);
+      }
       if (!opened) {
         status.value = hasMaps ? "missing" : "none";
         return;
@@ -133,8 +135,9 @@ export function createWorldViewer(
     }
   }
 
-  const startTiles = (on: TileRenderer) =>
-    createTiles(on, guard.level() > 0 ? FLOOR : machineFor({ ...on, isPhone }), {
+  const startTiles = (on: TileRenderer) => {
+    const most = isSmall ? SMALL : machineFor({ ...on, isPhone });
+    return createTiles(on, guard.level() > 0 ? FLOOR : most, {
       startWorker: () =>
         new Worker(new URL("../../../../workers/tiles/worker.ts", import.meta.url), {
           type: "module",
@@ -159,6 +162,7 @@ export function createWorldViewer(
       },
       redraw: () => clock.redraw(),
     });
+  };
 
   /** puts the cameras where a map starts, or where the address has them */
   function settle(world: ListedWorld, { spot, eyes }: Stay) {
@@ -190,7 +194,9 @@ export function createWorldViewer(
     }, ADDRESS_AFTER);
   }
 
-  const lists = createListSheet(ext.signal);
+  /** a stage that is alone has no sheets, and no part in the history of the page */
+  const pageEnded = isAlone ? AbortSignal.abort() : ext.signal;
+  const lists = createListSheet(pageEnded);
   window.addEventListener(
     "popstate",
     () => {
@@ -222,7 +228,7 @@ export function createWorldViewer(
       walk?.free();
       clock.redraw();
     },
-    { signal: ext.signal },
+    { signal: pageEnded },
   );
 
   // ---- walking ----
@@ -440,7 +446,15 @@ export function createWorldViewer(
     },
     /** the names over the map are there, or there are others */
     placeNames: () => clock.redraw(),
+    /** opens what the address asks for */
     retry: () => open(asked()),
+    /** nothing is drawn or fetched while nobody looks */
+    rest(isOutOfSight: boolean) {
+      clock.rest(isOutOfSight);
+      if (isOutOfSight) {
+        tiles?.rest();
+      }
+    },
     reset() {
       overview?.reset();
       clock.redraw();

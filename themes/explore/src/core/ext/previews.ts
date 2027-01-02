@@ -9,7 +9,13 @@ import { effect, signal } from "@preact/signals-core";
 import type { PageApi, PreviewedAction } from "../../api/types";
 import { inIdleTime } from "../../lib/idle";
 import type { PageAddress } from "../../lib/page-address";
-import { fromRoute, isRoute, type PageParts, toRoute } from "../../lib/route-address";
+import {
+  fromRoute,
+  isRoute,
+  type PageParts,
+  type RouteEntry,
+  toRoute,
+} from "../../lib/route-address";
 import { routeOf } from "../route";
 import type { Host } from "./host";
 import { openPreview } from "./runtime";
@@ -24,6 +30,8 @@ interface Shown {
   folder: string;
   /** the link it was asked for with */
   href: string;
+  /** another extension draws it, which the one that was asked left it to */
+  isInstead?: boolean;
   /** what it shows now */
   address: PageParts;
   onLink: OnLink;
@@ -45,11 +53,12 @@ export function showPreview(host: Host, action: PreviewedAction | undefined, onL
     return;
   }
   const { address } = page;
-  if (shown?.owner !== action.ext || shown.folder !== address.pathname) {
+  const isOther = shown?.owner !== action.ext || shown.folder !== address.pathname;
+  if (!shown || isOther || (shown.isInstead && shown.href !== action.href)) {
     const last = shown;
     shown = undefined;
     last?.ended.abort();
-    open(host, page.entry.view, {
+    open(host, page.entry, {
       owner: action.ext,
       folder: address.pathname,
       href: action.href,
@@ -71,18 +80,23 @@ export function showPreview(host: Host, action: PreviewedAction | undefined, onL
   }
 }
 
-async function open(host: Host, view: string, mine: Shown) {
-  const { owner, folder, ended } = mine;
+async function open(host: Host, { owner, view }: RouteEntry, mine: Shown) {
+  const { folder, ended } = mine;
   const { signal: gone } = ended;
   shown = mine;
-  const leave = () => {
+  const leave = (instead?: string) => {
     if (shown === mine) {
+      const page = instead ? pageAt(host, instead) : undefined;
       shown = undefined;
-      mine.onLink(undefined);
+      if (page) {
+        const { entry, address } = page;
+        open(host, entry, { ...mine, address, isInstead: true, ended: new AbortController() });
+      }
+      mine.onLink(page && linkOf(page.address));
     }
     ended.abort();
   };
-  gone.addEventListener("abort", leave, { once: true });
+  gone.addEventListener("abort", () => leave(), { once: true });
 
   await whenSeen(gone);
   await new Promise<number>(inIdleTime);
@@ -110,6 +124,14 @@ async function open(host: Host, view: string, mine: Shown) {
     // another file was chosen meanwhile
     mine.follow?.();
   }
+}
+
+/** the page that a view's address is of, unless the visitor turned it off */
+function pageAt({ CD }: Host, url: string) {
+  const { pathname, search, hash } = new URL(url, location.href);
+  const route = toRoute(table, { pathname, search, hash });
+  const page = route && fromRoute(table, { pathname: CD.pathname, hash: route });
+  return page && !CD.disabledExtensions[page.entry.owner] ? page : undefined;
 }
 
 /** the address of its page, which is nowhere but in the button */
@@ -145,7 +167,8 @@ function watch() {
     isInView = entries.at(-1)?.isIntersecting === true;
     look();
   }).observe(place);
-  addEventListener("popstate", look);
+  // the router keeps the one that closes a page to itself (core/router.ts)
+  addEventListener("popstate", look, { capture: true });
 }
 
 /** until somebody sees it, or it is `gone` */
