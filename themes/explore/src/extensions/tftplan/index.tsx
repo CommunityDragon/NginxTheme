@@ -11,10 +11,9 @@ import { definePage } from "../../api";
 import { TftplanView } from "./components/TftplanView";
 import type manifest from "./manifest";
 import "../../styles/game-views.css";
+import "../../styles/number-views.css";
 import "./tftplan.css";
 
 export const page = definePage<typeof manifest>(({ route, toast, page }) => {
-  page.render("view", <TftplanView patch={route.patch} toast={toast} />, {
-    class: "view-root--tftplan",
-  });
+  page.render("view", <TftplanView patch={route.patch} toast={toast} />);
 });

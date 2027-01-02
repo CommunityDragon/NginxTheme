@@ -71,11 +71,9 @@ export const TeamPlan: FunctionComponent<TeamPlanProps> = ({ patch, data, cost, 
             toast={toast}
           />
         )}
-        {traits.length ? (
-          traits.map((trait) => <TraitRow patch={patch} trait={trait} />)
-        ) : (
-          <p class="hint">{t("tftplan.hint")}</p>
-        )}
+        {traits.map((trait) => (
+          <TraitRow patch={patch} trait={trait} />
+        ))}
       </div>
       <div class="team-plan__pool">
         {pool.map((unit) => (

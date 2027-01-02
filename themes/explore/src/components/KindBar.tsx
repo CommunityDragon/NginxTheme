@@ -7,7 +7,7 @@ import { toMiddle } from "../lib/scroll-row";
 
 /** KindBar's props */
 export interface KindBarProps {
-  kinds: { id: string; title: string }[];
+  kinds: { id: string; title: ComponentChildren }[];
   /** the list that shows */
   shown: string;
   onShow: (id: string) => void;

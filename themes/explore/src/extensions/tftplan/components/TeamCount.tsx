@@ -1,4 +1,4 @@
-// Under the board: how many units the team has, and once it has one, links to copy the team's
+// Under the board: what to do with its empty boxes, or how many units the team has, with links to copy the team's
 // address and to clear it.
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
@@ -13,7 +13,7 @@ export interface TeamCountProps {
   onClear: () => void;
 }
 
-/** the team's size, with copy-address and clear links */
+/** as high with and without a team, so that the units under it stay where they are */
 export const TeamCount: FunctionComponent<TeamCountProps> = ({ count, onClear }) => {
   const [copied, setCopied] = useState(false);
   const copy = () =>
@@ -26,7 +26,7 @@ export const TeamCount: FunctionComponent<TeamCountProps> = ({ count, onClear })
     );
   return (
     <div class="team-count num">
-      <span>{t("tftplan.count", { n: count })}</span>
+      <span>{count > 0 ? t("tftplan.count", { n: count }) : t("tftplan.hint")}</span>
       {count > 0 && (
         <span class="team-count__actions">
           <button type="button" class="text-link" onClick={copy}>

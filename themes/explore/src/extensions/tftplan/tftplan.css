@@ -1,26 +1,27 @@
-/* TFT team planner: the mock's .tftp block (board + traits on the left, unit pool on the right) */
-.dark .view-root--tftplan {
-  background:
-    radial-gradient(
-      70% 90% at 100% 0%,
-      color-mix(in srgb, #a17bff 14%, transparent),
-      transparent 70%
-    ),
-    var(--glass-in);
+/* TFT team planner: the board and the traits on the left, the units on the right */
+.team-plan__set {
+  /* in the middle of the row, as high as the tabs beside it */
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
 }
 .cost-dot {
   display: inline-block;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--cc);
-  margin-right: 5px;
+  margin-right: 6px;
   vertical-align: 1px;
 }
 .team-plan {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px;
 }
 .team-plan__side {
   display: flex;
@@ -31,7 +32,7 @@
 .team-board {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: 8px;
 }
 .team-board__empty-slot {
   display: block;
@@ -45,26 +46,36 @@
 .team-count {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin: 4px 0;
   color: var(--muted);
-  font-size: 12px;
-  margin: 4px 0 6px;
+  font-size: 13px;
+  line-height: 18px;
 }
 .team-count__actions {
   display: flex;
-  gap: 10px;
+  gap: 16px;
+}
+.team-count .text-link {
+  font-size: 13px;
 }
 .team-code {
   width: 100%;
   margin-bottom: 8px;
 }
+@media (pointer: coarse) {
+  .team-code {
+    height: 44px;
+  }
+}
 .trait-row {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 3px 4px;
-  border-radius: 9px;
-  font-size: 12.5px;
+  padding: 4px 0;
+  font-size: 13px;
   min-width: 0;
 }
 .trait-row__hex {
@@ -103,8 +114,8 @@
 .trait-row__text small {
   display: flex;
   gap: 2px;
-  color: var(--faint);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .trait-row__text em {
   font-style: normal;
@@ -127,8 +138,8 @@
 }
 .team-plan__pool {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 8px;
   align-content: start;
 }
 .unit-tile {
@@ -159,7 +170,7 @@
    letters, takes none). A third line only where a two-word name's long word still needs its hyphen
    at 8px (pl "Mama / Mało- / dziobów" in a desktop's 52px tile) */
 .unit-tile span {
-  --fs: 9.5px;
+  --fs: 11px;
   position: absolute;
   inset: auto 0 0;
   padding: 10px 3px 3px;
@@ -194,7 +205,7 @@
   box-shadow: inset 0 0 0 2px var(--fg);
 }
 .unit-tile--slot span {
-  --fs: 9px;
+  --fs: 10px;
 }
 /* one column below 861px: the traits fill rows of columns, and on a tablet the board is one row of
    10 slots (5x2 would make 140px slots there and push the unit pool below the fold) */
@@ -205,7 +216,7 @@
   .team-plan__side {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 4px 6px;
+    gap: 4px 12px;
   }
   .team-plan__side > :not(.trait-row) {
     grid-column: 1 / -1;
@@ -216,7 +227,7 @@
     white-space: nowrap;
   }
   .team-plan__pool {
-    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   }
 }
 @media (min-width: 641px) and (max-width: 860px) {
@@ -225,31 +236,15 @@
   }
 }
 @media (max-width: 640px) {
+  .team-plan__set {
+    min-height: 0;
+    margin-right: auto;
+  }
   .team-plan__side {
     grid-template-columns: 1fr 1fr;
   }
   .unit-tile span {
-    --fs: 9px;
-  }
-}
-/* the narrowest phones: "All •1 … •5" ran 8-35px past the card (the last cost hidden under its edge,
-   "Wszystkie" worst), so the cost tabs span the card's width and share it, with less side padding */
-@media (max-width: 359px) {
-  .view-root--tftplan .view-frame__tools {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-  .view-root--tftplan .view-frame__tools .tabs {
-    display: flex;
-    width: 100%;
-  }
-  .view-root--tftplan .view-frame__tools .tabs button {
-    flex: 1 0 auto;
-    justify-content: center;
-    padding-inline: 5px;
-  }
-  .view-root--tftplan .cost-dot {
-    margin-right: 4px;
+    --fs: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

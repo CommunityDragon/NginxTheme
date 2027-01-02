@@ -1,10 +1,9 @@
-// The TFT planner in its frame: the set's data in the UI language (or English), the cost filter as
-// the frame's tools, and the planner once the data is in.
+// The TFT planner: the cost filter, and under it the board and the units once the set's data is in, in the UI
+// language (or English).
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../../../api";
 import { ViewError } from "../../../components/ViewError";
-import { ViewFrame } from "../../../components/ViewFrame";
 import { ViewLoading } from "../../../components/ViewLoading";
 import { patchOrLatest } from "../../../lib/game-data";
 import { HttpError } from "../../../lib/http-error";
@@ -22,16 +21,16 @@ export interface TftplanViewProps {
   toast: (message: string) => void;
 }
 
-/** the planner in its view frame, once its data is in */
+/** the planner, once its data is in */
 export const TftplanView: FunctionComponent<TftplanViewProps> = ({ patch, toast }) => {
   const { locale, data, error } = usePlannerData(patch);
   const [cost, setCost] = useState(0);
 
   return (
-    <ViewFrame
-      subtitle={data && t("tftplan.sub", { n: data.set, f: `${locale}.json` })}
-      tools={data && <CostTabs costs={costsIn(data)} cost={cost} onChange={setCost} />}
-    >
+    <>
+      <CostTabs costs={data ? costsIn(data) : []} cost={cost} onChange={setCost}>
+        {data && t("tftplan.sub", { n: data.set, f: `${locale}.json` })}
+      </CostTabs>
       <PlannerBody
         patch={patch}
         data={data}
@@ -40,7 +39,7 @@ export const TftplanView: FunctionComponent<TftplanViewProps> = ({ patch, toast 
         toast={toast}
         locale={locale}
       />
-    </ViewFrame>
+    </>
   );
 };
 
