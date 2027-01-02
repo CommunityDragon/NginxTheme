@@ -2,16 +2,17 @@
 // and every game, shared/games/<id>/game.ts (an extension with contributes.game), and checks them
 // (manifest-check.ts). Core gets the extensions compiled (src/core/ext/compile.ts) as the module
 // virtual:cd-extensions, each with a loader for its code; the boot script gets what it needs before
-// core runs (__EXT__: which are off by default, which can't be turned off, the <html> classes and
-// views that belong to one, dropped when it is off). A game's own tables are games.ts's.
+// core runs (__EXT__: which are off by default, which can't be turned off, the <html> classes that
+// belong to one, dropped when it is off). A game's own tables are games.ts's.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { transformWithEsbuild } from "vite";
 import type { Game } from "../../../../shared/games/types.ts";
 import { GAMES } from "../../../../shared/tooling/games.ts";
 import type { Manifest } from "../../src/api/types.ts";
-import { compile, viewsOf } from "../../src/core/ext/compile.ts";
+import { compile } from "../../src/core/ext/compile.ts";
 import { check } from "./manifest-check.ts";
+import { routesOf } from "./routes.ts";
 
 /** every extension's manifest by id, the games' included */
 export type Manifests = Map<string, Manifest>;
@@ -88,6 +89,8 @@ export async function readManifests(src: string): Promise<Manifests> {
   }
   // an order cycle among the places' after/before throws here, not in the page
   compile(Object.fromEntries([...out].filter(([, manifest]) => !manifest.contributes?.game)));
+  // two pages at one address throw here
+  routesOf(out);
   return out;
 }
 
@@ -104,8 +107,6 @@ export function bootDefine(manifests: Manifests) {
   const offByDefault: string[] = [];
   const required: string[] = [];
   const classOwners: Record<string, string> = {};
-  const viewOwners: Record<string, string> = {};
-  const wholePageViews: string[] = [];
   for (const [id, manifest] of manifests) {
     if (manifest.default === false) {
       offByDefault.push(id);
@@ -116,21 +117,12 @@ export function bootDefine(manifests: Manifests) {
     for (const className of manifest.contributes?.reserve || []) {
       classOwners[className] = id;
     }
-    const views = viewsOf(id, manifest.contributes?.view);
-    for (const view of views) {
-      viewOwners[view] = id;
-    }
-    if (manifest.contributes?.places?.["view.center"] && !manifest.contributes.readsRows) {
-      wholePageViews.push(...views);
-    }
   }
   const folderActions = folderActionsOf(manifests);
   return toSource({
     offByDefault,
     required,
     classOwners,
-    viewOwners,
-    wholePageViews,
     folderActions,
   });
 }

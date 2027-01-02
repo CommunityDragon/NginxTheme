@@ -1,5 +1,5 @@
-// URLs of the game-data views (champion, runes, emblem, tftplan): the patch's plugin data, its
-// exported game files and the folder's plain listing.
+// URLs of the game-data views (champion, runes, emblem, tftplan): the patch's plugin data and its
+// exported game files.
 import { type Side, smallPicture } from "./small-picture.ts";
 
 /** patch of the page, League's latest outside one */
@@ -35,11 +35,4 @@ export function gameUrl(patch: string, path: string) {
   const root = patchOrLatest(patch);
   const image = path.toLowerCase().replace(/\.(tex|dds)$/, ".png");
   return root.startsWith("tft/") ? `/${root}/${image}` : `/${root}/game/${image}`;
-}
-
-/** the folder's plain listing, without any view */
-export function plainListingUrl() {
-  const { pathname, gameRoot } = window.CD;
-  const folder = gameRoot && pathname === `/${gameRoot}/` ? `/${gameRoot}/latest/` : pathname;
-  return `${folder}?view=files`;
 }

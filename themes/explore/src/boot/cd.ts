@@ -16,7 +16,6 @@ import {
   pageType,
   segments,
   status,
-  view,
 } from "./route";
 import { splitFileName } from "./rows";
 import { fillHero, fillSearchLabels, fillVersions, setHeroClasses } from "./shell";
@@ -33,7 +32,7 @@ export const CD: CDGlobal = {
   game,
   otherGameRoot,
   gameRoot,
-  view: embeddedView || view,
+  view: embeddedView,
   isEmbedded: embeddedView !== "",
   disabledExtensions,
   lang,

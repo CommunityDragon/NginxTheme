@@ -2,21 +2,30 @@
 // character.
 import type { Manifest } from "../../api";
 
-/** ?view=model on a character's folder; the details panel offers it for .skn files */
+/** #/models/ahri; on a folder of a character it shows what is there, and the details panel offers it for .skn files */
 export default {
   name: "3D models",
   description:
     "Shows a League character in 3D with its animations and effects, and saves it as .glb.",
   page: true,
   contributes: {
-    view: true,
-    places: { "view.root": true },
+    routes: [
+      {
+        path: "models",
+        games: ["lol"],
+        first: "ahri",
+        folder: "game/data/characters/{thing}/",
+        match: "^game/(?:data|assets)/characters/([^/]+)/",
+        hash: ["skin", "form", "clip"],
+      },
+    ],
+    places: { view: true },
     library: [
       {
         match: "^lol/(?:latest|pbe|10\\.(?:1[2-9]|2\\d)|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/$",
         group: "watch",
         order: 10,
-        links: [{ label: "library.models", href: "game/data/characters/ahri/?view=model" }],
+        links: [{ label: "library.models", href: "#/models" }],
       },
     ],
     fileActions: [
@@ -25,7 +34,7 @@ export default {
         label: "details.model",
         en: "View in 3D",
         icon: "cube",
-        href: "?view=model&file={name}",
+        href: "#/models?file={name}",
         folder: true,
       },
     ],
@@ -33,11 +42,11 @@ export default {
       {
         // the patches before 10.12 have no .skn files
         match:
-          "^lol/(?:latest|pbe|10\\.(?:1[2-9]|2\\d)|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/game/(?:assets|data)/characters/[^/]+/",
+          "^lol/(?:latest|pbe|10\\.(?:1[2-9]|2\\d)|1[1-9]\\.\\d+|[2-9]\\d\\.\\d+)/game/(?:assets|data)/characters/([^/]+)/",
         label: "details.model",
         en: "View in 3D",
         icon: "cube",
-        href: "?view=model",
+        href: "#/models/{1}",
       },
     ],
   },

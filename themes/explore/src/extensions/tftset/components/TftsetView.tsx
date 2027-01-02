@@ -33,7 +33,7 @@ export interface TftsetViewProps {
   state: SetState;
 }
 
-/** everything in #center; the lists and the shop slide from one to the next */
+/** everything in the sheet; the lists and the shop slide from one to the next */
 export const TftsetView: FunctionComponent<TftsetViewProps> = ({ t, state }) => {
   const list = state.list.value;
   const { kind, key } = state.picks.value;

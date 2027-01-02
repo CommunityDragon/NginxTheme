@@ -33,7 +33,7 @@ export interface CardsViewProps {
   state: CardsState;
 }
 
-/** everything in #center; the lists slide from one to the next */
+/** everything in the sheet; the lists slide from one to the next */
 export const CardsView: FunctionComponent<CardsViewProps> = ({ t, state }) => {
   const list = state.listed.value;
   const tab = tabOf(list);

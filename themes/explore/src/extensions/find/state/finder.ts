@@ -1,6 +1,7 @@
 // The page's state: what is asked, the answer, and the browser's history of both. Words, one of our pictures and the
 // game are in the address; a given picture is only in this tab's memory.
 import { computed, signal } from "@preact/signals";
+import { pageAddress } from "../../../lib/page-address";
 import { newPage, pageDepth, scrollBack, slideTo, toWhereItWas } from "../../../lib/view-pages";
 import {
   type Asked,
@@ -56,7 +57,7 @@ export function createFinder({ folder, examples, toStart, ended }: FinderOptions
 
   /** the page that the address and the history's entry say; a picture that is not kept any more has its number too */
   function placeNow(): Asked {
-    const asked = readAddress(location.search, GAMES, folderGame);
+    const asked = readAddress(pageAddress.now().search, GAMES, folderGame);
     const id = numberInHistory();
     const isGiven = asked.question.kind === "none" && id !== undefined;
     return isGiven ? { ...asked, question: { kind: "given", id } } : asked;
@@ -72,7 +73,8 @@ export function createFinder({ folder, examples, toStart, ended }: FinderOptions
   function writePlace() {
     const next = question.peek();
     const url = writeAddress({ question: next, game: game.peek() }, folderGame);
-    history.replaceState(stateWith(next.kind === "given" ? next.id : undefined), "", url);
+    history.replaceState(stateWith(next.kind === "given" ? next.id : undefined), "");
+    pageAddress.write(url);
   }
 
   /** asks for what the page is about now */
@@ -249,8 +251,7 @@ export function createFinder({ folder, examples, toStart, ended }: FinderOptions
     alike,
     examples: createExamples(examples, library, ended),
     /** the address of another question, for a link */
-    linkTo: (next: Question) =>
-      `${location.pathname}${writeAddress({ question: next, game: game.value }, folderGame)}`,
+    linkTo: (next: Question) => writeAddress({ question: next, game: game.value }, folderGame),
     again: () => ask(),
     open,
     type,
@@ -258,7 +259,6 @@ export function createFinder({ folder, examples, toStart, ended }: FinderOptions
     give,
     setFrame,
     pickGame,
-    isThere,
     follow,
     show: () => {
       depth = pageDepth();

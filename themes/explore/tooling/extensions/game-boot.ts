@@ -18,18 +18,8 @@ function oneOf(expression: string, values: string[]) {
  *    __ART__, __COLOR__     {game: hero art position} (games with art), {game: accent colour}
  *    __MAIN__               the main game's id
  *    __GR__                 a regex matching a game root segment
- *    __VIEW_GAME__(r)       game root r has path views
- *    __VIEW__(r, f)         the view folder f (its path under r/<channel>/) opens, or ""
  *    __CHAN__(k)            k ("lol/pbe") is a channel other than latest */
 export function bootSource(code: string, games: BuildGame[]) {
-  const viewGames = games.filter((game) => game.views?.length);
-  // a plain ^path$ is compared as a string: shorter, and what it was written as
-  const test = (src: string, folder: string) => {
-    const match = /^\^([^\\^$.|?*+()[\]{}]*)\$$/.exec(src);
-    return match ? `${folder} === ${toSource(match[1])}` : `${regexLiteral(src)}.test(${folder})`;
-  };
-  const chain = (game: BuildGame, folder: string) =>
-    `${(game.views || []).map((view) => `${test(view.path, folder)} ? ${toSource(view.view)} : `).join("")}""`;
   const otherChannels = games.flatMap((game) =>
     game.channels
       .filter((channel) => channel !== "latest")
@@ -57,21 +47,6 @@ export function bootSource(code: string, games: BuildGame[]) {
                 .sort()
                 .reverse()
                 .join("|")})$/`,
-            )
-            .replace(/\b__VIEW_GAME__\((\w+)\)/g, (_m, root: string) =>
-              oneOf(
-                root,
-                viewGames.map((game) => game.id),
-              ),
-            )
-            .replace(
-              /\b__VIEW__\(\s*(\w+),\s*(\w+)\s*\)/g,
-              (_m, root: string, folder: string) =>
-                `(${
-                  viewGames.length === 1
-                    ? chain(viewGames[0], folder)
-                    : `${viewGames.map((game) => `${root} === ${toSource(game.id)} ? (${chain(game, folder)}) : `).join("")}""`
-                })`,
             )
             .replace(/\b__CHAN__\(((?:[^()]|\([^()]*\))*)\)/g, (_m, expression: string) =>
               oneOf(expression, otherChannels),

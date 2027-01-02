@@ -24,7 +24,7 @@ export interface SkinsViewProps {
   state: SkinsState;
 }
 
-/** everything in #center; the lists slide from one to the next */
+/** everything in the sheet; the lists slide from one to the next */
 export const SkinsView: FunctionComponent<SkinsViewProps> = ({ t, state }) => {
   const { kinds } = state;
   const list = state.list.value;

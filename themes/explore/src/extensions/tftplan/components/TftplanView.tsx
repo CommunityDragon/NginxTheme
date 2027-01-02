@@ -29,8 +29,6 @@ export const TftplanView: FunctionComponent<TftplanViewProps> = ({ patch, toast 
 
   return (
     <ViewFrame
-      name="tftplan"
-      title={t("tftplan.title")}
       subtitle={data && t("tftplan.sub", { n: data.set, f: `${locale}.json` })}
       tools={data && <CostTabs costs={costsIn(data)} cost={cost} onChange={setCost} />}
     >
@@ -111,7 +109,7 @@ function PlannerBody({ patch, data, error, cost, toast, locale }: PlannerBodyPro
     );
   }
   if (error) {
-    return <ViewError error={error} />;
+    return <ViewError error={error} folder={`/${patchOrLatest(patch)}/cdragon/tft/`} />;
   }
   return <ViewLoading />;
 }

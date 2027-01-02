@@ -1,4 +1,4 @@
-// Where the page is: path, game root, page type and view. Everything below reads these.
+// Where the page is: path, game root and page type. Everything below reads these.
 import { getStored } from "./dom";
 import { base, pathname } from "./edition";
 import { prefs } from "./prefs";
@@ -34,15 +34,19 @@ export const CHANNEL_PATTERN = /^(latest|pbe|\d+(?:\.\d+)+)$/;
 /** the game key: the other game's root, else the main game */
 export const game = otherGameRoot || __MAIN__;
 /** the extensions off for this page (CD.disabledExtensions): the user's switches (Settings, cd.ext
- *  {"<id>":0|1}) over the defaults; a required one never is. A view whose extension is off is the
- *  plain listing, and the classes that reserve an off one's space (classes.ts) are never set. */
+ *  {"<id>":0|1}) over the defaults; a required one never is. The classes that reserve an
+ *  off one's space (classes.ts) are never set. */
 export const disabledExtensions = offExtensions();
 /** the status a status page was sent for, 0 on any other. 404.html and 500.html (nginx's
  *  error_page, served at the URL asked for) set window.CDS before this runs; both are "nf"
  *  pages. */
 export const status = (window as { CDS?: number }).CDS || 0;
-/** the view the URL asks for, "" for none; may still be grid or list, a display mode */
-const askedView = status ? "" : urlView();
+/** how to show the folder's list, asked for in the address */
+const askedView = searchParams.get("view") || "";
+/** a page of an extension is open over this one: its route behind the #, or an address from before there were routes.
+ *  Which one that is, core finds out (core/router.ts) */
+export const hasRoute =
+  location.hash.startsWith("#/") || bin !== "" || !/^(grid|list|files|)$/.test(askedView);
 /** the page type (types.d.ts PageType) */
 export const pageType = pickPageType();
 /** an old /?game=<root> link is being sent on to its root; nothing else may run */
@@ -62,18 +66,9 @@ if (isRedirecting) {
  *  extension). No param and no saved pref ("" here, "auto"): CD.enhanceListing() picks grid for
  *  all-image folders and skin folders. */
 export const displayMode = pickDisplayMode();
-/** the special view on a folder URL (?view=cdn, ?bin= gives "bin", or a path view), "" for the
- *  plain listing; core/route.ts picks the extension for it */
-export const view = displayMode ? "" : askedView;
-
-/** the view is the whole page: the folder's list is not shown, and not kept */
-export const hasNoList =
-  __EXT__.wholePageViews.includes(view) ||
-  (view === "map" && (gameRoot === "val" || gameRoot === "2xko"));
-
 /** auto mode (no ?view=, no saved pref): skin folders, and image folders CD.enhanceListing found
  *  before (cd.gv), start as a grid; CD.enhanceListing decides a first visit */
-export const autoGrid = !displayMode && pageType === "dir" && !view;
+export const autoGrid = !displayMode && pageType === "dir";
 /** the cd.ver key of a channel: "lol/latest", "val/latest"; the main game's outside a game root */
 export const versionKey = (channel: string) => `${gameRoot || __MAIN__}/${channel}`;
 
@@ -102,57 +97,30 @@ function savedSwitches(): Record<string, number> {
   }
 }
 
-/** ?view=, ?bin= ("bin") or a path view; "" for ?view=files (a view's plain listing) and for a
- *  view whose extension is off */
-function urlView() {
-  const fromQuery = (searchParams.get("view") || (bin ? "bin" : "")).replace(/\W/g, "");
-  const asked = fromQuery || pathView();
-  const isOff = disabledExtensions[__EXT__.viewOwners[asked]] === 1;
-  if (asked === "files" || isOff) {
-    return "";
-  }
-  return asked;
-}
-
-/**
- * The view a game's folder opens as (core/route.ts loads its extension; the game's manifest lists
- * them), decided here so html.has-view-* hides the listing from the first paint. The build replaces
- * __VIEW_GAME__ and __VIEW__ line by line, so each call keeps plain names on one line.
- */
-function pathView() {
-  const channel = pathBelowGameRoot[0] || "";
-  if (!__VIEW_GAME__(gameRoot) || !CHANNEL_PATTERN.test(channel)) {
-    return "";
-  }
-  const folderPath = `${pathBelowGameRoot.slice(1).join("/")}/`;
-  return __VIEW__(gameRoot, folderPath);
-}
-
-/** a status page is "nf"; "/" the home page; a game root or channel with no view the game's home;
- *  every other page, a tool view (?view=cdn, ?view=docs, ?bin=) included, a "dir" page */
+/** a status page is "nf"; "/" the home page; a game root or channel the game's home; every other page a "dir" page */
 function pickPageType(): PageType {
   if (status) {
     return "nf";
   }
-  if (pathname === "/" && askedView === "") {
+  if (pathname === "/") {
     return "home";
   }
   const channel = pathBelowGameRoot[0] || "";
   const isChannelHome =
     pathBelowGameRoot.length < 2 && (channel === "" || CHANNEL_PATTERN.test(channel));
-  if (askedView === "" && gameRoot !== "" && isChannelHome) {
+  if (gameRoot !== "" && isChannelHome) {
     return "game";
   }
   return "dir";
 }
 
-/** ?view=grid|list, else (no view) a saved grid or list pref, else "" */
+/** ?view=grid|list, else a saved grid or list pref, else "" */
 function pickDisplayMode() {
   if (askedView === "grid" || askedView === "list") {
     return askedView;
   }
   const savedMode = prefs.view || "";
-  if (askedView === "" && /^(grid|list)$/.test(savedMode)) {
+  if (/^(grid|list)$/.test(savedMode)) {
     return savedMode;
   }
   return "";

@@ -1,11 +1,16 @@
-// Where the champion view reads from, and what the hash picks: #103 for a champion, #103/103009
-// for one of its skins.
+// What the address picks: #103 for a champion, #103/103009 for one of its skins.
+import { pageAddress } from "../../../lib/page-address";
 
-/** the champions folder the page lists (.../v1/champions/) */
-export const folder = window.CD.pathname;
+export interface Pick {
+  /** 0 for none */
+  champion: number;
+  skin: number;
+}
 
-/** the champion and skin ids in the hash, 0 for none */
-export const parseHash = () => {
-  const [championId = "", skinId = ""] = location.hash.slice(1).split("/");
+export function readPick(): Pick {
+  const [championId = "", skinId = ""] = pageAddress.now().hash.slice(1).split("/");
   return { champion: +championId || 0, skin: +skinId || 0 };
-};
+}
+
+export const writePick = ({ champion, skin }: Pick) =>
+  pageAddress.write(`#${champion}${skin ? `/${skin}` : ""}`);

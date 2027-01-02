@@ -52,6 +52,18 @@
 <!-- include: ../parts/sprite.svg -->
 </svg>
 
+<!-- the sheet that the pages of extensions come up in, over this page (src/core/tear.ts): its name, what is one's own on
+     the page, and the page with a column on either side when it has one. data-v<view>: the English names -->
+<dialog class="tearsheet route-tear" id=tear aria-labelledby=tearName tabindex=-1>
+  <div class=tearsheet__bar>
+    <h2 id=tearName data-vbin="BIN viewer" data-vcdn="Short links" data-vdocs=Docs data-vfind="Find a picture" data-vinside="Search inside files" data-vsounds="Voice lines" data-vsounds_val="Sounds" data-vsounds_tft="Sounds" data-vsounds_lor="Sounds" data-vnumbers="Champions and items" data-vskins="League skins" data-vtftset="TFT champions and traits" data-vcollection="TFT collection" data-vinterface="Game interface" data-vmodels="TFT 3D models" data-vmodels_val="VALORANT 3D models" data-vmodels_2xko="2XKO 3D models" data-vmodels_lor="Runeterra 3D models" data-vcards="Runeterra cards" data-vfighters="2XKO fighters" data-vagents="VALORANT agents and skins" data-vchanges="What changed" data-vcompare="Compare patches" data-vmodel="3D viewer" data-vmap="3D maps" data-vmap_val="VALORANT 3D maps" data-vmap_2xko="2XKO 3D stages" data-vextensions=Extensions data-vext=Extension data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"></h2>
+    <button type=button class="iconbtn tearsheet__close" id=tearX aria-label=Close data-ia="aria-label:sheet.close"><svg class=i><use href=#i-x /></svg></button>
+  </div>
+  <div class=tearsheet__body id=tearBody>
+    <div class=route-tear__page id=tearPage><aside id=viewSide></aside><div id=view></div><aside id=viewDetails></aside></div>
+  </div>
+</dialog>
+
 <!-- the nav's and #gpop's images are not lazy: a lazy image is fetched only once it is laid out, so
      the game badge drew in after the first paint and the sheet's in after the first open. They are
      the same five badges and two logos, a few KB. -->
@@ -111,44 +123,7 @@
   <div class="wrap hero-row">
     <div class=brand>
       <img class=logo-color src=%img:logo-h% width=70 height=63 alt=CommunityDragon loading=lazy><img class=logo-white src=%img:logo-hw% width=70 height=63 alt=CommunityDragon>
-      <div><div id=heroH1 role=heading aria-level=1 class=brand__title data-vbin="BIN viewer" data-vcdn="Short links" data-vdocs=Docs data-vfind="Find a picture" data-vinside="Search inside files" data-vsounds="Voice lines" data-vsounds_val="Sounds" data-vsounds_tft="Sounds" data-vsounds_lor="Sounds" data-vnumbers="Champions and items" data-vskins="League skins" data-vtftset="TFT champions and traits" data-vcollection="TFT collection" data-vinterface="Game interface" data-vmodels="TFT 3D models" data-vmodels_val="VALORANT 3D models" data-vmodels_2xko="2XKO 3D models" data-vmodels_lor="Runeterra 3D models" data-vcards="Runeterra cards" data-vfighters="2XKO fighters" data-vagents="VALORANT agents and skins" data-vchanges="What changed" data-vcompare="Compare patches" data-vmodel="3D viewer" data-vmap="3D maps" data-vmap_val="VALORANT 3D maps" data-vmap_2xko="2XKO 3D stages" data-vextensions=Extensions data-vext=Extension data-vchampion=Champions data-vrunes=Runes data-vemblem="Ranked emblems" data-vtftplan="Team planner"%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
-        data-vbin="Read League's .bin property files without installing anything."
-        data-vcdn="Find anything by its name and copy a short link to its pictures, sounds, 3D model or data."
-        data-vdocs="How RAW is organised, and how to link to it."
-        data-vfind="Show a picture or describe it, and see which file it is."
-        data-vinside="Find text in every JSON, text and script file of a patch at once."
-        data-vsounds="Every champion's voice lines and effects, the announcers and the music, to play and download."
-        data-vnumbers="Real numbers of every ability, item and rune, at any level."
-        data-vchanges="What each patch changed: champions, items and everything new."
-        data-vsounds_val="Play and download voices, music and the sounds of weapon skins, abilities and maps."
-        data-vsounds_2xko="Every fighter's voice lines and effects, the announcer and the music, to play and download."
-        data-vsounds_tft="The sounds of champions, Little Legends, arenas and booms, the announcers and the music, to play and download."
-        data-vsounds_lor="What Runeterra's cards say in every language, the talks between them and their effects, to play and download."
-        data-vchanges_val="What each patch changed: agents, skins and everything new."
-        data-vchanges_2xko="What each patch changed: fighters, skins and everything new."
-        data-vchanges_lor="What each patch changed: cards, champions and everything new."
-        data-vcompare="A file in two patches, with every value, line or picture that is different."
-        data-vmodel="Turn champions and their skins around, and watch them move."
-        data-vmap="Fly over Summoner's Rift, every TFT arena and the other maps."
-        data-vmap_val="Fly over VALORANT's maps, or walk through them from callout to callout."
-        data-vmap_2xko="Look around 2XKO's stages in 3D, or walk into them."
-        data-vextensions="Small additions to this site. Add one with a click."
-        data-vext="A page drawn by an extension you added."
-        data-vchampion="Every champion's skins, abilities and voice lines, read from this patch's game data."
-        data-vrunes="Every rune path and its runes, read from this patch's game data."
-        data-vemblem="The ranked tier emblems in this folder, side by side."
-        data-vtftset="Every champion, trait, item and augment of the set, with its real numbers."
-        data-vcollection="Every little legend with its stars, and all arenas, booms, portals, emotes and icons."
-        data-vinterface="Every icon, frame and button of the game's interface, and its screens drawn live."
-        data-vmodels="Turn TFT's champions, monsters, little legends and arenas around, and watch them move."
-        data-vmodels_val="Turn VALORANT's weapon skins, knives, gun buddies and agents around, in all of their colours."
-        data-vmodels_2xko="Turn 2XKO's fighters around in every skin and colour, and watch them move."
-        data-vmodels_lor="Runeterra's guardians with all their animations, and the boards, in 3D."
-        data-vcards="Every card, and the champions, relics and adventures of The Path of Champions."
-        data-vfighters="Every fighter's moves with their videos, the skins and everything to collect."
-        data-vskins="Every skin with its chromas, all skin lines, icons, emotes and wards, and the patch each came in."
-        data-vagents="Every agent and ability, all weapon skins with their levels and variants, and everything to collect."
-        data-vtftplan="Plan a team from this set's units and see which traits it turns on."
+      <div><div id=heroH1 role=heading aria-level=1 class=brand__title%games% data-{g}={name}%/games%><span data-i=hero.headline>Hoarding data from<br>Riot Games since 2017</span></div><p id=heroP
         data-hub="Every file from every patch of the Riot games we can read, unpacked, converted and linkable."%games%
         data-{g}={hero}%/games%></p></div>
     </div>
@@ -171,10 +146,10 @@
 <div class="wrap land js-only" id=land></div>
 <div class="wrap land">
   <div class=tools>
-    <a class=tool href="/?view=find"><span class=tool__icon><svg class=i><use href=#i-scan /></svg></span><span><b data-i=tools.find>Find a picture</b><span data-i=tools.findDesc>Paste or drop a picture, or describe it, and get its file.</span></span></a>
-    <a class=tool href="/lol/?view=cdn"><span class=tool__icon><svg class=i><use href=#i-link /></svg></span><span><b data-i=tools.cdn>Short links</b><span data-i=tools.cdnDesc>Find anything by its name and copy a link to its picture, sound or data.</span></span></a>
-    <a class=tool href="/lol/?view=docs"><span class=tool__icon><svg class=i><use href=#i-book /></svg></span><span><b data-i=tools.docs>Docs</b><span data-i=tools.docsDesc>How folders, patches and hashed names work.</span></span></a>
-    <a class=tool href="/lol/?view=extensions"><span class=tool__icon><svg class=i><use href=#i-blocks /></svg></span><span><b data-i=tools.extensions>Extensions</b><span data-i=views.extensions>Small additions to this site. Add one with a click.</span></span></a>
+    <a class=tool href="/#/find"><span class=tool__icon><svg class=i><use href=#i-scan /></svg></span><span><b data-i=tools.find>Find a picture</b><span data-i=tools.findDesc>Paste or drop a picture, or describe it, and get its file.</span></span></a>
+    <a class=tool href="/#/cdn"><span class=tool__icon><svg class=i><use href=#i-link /></svg></span><span><b data-i=tools.cdn>Short links</b><span data-i=tools.cdnDesc>Find anything by its name and copy a link to its picture, sound or data.</span></span></a>
+    <a class=tool href="/#/docs"><span class=tool__icon><svg class=i><use href=#i-book /></svg></span><span><b data-i=tools.docs>Docs</b><span data-i=tools.docsDesc>How folders, patches and hashed names work.</span></span></a>
+    <a class=tool href="/#/extensions"><span class=tool__icon><svg class=i><use href=#i-blocks /></svg></span><span><b data-i=tools.extensions>Extensions</b><span data-i=views.extensions>Small additions to this site. Add one with a click.</span></span></a>
   </div>
   <h2 class=files-heading id=files data-i=home.files>All folders</h2>
 </div>
@@ -206,7 +181,6 @@
     <div class="pathbar__actions js-only"><button class=toolbar-button id=copyBtn><svg class="i sm"><use href=#i-link /></svg><span data-i=list.copy>Copy URL</span></button><a class=toolbar-button id=jsonA href=/json/lol/><svg class="i sm"><use href=#i-braces /></svg><span>JSON</span></a><a class=toolbar-button id=zipA hidden title="Download folder" data-ia="title:details.folderZip"><svg class="i sm"><use href=#i-download /></svg><span>ZIP</span></a><button class="toolbar-button is-offer" id=folderBtn data-opens=folder aria-haspopup=dialog hidden><svg class="i sm"><use href=#i-folder /></svg><span data-i=details.folder>This folder</span></button></div>
   </div>
   <script>CD.fillCrumbs()</script>
-  <section class=view-root id=vwroot></section>
   <div class="toolbar js-only">
     <label class="filter lg"><svg class="i sm"><use href=#i-search /></svg><input id=filt type=search autocomplete=off spellcheck=false placeholder="Filter this folder" data-ia="placeholder:list.filter;aria-label:list.filter" aria-label="Filter this folder"><kbd class=filter__shortcut-hint>/</kbd></label>
     <span class="count num" id=cnt></span>
@@ -238,11 +212,11 @@
       %games%<a href=/{g}/><img class=gi src=%img:badge-{g}% width=20 height=20 alt="" loading=lazy><span data-i=games.{g}>{name}</span></a>%/games%
     </div>
     <div role=group class=site-footer__column aria-label=Tools data-ia="aria-label:footer.tools"><b data-i=footer.tools>Tools</b>
-      <a href="/?view=find" data-i=tools.find>Find a picture</a>
-      <a href="/lol/?view=inside" data-i=tools.inside>Search inside files</a>
-      <a href="/lol/?view=cdn" data-i=tools.cdn>Short links</a>
-      <a href="/lol/latest/game/data/characters/ahri/?bin=ahri.bin" data-i=tools.bin>BIN viewer</a>
-      <a href="/lol/?view=extensions" data-i=tools.extensions>Extensions</a>
+      <a href="/#/find" data-i=tools.find>Find a picture</a>
+      <a href="/#/inside" data-i=tools.inside>Search inside files</a>
+      <a href="/#/cdn" data-i=tools.cdn>Short links</a>
+      <a href="/lol/latest/game/data/characters/ahri/#/bin/ahri.bin" data-i=tools.bin>BIN viewer</a>
+      <a href="/#/extensions" data-i=tools.extensions>Extensions</a>
       <a href=%global%https://www.communitydragon.org/docs%/global%%cn%https://www.communitydragon.cn/docs%/cn% data-i=tools.docs>Docs</a>
       <a href=https://github.com/CommunityDragon/Data data-i=tools.hashes>Hashes</a>
     </div>

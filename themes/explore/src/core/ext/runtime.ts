@@ -17,6 +17,7 @@ import type {
 } from "../../api/types";
 import { loadStrings, type Translate } from "../../lib/dict";
 import { pageUrl } from "../../lib/page-url";
+import type { Route } from "../route";
 import { compile } from "./compile";
 import { makeExt } from "./ext";
 import type { Host } from "./host";
@@ -30,6 +31,7 @@ import {
   extraEntries,
   fail,
   log,
+  openPages,
   savedSwitches,
   setHost,
 } from "./registry";
@@ -40,6 +42,10 @@ import { TRIGGERS } from "./tables";
  *  contributions it may return */
 export const defineExtension = <M extends Manifest = Manifest>(setup: Setup<M>) => setup;
 
+/** The code of its pages (contributes.routes): `export const page = definePage<typeof manifest>((ext) => ...)`. It runs
+ *  each time one of them opens, with the places of the sheet they are in, and what it did is undone when that closes */
+export const definePage = <M extends Manifest = Manifest>(setup: Setup<M>) => setup;
+
 /** what a setup returned, whatever its manifest: contribute() checks it against the manifest */
 interface Returned {
   places?: Record<string, ComponentType | undefined>;
@@ -47,8 +53,8 @@ interface Returned {
   commands?: Record<string, ((e?: Event, from?: Element | null) => void) | undefined>;
 }
 
-// An extension may still write a live page with its version folder. Keep its links in
-// this edition and point them straight at the page, before the link is drawn.
+// A link that an extension draws gets the address that it has in this edition, and one to a page of an extension the
+// route of that.
 {
   const before = options.vnode;
   options.vnode = (vnode: VNode) => {
@@ -72,8 +78,49 @@ export async function run(host: Host, id: string, module: ExtensionModule, eleme
   }
 
   const abortController = new AbortController();
-  activeExtensions.set(id, abortController);
   log("activate", id, element || "");
+  await start(activeExtensions, abortController, {
+    id,
+    setup: module.default,
+    module,
+    startedBy: { element },
+  });
+  extensionsVersion.value++;
+}
+
+/** core/tear.ts: one of its pages opens, until `ended` aborts */
+export async function openPage(
+  host: Host,
+  id: string,
+  module: ExtensionModule,
+  route: Route,
+  ended: AbortController,
+) {
+  setHost(host);
+  log("page", id, route.view);
+  ended.signal.addEventListener("abort", () => {
+    if (openPages.get(id) === ended) {
+      openPages.delete(id);
+    }
+  });
+  await start(openPages, ended, { id, setup: module.page, module, startedBy: { page: route } });
+}
+
+/** what starts: the setup of an extension or of its pages */
+interface Starting {
+  id: string;
+  setup: ((ext: PageExt) => unknown) | undefined;
+  module: ExtensionModule;
+  startedBy: Parameters<typeof makeExt>[1];
+}
+
+/** runs a setup; `running` has it until its controller aborts, which undoes all that it did */
+async function start(
+  running: Map<string, AbortController>,
+  abortController: AbortController,
+  { id, setup, module, startedBy }: Starting,
+) {
+  running.set(id, abortController);
   try {
     // what it says before its first render: the view words, its own strings
     await module.__words?.();
@@ -81,19 +128,18 @@ export async function run(host: Host, id: string, module: ExtensionModule, eleme
     if (abortController.signal.aborted) {
       return;
     }
-    const ext = makeExt(id, element, abortController, t);
-    const contributions = await module.default(ext);
+    const ext = makeExt(id, startedBy, abortController, t);
+    const contributions = await setup?.(ext);
     if (contributions && !abortController.signal.aborted) {
       contribute(id, ext, contributions as Returned);
     }
   } catch (e) {
-    if (activeExtensions.get(id) === abortController) {
-      activeExtensions.delete(id);
+    if (running.get(id) === abortController) {
+      running.delete(id);
     }
     abortController.abort();
     throw e;
   }
-  extensionsVersion.value++;
 }
 
 /** puts what the setup returned in the page: only what its manifest contributes */
@@ -181,7 +227,8 @@ function take(item: string | RunTimeExtension) {
 /** lists a run-time extension; core then starts it as it does a built-in one, unless it is off */
 function addExtension(loaded: RunTimeModule) {
   const { id, manifest } = loaded;
-  if (!id || !manifest || typeof loaded.default !== "function" || extensionRows()[id]) {
+  const hasCode = typeof loaded.default === "function" || typeof loaded.page === "function";
+  if (!id || !manifest || !hasCode || extensionRows()[id]) {
     return;
   }
   // written for another version of the API: its ext would not be what it expects

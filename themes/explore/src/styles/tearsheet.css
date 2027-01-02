@@ -1,5 +1,5 @@
-/* A sheet that comes up from below over the page (components/Tearsheet): a thing of a list, the filters of one, a
-   game's versions. lib/sheet-motion moves it */
+/* A sheet that comes up from below over the page: the page of an extension (#tear, core/tear.ts), and over that one
+   of its things, the filters of a list or a game's versions (components/Tearsheet). lib/sheet-motion moves it */
 .tearsheet {
   position: fixed;
   inset: auto 0 0;
@@ -33,11 +33,72 @@
   height: auto;
   max-height: calc(100dvh - 120px);
 }
-.tearsheet::backdrop {
-  background: rgba(0, 0, 0, 0.42);
+.tearsheet {
+  --shade: rgba(0, 0, 0, 0.42);
 }
-.dark .tearsheet::backdrop {
-  background: rgba(0, 0, 0, 0.62);
+.dark .tearsheet {
+  --shade: rgba(0, 0, 0, 0.62);
+}
+.tearsheet::backdrop {
+  background: var(--shade);
+}
+/* one over another: the page is dark already */
+.tearsheet .tearsheet,
+.dark .tearsheet .tearsheet {
+  --shade: rgba(0, 0, 0, 0.3);
+}
+
+/* ---- the page of an extension, with a column on either side when it has one ---- */
+/* its address was opened: it stands there from the first paint on, until core/tear.ts opens it */
+html.has-route #tear:not([open]) {
+  z-index: 65;
+  display: flex;
+  box-shadow:
+    0 0 0 200vmax var(--shade),
+    var(--edge);
+}
+.route-tear__page {
+  /* of a 3D view: it fills the screen with the row over it and the player under it */
+  --stage: clamp(420px, 100dvh - 290px, 760px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+#view {
+  min-width: 0;
+}
+.route-tear__page > aside {
+  position: sticky;
+  top: 0;
+  max-height: calc(100dvh - 200px);
+  overflow: auto;
+  scrollbar-width: none;
+}
+.route-tear__page > aside:is(:empty, :not(:has(> :not([hidden])))) {
+  display: none;
+}
+@media (min-width: 1241px) {
+  .route-tear__page:has(> #viewSide:not(:empty)) {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+  .route-tear__page:has(> #viewDetails > :not([hidden])) {
+    grid-template-columns: 232px minmax(0, 1fr) 320px;
+  }
+}
+@media (max-width: 1240px) {
+  #viewSide {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .route-tear__page {
+    --stage: clamp(320px, 56svh, 560px);
+  }
+  .route-tear__page > #viewDetails {
+    position: static;
+    max-height: none;
+  }
 }
 
 /* ---- what it is about, and the cross ---- */
@@ -63,6 +124,37 @@
   line-height: 24px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* the list that the thing is from, which a press leads to */
+.tearsheet__list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 12px 0 8px;
+  border-radius: 10px;
+}
+.tearsheet__bar h2:has(.tearsheet__list) {
+  margin-left: -10px;
+}
+.tearsheet__list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tearsheet__list .i {
+  flex: none;
+  color: var(--faint);
+  transform: scaleX(-1);
+}
+.tearsheet__list:hover {
+  background: var(--hover);
+}
+.tearsheet__list:hover .i {
+  color: var(--fg);
+}
+.tearsheet__list:active {
+  opacity: 0.65;
 }
 .tearsheet__close {
   flex: none;
@@ -147,6 +239,9 @@ html.edge.dark:has(.tearsheet[open]) #nav::after {
 @media (pointer: coarse) {
   .tearsheet__bar .iconbtn {
     width: 44px;
+    height: 44px;
+  }
+  .tearsheet__list {
     height: 44px;
   }
 }

@@ -7,12 +7,11 @@ import "../../styles/augment-tints.css";
 import "./search.css";
 import { defineExtension, FIND_PICTURE } from "../../api";
 import { findUrl } from "../../lib/find-url";
-import { pageUrl } from "../../lib/page-url";
 import type manifest from "./manifest";
 import { disconnect, warmSearch } from "./state/link";
 import { mountSearch, unmountSearch } from "./state/mount";
 
-export default defineExtension<typeof manifest>(({ route, page, signal, use }) => {
+export default defineExtension<typeof manifest>(({ navigate, route, page, signal, use }) => {
   warmSearch(route);
 
   /** when its page could not be loaded here, the visitor can still give the picture there */
@@ -21,7 +20,7 @@ export default defineExtension<typeof manifest>(({ route, page, signal, use }) =
     if (show) {
       show(picture);
     } else {
-      location.assign(pageUrl(findUrl(route.patch || route.home)));
+      navigate(findUrl(route.patch || route.home));
     }
   };
 
@@ -42,6 +41,7 @@ export default defineExtension<typeof manifest>(({ route, page, signal, use }) =
     mountSearch(host, {
       ...route,
       from,
+      navigate,
       onPicture: showPicture,
       fromKeyboard: !(e instanceof MouseEvent) || e.detail === 0,
     });

@@ -4,7 +4,9 @@
 // a few of them side by side with &as=side&compare=elise,vi (lib/number-pages.ts).
 // &show=shop&champion=elise is the shop with the champion to look for, and what with (state/roll.ts).
 // &stat=health narrows the items down, &tier=gold the augments, and &q= any list.
+
 import { addTable, NO_TABLE, type TablePicks } from "../../../lib/number-pages.ts";
+import { addressWords } from "../../../lib/page-address.ts";
 import { type Roll, rollParams } from "./roll.ts";
 
 /** the lists there are, and what the address calls one of each */
@@ -49,7 +51,7 @@ export const MOST_STARS = 3;
 
 /** the picks in the page's address */
 export function picksInAddress(): Picks {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   const shown = params.get("show");
   const kind =
     shown === "shop"
@@ -62,13 +64,12 @@ export function picksInAddress(): Picks {
 
 /** 1 to 3, or 4: a champion without a fourth star shows with three */
 export function starsInAddress() {
-  const stars = Number(new URLSearchParams(location.search).get("stars"));
+  const stars = Number(addressWords().get("stars"));
   return stars >= 1 && stars <= MOST_STARS + 1 ? Math.round(stars) : 1;
 }
 
 /** what the list is narrowed down to, "" for all */
-export const onlyInAddress = (kind: Kind) =>
-  new URLSearchParams(location.search).get(FILTERS[kind] ?? "") ?? "";
+export const onlyInAddress = (kind: Kind) => addressWords().get(FILTERS[kind] ?? "") ?? "";
 
 /** what a page has besides its picks */
 interface Settings {

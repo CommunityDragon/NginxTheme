@@ -6,7 +6,6 @@ import { t } from "../../../api";
 import { LibraryGroups } from "../../../components/LibraryGroups";
 import { Tearsheet } from "../../../components/Tearsheet";
 import type { SheetSwitch } from "../../../lib/sheet-switch";
-import { leaveFor } from "../state/leave";
 
 /** LibrarySheet's props */
 export interface LibrarySheetProps {
@@ -45,16 +44,13 @@ export const LibrarySheet: FunctionComponent<LibrarySheetProps> = ({ sheet, vers
         </div>
       }
     >
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: for the links in it */}
-      <div onClick={leaveFor}>
-        <LibraryGroups
-          version={shown}
-          more={{
-            patches: <a href={`/${game}/`}>{t("library.versions")}</a>,
-            files: <a href={`/${shown}/`}>{t("library.browse")}</a>,
-          }}
-        />
-      </div>
+      <LibraryGroups
+        version={shown}
+        more={{
+          patches: <a href={`/${game}/`}>{t("library.versions")}</a>,
+          files: <a href={`/${shown}/`}>{t("library.browse")}</a>,
+        }}
+      />
     </Tearsheet>
   );
 };

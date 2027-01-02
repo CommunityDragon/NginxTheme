@@ -45,7 +45,6 @@ export default {
     ],
     newest: true,
   },
-  views: [{ path: "^cdragon/tft/$", view: "tftplan" }],
   popular: [
     [
       "land.gSet",

@@ -1,5 +1,5 @@
 // The card's skins: the picked one's name, rarity gem and number over a strip of their tiles. A
-// pick goes into the hash (#103/103009), which sets the hero art.
+// pick goes into the address (#103/103009) and sets the card's splash.
 import type { FunctionComponent } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../../../api";
@@ -16,12 +16,19 @@ export interface SkinPickerProps {
   champion: Champion;
   /** the skin id in the hash (none or unknown: the first skin) */
   skin: number;
+  onPickSkin: (skin: number) => void;
   /** the data's language when it is not the page's */
   lang?: string;
 }
 
 /** the picked skin's name, gem and number, over the strip of skins */
-export const SkinPicker: FunctionComponent<SkinPickerProps> = ({ patch, champion, skin, lang }) => {
+export const SkinPicker: FunctionComponent<SkinPickerProps> = ({
+  patch,
+  champion,
+  skin,
+  onPickSkin,
+  lang,
+}) => {
   const selectedIndex = Math.max(
     0,
     champion.skins.findIndex((candidate) => candidate.id === skin),
@@ -52,10 +59,7 @@ export const SkinPicker: FunctionComponent<SkinPickerProps> = ({ patch, champion
             class={`skin-picker__option${option === selectedSkin ? " is-selected" : ""}`}
             title={option.name}
             aria-label={option.name}
-            onClick={() => {
-              history.replaceState(null, "", `#${champion.id}/${option.id}`);
-              dispatchEvent(new HashChangeEvent("hashchange"));
-            }}
+            onClick={() => onPickSkin(option.id)}
           >
             <img loading="lazy" src={smallClientPicture(patch, option.tilePath, 160)} alt="" />
           </button>

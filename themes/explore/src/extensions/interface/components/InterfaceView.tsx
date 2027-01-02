@@ -19,7 +19,7 @@ export interface InterfaceViewProps {
   state: InterfaceState;
 }
 
-/** everything in #center; the lists slide from one to the next */
+/** everything in the sheet; the lists slide from one to the next */
 export const InterfaceView: FunctionComponent<InterfaceViewProps> = ({ state }) => {
   const { t } = state;
   const list = state.list.value;

@@ -1,14 +1,14 @@
 // The compare page: its view, and the button to it for the files it can read.
 import type { Manifest } from "../../api";
 
-/** ?view=compare&file=<name>&with=<patch> on the file's folder */
+/** #/compare/<name>?with=<patch> on the file's folder */
 export default {
   name: "Compare patches",
   description: "Shows what is different in a file between two patches, value by value.",
   page: true,
   contributes: {
-    view: true,
-    places: { "view.root": true },
+    routes: [{ path: "compare", thing: "file", here: true }],
+    places: { view: true },
     fileActions: [
       {
         // COMPARABLE in lib/compare-url.ts
@@ -17,7 +17,7 @@ export default {
         label: "details.compare",
         en: "Compare patches",
         icon: "compare",
-        href: "?view=compare&file={name}",
+        href: "#/compare/{name}",
         isExtra: true,
       },
     ],

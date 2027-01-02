@@ -1,4 +1,4 @@
-// Extensions other people made: the page where a visitor finds and adds them (?view=extensions,
+// Extensions other people made: the page where a visitor finds and adds them (#/extensions,
 // page/, a chunk of its own), and the sandbox that runs the added ones (sandbox/), on every page of
 // a game. How it all fits together, and why the code of strangers can do no harm:
 // ARCHITECTURE.md, "Added extensions".
@@ -7,9 +7,12 @@
 //   1. what was added, kept in step with other tabs and with the registry (state/added.ts)
 //   2. the sessions of the added extensions that are on, and their hidden frames (sandbox/)
 //   3. what they draw, in the page's public places (components/)
-//   4. on its own two views, the page asked for
-import { defineExtension, type PageExt } from "../../api";
+// It waits until something was added, or until one of the two pages opens: the Extensions page, and
+// #/ext/<id>, which an added extension draws.
+
+import { defineExtension, definePage, type PageExt } from "../../api";
 import { ADDED_FILE_ACTIONS_EVENT, DETAILS_PANEL, sendEvent } from "../../lib/events";
+import { addressWords } from "../../lib/page-address";
 import { ButtonRow, PathBarButtons } from "./components/ButtonRow";
 import { DetailsBlock } from "./components/DetailsBlock";
 import { Frames } from "./components/Frames";
@@ -19,7 +22,7 @@ import { SideBlocks } from "./components/SideBlocks";
 import type manifest from "./manifest";
 import { linkAddress } from "./sandbox/addresses";
 import { mayRunHere, type PageFacts, pageFacts } from "./sandbox/page-facts";
-import { keepRunning, sessions } from "./sandbox/running";
+import { keepRunning, ownPage, sessions } from "./sandbox/running";
 import { bringUpToDate, followOtherTabs } from "./state/added";
 import { followDevServer } from "./state/dev";
 import { textIn } from "./state/entry";
@@ -27,36 +30,49 @@ import "../../styles/toggle-switch.css";
 import "./added.css";
 
 export default defineExtension<typeof manifest>(async (ext) => {
-  const { page, route, signal } = ext;
-  if (route.view === "extensions") {
-    const { renderStorePage } = await import("./page/render");
-    renderStorePage(ext);
-  } else {
-    // a pulled version must not start: what is new comes first, unless the registry is out of reach
-    await bringUpToDate();
-  }
+  const { page, signal } = ext;
+  // what wakes it, once it is there
+  ext.on(NEEDED, () => undefined);
+  // a pulled version must not start: what is new comes first, unless the registry is out of reach
+  await bringUpToDate();
   if (signal.aborted || !mayRunHere(ext.CD)) {
     return;
   }
 
-  const ownView =
-    route.view === "ext" ? (new URLSearchParams(location.search).get("id") ?? "") : "";
-  const facts = pageFacts(ext, ownView);
+  const facts = pageFacts(ext);
   followOtherTabs(signal);
   followDevServer(signal);
   keepRunning(ext, facts);
   page.render("overlay", <Frames />);
-  if (route.view === "ext") {
-    page.render("view.side", <OwnPageSide openId={ownView} />);
-    page.render("view.center", <OwnPage ext={ext} id={ownView} />, { class: "own-page" });
-  }
   await showPlaces(ext, facts);
+});
+
+/** one of the two pages is open (manifest: start) */
+const NEEDED = "store:needed";
+
+export const page = definePage<typeof manifest>(async (ext) => {
+  ext.emit(NEEDED);
+  if (ext.route.view === "extensions") {
+    const { renderStorePage } = await import("./page/render");
+    if (!ext.signal.aborted) {
+      renderStorePage(ext);
+    }
+    return;
+  }
+
+  const id = addressWords().get("id") ?? "";
+  ownPage.value = id;
+  ext.signal.addEventListener("abort", () => {
+    ownPage.value = "";
+  });
+  ext.page.render("view.side", <OwnPageSide openId={id} />);
+  ext.page.render("view", <OwnPage ext={ext} id={id} />, { class: "own-page" });
 });
 
 /** the places of this page the added extensions draw in */
 async function showPlaces(ext: PageExt, facts: PageFacts) {
   const { page } = ext;
-  const places = facts.placesFor("");
+  const places = facts.places;
   for (const place of ["nav.actions", "footer.actions"] as const) {
     page.render(place, <ButtonRow place={place} />, { class: "added-actions" });
   }

@@ -3,6 +3,7 @@
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { t } from "../api";
 import type { ThingSteps } from "../lib/thing-steps";
+import { toList } from "../lib/view-pages";
 import { Icon } from "./Icon";
 import { Tearsheet } from "./Tearsheet";
 
@@ -13,7 +14,7 @@ export interface ThingSheetProps {
   onClose: () => void;
   /** to the things beside it in the list (lib/thing-steps) */
   steps: ThingSteps;
-  /** what the list is called that the thing is from */
+  /** what the list is called that the thing is from, which a press on it leads to */
   name: string;
   /** in the bar too */
   tools?: ComponentChildren;
@@ -33,7 +34,12 @@ export const ThingSheet: FunctionComponent<ThingSheetProps> = (props) => {
       footer={footer}
       bar={
         <>
-          <h2>{name}</h2>
+          <h2>
+            <button type="button" class="tearsheet__list" onClick={() => toList(onClose)}>
+              <Icon name="right" class="sm" />
+              <span>{name}</span>
+            </button>
+          </h2>
           <div class="tearsheet__tools">
             {tools}
             <Step title={t("sheet.before")} onStep={steps.toBefore} look="is-before" />

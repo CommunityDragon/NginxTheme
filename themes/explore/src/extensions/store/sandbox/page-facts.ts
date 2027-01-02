@@ -9,8 +9,8 @@ import type { PageFile, PageRoute, PlaceName } from "./protocol";
 
 export interface PageFacts {
   route: PageRoute;
-  /** the places on this page, "view" only for the extension whose own page is open */
-  placesFor: (id: string) => PlaceName[];
+  /** the places on this page; "view" is also there for the extension whose own page is open */
+  places: PlaceName[];
   /** the open folder's rows, read once */
   rows: () => Promise<PageFile[]>;
   /** the chosen file */
@@ -30,8 +30,8 @@ export function mayRunHere(CD: CDGlobal) {
   return CD.pageType !== "nf" && (isHome || CD.gameRoot !== "");
 }
 
-/** the facts of this page; `ownView` is the id of the extension whose own page is open */
-export function pageFacts(ext: PageExt, ownView: string): PageFacts {
+/** the facts of this page */
+export function pageFacts(ext: PageExt): PageFacts {
   const { CD, route, signal: signalOff } = ext;
   let rows: Promise<PageFile[]> | undefined;
   const selection = signal<PageFile | null>(null);
@@ -52,9 +52,9 @@ export function pageFacts(ext: PageExt, ownView: string): PageFacts {
   );
   // chosen before this started: it is in the address (details)
   const chosen = /^#f=(.+)$/.exec(location.hash)?.[1];
-  const ready = choose(chosen && CD.view === "" ? decodeSafely(chosen) : undefined);
+  const ready = choose(chosen ? decodeSafely(chosen) : undefined);
 
-  const isListing = CD.pageType === "dir" && CD.view === "";
+  const isListing = CD.pageType === "dir";
   const everywhere: PlaceName[] = ["nav.actions", "footer.actions", "notice.actions"];
   const beside: PlaceName[] = matchMedia(SIDE_COLUMN).matches ? ["side"] : [];
   const inFolder: PlaceName[] = isListing ? ["details.top", "view.actions", ...beside] : [];
@@ -66,7 +66,7 @@ export function pageFacts(ext: PageExt, ownView: string): PageFacts {
       path: `/${CD.segments.map((segment) => `${segment}/`).join("")}`,
       isOwnView: false,
     },
-    placesFor: (id) => [...everywhere, ...inFolder, ...(id === ownView ? ["view" as const] : [])],
+    places: [...everywhere, ...inFolder],
     rows: readRows,
     selection,
     hasSelection,

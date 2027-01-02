@@ -1,5 +1,6 @@
 // Where a version's page and files are, and the page of a thing of Teamfight Tactics. Up to patch
 // 16.16 that game was a part of League's client: what 12.4 changed in it is at /lol/12.4/ with &game=tft.
+import { addressWords } from "../../../lib/page-address.ts";
 import {
   COLLECTION,
   type CollectionWord,
@@ -11,7 +12,7 @@ import { hasOldSet, hasSet, setPageUrl } from "../../../lib/tft-set.ts";
 
 /** the game a page is about: its folder's, or the one the address asks for if that was a part of it */
 export function gameIn(folder: string) {
-  const asked = new URLSearchParams(location.search).get("game");
+  const asked = addressWords().get("game");
   return asked === "tft" && oldSetOf(folder) ? asked : folder.split("/")[0];
 }
 

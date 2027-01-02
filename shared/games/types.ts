@@ -12,7 +12,7 @@
 //   card.webp        explore's landing: the live card; card-<channel>.webp another channel's, which
 //                    is drawn only when it exists
 // Explore makes every per-game table from these (themes/explore/tooling/extensions/games.ts): its
-// boot script's colours, art and path views, the shell's nav badges, picker, home tiles and footer
+// boot script's colours and art, the shell's nav badges, picker, home tiles and footer
 // links, the landing block's heights, cards and popular folders, the version pills. Each game is
 // also an extension there, which Settings can turn off: its links then leave the nav, picker, home
 // tiles and footer from the next page on (html.x-<id>, main.css), and its own pages keep working.
@@ -80,10 +80,6 @@ export interface Game {
      *  for one (default false: the plain listing comes back) */
     empty?: boolean;
   };
-  /** folders that open a view (core/route.ts loads its extension): `path` a regex source tested
-   *  against the path under /<id>/<channel>/, from ^ to its closing "/$". Search links a file in
-   *  one to the folder, not to its details panel */
-  views?: { path: string; view: string }[];
   /** the landing's popular files: [heading, [path, label?][]][]. A heading or label is an i18n key
    *  (land.*), a label may be plain text (else the file name shows). A path is under
    *  /<id>/latest/ unless it starts with "/". `{set}` in a path is the newest set_<n> folder of

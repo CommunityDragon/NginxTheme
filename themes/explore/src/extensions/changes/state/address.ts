@@ -6,6 +6,7 @@
 // those of items that changed and have "boots" in them, &generated=1 adds those the game puts together.
 
 import { folderOf, isGuestIn } from "../../../lib/changes-url.ts";
+import { addressWords } from "../../../lib/page-address.ts";
 import { viewRoot } from "../../../lib/view-root.ts";
 import { isOtherGame } from "./other-games.ts";
 import { TEXT_GROUPS } from "./text-keys.ts";
@@ -48,7 +49,7 @@ export const gameHasChampions = (game: string) => !isOtherGame(game);
 
 /** the picks in the page's address */
 export function picksInAddress(game: string): Picks {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   const thing = thingIn(params.get("of") ?? "");
   const part = params.get("part") ?? undefined;
   if (!gameHasChampions(game)) {
@@ -85,7 +86,7 @@ export const historyOf = ({ champion, thing }: Picks) =>
   champion ? `champions/${champion}` : thing;
 
 /** what is looked for in the texts */
-export const wordInAddress = () => new URLSearchParams(location.search).get("find") ?? "";
+export const wordInAddress = () => addressWords().get("find") ?? "";
 
 /** the address of the picks on a page's folder, without the site; `word` is looked for in the texts, and
  *  `guest` is the game when the folder is another one's */

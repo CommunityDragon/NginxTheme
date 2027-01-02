@@ -202,7 +202,7 @@ function close(now = false) {
  *  404 page's missing name) left out come from window.CD, which core does not pass. */
 export function mountSearch(
   host: HTMLElement,
-  given: Partial<SearchOpts> & { home?: string },
+  given: Partial<SearchOpts> & Pick<SearchOpts, "navigate"> & { home?: string },
 ): void {
   const CD = window.CD;
 

@@ -44,6 +44,8 @@ export interface Session {
   isDev: boolean;
   /** the address its frame.html is under */
   host: string;
+  /** its own page is open, which it draws in the place "view" */
+  isOwnPage: boolean;
   state: Signal<"starting" | "running" | "stopped">;
   /** why it was stopped */
   stopReason: Signal<StopReason | null>;
@@ -64,6 +66,7 @@ export interface SessionOptions {
   entry: Entry;
   isDev: boolean;
   host: string;
+  isOwnPage: boolean;
   facts: PageFacts;
   /** it was stopped for breaking a rule */
   onBroken: (reason: StopReason) => void;
@@ -81,7 +84,7 @@ const HOOK_OF_EXTENSION = /^[a-z\d-]+\.[a-z\d-]+:[\w.-]+$/;
 const PUBLIC_HOOKS = ["nav:open"];
 
 export function createSession(options: SessionOptions): Session {
-  const { ext, entry, isDev, host, facts, onBroken } = options;
+  const { ext, entry, isDev, host, isOwnPage, facts, onBroken } = options;
   const { id } = entry;
   const ended = new AbortController();
   const readFile = fileReader(ended.signal);
@@ -105,6 +108,7 @@ export function createSession(options: SessionOptions): Session {
     entry,
     isDev,
     host,
+    isOwnPage,
     state,
     stopReason,
     log,
@@ -140,8 +144,10 @@ export function createSession(options: SessionOptions): Session {
       id,
       lang: ext.CD.lang,
       edition: ext.CD.edition,
-      places: entry.places.filter((place) => facts.placesFor(id).includes(place)),
-      route: { ...facts.route, isOwnView: facts.placesFor(id).includes("view") },
+      places: entry.places.filter((place) =>
+        place === "view" ? isOwnPage : facts.places.includes(place),
+      ),
+      route: { ...facts.route, isOwnView: isOwnPage },
       selection: facts.selection.peek(),
       settings: { ...defaultsOf(entry), ...readSettings(id) },
       storage: readValues(id),

@@ -1,7 +1,9 @@
 // A view with lists of things and a page for each thing, in a sheet over its list (components/ThingSheet): what
 // shows, how the list is narrowed down, and the browser's history of both. The address has all of it.
+
 import { batch, signal } from "@preact/signals";
 import { lookupKey } from "./file-library";
+import { pageAddress } from "./page-address";
 import { createSheetSwitch } from "./sheet-switch";
 import {
   directionOf,
@@ -85,7 +87,7 @@ export function createListPages<
       text: isOfList ? text.peek() : "",
       part: part.peek(),
     });
-    window.history.replaceState(window.history.state, "", url);
+    pageAddress.write(url);
   }
 
   /** goes to a page; the way back leads to the same place on this one */

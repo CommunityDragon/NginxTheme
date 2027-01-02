@@ -1,6 +1,6 @@
 // A view with pages of its own, a list and one for each thing in it: every page is an entry of the browser's
-// history, which also keeps how far it was scrolled when it was left. A thing comes up in a sheet over its list
-// (components/Tearsheet), which stays where it was.
+// history, which also keeps how far it was scrolled when it was left. The list is in the sheet of the view
+// (core/tear.ts), and a thing comes up in another one over it (components/Tearsheet), which covers it.
 import { hurry, isLowering, lower, rising } from "./sheet-motion";
 
 /** the site's bar stays over the page's top */
@@ -24,11 +24,14 @@ interface EntryState {
   viewScroll?: number;
   /** how many pages of the view are before it */
   viewDepth?: number;
-  /** in a sheet: the same of the page under it, none when its address was opened */
+  /** of a thing: the same of the list under it, none when one went to the thing itself */
   viewUnder?: number;
 }
 
 const entryNow = (): EntryState => window.history.state ?? {};
+
+/** the sheet of the view itself */
+const VIEW_SHEET = "tear";
 
 /** the sheet over everything else */
 const topSheet = () =>
@@ -44,10 +47,21 @@ export const pageDepth = () => entryNow().viewDepth ?? 0;
 export function newPage() {
   const { history, scrollY } = window;
   const box = scrollBox();
-  const viewUnder = box ? entryNow().viewUnder : pageDepth();
+  const sheet = topSheet();
+  const isInThing = sheet !== undefined && sheet.id !== VIEW_SHEET;
+  const viewUnder = isInThing ? entryNow().viewUnder : pageDepth();
   const viewDepth = pageDepth() + 1;
   history.replaceState({ ...history.state, viewScroll: box?.scrollTop ?? scrollY }, "");
   history.pushState({ ...history.state, viewScroll: 0, viewDepth, viewUnder }, "");
+}
+
+let isToList = false;
+
+/** from a thing to its list, for what closes the thing otherwise (leaveSheet) */
+export function toList(leave: () => void) {
+  isToList = true;
+  leave();
+  isToList = false;
 }
 
 /** on the way back from a sheet, which takes the browser a moment: a second press would go back further */
@@ -57,15 +71,19 @@ const stayHere = () => {
   isLeaving = false;
 };
 
-/** closes a sheet: back to the page it came up over, however many were opened in it; `openList` shows the list
- *  when there is none, as its address was opened */
+/** closes a thing: back to the list it came up over, however many were opened in it. One that somebody went to without
+ *  the list goes with the whole sheet of the view, but to its list with `openList` */
 export function leaveSheet(openList: () => void) {
   const { viewDepth = 0, viewUnder } = entryNow();
   if (isLeaving || isLowering()) {
     return;
   }
   if (viewUnder === undefined) {
-    openList();
+    if (isToList) {
+      openList();
+    } else {
+      document.getElementById("tearX")?.click();
+    }
     return;
   }
   isLeaving = true;
@@ -73,17 +91,11 @@ export function leaveSheet(openList: () => void) {
   window.history.go(viewUnder - viewDepth);
 }
 
-/** up to the start of the view, when the page is further down than that */
+/** up to the start of the page */
 export function toTop() {
   const box = scrollBox();
   if (box) {
     box.scrollTop = 0;
-    return;
-  }
-  const start = document.getElementById("center");
-  const above = start ? start.getBoundingClientRect().top - BAR : 0;
-  if (above < 0) {
-    window.scrollBy({ top: above, behavior: "instant" });
   }
 }
 
@@ -109,6 +121,8 @@ const topOf = (page?: HTMLElement) => page?.getBoundingClientRect().top ?? BAR;
 const barBottom = () =>
   topSheet()?.querySelector(".tearsheet__bar")?.getBoundingClientRect().bottom ?? SITE_BAR;
 
+const list = <T>(one: T | undefined) => (one ? [one] : []);
+
 /** preact draws in a microtask */
 const isDrawn = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -130,12 +144,12 @@ let lowering: Promise<void> | undefined;
  *  before it is seen. `page` is another selector when only a part of the page has others beside it */
 export async function slideTo(
   direction: Direction,
-  change: () => void,
+  change: () => void | Promise<void>,
   drawn?: () => void,
   page = ".view-page",
 ) {
   const show = async () => {
-    change();
+    await change();
     await isDrawn();
     drawn?.();
   };
@@ -147,7 +161,7 @@ export async function slideTo(
     return;
   }
   if (direction === "down") {
-    lowering = lower(topSheet(), show);
+    lowering = lower(list(topSheet()), show);
     await lowering;
     return;
   }

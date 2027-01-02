@@ -1,7 +1,9 @@
 // The names of a game's lists of sounds, or why there are none.
+
 import type { FunctionComponent } from "preact";
 import { CardsNotice } from "../../../components/CardsNotice";
 import type { Translate } from "../../../lib/dict";
+import { pageAddress } from "../../../lib/page-address";
 import type { Catalog } from "../state/catalog";
 import { SoundNames } from "./SoundNames";
 
@@ -48,7 +50,7 @@ export const WithoutSounds: FunctionComponent<CatalogNamesProps> = ({ t, catalog
   return (
     <CardsNotice>
       <p>{t("noVersion")}</p>
-      <a class="btn" href={`/${game}/${window.location.search}`}>
+      <a class="btn" href={`/${game}/${pageAddress.now().search}`}>
         {t("onLatest")}
       </a>
     </CardsNotice>

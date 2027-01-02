@@ -18,10 +18,6 @@ export interface LibraryShelf {
   links: LibraryLink[];
 }
 
-/** where a link leads: what lies deeper in the version's folder is under its own name ("/lol/latest/game/…") */
-const addressOf = (version: string, href: string) =>
-  href.startsWith("?") ? viewRoot(version) + href : `/${version}/${href}`;
-
 /** all there is to see of a version ("tft/latest"), without the views that the visitor turned off */
 export function shelvesOf(version: string): LibraryShelf[] {
   const { disabledExtensions } = window.CD;
@@ -33,6 +29,6 @@ export function shelvesOf(version: string): LibraryShelf[] {
     links: entries
       .filter((entry) => entry.group === group)
       .flatMap(({ links }) => links)
-      .map(({ key, href }) => ({ key, href: addressOf(version, href) })),
+      .map(({ key, href }) => ({ key, href: viewRoot(version) + href })),
   }));
 }

@@ -11,6 +11,7 @@ import { createListPages } from "../../../lib/list-pages";
 import type { ListStatus } from "../../../lib/list-state";
 import { riotLocale } from "../../../lib/localized";
 import { nearestName, spelled } from "../../../lib/nearest-name";
+import { addressToShare } from "../../../lib/page-address";
 import { ServiceError } from "../../../lib/service";
 import { hasSoundLists } from "../../../lib/sounds-url";
 import { createVersionChoice } from "../../../lib/version-choice";
@@ -494,7 +495,7 @@ export function createCatalog(version: string, ext: PageExt) {
     pages.writeAddress();
   }
 
-  const copyLink = () => copyText(ext, window.location.href);
+  const copyLink = () => copyText(ext, addressToShare());
 
   /** what the lists are called in all languages, once a search needs it */
   const everyName = signal<ReadonlyMap<string, string[]> | undefined>(undefined);

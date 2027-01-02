@@ -2,19 +2,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { BuildGame } from "./games.ts";
-import { escapeRegex, regexLiteral, toSource } from "./literals.ts";
-
-/** virtual:cd-games-views: a regex matching a folder that opens a path view, as its URL path
- *  (/<game>/<channel>/<path>/), for search's file links; never matches when no game has views */
-export function viewsModule(games: BuildGame[]) {
-  const gamePatterns = games
-    .filter((game) => game.views?.length)
-    .map(
-      (game) =>
-        `${escapeRegex(game.id)}/[^/]+/(?:${(game.views || []).map((view) => view.path.slice(1, -1)).join("|")})`,
-    );
-  return `export default ${gamePatterns.length ? regexLiteral(`^/(?:${gamePatterns.join("|")})$`) : "/$^/"};`;
-}
+import { regexLiteral, toSource } from "./literals.ts";
 
 /** virtual:cd-games-names: English names, for the tab titles and Settings */
 export const namesModule = (games: BuildGame[]) =>

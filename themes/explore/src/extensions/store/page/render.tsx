@@ -16,7 +16,7 @@ import "./page.css";
 export function renderStorePage(ext: PageExt) {
   const { page, signal } = ext;
   page.render("view.side", <StoreSide ext={ext} />);
-  const center = page.render("view.center", <StorePage ext={ext} />, { class: "store" });
+  const center = page.render("view", <StorePage ext={ext} />, { class: "store" });
   page.render("overlay", <Question ext={ext} sheet={questionSheet(signal)} />);
   focusOnSlash(center, signal);
   followHistory(signal);

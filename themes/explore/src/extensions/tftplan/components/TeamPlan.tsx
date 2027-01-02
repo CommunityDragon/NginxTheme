@@ -1,8 +1,10 @@
 // The mock's planner: the board, the team's count and traits on the left, the unit pool (filtered
 // by cost) on the right. The team follows the hash, and a change to it is written back there.
+
 import type { FunctionComponent } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { t } from "../../../api";
+import { pageAddress } from "../../../lib/page-address";
 import { TEAM_SIZE, teamHash } from "../../../lib/tft-team";
 import type { PlannerData } from "../../../workers/tftplan/protocol";
 import { readTeam, type Team, teamTraits } from "../state/team";
@@ -31,18 +33,15 @@ export const TeamPlan: FunctionComponent<TeamPlanProps> = ({ patch, data, cost, 
   const unitsByKey = useMemo(() => new Map(data.u.map((unit) => [unit[0], unit])), [data]);
   const [team, setTeam] = useState(() => readTeam(unitsByKey));
   useEffect(() => {
-    const onHashChange = () => setTeam(readTeam(unitsByKey));
-    addEventListener("hashchange", onHashChange);
-    return () => removeEventListener("hashchange", onHashChange);
+    const onMove = () => setTeam(readTeam(unitsByKey));
+    addEventListener("popstate", onMove);
+    return () => removeEventListener("popstate", onMove);
   }, [unitsByKey]);
   const save = (newTeam: Team) => {
     setTeam(newTeam);
-    history.replaceState(
-      null,
-      "",
-      newTeam.keys.length
-        ? teamHash(newTeam.keys, newTeam.group)
-        : location.pathname + location.search,
+    const { pathname, search } = pageAddress.now();
+    pageAddress.write(
+      newTeam.keys.length ? teamHash(newTeam.keys, newTeam.group) : pathname + search,
     );
   };
   const replaceWith = (keys: string[]) => save({ keys, group: "" });

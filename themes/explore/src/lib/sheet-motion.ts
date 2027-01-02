@@ -53,9 +53,9 @@ let onItsWay: Animation[] = [];
 /** a sheet goes down, and can be neither pressed nor closed again meanwhile */
 export const isLowering = () => onItsWay.length > 0;
 
-/** a sheet goes down, and `show` draws the page without it once it is out of sight */
-export async function lower(sheet: HTMLDialogElement | undefined, show: () => Promise<void>) {
-  onItsWay = sheet ? move(sheet, false) : [];
+/** sheets that lie on each other go down as one, and `show` draws the page without them once they are out of sight */
+export async function lower(sheets: HTMLDialogElement[], show: () => Promise<void>) {
+  onItsWay = sheets.flatMap((sheet) => move(sheet, false));
   const moves = onItsWay;
   await Promise.allSettled(moves.map(({ finished }) => finished));
   await show();

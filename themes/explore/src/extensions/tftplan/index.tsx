@@ -7,14 +7,14 @@
 // units on the board gets that trait in the match.
 // The setup renders the planner into the view's section (the build waits for the view's words
 // first).
-import { defineExtension } from "../../api";
+import { definePage } from "../../api";
 import { TftplanView } from "./components/TftplanView";
 import type manifest from "./manifest";
 import "../../styles/game-views.css";
 import "./tftplan.css";
 
-export default defineExtension<typeof manifest>(({ route, toast, page }) => {
-  page.render("view.root", <TftplanView patch={route.patch} toast={toast} />, {
+export const page = definePage<typeof manifest>(({ route, toast, page }) => {
+  page.render("view", <TftplanView patch={route.patch} toast={toast} />, {
     class: "view-root--tftplan",
   });
 });

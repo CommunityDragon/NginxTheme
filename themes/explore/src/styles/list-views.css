@@ -1,6 +1,5 @@
 @import "./filter-select.css";
 @import "./list-filters.css";
-@import "./tearsheet.css";
 /* Lists of a game's things with filters over them, tiles with pictures, and the page of one of them
    (?view=cards, ?view=fighters, ?view=agents, ?view=skins). What pages with numbers have too is in number-views.css */
 
@@ -8,7 +7,7 @@
 .list-view {
   max-width: none;
 }
-.tearsheet .view-page {
+.tearsheet__body > .view-page {
   max-width: 1160px;
   margin: 0 auto;
 }

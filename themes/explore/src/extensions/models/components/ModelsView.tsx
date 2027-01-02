@@ -18,7 +18,7 @@ export interface ModelsViewProps {
   state: ModelsState;
 }
 
-/** everything in #center; the lists slide from one to the next */
+/** everything in the sheet; the lists slide from one to the next */
 export const ModelsView: FunctionComponent<ModelsViewProps> = ({ t, state }) => {
   const list = state.listShown.value.id;
   const sheet = sheetOf(state);

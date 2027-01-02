@@ -24,8 +24,7 @@ interface CDGlobal {
   /** the page's game root segment (any game's, the main one's too); "" on the home page and outside
    *  a game */
   gameRoot: string;
-  /** special view requested by the URL (?view=<name>, ?bin=<file> gives "bin"); "" for a plain
-   *  listing */
+  /** the view that is alone in a frame on somebody else's page; "" on every page of the site */
   view: string;
   /** the view is alone in a frame on somebody else's page (src/embed) */
   isEmbedded?: boolean;
@@ -106,10 +105,13 @@ declare module "virtual:cd-games-names" {
   const names: Record<string, string>;
   export default names;
 }
-declare module "virtual:cd-games-views" {
-  /** a folder that opens a path view (Game.views), as its URL path /<game>/<channel>/<path>/ */
-  const views: RegExp;
-  export default views;
+/** the address of every page that an extension has (tooling/extensions/routes.ts) */
+declare module "virtual:cd-routes" {
+  const table: {
+    games: readonly string[];
+    routes: readonly import("./lib/route-address").RouteEntry[];
+  };
+  export default table;
 }
 declare module "virtual:cd-games-ver" {
   /** [game, channels, JSON under /<game>/<channel>/, [field, regex][] tried in turn, newest version

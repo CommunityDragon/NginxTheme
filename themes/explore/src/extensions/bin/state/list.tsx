@@ -1,10 +1,12 @@
 // The object rows: paged in as a sentinel scrolls into view, their bodies filled in idle time. Only
 // what is expanded is in the DOM, and a selection patches its row in place.
+
 import type { ComponentChildren } from "preact";
 import { JsonBlock } from "../../../components/JsonBlock";
 import type { Translate } from "../../../lib/dict";
 import { fragment } from "../../../lib/fragment";
 import { inIdleTime } from "../../../lib/idle";
+import { pageAddress } from "../../../lib/page-address";
 import { ObjectRow } from "../components/ObjectRow";
 import type { BinFile, BinObject, Entry } from "./data";
 import type { Tree } from "./tree";
@@ -148,7 +150,7 @@ export function createList({ t, signal, box, state, bin, tree, onCount, onSelect
       autoOpened.delete(key);
     }
 
-    history.replaceState(history.state, "", `#${encodeURIComponent(key)}`);
+    pageAddress.write(`#${encodeURIComponent(key)}`);
     onSelect();
     if (state.tab === "json") {
       draw();

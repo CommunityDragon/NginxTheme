@@ -2,8 +2,10 @@
 // for another one, and &model=elise19 for one model. &colour=ak_oni_v1 is the colour it is in, and the
 // animation the visitor picked is in the hash, as the viewer of League's champions has it:
 // #clip=AS_EliseIonicSparkRun1. &of=ak are the skins of one gun, &q=ahri is what is typed in the filter.
+
 import { createListAddress } from "../../../lib/list-address.ts";
 import type { ListPlace } from "../../../lib/list-pages.ts";
+import { addressWords, pageAddress } from "../../../lib/page-address.ts";
 import type { ModelList } from "./games.ts";
 
 /** a list of the game, or one of its models, which all lists have in one file: "models" */
@@ -61,8 +63,8 @@ export function createModelAddress(lists: readonly FilterList[]) {
     /** the place in the page's address */
     read(): ListPlace<Kind, Filters> {
       const place = address.read();
-      const clip = new URLSearchParams(location.hash.replace(/^#/, "")).get("clip") ?? "";
-      const colour = new URLSearchParams(location.search).get("colour") ?? "";
+      const clip = new URLSearchParams(pageAddress.now().hash.replace(/^#/, "")).get("clip") ?? "";
+      const colour = addressWords().get("colour") ?? "";
       return { ...place, part: place.key && partOf({ colour, clip }) };
     },
     /** its address on this page's folder, without the site */

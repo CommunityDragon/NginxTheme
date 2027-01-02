@@ -1,8 +1,10 @@
 // What is picked, as signals: the thing that shows and the list under it, the build a champion is worked out with,
 // and what the files have about them. The pages come and go as those of lib/list-pages do.
+
 import { batch, computed, effect, signal } from "@preact/signals";
 import { lookupKey } from "../../../lib/file-library";
 import { FORMS, type Form, type TablePicks } from "../../../lib/number-pages";
+import { pageAddress } from "../../../lib/page-address";
 import {
   createSearchFilter,
   createSearchWords,
@@ -188,11 +190,7 @@ export function createPicked(patch: string, ended: AbortSignal) {
     // a thing of another list than the one under it has nothing to do with its filters
     const isOfList = now.key === "" || now.kind === list.peek().kind;
     const url = addressOf({ ...now, ...chips.peek() }, buildFor(now));
-    window.history.replaceState(
-      window.history.state,
-      "",
-      withQuery(url, isOfList ? text.peek() : ""),
-    );
+    pageAddress.write(withQuery(url, isOfList ? text.peek() : ""));
   }
 
   /** the lists lie beside each other as their names do, and the forms of one list as in the choice between them */

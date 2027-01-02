@@ -16,6 +16,7 @@ export interface SideIndexProps {
   size: string;
   /** the last two folders of the path */
   folder: string;
+  folderUrl: string;
   /** how many objects the file has */
   total: number;
   /** type -> the keys of its objects */
@@ -37,7 +38,7 @@ export const SideIndex: FunctionComponent<SideIndexProps> = (props) => {
         <span class="side-list__text">{props.file}</span>
         <span class="v">{props.size || null}</span>
       </a>
-      <a class="side-list__item" href="./">
+      <a class="side-list__item" href={props.folderUrl}>
         <Icon name="folder" class="folder-icon" />
         <span class="side-list__text">{props.folder || null}</span>
       </a>

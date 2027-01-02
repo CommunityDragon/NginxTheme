@@ -6,5 +6,5 @@ export default {
   name: "Docs",
   description: "How to use CommunityDragon's files and links.",
   page: true,
-  contributes: { view: true, places: { "view.center": true, "view.side": true } },
+  contributes: { routes: [{ path: "docs" }], places: { view: true, "view.side": true } },
 } satisfies Manifest;

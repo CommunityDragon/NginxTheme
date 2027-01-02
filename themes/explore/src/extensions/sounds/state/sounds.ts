@@ -1,6 +1,7 @@
 // The page's state as signals: the lists of champions and of everything else, the one of them in the sheet with what
 // is picked there (lib/list-pages), and its sounds. What was there stays up until the next skin or language is in,
 // so the page does not jump.
+
 import { computed, effect, signal, untracked } from "@preact/signals";
 import {
   type ChampionList,
@@ -13,6 +14,7 @@ import { folded } from "../../../lib/fold";
 import { createListPages } from "../../../lib/list-pages";
 import { riotLocale } from "../../../lib/localized";
 import { nearestName, spelled } from "../../../lib/nearest-name";
+import { pageAddress } from "../../../lib/page-address";
 import { pageUrl } from "../../../lib/page-url";
 import { ServiceError } from "../../../lib/service";
 import { showSubject } from "../../../lib/view-subject";
@@ -456,7 +458,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
     toVersion(picked: string) {
       pages.writeAddress();
       const name = picked === newest.peek() ? "latest" : picked;
-      location.assign(pageUrl(`/${game}/${name}/${location.search}`));
+      location.assign(pageUrl(`/${game}/${name}/${pageAddress.now().search}`));
     },
     patchStatus,
     patchInfo,

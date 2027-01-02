@@ -1,7 +1,9 @@
 // Why there are no sounds to show, and what helps.
+
 import type { FunctionComponent } from "preact";
 import { CardsNotice } from "../../../components/CardsNotice";
 import type { Translate } from "../../../lib/dict";
+import { pageAddress } from "../../../lib/page-address";
 import type { Sounds, Status } from "../state/sounds";
 
 /** Notice's props */
@@ -17,7 +19,7 @@ export const Notice: FunctionComponent<NoticeProps> = ({ t, sounds, status }) =>
   <CardsNotice>
     <p>{t(textOf(sounds, status))}</p>
     {status === "noPatch" && (
-      <a class="btn" href={`/lol/${window.location.search}`}>
+      <a class="btn" href={`/lol/${pageAddress.now().search}`}>
         {t("onLatest")}
       </a>
     )}

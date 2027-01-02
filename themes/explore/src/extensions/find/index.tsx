@@ -1,80 +1,60 @@
-// Find a picture (?view=find): somebody shows a picture or describes one, and the page shows which of our files it is
-// or looks like. A service on this site under /find looks through the pictures (state/service.ts).
+// Find a picture (#/find): somebody shows a picture or describes one, and the page shows which of our files it is or
+// looks like. A service on this site under /find looks through the pictures (state/service.ts).
 //
-// The setup makes the page's state (state/finder.ts, signals) and renders it in #center (view.center): the games as
-// tabs, the field, the picture and the answer. A picture can be pasted or dropped anywhere on the page
-// (state/incoming.ts). "/" goes to the field.
-// On every other page it waits for a picture from the site's search (FIND_PICTURE), and is then over that page
-// (state/over-page.ts).
-import { defineExtension, FIND_PICTURE, t as siteText } from "../../api";
+// The page makes its state (state/finder.ts, signals) and renders it: the games as tabs, the field, the picture and the
+// answer. A picture can be pasted or dropped anywhere on it (state/incoming.ts). "/" goes to the field.
+// Apart from its page it waits for a picture from the site's search (FIND_PICTURE), and opens its page with that.
+import { defineExtension, definePage, FIND_PICTURE } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/game-views.css";
 import "../../styles/side-views.css";
 import "../../styles/number-views.css";
 import "../../styles/list-views.css";
 import "./find.css";
+import { findUrl } from "../../lib/find-url";
 import { toTop } from "../../lib/view-pages";
 import { FindView } from "./components/FindView";
-import { OverPage } from "./components/OverPage";
 import type manifest from "./manifest";
-import { createFinder } from "./state/finder";
+import { createFinder, type Finder } from "./state/finder";
 import { watchIncoming } from "./state/incoming";
-import { createOverPage } from "./state/over-page";
 
-export default defineExtension<typeof manifest>((ext) => {
-  const { CD, page, provide, route, signal, t } = ext;
-  const isOwnPage = route.view === "find";
-  const finder = createFinder({
-    folder: CD.gameRoot,
+/** the page that is open */
+let finder: Finder | undefined;
+/** a picture that the page opens with: it is in no address */
+let waiting: File | undefined;
+
+export default defineExtension<typeof manifest>(({ navigate, provide, route }) => {
+  provide(FIND_PICTURE, (picture) => {
+    if (finder) {
+      finder.give(picture);
+    } else {
+      waiting = picture;
+      navigate(findUrl(route.patch || route.home));
+    }
+  });
+});
+
+export const page = definePage<typeof manifest>(({ page, route, signal, t }) => {
+  const own = createFinder({
+    folder: route.folder.split("/")[1],
     examples: [t("example_1"), t("example_2"), t("example_3")],
-    toStart: isOwnPage ? toTop : () => window.scrollTo({ top: 0, behavior: "instant" }),
+    toStart: toTop,
     ended: signal,
   });
+  finder = own;
+  signal.addEventListener("abort", () => {
+    finder = undefined;
+  });
 
-  if (!isOwnPage) {
-    const box = page.mount("page", { class: "find-page" });
-    const over = createOverPage({
-      box,
-      title: `${siteText("tools.find")} - CommunityDragon`,
-      finder,
-      ended: signal,
-    });
-    const isDragged = watchIncoming({
-      isOpen: over.isOpen,
-      onPicture: finder.give,
-      ended: signal,
-    });
-    page.render(box, <OverPage t={t} finder={finder} isDragged={isDragged} />);
-    provide(FIND_PICTURE, (picture) => (over.isOpen() ? finder.give(picture) : over.open(picture)));
-    return;
+  own.show();
+  if (waiting) {
+    own.give(waiting, true);
+    waiting = undefined;
   }
-
-  // from now on this load has the entry
-  history.replaceState({ ...history.state, pageOver: undefined }, "");
-  finder.show();
-  const isDragged = watchIncoming({
-    isOpen: () => true,
-    onPicture: finder.give,
-    ended: signal,
+  const isDragged = watchIncoming({ onPicture: own.give, ended: signal });
+  addEventListener("popstate", own.follow, { signal });
+  const box = page.render("view", <FindView t={t} finder={own} isDragged={isDragged} />, {
+    class: "numbers list-view list-pages find",
   });
-  addEventListener(
-    "popstate",
-    (event) => {
-      const isHere = new URLSearchParams(location.search).get("view") === "find";
-      if (isHere) {
-        finder.follow(event);
-      } else {
-        // the page that this one was over: it went with the load
-        location.reload();
-      }
-    },
-    { signal },
-  );
-  const center = page.render(
-    "view.center",
-    <FindView t={t} finder={finder} isDragged={isDragged} />,
-    { class: "numbers list-view list-pages find" },
-  );
-  focusOnSlash(center, signal);
-  provide(FIND_PICTURE, finder.give);
+  focusOnSlash(box, signal);
 });

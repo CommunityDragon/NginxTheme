@@ -1,7 +1,5 @@
-// The side column beside an added extension's own page: back to the folder, and the pages the other
-// added extensions have for it.
+// The side column beside an added extension's own page: the pages that the others have for the folder.
 import type { FunctionComponent } from "preact";
-import { KitIcon } from "../kit/KitIcon";
 import { sessions } from "../sandbox/running";
 import { ownPageUrl } from "../state/address";
 import { textIn } from "../state/entry";
@@ -14,7 +12,6 @@ export interface OwnPageSideProps {
 
 export const OwnPageSide: FunctionComponent<OwnPageSideProps> = ({ openId }) => (
   <nav>
-    <FolderLink class="side-list__item" />
     {sessions.value
       .filter(({ entry }) => entry.places.includes("view"))
       .map(({ entry, host }) => (
@@ -31,18 +28,6 @@ export const OwnPageSide: FunctionComponent<OwnPageSideProps> = ({ openId }) => 
   </nav>
 );
 
-/** back to the folder the page was opened from, by its name */
-export const FolderLink: FunctionComponent<{ class: string }> = ({ class: classes }) => {
-  const { pathname, segments } = window.CD;
-  return (
-    <a class={classes} href={pathname}>
-      <KitIcon name="folder" />
-      <span class="side-list__text">{segments.at(-1) ?? "/"}</span>
-    </a>
-  );
-};
-
 if (import.meta.env.MODE === "development") {
   OwnPageSide.displayName = "OwnPageSide";
-  FolderLink.displayName = "FolderLink";
 }

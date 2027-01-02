@@ -1,7 +1,9 @@
 // What League's page shows, and its address: ?view=sounds&champion=ahri&skin=14&lang=ja_jp&kind=effects, or
 // ?view=sounds&bank=mus_map11 for sounds that are no champion's. &show=others has the list of those, and &q=baron
 // what is looked for in a list. The games that have lists of their sounds have another one (state/list-address.ts).
+
 import type { ListAddress, ListPlace } from "../../../lib/list-pages.ts";
+import { addressWords, pageAddress } from "../../../lib/page-address.ts";
 import type { NoFilters } from "./list-address.ts";
 import type { Kind } from "./service";
 
@@ -50,17 +52,16 @@ export function pickedIn(part: string): Picked {
 }
 
 /** Riot's locale of the voices, "" for the page's own */
-export const languageInAddress = () =>
-  (new URLSearchParams(location.search).get("lang") ?? "").toLowerCase();
+export const languageInAddress = () => (addressWords().get("lang") ?? "").toLowerCase();
 
 /** `language` is the one of the voices now */
 export function createAddress(language: () => string): ListAddress<List, NoFilters> {
   function read(): ListPlace<List, NoFilters> {
-    const params = new URLSearchParams(location.search);
+    const params = addressWords();
     for (const kind of [...LISTS].reverse()) {
       const key = (params.get(PARAMETERS[kind]) ?? "").toLowerCase();
       if (key) {
-        const part = kind === "champions" ? partOf(pickedIn(location.search)) : "";
+        const part = kind === "champions" ? partOf(pickedIn(pageAddress.now().search)) : "";
         return { kind, key, filters: {}, text: "", part };
       }
     }

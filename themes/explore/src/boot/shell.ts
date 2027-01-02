@@ -2,7 +2,6 @@
 // CD.fillVersions): the hero, the search labels and the version pills, each filled before the
 // content under it is parsed.
 
-import { isPageView } from "../lib/view-root.ts";
 import { heroArt } from "./classes";
 import { $, doc, escapeHtml, getStored } from "./dom";
 import { base, pathname } from "./edition";
@@ -16,7 +15,6 @@ import {
   segments,
   status,
   versionKey,
-  view,
 } from "./route";
 import { format, t } from "./text";
 
@@ -55,7 +53,6 @@ export function fillHero() {
     } else if (pageType === "nf") {
       fillNotFound(heading, blurb);
     }
-    fillViewHeading(heading, blurb);
     fillSearchLabels();
   } finally {
     hero.classList.add("is-ready");
@@ -154,21 +151,6 @@ function withBreaks(text: string) {
   return escapeHtml(text).replace(/\//g, "/<wbr>");
 }
 
-/** tool views: title from tools.<view>, blurb from views.<view>; English in data-v<view>. A view of several
- *  games can have a blurb for one of them: views.changes_val */
-function fillViewHeading(heading: HTMLElement, blurb: HTMLElement) {
-  const viewTitle = view && heading.dataset[`v${view}`];
-  if (!viewTitle) {
-    return;
-  }
-  // some have a name or a line of their own in a game: data-vmodels_val
-  const ofGame = `${view}_${segments[0]}`;
-  const title = heading.dataset[`v${ofGame}`];
-  heading.textContent = t(`tools.${title ? ofGame : view}`, title || viewTitle);
-  const key = blurb.dataset[`v${ofGame}`] ? ofGame : view;
-  blurb.textContent = t(`views.${key}`, blurb.dataset[`v${key}`] || "");
-}
-
 /** CD.fillSearchLabels: the search controls' labels (hero and nav) */
 export function fillSearchLabels() {
   const heroSearch = $("heroQ");
@@ -193,11 +175,10 @@ export function fillSearchLabels() {
   });
 }
 
-/** Name the game on its home page and live views. In a patch keep the file search scope. */
+/** Name the game on its home page. In a patch keep the file search scope. */
 function searchLabel() {
   const channel = pathBelowGameRoot[0];
-  const atRoot =
-    gameRoot && (!channel || (isPageView(view) && channel === "latest" && segments.length === 2));
+  const atRoot = gameRoot && !channel;
   const gameName = t(`games.${game}`, $("heroH1").dataset[game] || game);
   const folder = gameRoot && CHANNEL_PATTERN.test(channel) ? `${gameRoot}/${channel}` : segments[0];
   const text = atRoot ? t("search.byGame", "Search {scope}") : t("search.in", "Search in {scope}");

@@ -6,7 +6,7 @@ import { ROWS_EVENT, sendEvent } from "../lib/events";
 import { formatDate, formatSize } from "./dates";
 import { $, doc } from "./dom";
 import { lang } from "./locale";
-import { hasNoList, pageType } from "./route";
+import { pageType } from "./route";
 import { t } from "./text";
 
 /** the rows done before the first paint: more than any screen shows */
@@ -33,7 +33,7 @@ export function rowLink(row: HTMLTableRowElement) {
 
 /** started by CD.fillCrumbs; CD.enhanceListing ends it (formatFirstRows) */
 export function watchRows() {
-  if (rowObserver || pageType !== "dir" || hasNoList) {
+  if (rowObserver || pageType !== "dir") {
     return;
   }
   // all but the last: it may still be streaming

@@ -12,7 +12,7 @@ import type {
   RenderOptions,
   StackPlace,
 } from "../../api/types";
-import { type Entry, viewsOf } from "./compile";
+import type { Entry } from "./compile";
 import { fail, switchOffNow } from "./registry";
 import { PLACES, type PlaceSpec } from "./tables";
 
@@ -30,14 +30,14 @@ const freshCounts = new WeakMap<Element, number>();
 interface Owner {
   id: string;
   entry: Entry | undefined;
-  /** the route's view, "" for the plain listing */
-  view: string;
+  /** it is one of its pages, in the sheet over the page (core/tear.ts) */
+  isPage: boolean;
   signal: AbortSignal;
 }
 
 /** ext.page for one extension: whatever it does is undone, last first, when its signal aborts;
  *  after that (an await that comes back late) it does nothing */
-export function placesApi({ id, entry, view, signal }: Owner): PageApi {
+export function placesApi({ id, entry, isPage, signal }: Owner): PageApi {
   const undo: (() => void)[] = [];
   const claimed = new Map<OwnedPlace, HTMLElement>();
   /** what it mounted or claimed: it renders only into these */
@@ -73,8 +73,8 @@ export function placesApi({ id, entry, view, signal }: Owner): PageApi {
     if (entry?.places?.[place] === undefined) {
       fail(id, `place ${place} is not in its manifest's contributes.places`);
     }
-    if (spec.view && !viewsOf(id, entry?.view).includes(view)) {
-      fail(id, `place ${place} is for the extension of the route's view`);
+    if (spec.view && !isPage) {
+      fail(id, `place ${place} is for definePage, while the page is open`);
     }
     const element = document.querySelector<HTMLElement>(spec.at);
     if (!element && !spec.optional) {

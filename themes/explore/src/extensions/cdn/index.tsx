@@ -2,8 +2,8 @@
 // a link to its picture, its sound, its 3D model or its data. The links are those that the service itself lists
 // (state/service-links.ts); what the page knows of each game is in state/games.
 //
-// The setup makes the state (state/short-links.ts, signals) and renders it in #center (view.center).
-import { defineExtension } from "../../api";
+// The setup makes the state (state/short-links.ts, signals) and renders it in the sheet (view).
+import { definePage } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
@@ -16,10 +16,10 @@ import { ShortLinksView } from "./components/ShortLinksView";
 import type manifest from "./manifest";
 import { createShortLinks } from "./state/short-links";
 
-export default defineExtension<typeof manifest>((ext) => {
+export const page = definePage<typeof manifest>((ext) => {
   const { page, route, signal, t } = ext;
   const state = createShortLinks(route.patch || "lol/latest", signal);
-  const center = page.render("view.center", <ShortLinksView t={t} state={state} />, {
+  const center = page.render("view", <ShortLinksView t={t} state={state} />, {
     class: "numbers list-view list-pages short-links",
   });
   // a version may not have the picture that a list shows for a thing

@@ -1,6 +1,6 @@
 /* A model in 3D with its player, the lists beside it and its downloads (components/ModelStage, PlayerBar, PlayRows,
    PartList, TakeMenu):
-   ?view=model and ?view=models. The stage's height (--stage) is set in layout.css, where the box gets its room
+   ?view=model and ?view=models. The stage's height (--stage) is set in tearsheet.css, where the sheet gets its room
    before this sheet is there; everything beside the stage takes its height from it, so nothing moves when a
    model or a list comes in */
 .model-view__body {

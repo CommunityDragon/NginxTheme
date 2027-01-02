@@ -1,6 +1,6 @@
 // manifests.ts's rules for a manifest.ts or game.ts: the fields it may have and what each must be.
 import type { Game } from "../../../../shared/games/types.ts";
-import type { FileAction, Manifest, PlaceUse, Start } from "../../src/api/types.ts";
+import type { FileAction, Manifest, PageRoute, PlaceUse, Start } from "../../src/api/types.ts";
 import { STATE_FIELDS } from "../../src/core/ext/conditions.ts";
 import { PLACES, TRIGGERS } from "../../src/core/ext/tables.ts";
 
@@ -20,8 +20,7 @@ const MANIFEST_FIELDS = new Set([
 const CONTRIBUTION_FIELDS = new Set([
   "places",
   "triggers",
-  "view",
-  "readsRows",
+  "routes",
   "commands",
   "settings",
   "fileActions",
@@ -30,6 +29,19 @@ const CONTRIBUTION_FIELDS = new Set([
   "reserve",
   "provides",
   "game",
+]);
+const ROUTE_FIELDS = new Set([
+  "path",
+  "games",
+  "view",
+  "query",
+  "thing",
+  "first",
+  "kinds",
+  "folder",
+  "match",
+  "here",
+  "hash",
 ]);
 const LIBRARY_GROUPS = new Set(["play", "collect", "watch", "patches", "files"]);
 const START_FIELDS = new Set(["when", "at", "after", "on"]);
@@ -128,6 +140,10 @@ function checkContributions(bad: Bad, manifest: Manifest, needsPage: (what: stri
   for (const [place, use] of Object.entries(contributes.places || {})) {
     checkPlace(bad, place, use, contributes, needsPage);
   }
+  if (contributes.routes) {
+    needsPage("routes");
+    checkRoutes(bad, contributes.routes);
+  }
   checkTriggersAndCommands(bad, contributes, needsPage);
   checkData(bad, contributes);
   if (contributes.reserve) {
@@ -138,7 +154,33 @@ function checkContributions(bad: Bad, manifest: Manifest, needsPage: (what: stri
   }
 }
 
-/** contributes.triggers, view and commands: triggers that exist, each running one of its commands */
+/** contributes.routes: the address of each page, and how its view says the same */
+function checkRoutes(bad: Bad, routes: PageRoute[]) {
+  for (const route of routes) {
+    for (const field of Object.keys(route)) {
+      if (!ROUTE_FIELDS.has(field)) {
+        bad(`routes ${route.path}: unknown field ${field}`);
+      }
+    }
+    if (!/^[a-z][a-z\d-]*(?:\/[a-z\d-]+)*$/.test(route.path)) {
+      bad(`routes ${route.path}.path: words with / between them, a-z, 0-9 and -`);
+    }
+    if (route.view !== undefined && !/^\w+$/.test(route.view)) {
+      bad(`routes ${route.path}.view: a word`);
+    }
+    if (route.match !== undefined) {
+      new RegExp(route.match);
+    }
+    if (route.thing && route.kinds) {
+      bad(`routes ${route.path}: a thing, or kinds of them`);
+    }
+    if (route.folder?.includes("{thing}") && !route.first) {
+      bad(`routes ${route.path}.first: which one shows when the address names none`);
+    }
+  }
+}
+
+/** contributes.triggers and commands: triggers that exist, each running one of its commands */
 function checkTriggersAndCommands(
   bad: Bad,
   contributes: NonNullable<Manifest["contributes"]>,
@@ -152,12 +194,6 @@ function checkTriggersAndCommands(
     if (use !== true && !contributes.commands?.[use?.run]) {
       bad(`triggers.${name}: true, or {run} with one of its own commands`);
     }
-  }
-  const { view } = contributes;
-  const isViewList =
-    Array.isArray(view) && view.length > 0 && view.every((name) => /^\w+$/.test(name));
-  if (view !== undefined && view !== true && !isViewList) {
-    bad("view: true, a list of view names, or left out");
   }
   for (const [command, spec] of Object.entries(contributes.commands || {})) {
     const keys = spec.keys;
@@ -237,8 +273,8 @@ function checkPlace(
   if (!spec.public) {
     needsPage(`places.${place}`);
   }
-  if (spec.view && !contributes.view) {
-    bad(`places.${place}: a view place, for an extension with contributes.view`);
+  if (spec.view && !contributes.routes) {
+    bad(`places.${place}: a view place, for an extension with contributes.routes`);
   }
   if (use === true) {
     return;
@@ -286,7 +322,6 @@ const GAME_FIELDS = new Set([
   "home",
   "landHeight",
   "version",
-  "views",
   "popular",
   "cards",
 ]);
@@ -332,13 +367,6 @@ function checkGame(bad: Bad, game: Game) {
   for (const readStep of game.version.read) {
     if (readStep.regex) {
       new RegExp(readStep.regex);
-    }
-  }
-  for (const view of game.views || []) {
-    new RegExp(view.path);
-    // anchored at both ends: search joins them into one regex (game-modules.ts viewsModule)
-    if (!/^\^.*\/\$$/.test(view.path) || !/^\w+$/.test(view.view)) {
-      badField("views", '{path: "^<folder>/$", view}');
     }
   }
   if (!Array.isArray(game.popular)) {

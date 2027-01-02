@@ -7,6 +7,7 @@
 // stats), and &number=q.cooldown&rank=1 is the number whose line shows.
 
 import { addTable, NO_TABLE, type TablePicks, tableIn } from "../../../lib/number-pages.ts";
+import { addressWords } from "../../../lib/page-address.ts";
 
 /** the lists there are, and what the address calls one of each */
 export const PARAMETERS = {
@@ -67,7 +68,7 @@ const PART = /^(?:stats|[pqwer])$/;
 
 /** the picks in the page's address */
 export function picksInAddress(): Picks {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   const kind =
     KINDS.find((one) => params.has(PARAMETERS[one])) ??
     KINDS.find((one) => one === params.get("show")) ??
@@ -123,7 +124,7 @@ export const NO_CHIPS: Chips = { only: "", lane: "", map: "" };
 
 /** the chips in the page's address */
 export function chipsInAddress(): Chips {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   return {
     only: params.get("only") ?? "",
     lane: params.get("lane") ?? "",
@@ -139,7 +140,7 @@ const MOST_EXTRA = 99999;
 
 /** the build in the page's address */
 export function buildInAddress(): Build {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   const numberOf = (name: string) => Number.parseInt(params.get(name) ?? "", 10);
   return {
     level: within(numberOf("level"), 1, MAX_LEVEL),

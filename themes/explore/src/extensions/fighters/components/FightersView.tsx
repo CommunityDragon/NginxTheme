@@ -27,7 +27,7 @@ export interface FightersViewProps {
   state: FightersState;
 }
 
-/** everything in #center; the lists slide from one to the next */
+/** everything in the sheet; the lists slide from one to the next */
 export const FightersView: FunctionComponent<FightersViewProps> = ({ t, state }) => {
   const list = state.list.value;
   const tab = tabOf(list);

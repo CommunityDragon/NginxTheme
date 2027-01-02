@@ -8,15 +8,25 @@ export default {
     "What each patch of League, Teamfight Tactics, VALORANT, 2XKO and Legends of Runeterra changed, and everything new.",
   page: true,
   contributes: {
-    view: true,
-    places: { "view.center": true },
+    routes: [
+      { path: "changes", games: ["lol", "tft", "val", "2xko", "lor"], thing: "of" },
+      {
+        path: "changes/champions",
+        games: ["lol", "tft"],
+        query: "show=champions",
+        thing: "champion",
+      },
+      { path: "changes/files", games: ["lol", "tft"], query: "show=files", thing: "files" },
+      { path: "changes/texts", games: ["lol", "tft"], thing: "texts", first: "all" },
+    ],
+    places: { view: true },
     library: [
       {
         match:
           "^(?:(?:lol|tft)/(?:latest|pbe|\\d+\\.\\d+)|(?:val|2xko|lor)/latest|val/\\d+(?:\\.\\d+){3}|2xko/\\d+(?:\\.\\d+){2}|lor/(?:1\\.1[2-9]|\\d{2,}\\.\\d+|[2-9]\\.\\d+)\\.\\d+)/$",
         group: "patches",
         order: 10,
-        links: [{ label: "tools.changes", href: "?view=changes" }],
+        links: [{ label: "tools.changes", href: "#/changes" }],
       },
     ],
   },

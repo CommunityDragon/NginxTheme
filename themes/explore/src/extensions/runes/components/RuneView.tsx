@@ -1,10 +1,12 @@
-// The runes view: reads the paths and runes, keeps the selected path and rune in the hash
+// The runes view: reads the paths and runes, keeps the selected path and rune in the address
 // (#8100/8112) and shows the tree beside the selected rune's text.
+
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { ViewError } from "../../../components/ViewError";
 import { ViewLoading } from "../../../components/ViewLoading";
 import { getLocalized, langAttributeOf } from "../../../lib/localized";
+import { pageAddress } from "../../../lib/page-address";
 import { PATH_ORDER, PATH_TINTS, type Perk, type Style } from "../state/perks";
 import { RuneDetail } from "./RuneDetail";
 import { RuneTree } from "./RuneTree";
@@ -28,7 +30,7 @@ export const RuneView: FunctionComponent<RuneViewProps> = ({ patch, src }) => {
   const { data, error } = useRuneData(src);
   const [[hashPath = 0, hashRune = 0], pick] = useHashSelection();
   if (error) {
-    return <ViewError error={error} />;
+    return <ViewError error={error} folder={src} />;
   }
   if (!data) {
     return <ViewLoading />;
@@ -37,7 +39,7 @@ export const RuneView: FunctionComponent<RuneViewProps> = ({ patch, src }) => {
   const [styles, perks, locale] = data;
   const current = styles.find((path) => path.id === hashPath) || styles[0];
   if (!current) {
-    return <ViewError error={null} />;
+    return <ViewError error={null} folder={src} />;
   }
 
   const { rows, selected, label } = runeSelection(current, hashRune);
@@ -100,14 +102,14 @@ function pathRank(path: Style) {
 function useHashSelection() {
   const [selection, setSelection] = useState(readHash);
   useEffect(() => {
-    const onHashChange = () => setSelection(readHash());
-    addEventListener("hashchange", onHashChange);
-    return () => removeEventListener("hashchange", onHashChange);
+    const onMove = () => setSelection(readHash());
+    addEventListener("popstate", onMove);
+    return () => removeEventListener("popstate", onMove);
   }, []);
 
   const pick = (pathId: number, runeId = 0) => {
     const runePart = runeId ? `/${runeId}` : "";
-    history.replaceState(null, "", `#${pathId}${runePart}`);
+    pageAddress.write(`#${pathId}${runePart}`);
     setSelection([pathId, runeId]);
   };
   return [selection, pick] as const;
@@ -115,7 +117,7 @@ function useHashSelection() {
 
 /** [path id, rune id] from the hash (#8100/8112) */
 function readHash() {
-  return location.hash.slice(1).split("/").map(Number);
+  return pageAddress.now().hash.slice(1).split("/").map(Number);
 }
 
 /** the path's rune rows (stat shards left out), the selected rune (the hash's when the path has

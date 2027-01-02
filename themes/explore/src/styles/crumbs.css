@@ -219,8 +219,7 @@ html:not(.is-grid-view) .segmented-control [data-view="list"],
   color: var(--fg);
   background: var(--hover);
 }
-html:not(.js) .toolbar .right,
-.has-view .toolbar:not(.view-box) .right {
+html:not(.js) .toolbar .right {
   display: none;
 }
 @media (max-width: 640px) {

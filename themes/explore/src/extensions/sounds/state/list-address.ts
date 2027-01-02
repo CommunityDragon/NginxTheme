@@ -2,7 +2,9 @@
 // group, and ?view=sounds&list=wushu&lang=ja_jp for one list, with what it is narrowed down by
 // (&kind=effects&skin=ahriarcade&moment=kill&about=thorne&q=ace), the language it is compared with (&to=en_us)
 // and the line that was played last (&line=e02_kill).
+
 import type { ListAddress, ListPlace } from "../../../lib/list-pages.ts";
+import { addressWords, pageAddress } from "../../../lib/page-address.ts";
 
 /** the names of the groups are looked through, and not filtered */
 export type NoFilters = Record<string, never>;
@@ -63,7 +65,7 @@ export function pickedIn(part: string): Picked {
 }
 
 export function languagesInAddress(): Languages {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   const localeIn = (name: string) => (params.get(name) ?? "").toLowerCase();
   return { language: localeIn("lang"), compared: localeIn("to") };
 }
@@ -77,10 +79,10 @@ export function createAddress(
   const [first = ""] = groups;
 
   function read(): ListPlace<string, NoFilters> {
-    const params = new URLSearchParams(location.search);
+    const params = addressWords();
     const key = params.get("list") ?? "";
     if (key) {
-      const part = partOf(pickedIn(location.search));
+      const part = partOf(pickedIn(pageAddress.now().search));
       return { kind: groupOf(key), key, filters: {}, text: "", part };
     }
     const shown = params.get("show") ?? "";

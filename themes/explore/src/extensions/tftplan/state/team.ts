@@ -1,5 +1,6 @@
 // The team: up to TEAM_SIZE unit keys, kept in the hash (#team=Ornn.Xayah: apiName without its
 // prefix and set number), and the traits it turns on.
+import { pageAddress } from "../../../lib/page-address.ts";
 import { TEAM_SIZE } from "../../../lib/tft-team.ts";
 import type { PlannerData, Unit } from "../../../workers/tftplan/protocol";
 
@@ -17,7 +18,7 @@ const allowed = (keys: string[], unitsByKey: Map<string, Unit>) =>
 
 /** the team in the address */
 export function readTeam(unitsByKey: Map<string, Unit>): Team {
-  const hash = new URLSearchParams(location.hash.slice(1));
+  const hash = new URLSearchParams(pageAddress.now().hash.slice(1));
   return {
     keys: allowed((hash.get("team") ?? "").split("."), unitsByKey),
     group: hash.get("group") ?? "",

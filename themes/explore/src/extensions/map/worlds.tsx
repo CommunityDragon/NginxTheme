@@ -16,7 +16,5 @@ import "./worlds.css";
 
 export function showWorlds(ext: PageExt) {
   const viewer = createWorldViewer(ext, worldGameOf(ext.route.patch));
-  ext.page.render("view.root", <WorldView t={ext.t} viewer={viewer} />, {
-    class: "view-root--map",
-  });
+  ext.page.render("view", <WorldView t={ext.t} viewer={viewer} />);
 }

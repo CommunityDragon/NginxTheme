@@ -1,20 +1,31 @@
 // The TFT planner's manifest: its view.
 import type { Manifest } from "../../api";
 
-/** the TFT data folder (a path view, boot.ts), or ?view=tftplan */
+/** #/planner; the folder of TFT's data has a button to it */
 export default {
   name: "TFT planner",
   description: "TFT sets, units and traits.",
   page: true,
   contributes: {
-    view: true,
-    places: { "view.root": true },
+    routes: [
+      { path: "planner", games: ["lol", "tft"], match: "^cdragon/tft/$", hash: ["team", "group"] },
+    ],
+    places: { view: true },
+    folderActions: [
+      {
+        match: "^(?:lol|tft)/[^/]+/cdragon/tft/$",
+        label: "tools.tftplan",
+        en: "Team planner",
+        icon: "blocks",
+        href: "#/planner",
+      },
+    ],
     library: [
       {
         match: "^tft/(?:latest|pbe)/$",
         group: "play",
         order: 20,
-        links: [{ label: "tools.tftplan", href: "?view=tftplan" }],
+        links: [{ label: "tools.tftplan", href: "#/planner" }],
       },
     ],
   },

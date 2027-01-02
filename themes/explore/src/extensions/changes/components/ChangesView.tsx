@@ -29,7 +29,7 @@ export interface ChangesViewProps {
   changes: Changes;
 }
 
-/** everything in #center; the lists slide from one to the next */
+/** everything in the sheet; the lists slide from one to the next */
 export const ChangesView: FunctionComponent<ChangesViewProps> = ({ t, changes }) => {
   const tab = changes.tab.value;
   const tabs = changes.tabs.value;

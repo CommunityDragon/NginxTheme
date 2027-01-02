@@ -15,6 +15,12 @@ import { createSession, type Session } from "./session";
 /** the sessions, in the order the extensions were added */
 export const sessions = signal<Session[]>([]);
 
+/** the extension whose own page is open, "" for none: it starts once more, with a place for it */
+export const ownPage = signal("");
+
+/** whether it is known yet which ones run here */
+export const isFollowing = signal(false);
+
 export const sessionOf = (id: string) => sessions.value.find((each) => each.entry.id === id);
 
 /** what must run now */
@@ -22,6 +28,7 @@ interface Wanted {
   entry: Entry;
   isDev: boolean;
   host: string;
+  isOwnPage: boolean;
 }
 
 /** keeps the sessions as they must be, until the store itself turns off */
@@ -40,6 +47,7 @@ export function keepRunning(ext: PageExt, facts: PageFacts) {
     );
   });
   listenForKeys(ext.signal, () => sessions.peek());
+  isFollowing.value = true;
 
   ext.signal.addEventListener("abort", () => {
     stopFollowing();
@@ -47,21 +55,28 @@ export function keepRunning(ext: PageExt, facts: PageFacts) {
       session.stop();
     }
     sessions.value = [];
+    isFollowing.value = false;
   });
 }
 
 function wanted(): Wanted[] {
   const own = devEntry.value;
-  const all: Wanted[] = Object.values(added.value)
+  const all = Object.values(added.value)
     .filter(({ entry, isOn }) => isOn && entry.id !== own?.entry.id)
     .map(({ entry }) => ({ entry, isDev: false, host: EXTENSIONS_HOST }));
-  return own ? [...all, { ...own, isDev: true }] : all;
+  return (own ? [...all, { ...own, isDev: true }] : all).map((each) => ({
+    ...each,
+    isOwnPage: each.entry.id === ownPage.value,
+  }));
 }
 
-const isSame = (session: Session, { entry, host }: Wanted) =>
-  session.entry.id === entry.id && session.entry.version === entry.version && session.host === host;
+const isSame = (session: Session, { entry, host, isOwnPage }: Wanted) =>
+  session.entry.id === entry.id &&
+  session.entry.version === entry.version &&
+  session.host === host &&
+  session.isOwnPage === isOwnPage;
 
-function begin(ext: PageExt, facts: PageFacts, { entry, isDev, host }: Wanted) {
+function begin(ext: PageExt, facts: PageFacts, { entry, isDev, host, isOwnPage }: Wanted) {
   const onBroken = (reason: StopReason) => {
     // it may only have been the connection: it gets another chance on the next page
     if (reason === "start") {
@@ -72,5 +87,5 @@ function begin(ext: PageExt, facts: PageFacts, { entry, isDev, host }: Wanted) {
       switchOffFor(entry.id, reason);
     }
   };
-  return createSession({ ext, entry, isDev, host, facts, onBroken });
+  return createSession({ ext, entry, isDev, host, isOwnPage, facts, onBroken });
 }

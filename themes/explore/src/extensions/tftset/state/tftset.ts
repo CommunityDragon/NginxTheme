@@ -1,8 +1,10 @@
 // The page's state as signals: the list or the shop, the thing that is open in a sheet over it, how many stars a
 // champion's numbers are for, what a champion is looked for with in the shop, and what the files have about them.
+
 import { batch, computed, effect, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
 import { type Form, type TablePicks, tableInAddress, withOne } from "../../../lib/number-pages";
+import { pageAddress } from "../../../lib/page-address";
 import { createSearchWords, queryInAddress, withQuery } from "../../../lib/search-words";
 import { createSheetSwitch } from "../../../lib/sheet-switch";
 import { oldSetOf } from "../../../lib/tft-old-sets";
@@ -179,11 +181,7 @@ export function createTftset(version: string, t: Translate, ended: AbortSignal) 
         roll: roll.peek(),
         table: table.peek(),
       });
-      window.history.replaceState(
-        window.history.state,
-        "",
-        withQuery(url, isOfList ? text.peek() : ""),
-      );
+      pageAddress.write(withQuery(url, isOfList ? text.peek() : ""));
     }
   }
 

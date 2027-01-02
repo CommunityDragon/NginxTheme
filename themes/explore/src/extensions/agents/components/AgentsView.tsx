@@ -47,7 +47,7 @@ export interface AgentsViewProps {
 
 const TAB_NAMES = Object.keys(TABS) as Tab[];
 
-/** everything in #center; the lists slide from one to the next */
+/** everything in the sheet; the lists slide from one to the next */
 export const AgentsView: FunctionComponent<AgentsViewProps> = ({ t, state }) => {
   const list = state.list.value;
   const tab = tabOf(list);

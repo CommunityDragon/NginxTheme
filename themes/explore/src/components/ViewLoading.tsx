@@ -1,5 +1,4 @@
-// A game-data view's loading line. layout.css keeps the view box's placeholder height while this
-// is all it holds (#vwroot:has(> .view-frame__header + .view-loading)).
+// A game-data view's loading line.
 import type { FunctionComponent } from "preact";
 import { t } from "../api";
 

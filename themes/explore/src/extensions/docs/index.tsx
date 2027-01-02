@@ -1,11 +1,10 @@
-// Docs (?view=docs): the "How raw is organised" article, translated, with a side index whose
+// Docs (#/docs): the "How raw is organised" article, translated, with a side index whose
 // table of contents follows the section in view. Pages that are not written yet stay plain text.
 //
 // The setup (its strings, ext.t, are in before it runs):
-// 1. the side index in #side (view.side) and the article in #center (view.center), with its copy
-//    buttons;
+// 1. the side index (view.side) and the article (view), with its copy buttons;
 // 2. the table of contents following the section in view.
-import { defineExtension } from "../../api";
+import { definePage } from "../../api";
 import { connectCopyButtons } from "../../lib/clipboard";
 import { pageUrl } from "../../lib/page-url";
 import "../../styles/tool-views.css";
@@ -16,7 +15,7 @@ import { followContents } from "./state/contents";
 import { pickerGames } from "./state/games";
 import "./docs.css";
 
-export default defineExtension<typeof manifest>((ext) => {
+export const page = definePage<typeof manifest>((ext) => {
   const { CD, page, route, t } = ext;
   // the example is a file of League, also in the docs of another game
   const league = route.patch.startsWith("lol/") ? route.patch : "lol/latest";
@@ -27,10 +26,10 @@ export default defineExtension<typeof manifest>((ext) => {
     <SideIndex t={t} binViewer={binViewer} games={pickerGames(CD.disabledExtensions)} />,
   );
   // rendered once: the table of contents marks its links in place
-  const article = page.render("view.center", <Article t={t} binViewer={binViewer} />, {
+  const article = page.render("view", <Article t={t} binViewer={binViewer} />, {
     tag: "article",
     class: "doc",
   });
   connectCopyButtons(ext, article);
-  followContents(side, ext.signal);
+  followContents(side, article, ext.signal);
 });

@@ -8,12 +8,10 @@ import { ViewError } from "../../../components/ViewError";
 import { ViewFrame } from "../../../components/ViewFrame";
 import { ViewLoading } from "../../../components/ViewLoading";
 import { asPlayersSay } from "../../../lib/champion-list";
-import { lolGameDataUrl } from "../../../lib/game-data";
 import { getLocalized, langAttributeOf } from "../../../lib/localized";
-import { heroArt } from "../state/hero";
 import { usePickScroll } from "../state/pick-scroll";
 import { watchPortraits } from "../state/portraits";
-import { folder, parseHash } from "../state/route";
+import { type Pick, readPick, writePick } from "../state/route";
 import type { Champion, Summary } from "../state/types";
 import { ChampionCard } from "./ChampionCard";
 import { ChampionTile } from "./ChampionTile";
@@ -22,42 +20,39 @@ import { ChampionTile } from "./ChampionTile";
 export interface ChampionViewProps {
   /** the page's patch ("" outside one) */
   patch: string;
+  /** the folder of the champions' files */
+  folder: string;
 }
 
-/** the champion and skin ids in the hash */
-type Hash = ReturnType<typeof parseHash>;
-
-/** the picker with its filter, and the card for the champion in the hash */
-export const ChampionView: FunctionComponent<ChampionViewProps> = ({ patch }) => {
-  const { champions, locale, loadError } = useSummaries();
-  const hash = useHash();
-  const { champion, cardError } = useChampionCard(hash.champion);
+/** the picker with its filter, and the card for the champion in the address */
+export const ChampionView: FunctionComponent<ChampionViewProps> = ({ patch, folder }) => {
+  const { champions, locale, loadError } = useSummaries(folder);
+  const [pick, pickSkin] = usePick();
+  const { champion, cardError } = useChampionCard(folder, pick.champion);
   const lang = locale ? langAttributeOf(locale) : undefined;
-  const held = useDeepLinkHold(hash.champion, champion, cardError);
+  const held = useDeepLinkHold(pick.champion, champion, cardError);
   const [filter, setFilter] = useState("");
   const side = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
 
-  useChampionHero({ patch, champion, skin: hash.skin, lang });
-  // here, after the hero's effect: its own (a phone's second look after a pick) runs after it
-  const onPick = usePickScroll(side, champion?.id, lang);
+  const onPick = usePickScroll(side, champion?.id);
   const shown = useMemo(() => matchingChampions(champions, filter), [champions, filter]);
   usePortraits(grid, shown, held);
 
   return (
     <ViewFrame
-      name="champion"
-      title={t("champion.title")}
       subtitle={champions && tn("champion.sub", champions.length)}
       tools={champions && <FilterField filter={filter} onFilter={setFilter} />}
     >
       {loadError ? (
-        <ViewError error={loadError} />
+        <ViewError error={loadError} folder={folder} />
       ) : (
         <ChampionPicker
           isLoading={!champions || held}
           patch={patch}
-          hash={hash}
+          folder={folder}
+          pick={pick}
+          onPickSkin={pickSkin}
           champion={champion}
           cardError={cardError}
           shown={shown}
@@ -77,7 +72,7 @@ if (import.meta.env.MODE === "development") {
 
 /** the picker's rows from champion-summary.json, sorted by name, and the Riot locale they came
  *  from (the UI language's, else default/ = English) */
-function useSummaries() {
+function useSummaries(folder: string) {
   const [champions, setChampions] = useState<Summary[] | null>(null);
   const [locale, setLocale] = useState("");
   const [loadError, setLoadError] = useState<unknown>(null);
@@ -101,19 +96,24 @@ function pickableByName(rows: Summary[], dataLocale: string) {
     .sort((a, b) => a.name.localeCompare(b.name, langAttributeOf(dataLocale) || window.CD.lang));
 }
 
-/** the champion and skin in the hash, following its changes */
-function useHash() {
-  const [hash, setHash] = useState(parseHash);
+/** the champion and skin in the address, following its changes, and a way to pick another skin */
+function usePick() {
+  const [pick, setPick] = useState(readPick);
   useEffect(() => {
-    const onHashChange = () => setHash(parseHash());
-    addEventListener("hashchange", onHashChange);
-    return () => removeEventListener("hashchange", onHashChange);
+    const onMove = () => setPick(readPick());
+    addEventListener("popstate", onMove);
+    return () => removeEventListener("popstate", onMove);
   }, []);
-  return hash;
+  const pickSkin = (skin: number) => {
+    const next = { ...pick, skin };
+    writePick(next);
+    setPick(next);
+  };
+  return [pick, pickSkin] as const;
 }
 
-/** the <id>.json of the champion in the hash (0: none), or the error loading it */
-function useChampionCard(championId: number) {
+/** the <id>.json of the champion in the address (0: none), or the error loading it */
+function useChampionCard(folder: string, championId: number) {
   const [champion, setChampion] = useState<Champion | null>(null);
   const [cardError, setCardError] = useState<unknown>(null);
   useEffect(() => {
@@ -158,35 +158,6 @@ function useDeepLinkHold(championId: number, champion: Champion | null, cardErro
   return deepLinkPending.current;
 }
 
-/** what the hero shows for the card */
-interface HeroChoice {
-  /** the page's patch ("" outside one) */
-  patch: string;
-  /** the champion shown, or null for the site's own hero */
-  champion: Champion | null;
-  /** the skin id in the hash (none or unknown: the first skin) */
-  skin: number;
-  /** the data's language when it is not the page's */
-  lang?: string;
-}
-
-/** hero: splash of the selected skin, champion name and title */
-function useChampionHero({ patch, champion, skin, lang }: HeroChoice) {
-  useEffect(() => {
-    if (!champion) {
-      return heroArt(null);
-    }
-    const selected = champion.skins.find((candidate) => candidate.id === skin) || champion.skins[0];
-    heroArt({
-      src: lolGameDataUrl(patch, selected?.splashPath),
-      heading: champion.name,
-      line: champion.title,
-      lang,
-    });
-    // lang: the champion can load before the summary that tells which locale the data is in
-  }, [champion, skin, lang]);
-}
-
 /** the champions whose name or alias holds the filter; all of them for an empty filter */
 function matchingChampions(champions: Summary[] | null, filter: string) {
   const needle = filter.trim().toLowerCase();
@@ -229,7 +200,9 @@ interface ChampionPickerProps {
   /** the summary is still loading, or a deep link holds the grid */
   isLoading: boolean;
   patch: string;
-  hash: Hash;
+  folder: string;
+  pick: Pick;
+  onPickSkin: (skin: number) => void;
   champion: Champion | null;
   cardError: unknown;
   /** the champions the filter matches */
@@ -238,14 +211,16 @@ interface ChampionPickerProps {
   /** the card's column */
   side: RefObject<HTMLDivElement>;
   grid: RefObject<HTMLDivElement>;
-  onPick: (name: string) => void;
+  onPick: () => void;
 }
 
 /** the card's column beside the grid of champions */
 function ChampionPicker({
   isLoading,
   patch,
-  hash,
+  folder,
+  pick,
+  onPickSkin,
   champion,
   cardError,
   shown,
@@ -258,11 +233,13 @@ function ChampionPicker({
     return <ViewLoading />;
   }
   return (
-    <div class={`champion-view${hash.champion ? " is-picked" : ""}`}>
+    <div class={`champion-view${pick.champion ? " is-picked" : ""}`}>
       <div class="champion-view__side" ref={side}>
         <CardColumn
           patch={patch}
-          hash={hash}
+          folder={folder}
+          pick={pick}
+          onPickSkin={onPickSkin}
           champion={champion}
           cardError={cardError}
           lang={lang}
@@ -277,7 +254,7 @@ function ChampionPicker({
               key={summary.id}
               patch={patch}
               champion={summary}
-              current={summary.id === hash.champion}
+              current={summary.id === pick.champion}
               onPick={onPick}
             />
           ))
@@ -292,21 +269,40 @@ function ChampionPicker({
 /** CardColumn's props */
 interface CardColumnProps {
   patch: string;
-  hash: Hash;
+  folder: string;
+  pick: Pick;
+  onPickSkin: (skin: number) => void;
   champion: Champion | null;
   cardError: unknown;
   lang?: string;
 }
 
-/** the hash's champion's card, its error, its loading, or a prompt to pick one */
-function CardColumn({ patch, hash, champion, cardError, lang }: CardColumnProps) {
+/** the picked champion's card, its error, its loading, or a prompt to pick one */
+function CardColumn({
+  patch,
+  folder,
+  pick,
+  onPickSkin,
+  champion,
+  cardError,
+  lang,
+}: CardColumnProps) {
   if (cardError) {
-    return <ViewError error={cardError} />;
+    return <ViewError error={cardError} folder={folder} />;
   }
-  if (champion && champion.id === hash.champion) {
-    return <ChampionCard patch={patch} champion={champion} skin={hash.skin} lang={lang} />;
+  if (champion && champion.id === pick.champion) {
+    return (
+      <ChampionCard
+        patch={patch}
+        folder={folder}
+        champion={champion}
+        skin={pick.skin}
+        onPickSkin={onPickSkin}
+        lang={lang}
+      />
+    );
   }
-  if (hash.champion) {
+  if (pick.champion) {
     return <ViewLoading />;
   }
   return <p class="hint champion-view__prompt">{t("champion.pick")}</p>;

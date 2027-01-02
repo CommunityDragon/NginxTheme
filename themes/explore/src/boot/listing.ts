@@ -2,7 +2,7 @@
 // labels the columns. What its rows look like is in rows.ts.
 import { $, doc, getStored, html, setStored } from "./dom";
 import { pathname } from "./edition";
-import { autoGrid, disabledExtensions, hasNoList, searchParams } from "./route";
+import { autoGrid, disabledExtensions, searchParams } from "./route";
 import { formatFirstRows, formatLater, rowLink, tableBody } from "./rows";
 import { format, t, tn } from "./text";
 
@@ -26,10 +26,6 @@ export function enhanceListing() {
   window.CD.observeTranslations?.();
   const tbody = tableBody();
   if (!tbody) {
-    return;
-  }
-  if (hasNoList) {
-    tbody.replaceChildren();
     return;
   }
 

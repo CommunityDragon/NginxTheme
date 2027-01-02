@@ -4,6 +4,7 @@ import { computed, effect, type ReadonlySignal, signal } from "@preact/signals";
 import { hasUnits } from "../../../lib/league-units";
 import { langAttributeOf } from "../../../lib/localized";
 import { hasNumbers } from "../../../lib/numbers-url";
+import { addressWords } from "../../../lib/page-address.ts";
 import { pageUrl } from "../../../lib/page-url";
 import { releaseTimes, TEST_SERVER, versionFoldersOf, versionShown } from "../../../lib/versions";
 import { viewRoot } from "../../../lib/view-root.ts";
@@ -161,7 +162,7 @@ export function createOlder(
     const newest = versionShown(versions.value, "latest");
     const { since } = picks.peek();
     const isOlder = versions.value.indexOf(since) > versions.value.indexOf(version);
-    const params = new URLSearchParams(location.search);
+    const params = addressWords();
     if (!isOlder) {
       params.delete("since");
     }
@@ -171,7 +172,7 @@ export function createOlder(
       params.delete("rank");
     }
     const folder = viewRoot(`${game}/${version === newest ? "latest" : version}`);
-    location.assign(`${pageUrl(folder)}?${params}`);
+    location.assign(pageUrl(`${folder}?${params}`));
   }
 
   return { versions, times, isListed, shown, before, sinceStatus: status, compared, toPatch };

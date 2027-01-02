@@ -1,19 +1,28 @@
-// The side index's table of contents follows the section nearest the top of the viewport; the
-// page's own entry scrolls back to the top.
-import { scroller } from "../../../lib/scroll";
+// The side index's table of contents follows the section nearest the top of the page; a link to a section scrolls to
+// it, and the page's own entry back to the top.
+import { pageAddress } from "../../../lib/page-address";
 
 /** the article's sections (h2 ids), in order */
 export const SECTIONS = ["channels", "folders", "hashed", "bins"];
 
-/** a heading counts as in view from 90px below the top down to 45% of the screen */
-const IN_VIEW_BAND = "-90px 0px -55% 0px";
+/** a heading counts as in view from a little below the top down to 45% of the screen */
+const IN_VIEW_BAND = "-20px 0px -55% 0px";
 
 /** `side` holds the rendered side index; run once the article is in the page. It stops when
  *  signal aborts */
-export function followContents(side: HTMLElement, signal: AbortSignal) {
+export function followContents(side: HTMLElement, article: HTMLElement, signal: AbortSignal) {
   const links = [...side.querySelectorAll<HTMLAnchorElement>(".doc-contents a")];
   watchSections(links, signal);
-  side.addEventListener("click", (e) => onIndexClick(links, e));
+  const goToSection = (behavior: ScrollBehavior) => {
+    const id = pageAddress.now().hash.slice(1);
+    const section = SECTIONS.includes(id) ? document.getElementById(id) : article;
+    section?.scrollIntoView({ behavior });
+    markSection(links, id);
+  };
+  if (pageAddress.now().hash) {
+    goToSection("instant");
+  }
+  addEventListener("popstate", () => goToSection("smooth"), { signal });
 }
 
 /** marks the first section in view as the headings come and go */
@@ -54,22 +63,5 @@ function markFirstSeen(
 function markSection(links: HTMLAnchorElement[], id: string) {
   for (const link of links) {
     link.classList.toggle("on", link.hash === `#${id}`);
-  }
-}
-
-/** a contents link marks its section at once; the page's own entry scrolls back to the top */
-function onIndexClick(links: HTMLAnchorElement[], e: MouseEvent) {
-  const link = (e.target as Element).closest<HTMLAnchorElement>(
-    '.doc-contents a,a.side-list__item[href="#"]',
-  );
-  if (!link) {
-    return;
-  }
-
-  if (link.hash.length > 1) {
-    markSection(links, link.hash.slice(1));
-  } else {
-    e.preventDefault();
-    scroller().scrollTo({ top: 0, behavior: "smooth" });
   }
 }

@@ -9,7 +9,7 @@
 // 3. a click on a pin to this same folder only changes the hash.
 import { defineExtension, t } from "../../api";
 import { onEvent, PINS_EVENT } from "../../lib/events";
-import { listingUrl, splitPath } from "../../lib/file-url";
+import { splitPath } from "../../lib/file-url";
 import { readList } from "../../lib/lists";
 import { decodeSafely, iconOf } from "../../lib/rows";
 import type manifest from "./manifest";
@@ -55,7 +55,7 @@ function pinLink(pin: string, pins: string[]) {
   const name = segment(pin) || "/";
   const parentHint = twinLabel(pin, pins);
   const file = splitPath(pin);
-  const href = isFolder ? pin : `${listingUrl(file.folder)}#f=${file.name}`;
+  const href = isFolder ? pin : `${file.folder}#f=${file.name}`;
 
   return (
     <a

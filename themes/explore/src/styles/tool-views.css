@@ -9,19 +9,19 @@
   --str: #b4b6ff;
   --bool: #f0abfc;
 }
-.view-box .json-key {
+#tear .json-key {
   color: var(--fg);
 }
-.view-box .json-string {
+#tear .json-string {
   color: var(--str);
 }
-.view-box .json-number {
+#tear .json-number {
   color: var(--num);
 }
-.view-box .json-literal {
+#tear .json-literal {
   color: var(--bool);
 }
-.view-box mark {
+#tear mark {
   background: color-mix(in srgb, #facc15 45%, transparent);
   color: var(--fg);
   border-radius: 3px;
@@ -36,7 +36,7 @@
   max-height: 70vh;
   color: var(--muted);
 }
-.view-box .segmented-control button {
+#tear .segmented-control button {
   display: grid;
   place-items: center;
   min-width: 30px;
@@ -47,18 +47,18 @@
   font-size: 12.5px;
   font-weight: 550;
 }
-.view-box .segmented-control button.on {
+#tear .segmented-control button.on {
   background: var(--glass-pop);
   color: var(--fg);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
-.dark .view-box .segmented-control button.on {
+.dark #tear .segmented-control button.on {
   background: var(--hover-strong);
 }
-html:not(.dark) .view-box .segmented-control {
+html:not(.dark) #tear .segmented-control {
   background: var(--surface);
 }
-html:not(.dark) .view-box .segmented-control button.on {
+html:not(.dark) #tear .segmented-control button.on {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.12),
     0 0 0 0.5px rgba(0, 0, 0, 0.06);
@@ -74,12 +74,12 @@ html:not(.dark) .view-box .segmented-control button.on {
     font-size: 12px;
   }
 }
-#side > .view-box > .side-list__heading:first-child {
+#viewSide > * > .side-list__heading:first-child {
   margin-top: 2px;
 }
 /* touch: with the toolbar's ::before (main.css) the format buttons are 44px to tap */
 @media (pointer: coarse) {
-  .view-box .segmented-control button {
+  #tear .segmented-control button {
     height: 34px;
   }
 }

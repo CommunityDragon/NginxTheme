@@ -24,7 +24,7 @@ export interface SoundsViewProps {
   sounds: Sounds;
 }
 
-/** everything in #center; a patch without sounds only says so */
+/** everything in the sheet; a patch without sounds only says so */
 export const SoundsView: FunctionComponent<SoundsViewProps> = ({ t, sounds }) => {
   const list = sounds.list.value;
   const { kind, key } = sounds.picks.value;

@@ -1,27 +1,53 @@
 // The ranked emblem view: the mock's emblem stage (PNG with the animated wings video behind it), a
-// tier ladder of mini crests and the files shown. The chosen tier lives in the hash (#gold).
+// tier ladder of mini crests and the files shown. The chosen tier is in the address (#gold).
+
 import type { FunctionComponent } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { t } from "../../../api";
+import { t, tn } from "../../../api";
 import { Icon } from "../../../components/Icon";
-import { patchOrLatest, plainListingUrl } from "../../../lib/game-data";
-import { allowsMotion, tierName, tiersIn } from "../state/tiers";
+import { ViewError } from "../../../components/ViewError";
+import { ViewFrame } from "../../../components/ViewFrame";
+import { ViewLoading } from "../../../components/ViewLoading";
+import { patchOrLatest } from "../../../lib/game-data";
+import { pageAddress } from "../../../lib/page-address";
+import { allowsMotion, readEmblems, tierName, tiersIn } from "../state/tiers";
 
 /** EmblemView's props */
 export interface EmblemViewProps {
   /** the page's patch ("" outside one) */
   patch: string;
-  /** each tier's emblem PNG in this folder's listing, by tier */
+  /** the emblems' folder */
+  folder: string;
+}
+
+/** the emblems, once it is known which there are */
+export const EmblemView: FunctionComponent<EmblemViewProps> = ({ patch, folder }) => {
+  const [emblemUrls, setEmblemUrls] = useState<Map<string, string>>();
+  const [error, setError] = useState<unknown>();
+  useEffect(() => {
+    readEmblems(folder).then(setEmblemUrls, setError);
+  }, []);
+  const count = emblemUrls?.size ?? 0;
+  return (
+    <ViewFrame subtitle={count > 0 && tn("emblem.sub", count)}>
+      {error ? <ViewError error={error} folder={folder} /> : null}
+      {!emblemUrls && !error && <ViewLoading />}
+      {emblemUrls && count === 0 && <NoEmblems folder={folder} />}
+      {emblemUrls && count > 0 && <Emblems patch={patch} emblemUrls={emblemUrls} />}
+    </ViewFrame>
+  );
+};
+
+interface EmblemsProps {
+  patch: string;
+  /** each tier's emblem PNG, by tier */
   emblemUrls: Map<string, string>;
 }
 
-/** the emblem stage of the tier in the hash, the tier ladder and the files shown */
-export const EmblemView: FunctionComponent<EmblemViewProps> = ({ patch, emblemUrls }) => {
+/** the emblem stage of the tier in the address, the tier ladder and the files shown */
+const Emblems: FunctionComponent<EmblemsProps> = ({ patch, emblemUrls }) => {
   const shownTiers = tiersIn(emblemUrls.keys());
   const [tier, pickTier] = useHashTier(shownTiers);
-  if (!tier) {
-    return <NoEmblems />;
-  }
 
   const assetRoot = `/${patchOrLatest(patch)}/plugins/rcp-fe-lol-static-assets/global/default/`;
   const pngUrl = emblemUrls.get(tier) as string;
@@ -41,19 +67,20 @@ export const EmblemView: FunctionComponent<EmblemViewProps> = ({ patch, emblemUr
 
 if (import.meta.env.MODE === "development") {
   EmblemView.displayName = "EmblemView";
+  Emblems.displayName = "Emblems";
 }
 
 /** the tier in the hash, following its changes, and a pick that puts a tier there */
 function useHashTier(shownTiers: string[]) {
   const [tier, setTier] = useState(() => tierFromHash(shownTiers));
   useEffect(() => {
-    const onHashChange = () => setTier(tierFromHash(shownTiers));
-    addEventListener("hashchange", onHashChange);
-    return () => removeEventListener("hashchange", onHashChange);
+    const onMove = () => setTier(tierFromHash(shownTiers));
+    addEventListener("popstate", onMove);
+    return () => removeEventListener("popstate", onMove);
   }, []);
 
   const pickTier = (rung: string) => {
-    history.replaceState(null, "", `#${rung}`);
+    pageAddress.write(`#${rung}`);
     setTier(rung);
   };
   return [tier, pickTier] as const;
@@ -61,16 +88,16 @@ function useHashTier(shownTiers: string[]) {
 
 /** the hash's tier when it is shown, else the first shown tier (none when no tier is) */
 function tierFromHash(shownTiers: string[]) {
-  const hashTier = location.hash.slice(1);
+  const hashTier = pageAddress.now().hash.slice(1);
   return shownTiers.includes(hashTier) ? hashTier : shownTiers[0];
 }
 
-/** a folder without the emblems: say so, with the plain listing */
-function NoEmblems() {
+/** a folder without the emblems: say so, with its files */
+function NoEmblems({ folder }: { folder: string }) {
   return (
     <div class="view-error" role="alert">
       <b>{t("emblem.none")}</b>
-      <a class="text-link" href={plainListingUrl()}>
+      <a class="text-link" href={folder}>
         {t("champion.plain")}
       </a>
     </div>

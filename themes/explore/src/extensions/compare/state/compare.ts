@@ -1,6 +1,8 @@
 // The page's state as signals: the file, the two patches, and what is different between them.
+
 import { computed, signal } from "@preact/signals";
 import { compareUrl } from "../../../lib/compare-url";
+import { pageAddress } from "../../../lib/page-address";
 import { pageUrl } from "../../../lib/page-url";
 import { versionBefore, versionShown, versionsOf } from "../../../lib/versions";
 import { showSubject } from "../../../lib/view-subject";
@@ -66,11 +68,7 @@ export function createCompare(patch: string, pathname: string, ended: AbortSigna
   /** compares with another patch */
   function pickBefore(version: string) {
     picks.value = { ...picks.value, before: version };
-    window.history.replaceState(
-      window.history.state,
-      "",
-      pageUrl(compareUrl(pathname, picks.value)),
-    );
+    pageAddress.write(compareUrl(pathname, picks.value));
     load();
   }
 

@@ -1,6 +1,8 @@
 // The palette already needs the lists of names. A page with a filter asks for one only on the first search.
+
 import { effect, type ReadonlySignal, signal } from "@preact/signals";
 import { fold, isInNickname } from "./name-fit.ts";
+import { addressWords, pageAddress } from "./page-address.ts";
 import { askService } from "./service.ts";
 
 interface Named {
@@ -111,19 +113,19 @@ export function createSearchFilter(ended: AbortSignal) {
     if (query === queryInAddress()) {
       return;
     }
-    const url = new URL(location.href);
+    const url = new URL(pageAddress.now().search, location.origin);
     if (query) {
       url.searchParams.set("q", query);
     } else {
       url.searchParams.delete("q");
     }
-    history.replaceState(history.state, "", url);
+    pageAddress.write(url.search);
   });
   ended.addEventListener("abort", stop, { once: true });
   return filter;
 }
 
-export const queryInAddress = () => new URLSearchParams(location.search).get("q") ?? "";
+export const queryInAddress = () => addressWords().get("q") ?? "";
 
 export const withQuery = (url: string, text: string) =>
   text === "" ? url : `${url}&q=${encodeURIComponent(text)}`;

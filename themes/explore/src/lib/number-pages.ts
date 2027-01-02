@@ -1,5 +1,6 @@
 // How a list of things shows: as tiles, in a table to sort or a few of them side by side, and what of the address says
 // so: &as=table&sort=-armor, and &as=side&compare=ahri,syndra.
+import { addressWords } from "./page-address";
 
 /** "" for the tiles */
 export type Form = "" | "table" | "side";
@@ -28,7 +29,7 @@ export function tableIn(params: URLSearchParams): TablePicks {
 }
 
 /** what the page's address says */
-export const tableInAddress = () => tableIn(new URLSearchParams(location.search));
+export const tableInAddress = () => tableIn(addressWords());
 
 /** adds it to an address; the tiles need nothing */
 export function addTable(params: URLSearchParams, { form, sort, compare }: TablePicks) {

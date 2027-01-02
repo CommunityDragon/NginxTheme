@@ -4,10 +4,10 @@
 //   expand()        the shell's %games%…%/games% lists (nav, picker, hero, home tiles, footer)
 //   gameCss()       a stylesheet's __game__ tokens, before Vite reads it (tooling/plugin/css.ts;
 //                   game-css.ts)
-//   bootSource()    boot.ts's tables and its game code (__ART__, __GR__, __VIEW__, __CHAN__ …;
+//   bootSource()    boot.ts's tables and its game code (__ART__, __GR__, __CHAN__ …;
 //                   game-boot.ts)
-//   namesModule(), verModule(), landModule(), viewsModule()
-//                                           virtual:cd-games-names, -ver, -land, -views
+//   namesModule(), verModule(), landModule()
+//                                           virtual:cd-games-names, -ver, -land
 //                                           (game-modules.ts)
 //   withGames()     a language's dictionary with the games' i18n/<tag>.json merged in
 // gameList() reads the games (BuildGame[]) every one of them takes.
@@ -23,7 +23,6 @@ export const GAME_IDS = {
   names: "virtual:cd-games-names",
   ver: "virtual:cd-games-ver",
   land: "virtual:cd-games-land",
-  views: "virtual:cd-games-views",
 };
 
 /** a game as the build sees it: its game.ts, plus its folder and English names */

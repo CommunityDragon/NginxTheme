@@ -10,7 +10,6 @@
 
 import { defineExtension } from "../../api";
 import { pageUrl } from "../../lib/page-url";
-import { isPageView, viewRoot } from "../../lib/view-root.ts";
 import type manifest from "./manifest";
 
 /** the most recent patches listed */
@@ -121,11 +120,7 @@ function linkBaseOf(CD: CDGlobal): LinkBase {
 function pointAt(base: LinkBase, anchor: HTMLAnchorElement, channel: string) {
   const { CD, root, subPath } = base;
   const version = `${root.slice(1)}/${channel}`;
-  const isPage = !subPath && isPageView(CD.view);
-  const target = isPage
-    ? viewRoot(version) + location.search + location.hash
-    : `/${version}/${subPath}`;
-  anchor.href = pageUrl(target);
+  anchor.href = pageUrl(`/${version}/${subPath}`);
   anchor.classList.toggle("on", channel === (CD.segments[base.channelIndex] || "latest"));
 }
 

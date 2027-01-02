@@ -114,8 +114,9 @@
   grid-column: 1 / -1;
 }
 .champion-card {
+  --card-padding: 16px;
   border-radius: 18px;
-  padding: 16px;
+  padding: var(--card-padding);
   background: var(--glass-in);
   box-shadow: var(--edge);
 }
@@ -123,6 +124,27 @@
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--g) 22%, transparent), transparent 65%),
     var(--glass-in);
+}
+/* the splash of the picked skin: the one before stays until the next has come in over it */
+.champion-card__art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  margin: calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) 14px;
+  border-radius: 18px 18px 0 0;
+  overflow: hidden;
+  background: var(--hover-strong);
+}
+.champion-card__art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  transition: opacity 0.4s ease;
+}
+.champion-card__art .is-coming {
+  opacity: 0;
 }
 .champion-card__header {
   display: flex;

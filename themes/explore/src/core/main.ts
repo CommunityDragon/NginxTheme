@@ -9,8 +9,8 @@
 //      popovers' placement (popover) and the filter (filter)
 //   2. the nav's edge observers (trackNav)
 //   3. the copy-URL button, the donation notice's close button and the recents list
-//   4. the extension host (start), with this page's route
-//   5. the per-page search metadata (./seo.ts, a chunk of its own)
+//   4. the extension host (start), with this page's route; it starts the router (./router.ts), which
+//      opens the extensions' own pages over this one and sets the title (./seo.ts) for what shows
 import "../styles/main.css";
 import { $, CD, htmlClasses } from "./dom";
 import "./edge";
@@ -27,7 +27,7 @@ trackNav();
 
 // ---- copy URL -----------------------------------------------------------------------------------
 $("copyBtn")?.addEventListener("click", () => {
-  navigator.clipboard?.writeText(location.href).then(
+  navigator.clipboard?.writeText(location.origin + location.pathname).then(
     () => toast(CD.t("list.copied", "Copied")),
     () => {},
   );
@@ -52,7 +52,7 @@ $("noticeX")?.addEventListener("click", () => {
 });
 
 // ---- recents: the last folders visited, shown by the side extension ----------------------------
-if (CD.pageType === "dir" && !CD.view) {
+if (CD.pageType === "dir") {
   const path = CD.pathname;
   CD.setStored(
     "cd.recent",
@@ -62,18 +62,5 @@ if (CD.pageType === "dir" && !CD.view) {
   );
 }
 
-// ---- a page that was over another one -----------------------------------------------------------
-// It came without a load, and its entries of the browser's history say in which one (lib/view-pages.ts).
-// Back or Forward to one of them after another load: only the server can bring it then.
-addEventListener("popstate", ({ state }) => {
-  if (state?.pageOver && state.pageOver !== performance.timeOrigin) {
-    location.reload();
-  }
-});
-
 // ---- extensions ---------------------------------------------------------------------------------
-const pageRoute = route(CD);
-start(CD, pageRoute, toast);
-// per-page title, description, canonical and breadcrumbs: its own small chunk, off the critical
-// path
-import("./seo").then((chunk) => chunk.seo(CD, pageRoute));
+start(CD, route(CD), toast);

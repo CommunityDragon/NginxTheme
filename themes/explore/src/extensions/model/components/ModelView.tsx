@@ -32,12 +32,12 @@ export const ModelView: FunctionComponent<ModelViewProps> = ({ t, viewer, files 
   return (
     <div class="model-view">
       <div class="view-frame__header">
-        <h2 class="model-view__title">{t("title")}</h2>
-        {skins && (
-          <span class="view-frame__subtitle" lang={skin?.name && langAttributeOf(skins.locale)}>
-            {name}
-          </span>
-        )}
+        <h2
+          class="model-view__title"
+          lang={skin?.name && skins ? langAttributeOf(skins.locale) : undefined}
+        >
+          {skins && name}
+        </h2>
         <div class="view-frame__tools">
           <a class="chip" href={files}>
             {t("files")}

@@ -179,22 +179,16 @@ function pickTheme(target: Element) {
   }
 }
 
-/** a link in the sheet closes it */
+/** a link in the sheet closes it; the page it leads to takes the menu's entry of the history (core/router.ts) */
 function followLink(e: MouseEvent, { entry, toggle }: SheetDeps) {
   const link = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
   if (!link) {
     return;
   }
-  // a plain click that leaves in this tab takes the menu's history entry with it (replace), so
-  // Back from the next page comes straight back here, menu closed
   if (entry.held && isPlainClickHere(e, link)) {
-    e.preventDefault();
     entry.forget();
-    toggle(false);
-    location.replace(link.href);
-  } else {
-    toggle(false);
   }
+  toggle(false);
 }
 
 /** a left click, no modifier, on a link that opens in this tab */

@@ -15,6 +15,8 @@ export interface SearchOpts {
   lang?: string;
   /** what opened it: a keyboard user gets focus back there on close */
   from?: Element | null;
+  /** opens another page, and says whether that came up over this one */
+  navigate: (url: string) => boolean;
   /** shows the page that finds a picture with this one; without it, the palette takes none */
   onPicture?: (picture: File) => void;
   /** opened from the keyboard (a shortcut, or Enter/Space on a button) */

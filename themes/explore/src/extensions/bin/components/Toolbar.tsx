@@ -1,4 +1,4 @@
-// The toolbar above the tree: the filter, the object count, tree/JSON and expand all.
+// The toolbar above the tree: the filter, the object count, tree/JSON, expand all, and the file's link and JSON.
 import type { FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
 import type { Translate } from "../../../lib/dict";
@@ -7,11 +7,12 @@ import type { Translate } from "../../../lib/dict";
 export interface ToolbarProps {
   /** the extension's strings */
   t: Translate;
+  /** the .bin.json's URL */
+  jsonUrl: string;
 }
 
-/** the filter, the object count and the format switch. Rendered once: the count, the tab state and
- *  the expand label are set on it directly */
-export const Toolbar: FunctionComponent<ToolbarProps> = ({ t }) => (
+/** Rendered once: the count, the tab state and the expand label are set on it directly */
+export const Toolbar: FunctionComponent<ToolbarProps> = ({ t, jsonUrl }) => (
   <>
     <label class="filter lg">
       <Icon name="search" class="sm" />
@@ -39,6 +40,25 @@ export const Toolbar: FunctionComponent<ToolbarProps> = ({ t }) => (
         <Icon name="expand" class="sm" />
         <span />
       </button>
+      <button
+        type="button"
+        class="iconbtn"
+        data-link=""
+        title={t("copyLink")}
+        aria-label={t("copyLink")}
+      >
+        <Icon name="link" class="sm" />
+      </button>
+      <a
+        class="iconbtn"
+        href={jsonUrl}
+        target="_blank"
+        rel="noopener"
+        title={t("openJson")}
+        aria-label={t("openJson")}
+      >
+        <Icon name="ext" class="sm" />
+      </a>
     </div>
   </>
 );

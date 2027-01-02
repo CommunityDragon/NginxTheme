@@ -501,25 +501,9 @@
   color: inherit;
 }
 
-/* ==== a page of its own (?view=ext) ==== */
+/* ==== a page of its own (#/ext/<id>) ==== */
 .own-page {
   min-height: 60vh;
-}
-/* the side column has this link where it shows */
-.own-page__folder {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 13.5px;
-  font-weight: 550;
-}
-@media (min-width: 1241px) {
-  .own-page__folder {
-    display: none;
-  }
 }
 .own-page__header {
   display: flex;

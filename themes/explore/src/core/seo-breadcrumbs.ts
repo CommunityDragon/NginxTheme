@@ -1,7 +1,7 @@
 // seo.ts: the BreadcrumbList, one entry per path segment (the raw, still-encoded ones for URLs)
 import { ORIGINS, SITE_NAME } from "./seo-tables";
 
-/** adds the page's BreadcrumbList to <head>. `segments`: the decoded segments (CD.segments);
+/** puts the page's BreadcrumbList in <head>. `segments`: the decoded ones of its folder;
  *  `gameName`: the game's English name, for the first one */
 export function breadcrumbs(
   head: HTMLHeadElement,
@@ -9,6 +9,7 @@ export function breadcrumbs(
   gameName: string,
   pathname: string,
 ) {
+  document.getElementById("breadcrumbs")?.remove();
   const raw = pathname.split("/").filter(Boolean);
   if (!raw.length) {
     return;
@@ -22,6 +23,7 @@ export function breadcrumbs(
   });
 
   const jsonLd = document.createElement("script");
+  jsonLd.id = "breadcrumbs";
   jsonLd.type = "application/ld+json";
   jsonLd.text = JSON.stringify({
     "@context": "https://schema.org",

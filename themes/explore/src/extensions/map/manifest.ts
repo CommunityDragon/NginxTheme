@@ -3,34 +3,43 @@
 // view (extensions/models) has a button for every .glb and sends the visitor on to this one for a map.
 import type { Manifest } from "../../api";
 
-/** ?view=map on a folder of maps, or on a version of VALORANT or 2XKO; the details panel offers it for their
- *  files */
+/** #/map/map11, and #/map/ascent in VALORANT; the details panel offers it for the files of League's maps */
 export default {
   name: "3D maps",
   description:
     "Shows Summoner's Rift, the TFT arenas, every other League map, VALORANT's maps and 2XKO's stages in 3D.",
   page: true,
   contributes: {
-    view: true,
-    places: { "view.root": true },
+    routes: [
+      {
+        path: "map",
+        games: ["lol"],
+        first: "map11",
+        folder: "game/data/maps/mapgeometry/{thing}/",
+        match: "^game/data/maps/mapgeometry/(?:([^/]+)/)?",
+        hash: ["map", "layer", "pit", "figures", "effects", "places", "at", "mark"],
+      },
+      { path: "map", games: ["val", "2xko"], thing: "map", hash: ["at", "eyes"] },
+    ],
+    places: { view: true },
     library: [
       {
         match: "^lol/(?:latest|pbe)/$",
         group: "watch",
         order: 20,
-        links: [{ label: "library.maps", href: "game/data/maps/mapgeometry/map11/?view=map" }],
+        links: [{ label: "library.maps", href: "#/map" }],
       },
       {
         match: "^val/latest/$",
         group: "watch",
         order: 20,
-        links: [{ label: "library.maps", href: "?view=map" }],
+        links: [{ label: "library.maps", href: "#/map" }],
       },
       {
         match: "^2xko/latest/$",
         group: "watch",
         order: 20,
-        links: [{ label: "library.stages", href: "?view=map" }],
+        links: [{ label: "library.stages", href: "#/map" }],
       },
     ],
     fileActions: [
@@ -39,31 +48,31 @@ export default {
         label: "details.model",
         en: "View in 3D",
         icon: "cube",
-        href: "?view=map&file={name}",
+        href: "#/map?file={name}",
         folder: true,
       },
     ],
     folderActions: [
       {
-        match: "^lol/(?:latest|pbe)/game/data/maps/mapgeometry/",
+        match: "^lol/(?:latest|pbe)/game/data/maps/mapgeometry/(?:([^/]+)/)?",
         label: "details.model",
         en: "View in 3D",
         icon: "cube",
-        href: "?view=map",
+        href: "#/map/{1}",
       },
       {
         match: "^val/[^/]+/cdragon/models/$",
         label: "tools.map_val",
         en: "VALORANT 3D maps",
         icon: "map",
-        href: "../../?view=map",
+        href: "#/map",
       },
       {
         match: "^2xko/[^/]+/cdragon/models/$",
         label: "tools.map_2xko",
         en: "2XKO 3D stages",
         icon: "map",
-        href: "../../?view=map",
+        href: "#/map",
       },
     ],
   },

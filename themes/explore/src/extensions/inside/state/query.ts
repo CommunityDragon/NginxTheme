@@ -1,4 +1,5 @@
 // What is searched for, and its address (?view=inside&q=…&in=…&case=1).
+import { addressWords } from "../../../lib/page-address";
 
 /** one search */
 export interface Query {
@@ -15,7 +16,7 @@ const SHORTEST_BYTES = 3;
 
 /** the search the page's address names */
 export function queryInAddress(): Query {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   return {
     text: params.get("q") || "",
     path: params.get("in") || "",

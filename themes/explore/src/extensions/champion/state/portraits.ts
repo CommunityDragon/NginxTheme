@@ -1,9 +1,7 @@
 // portraits load well ahead of the scroll and fade in over their placeholder once decoded: native
 // lazy loading starts late on iPhone (and only once content-visibility lays a tile out), so a
 // fast fling met empty tiles. The tiles are watched, not the images: a skipped tile's image has
-// no layout to intersect. Root: the picker where it scrolls itself (desktop), else the page's
-// scroller (#sc on iPhone Safari 26, whose clip would cut the margin short), else the viewport.
-import { scroller } from "../../../lib/scroll";
+// no layout to intersect. Root: the picker where it scrolls itself (desktop), else the sheet.
 
 /** how far beyond the root's edges a tile's portrait starts loading */
 const LOAD_AHEAD = "1500px 0px";
@@ -35,13 +33,10 @@ export function watchPortraits(grid: HTMLElement) {
   };
 }
 
-/** the picker where it scrolls itself, else the page's scroller, else null: the viewport */
+/** the picker where it scrolls itself, else what scrolls around it, else null: the viewport */
 function scrollRoot(grid: HTMLElement) {
-  const scrollBox = scroller();
-  if (getComputedStyle(grid).overflowY !== "visible") {
-    return grid;
-  }
-  return scrollBox instanceof HTMLElement ? scrollBox : null;
+  const scrollsItself = getComputedStyle(grid).overflowY !== "visible";
+  return scrollsItself ? grid : grid.closest<HTMLElement>(".tearsheet__body");
 }
 
 /** watches the tiles with no portrait yet, and loads each as it nears the root */

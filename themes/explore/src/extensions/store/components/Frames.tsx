@@ -13,7 +13,7 @@ export const Frames: FunctionComponent = () => (
         const { id, version } = session.entry;
         return (
           <iframe
-            key={`${session.host} ${id} ${version}`}
+            key={`${session.host} ${id} ${version} ${session.isOwnPage}`}
             title={id}
             sandbox="allow-scripts"
             referrerpolicy="no-referrer"

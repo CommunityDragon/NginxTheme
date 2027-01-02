@@ -1,5 +1,6 @@
 // What a visitor looks for a champion with: the level, how many copies are gone and the gold for new shops.
 // The address has it: &level=8&taken=3&others=20&gold=50.
+import { addressWords } from "../../../lib/page-address.ts";
 import type { Pool } from "./chances.ts";
 import type { Champion } from "./files.ts";
 import { copiesOfRivals, fullPool, type Rules, rerollPriceOf } from "./rules.ts";
@@ -85,7 +86,7 @@ const NAMES = Object.keys(FIRST_ROLL) as (keyof Roll)[];
 
 /** what the page's address says of it */
 export function rollInAddress(): Roll {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   const roll = { ...FIRST_ROLL };
   for (const name of NAMES) {
     const said = params.get(name);

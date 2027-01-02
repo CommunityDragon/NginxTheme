@@ -22,7 +22,7 @@
 //
 // VALORANT's maps and 2XKO's stages (?view=map on a version of theirs) are finished .glb files, which one can
 // also walk through: worlds.tsx shows them, with the same frame, camera and clock, and state/world for the rest.
-import { defineExtension } from "../../api";
+import { definePage } from "../../api";
 import { MapView } from "./components/MapView";
 import type manifest from "./manifest";
 import { createMapViewer } from "./state/viewer";
@@ -32,14 +32,12 @@ import "../../styles/tearsheet.css";
 import "../../styles/toggle-switch.css";
 import "./map.css";
 
-export default defineExtension<typeof manifest>(async (ext) => {
+export const page = definePage<typeof manifest>(async (ext) => {
   if (WITH_WORLDS.test(ext.route.patch)) {
     const { showWorlds } = await import("./worlds");
     showWorlds(ext);
     return;
   }
   const viewer = createMapViewer(ext);
-  ext.page.render("view.root", <MapView t={ext.t} viewer={viewer} files={ext.CD.pathname} />, {
-    class: "view-root--map",
-  });
+  ext.page.render("view", <MapView t={ext.t} viewer={viewer} files={ext.route.folder} />);
 });

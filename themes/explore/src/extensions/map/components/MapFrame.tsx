@@ -1,4 +1,4 @@
-// The frame of a map viewer: its title and buttons, and under them the stage. The name of the map opens the lists in a
+// The frame of a map viewer: the map's name and its buttons, and under them the stage. The name of the map opens the lists in a
 // sheet. Every box has its final size from the start, so nothing moves while a map loads.
 import type { ComponentChildren, FunctionComponent } from "preact";
 import { Icon } from "../../../components/Icon";
@@ -7,7 +7,7 @@ import type { ListSheet } from "../state/list-sheet";
 
 /** MapFrame's props */
 export interface MapFrameProps {
-  /** what the page is about */
+  /** what the sheet with the lists is called */
   title: string;
   /** the map's name, and its language when it is not the page's */
   name: string;
@@ -32,7 +32,6 @@ export const MapFrame: FunctionComponent<MapFrameProps> = ({
 }) => (
   <div class="map-view">
     <div class="view-frame__header">
-      <h2 class="map-view__title">{title}</h2>
       <button
         type="button"
         class="chip map-view__pick"

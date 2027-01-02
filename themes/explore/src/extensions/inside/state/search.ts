@@ -2,6 +2,7 @@
 // until the next one is in, so the page does not jump while someone types.
 
 import { signal } from "@preact/signals";
+import { pageAddress } from "../../../lib/page-address.ts";
 import { pageUrl } from "../../../lib/page-url";
 import { ServiceError } from "../../../lib/service";
 import { viewRoot } from "../../../lib/view-root.ts";
@@ -38,7 +39,7 @@ export function createSearch(patch: string, ended: AbortSignal) {
   /** searches for `change` on top of the query now: at once, or after a pause in the typing */
   function ask(change: Partial<Query>, isTyping = false) {
     query.value = { ...query.value, ...change };
-    history.replaceState(history.state, "", addressOf(query.value));
+    pageAddress.write(addressOf(query.value));
     stop();
     if (isTooShort(query.value.text)) {
       status.value = query.value.text.trim() ? "short" : "idle";

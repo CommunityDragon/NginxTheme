@@ -1,5 +1,5 @@
 // A manifest compiled into what core and the runtime read (Entry): its start and prefetch
-// conditions, spelled out from its contributions (a view, places, triggers) and its own `start`,
+// conditions, spelled out from its contributions (places, triggers) and its own `start`,
 // and each place's order. The build compiles the built-in manifests (tooling/extensions/
 // manifests.ts, into the virtual:cd-extensions module); the runtime compiles a run-time one
 // (window.CDE, runtime.ts). Plain code, so the build's tooling imports it too.
@@ -7,6 +7,7 @@ import type {
   Command,
   FileAction,
   Manifest,
+  PageRoute,
   Place,
   PlaceUse,
   PublicWhen,
@@ -66,7 +67,8 @@ export interface Entry {
   prefetch?: Condition[];
   places?: Partial<Record<Place, PlaceEntry>>;
   triggers?: Partial<Record<TriggerName, true | { run: string }>>;
-  view?: true | string[];
+  /** its pages (core/router.ts): one of them opening runs its code for as long as that is open */
+  routes?: PageRoute[];
   commands?: Record<string, Command>;
   settings?: Record<string, Setting>;
   fileActions?: FileAction[];
@@ -82,7 +84,7 @@ export function compile(
 ): Record<string, Entry> {
   const entries: Record<string, Entry> = {};
   for (const id in manifests) {
-    entries[id] = entry(id, manifests[id]);
+    entries[id] = entry(manifests[id]);
   }
   for (const id in manifests) {
     const places = manifests[id].contributes?.places || {};
@@ -96,9 +98,9 @@ export function compile(
   return entries;
 }
 
-function entry(id: string, manifest: Manifest): Entry {
+function entry(manifest: Manifest): Entry {
   const contributes = manifest.contributes || {};
-  const { activate, prefetch } = conditions(id, manifest);
+  const { activate, prefetch } = conditions(manifest);
   const result: Entry = {
     name: manifest.name,
     description: manifest.description,
@@ -110,7 +112,7 @@ function entry(id: string, manifest: Manifest): Entry {
     prefetch: prefetch.length ? prefetch : undefined,
     places: placeEntries(contributes.places),
     triggers: contributes.triggers,
-    view: contributes.view,
+    routes: contributes.routes,
     commands: contributes.commands,
     settings: contributes.settings,
     fileActions: contributes.fileActions,
@@ -121,8 +123,8 @@ function entry(id: string, manifest: Manifest): Entry {
 }
 
 /** the start and prefetch conditions: the triggers' first, then the manifest's own starts, or else
- *  the view's, or else the places' */
-function conditions(id: string, manifest: Manifest) {
+ *  the places' */
+function conditions(manifest: Manifest) {
   const contributes = manifest.contributes || {};
   const activate: Condition[] = [];
   const prefetch: Condition[] = [];
@@ -142,19 +144,12 @@ function conditions(id: string, manifest: Manifest) {
 
   if (manifest.start !== undefined) {
     activate.push(...list(manifest.start).map(condition));
-  } else if (contributes.view) {
-    const views = viewsOf(id, contributes.view);
-    activate.push({ view: views.length === 1 ? views[0] : views });
   } else {
     activate.push(...placeStarts(contributes.places));
   }
   prefetch.push(...list(manifest.prefetch).map(condition));
   return { activate, prefetch };
 }
-
-/** the names of the views an extension renders: its own id, unless its manifest names them */
-export const viewsOf = (id: string, view: true | string[] | undefined): string[] =>
-  view === true ? [id] : (view ?? []);
 
 /** the starts of the places it uses, each once */
 function placeStarts(places: Partial<Record<Place, true | PlaceUse>> | undefined) {

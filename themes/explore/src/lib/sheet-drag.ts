@@ -31,9 +31,10 @@ interface Drag {
   lastTime: number;
 }
 
-/** whether what was pressed is the bare bar of the sheet, and none of its buttons */
-const isBar = (target: Element) =>
-  target.closest(".tearsheet__bar") !== null && !target.closest("button,a,input,select");
+/** whether what was pressed is the bare bar of this sheet, not that of one over it, and none of its buttons */
+const isBar = (target: Element, sheet: HTMLDialogElement) =>
+  target.closest(".tearsheet__bar")?.parentElement === sheet &&
+  !target.closest("button,a,input,select");
 
 /** `close` runs when the sheet was pulled past a quarter of its height, or flicked down: it leaves from there */
 export function createSheetDrag(sheet: HTMLDialogElement, close: () => void, signal: AbortSignal) {
@@ -43,7 +44,13 @@ export function createSheetDrag(sheet: HTMLDialogElement, close: () => void, sig
     "pointerdown",
     (event) => {
       const target = event.target as Element;
-      if (drag || !PHONE.matches || !event.isPrimary || event.button !== 0 || !isBar(target)) {
+      if (
+        drag ||
+        !PHONE.matches ||
+        !event.isPrimary ||
+        event.button !== 0 ||
+        !isBar(target, sheet)
+      ) {
         return;
       }
       target.closest(".tearsheet__bar")?.setPointerCapture(event.pointerId);

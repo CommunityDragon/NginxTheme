@@ -4,7 +4,7 @@
 import { type Signal, signal } from "@preact/signals-core";
 import type { FileAction, PageExt } from "../../api/types";
 import type { Translate } from "../../lib/dict";
-import { pageUrl } from "../../lib/page-url";
+import type { Route } from "../route";
 import { addEntry, emit, hooks, provide, use } from "./hooks";
 import { placesApi } from "./places";
 import {
@@ -17,10 +17,16 @@ import {
   setEnabled,
 } from "./registry";
 
-/** the ext for extension `id`; `element` is what started it, for a trigger; `t` its own strings */
+/** what started it: a trigger's element, or for one of its pages where that is */
+interface StartedBy {
+  element?: Element;
+  page?: Route;
+}
+
+/** the ext for extension `id`; `t` its own strings */
 export function makeExt(
   id: string,
-  element: Element | undefined,
+  { element, page }: StartedBy,
   abortController: AbortController,
   t: Translate,
 ): PageExt {
@@ -41,7 +47,7 @@ export function makeExt(
   return {
     id,
     CD,
-    route: host.route,
+    route: page ?? host.route,
     element,
     toast: host.toast,
     t,
@@ -62,9 +68,9 @@ export function makeExt(
     use,
     extensions: { list: listExtensions, set: setEnabled, version: extensionsVersion },
     contributions: () => enabledFileActions(),
-    navigate: (url) => location.assign(pageUrl(url)),
+    navigate: host.navigate,
     fetch: (...args) => fetch(...args),
-    page: placesApi({ id, entry: entryOf(id), view: host.route.view, signal: abortSignal }),
+    page: placesApi({ id, entry: entryOf(id), isPage: page !== undefined, signal: abortSignal }),
   };
 }
 

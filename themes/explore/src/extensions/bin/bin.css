@@ -173,7 +173,8 @@
   font: 12px var(--mono);
   color: var(--faint);
 }
-.view-box .side-list__heading .num {
+.bin-type-group__hash + .num,
+.side-list__heading .num {
   font-weight: 450;
 }
 /* details pane (the object card) */
@@ -192,18 +193,18 @@
 .details-body {
   padding: 12px 20px 24px;
 }
-#details h3 {
+.bin-details h3 {
   margin: 18px 0 2px;
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.02em;
   word-break: break-word;
 }
-#details .sub {
+.bin-details .sub {
   color: var(--muted);
   font-size: 13px;
 }
-#details h4 {
+.bin-details h4 {
   margin: 24px 0 8px;
   font-size: 12.5px;
   font-weight: 600;

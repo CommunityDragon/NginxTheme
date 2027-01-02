@@ -100,6 +100,7 @@ export function usePalette(opts: SearchOpts, onClose: () => void) {
   const picture = usePicture(findPage ? opts.onPicture : undefined, onClose);
 
   return paletteState({
+    navigate: opts.navigate,
     translation,
     onClose,
     prefix,
@@ -198,6 +199,7 @@ function useNextShorterForm(nextShorterForm: string, setShorterForm: (text: stri
 /** what usePalette composed */
 interface Composed {
   translation: ReturnType<typeof useText>;
+  navigate: SearchOpts["navigate"];
   onClose: () => void;
   /** the folder searched from ("" at the patch root) */
   prefix: string;
@@ -241,6 +243,7 @@ function paletteState(palette: Composed) {
   const actions = rowActions({
     query: question.query,
     askFor: question.askFor,
+    navigate: palette.navigate,
     setGoing: palette.leaving.setGoing,
     markCopied: copyFeedback.mark,
     focusIn,

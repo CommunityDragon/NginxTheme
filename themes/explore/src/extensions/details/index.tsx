@@ -37,6 +37,7 @@ import {
 import { fit } from "../../lib/fit";
 import { carryListingUrl } from "../../lib/listing-url";
 import { pageUrl } from "../../lib/page-url";
+import { isRoute } from "../../lib/route-address";
 import { kindOf, type Row, readyRows, settle } from "../../lib/rows";
 import { currentVersion } from "../../lib/stored-versions";
 import type manifest from "./manifest";
@@ -118,6 +119,10 @@ export default defineExtension<typeof manifest>(async (ext) => {
     "popstate",
     () => {
       hash.popped();
+      if (isRoute(location.hash)) {
+        // a page over this one (core/router.ts): what is selected here stays
+        return;
+      }
       carryListingUrl();
       select(hash.read(), "pop");
     },
@@ -158,7 +163,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
     "abort",
     () => {
       html.classList.remove("has-selection", "has-shared-file", "dp");
-      if (selected) {
+      if (selected && !isRoute(location.hash)) {
         history.replaceState(history.state, "", location.pathname + location.search);
       }
       panel.hidden = wasHidden;

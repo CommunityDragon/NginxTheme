@@ -6,6 +6,7 @@ import type { Clip, ClipList } from "../../../lib/character/clips";
 import { lookupKey } from "../../../lib/file-library";
 import { createListState } from "../../../lib/list-state";
 import { hasModels, isMap, mapPageUrl } from "../../../lib/models-url";
+import { pageUrl } from "../../../lib/page-url";
 import { createVersionChoice } from "../../../lib/version-choice";
 import { createModelAddress, type Filters, type Kind, lookIn, PARAMETERS, partOf } from "./address";
 import { clipsByName } from "./clips";
@@ -46,7 +47,7 @@ export function createModels(ext: PageExt) {
       return;
     }
     if (isOne) {
-      location.replace(mapPageUrl(version, asked.toLowerCase()));
+      location.replace(pageUrl(mapPageUrl(version, asked.toLowerCase())));
     } else {
       mayBeMap.value = false;
     }

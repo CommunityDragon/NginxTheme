@@ -25,17 +25,6 @@ export default {
     // the folders before 10.1 carry the date of a 2019 bulk import, not when they shipped
     dated: "10.1",
   },
-  views: [
-    {
-      path: "^plugins/rcp-be-lol-game-data/global/[^/]+/v1/champions/$",
-      view: "champion",
-    },
-    {
-      path: "^(game/assets/loadouts/summoneremblems|plugins/rcp-fe-lol-static-assets/global/[^/]+/ranked-emblem)/$",
-      view: "emblem",
-    },
-    { path: "^cdragon/tft/$", view: "tftplan" },
-  ],
   popular: [
     [
       "land.gChamps",

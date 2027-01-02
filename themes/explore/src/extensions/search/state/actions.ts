@@ -4,7 +4,6 @@ import { pageUrl } from "../../../lib/page-url";
 import { copy } from "./copy";
 import { decodeSafely } from "./decode";
 import { remember } from "./recent";
-import { session } from "./session";
 import type { Row } from "./types";
 
 /** what the row actions need from the palette */
@@ -13,6 +12,8 @@ export interface ActionContext {
   query: string;
   /** puts a recent search back in the field */
   askFor: (text: string) => void;
+  /** opens another page, and says whether that came up over this one */
+  navigate: (url: string) => boolean;
   /** shows the busy bar while another page loads */
   setGoing: (going: boolean) => void;
   /** marks the row whose link was just copied, for a moment */
@@ -77,11 +78,7 @@ function goTo(row: Row, tab: boolean, context: ActionContext) {
 function openHere(row: Row, context: ActionContext) {
   const target = new URL(row.view, location.href);
   const isRawFile = !row.isPage && row.view === row.url && !row.url.endsWith("/");
-  if (row.isPage && samePath(target) && target.search === location.search) {
-    // this page: the browser scrolls to the ability in the hash
-    session.afterClose = target.hash ? () => location.replace(target.hash) : null;
-    context.onClose();
-  } else if (!row.isPage && samePath(target)) {
+  if (!row.isPage && samePath(target)) {
     // this folder: the details panel picks the file up from the hash
     context.onClose();
     if (target.hash && target.hash !== location.hash) {
@@ -90,10 +87,11 @@ function openHere(row: Row, context: ActionContext) {
   } else if (isRawFile) {
     context.onClose();
     location.assign(row.url);
+  } else if (context.navigate(row.view)) {
+    context.onClose();
   } else {
     // another explore page: stay up (with a busy bar) until it replaces this one
     context.setGoing(true);
-    location.assign(pageUrl(row.view));
   }
 }
 

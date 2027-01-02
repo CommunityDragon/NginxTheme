@@ -1,4 +1,4 @@
-// The <html> classes (js, pt-<page type>, g-<game>, has-view-<view>, dark, p-*, is-notice-hidden,
+// The <html> classes (js, pt-<page type>, g-<game>, has-route, dark, p-*, is-notice-hidden,
 // is-extension-off-<id> …) and --g, set before the first paint, plus the hero art's preload.
 import { doc, getStored, html } from "./dom";
 import { pathname } from "./edition";
@@ -9,12 +9,11 @@ import {
   disabledExtensions,
   displayMode,
   game,
-  hasNoList,
+  hasRoute,
   isRedirecting,
   otherGameRoot,
   pageType,
   pathBelowGameRoot,
-  view,
 } from "./route";
 
 const GAME_COLORS: Record<string, string> = __COLOR__;
@@ -22,13 +21,9 @@ const GAME_COLORS: Record<string, string> = __COLOR__;
  *  "is-notice-hidden") */
 export const htmlClasses = ["js", `pt-${pageType}`, `g-${game}`];
 
-if (view) {
-  htmlClasses.push("has-view", `has-view-${view}`);
-}
-
-// a view folded to its Files tab (components/ViewFrame.tsx) shows the listing under its tabs
-if (view && !hasNoList && getStored(`cd.vw.${view}`) === "files") {
-  htmlClasses.push("is-view-folded");
+// the sheet of an extension's page stands there from the first paint (styles/tearsheet.css), until core opens it
+if (hasRoute) {
+  htmlClasses.push("has-route");
 }
 
 if (
@@ -48,14 +43,14 @@ if (pageType === "game" && !pathBelowGameRoot[0]) {
 
 // details panel column (filled by the details extension); the panel button / x toggles
 // cd.prefs.nodet
-if (pageType === "dir" && !view && !prefs.nodet) {
+if (pageType === "dir" && !prefs.nodet) {
   htmlClasses.push("dp");
 }
 
 // a shared #f= link opens the phone sheet; its spacer under the list (main.css .has-shared-file) is
 // there from the first paint, so selecting the file later moves nothing. The details extension
 // drops the class
-if (pageType === "dir" && !view && /^#f=./.test(location.hash)) {
+if (pageType === "dir" && /^#f=./.test(location.hash)) {
   htmlClasses.push("has-shared-file");
 }
 

@@ -4,23 +4,31 @@ import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { t } from "../../../api";
 import { Icon } from "../../../components/Icon";
-import { gameDataRoot, patchOrLatest, smallClientPicture } from "../../../lib/game-data";
+import {
+  gameDataRoot,
+  lolGameDataUrl,
+  patchOrLatest,
+  smallClientPicture,
+} from "../../../lib/game-data";
 import { ownText, spelledOut } from "../../../lib/words";
-import { folder } from "../state/route";
 import type { Champion } from "../state/types";
 import { AbilityPanel } from "./AbilityPanel";
 import { PlaystylePanel } from "./PlaystylePanel";
 import { SkinPicker } from "./SkinPicker";
+import { SplashArt } from "./SplashArt";
 import { VoicePanel } from "./VoicePanel";
 
 /** ChampionCard's props */
 export interface ChampionCardProps {
   /** the page's patch ("" outside one) */
   patch: string;
+  /** the folder of the champions' files */
+  folder: string;
   /** the champion shown */
   champion: Champion;
-  /** the skin id in the hash (none or unknown: the first skin) */
+  /** the skin id in the address (none or unknown: the first skin) */
   skin: number;
+  onPickSkin: (skin: number) => void;
   /** the data's language when it is not the page's (no Riot locale for the UI language) */
   lang?: string;
 }
@@ -28,17 +36,27 @@ export interface ChampionCardProps {
 /** the champion's card: portrait, name, skins, the three tabs and its files */
 export const ChampionCard: FunctionComponent<ChampionCardProps> = ({
   patch,
+  folder,
   champion,
   skin,
+  onPickSkin,
   lang,
 }) => {
+  const { splashPath } = champion.skins.find(({ id }) => id === skin) ?? champion.skins[0] ?? {};
   const [tab, setTab] = useState<Tab>("abil");
   const [ability, setAbility] = useState(1);
   // champ and nm: lang.css sets the name's letter-spacing and line-height for its language
   return (
     <div class="champion-card champ">
+      <SplashArt src={lolGameDataUrl(patch, splashPath)} />
       <CardHeader patch={patch} champion={champion} lang={lang} />
-      <SkinPicker patch={patch} champion={champion} skin={skin} lang={lang} />
+      <SkinPicker
+        patch={patch}
+        champion={champion}
+        skin={skin}
+        onPickSkin={onPickSkin}
+        lang={lang}
+      />
       <CardTabs tab={tab} onTab={setTab} />
       <TabPanel
         tab={tab}
@@ -49,7 +67,7 @@ export const ChampionCard: FunctionComponent<ChampionCardProps> = ({
         onAbility={setAbility}
         lang={lang}
       />
-      <CardLinks patch={patch} champion={champion} />
+      <CardLinks patch={patch} folder={folder} champion={champion} />
     </div>
   );
 };
@@ -65,7 +83,11 @@ type Tab = "abil" | "stats" | "voice";
 const TABS: Tab[] = ["abil", "stats", "voice"];
 
 /** the champion's portrait, name and summary */
-function CardHeader({ patch, champion, lang }: Omit<ChampionCardProps, "skin">) {
+function CardHeader({
+  patch,
+  champion,
+  lang,
+}: Pick<ChampionCardProps, "patch" | "champion" | "lang">) {
   // "{title}. {roles}." with the title (game data) in its own span for its lang
   const [summaryStart, summaryEnd] = t("champion.summary", {
     title: "\u0001",
@@ -159,7 +181,11 @@ function TabPanel({ tab, patch, champion, skin, ability, onAbility, lang }: TabP
 }
 
 /** chips to the champion's skins folder, its <id>.json and its .bin */
-function CardLinks({ patch, champion }: { patch: string; champion: Champion }) {
+function CardLinks({
+  patch,
+  folder,
+  champion,
+}: Pick<ChampionCardProps, "patch" | "folder" | "champion">) {
   const alias = champion.alias.toLowerCase();
   return (
     <div class="champion-card__links">

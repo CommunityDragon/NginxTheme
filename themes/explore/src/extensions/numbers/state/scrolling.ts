@@ -1,12 +1,14 @@
 // Where on the page something is: an ability the address ends in (#ability-q), and the year of a history
 // that is in sight.
+
 import { useEffect, useLayoutEffect, useState } from "preact/hooks";
+import { pageAddress } from "../../../lib/page-address";
 
 /** the ability comes into sight once the champion is drawn: when the browser looked for it there was
  *  none yet */
 export function useAbilityInAddress() {
   useLayoutEffect(() => {
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    document.getElementById(pageAddress.now().hash.slice(1))?.scrollIntoView();
   }, []);
 }
 

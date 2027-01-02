@@ -2,10 +2,11 @@
 // view words, built from the manifests, games and dictionaries.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { landModule, namesModule, verModule, viewsModule } from "../extensions/game-modules";
+import { landModule, namesModule, verModule } from "../extensions/game-modules";
 import { GAME_IDS } from "../extensions/games";
 import { libraryModule } from "../extensions/library";
 import { extensionsModule } from "../extensions/manifests";
+import { routesModule } from "../extensions/routes";
 import { SOURCE_DIR, type State, type Watch, watchGames, watchManifests } from "./common";
 import { locale, WORDS } from "./i18n";
 
@@ -15,8 +16,16 @@ export const EN_ID = "virtual:cd-en";
 const EXTENSIONS_ID = "virtual:cd-extensions";
 /** what there is to see of each game (src/lib/library.ts) */
 const LIBRARY_ID = "virtual:cd-library";
+/** the address of each of their pages (src/core/router.ts) */
+const ROUTES_ID = "virtual:cd-routes";
 /** every virtual module id the plugin resolves */
-export const VIRTUAL = new Set([EN_ID, EXTENSIONS_ID, LIBRARY_ID, ...Object.values(GAME_IDS)]);
+export const VIRTUAL = new Set([
+  EN_ID,
+  EXTENSIONS_ID,
+  LIBRARY_ID,
+  ROUTES_ID,
+  ...Object.values(GAME_IDS),
+]);
 const EN_JSON = join(SOURCE_DIR, "i18n/locales/en.json");
 
 /** the module for a resolved id (\0 + one of VIRTUAL), the trimmed words file for
@@ -42,6 +51,10 @@ export function loadVirtual(ctx: Watch, state: State, id: string) {
     watchManifests(ctx, state);
     return libraryModule(state.manifests);
   }
+  if (id === `\0${ROUTES_ID}`) {
+    watchManifests(ctx, state);
+    return routesModule(state.manifests);
+  }
   if (id === `\0${GAME_IDS.names}`) {
     watchGames(ctx, state);
     return namesModule(state.games);
@@ -53,10 +66,6 @@ export function loadVirtual(ctx: Watch, state: State, id: string) {
   if (id === `\0${GAME_IDS.land}`) {
     watchGames(ctx, state);
     return landModule(state.games);
-  }
-  if (id === `\0${GAME_IDS.views}`) {
-    watchManifests(ctx, state);
-    return viewsModule(state.games);
   }
   if (id !== `\0${EN_ID}`) {
     return null;

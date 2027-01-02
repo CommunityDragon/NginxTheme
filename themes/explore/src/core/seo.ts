@@ -8,11 +8,13 @@
 // the text this always wrote (counts unformatted, "5157 files and folders"), so their copy does not
 // change. seo.* ships in the lazy dictionary, so both are set again once that is merged. Home and
 // the status pages carry their own static English head (pages/index.html, _404.html, _500.html);
-// other languages get their title and description from here.
+// other languages get their title and description from here. A page of an extension comes up over the
+// one that is there (tear.ts): the head is then about that, and goes back when it closes.
 // game id -> English name, from the game extensions (tooling/extensions/games.ts)
 
 import GAME_NAMES from "virtual:cd-games-names";
 import { onEvent, SUBJECT_EVENT } from "../lib/events";
+import type { PageParts } from "../lib/route-address";
 import { isPageView, viewPath } from "../lib/view-root.ts";
 import { loadLazyDictionary } from "./ext/lazy-dict";
 import type { Route } from "./route";
@@ -32,6 +34,10 @@ import {
 /** what a folder's title, description and canonical URL are made from */
 interface Page {
   CD: CDGlobal;
+  /** the id of its game, "" outside one */
+  game: string;
+  /** the decoded parts of its folder */
+  segments: string[];
   /** the game's English name, "" outside a game */
   gameName: string;
   /** inside a game: "latest", "pbe" or a patch number; "" at the game's root */
@@ -50,27 +56,43 @@ interface Page {
 /** the browser chrome's color for each in-page theme */
 const THEME_COLOR = { dark: "#000", light: "#f3f3f3" };
 
-/** sets this page's title, description, canonical URL, robots and breadcrumbs (and keeps
- *  theme-color in step with the theme) */
-export function seo(CD: CDGlobal, route: Route) {
-  followThemeColor();
+/** counts what the head was about, so that a text that comes late is not for the page before */
+let turn = 0;
+/** the page of an extension that is open */
+let open: Page | undefined;
+/** what the page came with */
+const robots = document.head.querySelector<HTMLMetaElement>("meta[name=robots]")?.content ?? "";
 
+/** sets the title, description, canonical URL, robots and breadcrumbs of this page, or of the page of an extension
+ *  that is over it, whose view has this `address` (and keeps theme-color in step with the theme) */
+export function seo(CD: CDGlobal, route: Route, address?: PageParts) {
+  if (turn === 0) {
+    followThemeColor();
+    onEvent(SUBJECT_EVENT, () => open && describeView(open));
+  }
+  turn += 1;
+  open = undefined;
+  setMeta("robots", robots);
+
+  const page = readPage(CD, route, address);
+  if (VIEW_TITLES[page.view]) {
+    open = page;
+    describeView(page);
+    breadcrumbs(document.head, page.segments, page.gameName, page.pathname);
+    return;
+  }
   const pageType = CD.pageType;
   if (pageType === "home" || pageType === "nf") {
-    if (CD.lang !== "en") {
+    const isHeadOfOther = turn > 1;
+    if (CD.lang !== "en" || isHeadOfOther) {
       titleStaticPage(CD, pageType);
+    }
+    if (isHeadOfOther) {
+      setCanonical(page);
     }
     return;
   }
-
-  const page = readPage(CD, route);
-  if (VIEW_TITLES[page.view]) {
-    titleView(page);
-    onEvent(SUBJECT_EVENT, () => {
-      titleView(page);
-      setCanonical(page);
-    });
-  } else if (pageType === "game") {
+  if (pageType === "game") {
     titleGame(page);
   } else {
     titleFolder(page);
@@ -80,7 +102,12 @@ export function seo(CD: CDGlobal, route: Route) {
   if (/^\d/.test(page.channel) && page.folder) {
     setMeta("robots", "noindex,follow");
   }
-  breadcrumbs(document.head, CD.segments, page.gameName, page.pathname);
+  breadcrumbs(document.head, page.segments, page.gameName, page.pathname);
+}
+
+function describeView(page: Page) {
+  titleView(page);
+  setCanonical(page);
 }
 
 // browser chrome follows the in-page theme, which can differ from the system one
@@ -113,8 +140,9 @@ function titleStaticPage(CD: CDGlobal, pageType: "home" | "nf") {
   );
 }
 
-function readPage(CD: CDGlobal, route: Route): Page {
-  const segments = CD.segments;
+function readPage(CD: CDGlobal, route: Route, address?: PageParts): Page {
+  const segments = route.folder.split("/").filter(Boolean).map(decodeURIComponent);
+  const game = CD.gameRoot && segments[0] ? segments[0] : "";
   const channel = route.patch ? segments[1] || "latest" : "";
   const view = route.view;
   let folder = "";
@@ -125,13 +153,15 @@ function readPage(CD: CDGlobal, route: Route): Page {
   }
   return {
     CD,
-    pathname: isPageView(view) ? viewPath(CD.pathname) : CD.pathname,
-    gameName: GAME_NAMES[CD.gameRoot] || CD.gameRoot.toUpperCase(),
+    game,
+    segments,
+    pathname: isPageView(view) ? viewPath(route.folder) : route.folder,
+    gameName: GAME_NAMES[game] || game.toUpperCase(),
     channel,
     channelLabel: channel === "pbe" ? "PBE" : channel,
     folder,
     view,
-    bin: view === "bin" ? new URLSearchParams(location.search).get("bin") : "",
+    bin: view === "bin" ? new URLSearchParams(address?.search).get("bin") : "",
   };
 }
 
@@ -139,12 +169,12 @@ function readPage(CD: CDGlobal, route: Route): Page {
 // path is in the description and the breadcrumbs. latest is the default channel, so only PBE and
 // past patches are marked: "ahri (PBE)", "ahri (14.10)".
 
-/** a view (?view=, ?bin= or a path view): the file or the champion, the view's name and the game */
+/** a page of an extension: the file or the champion, the view's name and the game */
 function titleView(page: Page) {
   const { CD, view, bin } = page;
   const secondPage = SUBJECT_PAGES[`${view}.${CD.subject?.page}`];
   const [titleKey, englishTitle] =
-    secondPage?.title ?? GAME_VIEW_TITLES[`${CD.gameRoot}/${view}`] ?? VIEW_TITLES[view];
+    secondPage?.title ?? GAME_VIEW_TITLES[`${page.game}/${view}`] ?? VIEW_TITLES[view];
   setTitle(CD, () => [
     bin?.split("/").pop() || CD.subject?.name || "",
     CD.t(titleKey, englishTitle),
@@ -166,7 +196,7 @@ function titleView(page: Page) {
       const [key, english] = secondPage?.description ?? [main, SUBJECT_DESCRIPTIONS[main]];
       return phrase(CD, key, english, { name: CD.subject.name, g: translatedGame(page) });
     }
-    const ofGame = GAME_VIEW_DESCRIPTIONS[`${CD.gameRoot}/${view}`];
+    const ofGame = GAME_VIEW_DESCRIPTIONS[`${page.game}/${view}`];
     if (ofGame) {
       return CD.t(...ofGame);
     }
@@ -281,10 +311,8 @@ function setCanonical(page: Page) {
   const canonicalUrl = new URL(page.pathname, ORIGINS[CD.edition]);
   if (bin) {
     canonicalUrl.searchParams.set("bin", bin);
-  } else if (CD.view && new URLSearchParams(location.search).get("view") === CD.view) {
-    // a path view (champions/, cdragon/tft/...) is the folder's own page: ?view= only when it is
-    // in the URL
-    canonicalUrl.searchParams.set("view", CD.view);
+  } else if (page === open) {
+    canonicalUrl.searchParams.set("view", page.view);
     for (const [name, value] of Object.entries(CD.subject?.params ?? {})) {
       canonicalUrl.searchParams.set(name, value);
     }
@@ -325,7 +353,7 @@ function translatedGame(page: Page): string {
   if (game) {
     return CD.t(`games.${game}`, GAME_NAMES[game]);
   }
-  return CD.gameRoot ? CD.t(`games.${CD.gameRoot}`, page.gameName) : "";
+  return page.game ? CD.t(`games.${page.game}`, page.gameName) : "";
 }
 
 /** the game and its channel, for descriptions: "League of Legends (patch 14.10)" */
@@ -360,8 +388,9 @@ function setDescription(CD: CDGlobal, getText: () => string) {
 
 /** runs now, and again once the lazy dictionary (seo.*) is merged */
 function nowAndOnMerge(CD: CDGlobal, apply: () => void) {
+  const mine = turn;
   apply();
-  loadLazyDictionary(CD)?.then(apply);
+  loadLazyDictionary(CD)?.then(() => mine === turn && apply());
 }
 
 function setMeta(name: string, content: string) {

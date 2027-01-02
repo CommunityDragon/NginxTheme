@@ -1,20 +1,21 @@
 // The search for a picture: its view and where it puts things.
 import type { Manifest } from "../../api";
 
-/** ?view=find&q=<words> or &like=<one of our pictures> (state/address.ts); on every game's folders and on the home page */
+/** #/find?q=<words> or ?like=<one of our pictures> (state/address.ts), on every page. Something else can have a
+ *  picture for it (the service find:picture) */
 export default {
   name: "Find a picture",
   description: "Finds a file by a picture of it or by some words about it.",
   page: true,
   contributes: {
-    view: true,
-    places: { "view.center": true, page: { class: "find-page" } },
+    routes: [{ path: "find" }],
+    places: { view: true },
     library: [
       {
         match: "^(?:lol|tft|val|2xko|lor)/[^/]+/$",
         group: "files",
         order: 20,
-        links: [{ label: "tools.find", href: "?view=find" }],
+        links: [{ label: "tools.find", href: "#/find" }],
       },
     ],
     provides: ["find:picture"],
@@ -24,7 +25,7 @@ export default {
         label: "pictures.similar",
         en: "Similar pictures",
         icon: "scan",
-        href: "/{patch}/?view=find&like={folder}{name}",
+        href: "#/find?like={folder}{name}",
         isExtra: true,
       },
     ],

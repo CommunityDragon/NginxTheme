@@ -21,7 +21,7 @@ export interface PlaceSpec<Kind extends "stack" | "owned" = "stack" | "owned"> {
   box?: string;
   /** some pages do not have it: what an extension puts there is then not shown, and nobody is told */
   optional?: true;
-  /** only for the extension whose view the route shows (contributes.view) */
+  /** in the sheet of a page of an extension (contributes.routes): only for that one, while it is open */
   view?: true;
   /** what core put in an owned place is not put back when its owner turns off */
   keep?: false;
@@ -29,7 +29,7 @@ export interface PlaceSpec<Kind extends "stack" | "owned" = "stack" | "owned"> {
    *  (src/extensions/store) */
   public?: true;
   /** when the place is in the page: using it starts an extension then, unless its manifest says
-   *  when (start) or it renders a view */
+   *  when (start) */
   start?: Start[];
 }
 
@@ -48,16 +48,17 @@ export const PLACES: { [P in StackPlace]: PlaceSpec<"stack"> } & {
   },
   "side.panel": { at: "#sidex", kind: "owned", start: WIDE_FOLDER },
   side: { at: "#side", kind: "stack", public: true, start: WIDE_FOLDER },
-  "view.root": { at: "#vwroot", kind: "owned", view: true },
-  "view.center": { at: "#center", kind: "stack", box: "view-box", view: true },
-  "view.side": { at: "#side", kind: "stack", box: "view-box", view: true },
+  // core/tear.ts
+  view: { at: "#view", kind: "stack", view: true },
+  "view.side": { at: "#viewSide", kind: "stack", view: true },
+  "view.details": { at: "#viewDetails", kind: "stack", view: true },
   "view.actions": {
     at: "#center>.pathbar",
     kind: "stack",
-    box: "view-box pathbar__actions",
+    box: "pathbar__actions",
     public: true,
   },
-  details: { at: "#details", kind: "owned", start: [{ when: { page: "dir", view: "" } }] },
+  details: { at: "#details", kind: "owned", start: [{ when: { page: "dir" } }] },
   "details.top": { at: "#dw", kind: "stack", public: true },
   list: { at: "#list>tbody", kind: "owned", keep: false, start: ROWS },
   "list.body": { at: "#list>tbody", kind: "stack", after: true, start: ROWS },
@@ -81,8 +82,6 @@ export const PLACES: { [P in StackPlace]: PlaceSpec<"stack"> } & {
     kind: "owned",
     start: [{ when: { page: "nf", exists: "#nfPath" } }],
   },
-  // a page over the one that is there, which its extension puts away for as long
-  page: { at: "#sc", kind: "stack", first: true },
   overlay: { at: "body", kind: "stack" },
 };
 

@@ -1,6 +1,5 @@
 /* shared by the game-data views (champion, runes, emblem, tftplan): each view's index.tsx imports it
-   ahead of its own sheet, so it ships with their chunks only. The view box itself (.view-root, #vwroot)
-   is in main.css: it is drawn before this chunk loads. */
+   ahead of its own sheet, so it ships with their chunks only. */
 @import "./tabs.css";
 .view-frame__header {
   display: flex;
@@ -179,32 +178,6 @@
   border: 0;
   border-radius: 50%;
   background: var(--fg);
-}
-/* dynamic hero art: a new image cross-fades in over the default one */
-.hero-bg img.hero-bg__view-art {
-  opacity: 0;
-  transition: opacity 0.7s ease;
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.7) 34%, #000 60%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.7) 34%, #000 60%);
-}
-.hero-bg img.hero-bg__view-art.on {
-  opacity: 1;
-}
-#heroImg {
-  transition: opacity 0.7s ease;
-}
-.hero.has-view-art #heroImg {
-  opacity: 0;
-}
-.hero.has-view-art .brand h1 {
-  text-shadow: 0 2px 20px color-mix(in srgb, var(--bg) 70%, transparent);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-bg img.hero-bg__view-art,
-  #heroImg,
-  .skin-strip__option {
-    transition: none;
-  }
 }
 /* a row that goes on past its edge fades out there, which says that it can be moved: it knows by itself how far it
    is scrolled. One that fits is as it is, and so is every row in a browser that cannot tell */

@@ -21,7 +21,7 @@ export interface ShortLinksViewProps {
   state: ShortLinksState;
 }
 
-/** everything in #center; the lists slide from one to the next under the field */
+/** everything in the sheet; the lists slide from one to the next under the field */
 export const ShortLinksView: FunctionComponent<ShortLinksViewProps> = ({ t, state }) => {
   const list = state.list.value;
   const { kind } = state.picks.value;

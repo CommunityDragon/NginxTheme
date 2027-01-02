@@ -3,6 +3,7 @@
 // &show=collection has some of everything else players collect, &show=guardians all guardians, and
 // &guardian=…, &board=…, &cardback=…, &emote=… or &icon=… is one of those. The filters stand beside it:
 // &region=Demacia,Ionia&cost=1,2&q=elite. &star=4 is a picked star of a champion.
+import { addressWords } from "../../../lib/page-address";
 
 /** the kinds of things there are, and what the address calls one of each, as cdragon/names does */
 export const PARAMETERS = {
@@ -101,7 +102,7 @@ const NAMES: Record<Kind, readonly FilterName[]> = FILTERS;
 
 /** the place in the page's address */
 export function placeInAddress(): Place {
-  const params = new URLSearchParams(location.search);
+  const params = addressWords();
   const kind =
     THING_KINDS.find((one) => params.has(PARAMETERS[one])) ??
     KINDS.find((one) => one === params.get("show")) ??

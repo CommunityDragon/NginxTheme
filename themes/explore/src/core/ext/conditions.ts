@@ -7,9 +7,9 @@ import type { Condition } from "./compile.ts";
 /** the fields that describe page state (everything else is timing or interaction) */
 export const STATE_FIELDS = [
   "page",
-  "view",
   "game",
   "root",
+  "folder",
   "minWidth",
   "html",
   "exists",
@@ -42,15 +42,15 @@ export function match(condition: Condition, CD: CDGlobal, route: Route): boolean
   return !isSet(condition.stale) || isStale(condition.stale, CD);
 }
 
-/** page, view, game and root: where the visitor is */
+/** page, game, root and folder: where the visitor is */
 function isOnPage(condition: Condition, CD: CDGlobal, route: Route): boolean {
   if (isSet(condition.page) && !listHas(condition.page, CD.pageType)) {
     return false;
   }
-  if (isSet(condition.view) && !listHas(condition.view, route.view)) {
+  if (isSet(condition.game) && !listHas(condition.game, CD.game)) {
     return false;
   }
-  if (isSet(condition.game) && !listHas(condition.game, CD.game)) {
+  if (isSet(condition.folder) && !new RegExp(condition.folder).test(route.folder.slice(1))) {
     return false;
   }
   const isGameRoot = CD.pageType === "game" && !CD.segments[1];

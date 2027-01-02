@@ -9,8 +9,11 @@ export default {
     "Every icon, frame and button of the interface of League and Teamfight Tactics, and its screens drawn live.",
   page: true,
   contributes: {
-    view: true,
-    places: { "view.center": true },
+    routes: [
+      { path: "interface", games: ["lol", "tft"], thing: "picture" },
+      { path: "interface/screens", games: ["lol", "tft"], query: "show=screens", thing: "screen" },
+    ],
+    places: { view: true },
     library: [
       {
         match:
@@ -18,8 +21,8 @@ export default {
         group: "watch",
         order: 30,
         links: [
-          { label: "library.interface", href: "?view=interface" },
-          { label: "library.screens", href: "?view=interface&show=screens" },
+          { label: "library.interface", href: "#/interface" },
+          { label: "library.screens", href: "#/interface/screens" },
         ],
       },
     ],

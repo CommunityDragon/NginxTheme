@@ -5,7 +5,6 @@ import { t } from "../../../api";
 import { LibraryCard } from "../../../components/LibraryGroups";
 import { Tearsheet } from "../../../components/Tearsheet";
 import type { SheetSwitch } from "../../../lib/sheet-switch";
-import { leaveFor } from "../state/leave";
 
 /** FolderSheet's props */
 export interface FolderSheetProps {
@@ -41,8 +40,7 @@ function Groups({ close }: { close: () => void }) {
     close();
   };
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: for the links in it
-    <div class="library" onClick={leaveFor}>
+    <div class="library">
       {offers.length > 0 && (
         <LibraryCard group="watch">
           {offers.map(({ href, textContent }) => (

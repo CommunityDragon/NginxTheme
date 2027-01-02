@@ -1,7 +1,9 @@
 // The address of a view with lists of things and a page for each: ?view=fighters is its first list,
 // &show=skins another one, and &fighter=ahri one thing, with &move=foxfire_blast picked on its page. The
 // filters and the typed text stand beside it: &of=ahri,vi&rarity=epic&q=heart.
+
 import type { ListPicks, ListPlace } from "./list-pages.ts";
+import { addressWords } from "./page-address.ts";
 
 /** the words of a view's address */
 export interface AddressWords<Kind extends string, FilterName extends string> {
@@ -31,7 +33,7 @@ export function createListAddress<Kind extends string, FilterName extends string
 
   /** the place in the page's address */
   function read(): Place {
-    const params = new URLSearchParams(location.search);
+    const params = addressWords();
     const kinds = Object.keys(parameters) as Kind[];
     const kind =
       kinds.find((one) => params.has(parameterOf(one) ?? "")) ??

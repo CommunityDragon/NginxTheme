@@ -8,6 +8,7 @@
 import entries from "virtual:cd-extensions";
 import type { ExtensionModule } from "../../api/types";
 import type { Route } from "../route";
+import { addRoutes, startRouter } from "../router";
 import type { Condition, Entry } from "./compile";
 import { match } from "./conditions";
 import { loadLazyDictionary } from "./lazy-dict";
@@ -24,6 +25,14 @@ export interface Host {
   registeredCommands: Record<string, Command>;
   activate(id: string, element?: Element): Promise<boolean>;
   run(command: string, e?: Event): void;
+  /** an extension's code, built-in or added at run time; undefined for one that is off or unknown */
+  load(id: string): Promise<ExtensionModule> | undefined;
+  /** to an address: a page of an extension opens over this one (core/router.ts), and then it says true */
+  navigate(url: string): boolean;
+  /** the page of an extension that is open goes */
+  closePage(): void;
+  /** its code did not come: says so, or loads the page once more when a new version of the site is why */
+  failToLoad(id: string): void;
   /** a run-time extension: started, prefetched and run like a built-in one from now on */
   add(id: string, entry: Entry, load: () => Promise<ExtensionModule>): void;
 }
@@ -82,6 +91,9 @@ const TYPING_OR_DIALOG = "input,textarea,select,[contenteditable],dialog,[role=d
 export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
   const triggers = allTriggers();
   const host = createHost(CD, route, toast, triggers);
+  const router = startRouter(host);
+  host.navigate = router.navigate;
+  host.closePage = router.close;
 
   activateOnPageState(host, triggers);
   loadLazyDictionary(CD);
@@ -90,6 +102,8 @@ export function start(CD: CDGlobal, route: Route, toast: Host["toast"]): void {
   listenForHoverAndFocus(host);
   listenForKeys(host);
   runCommandReloadedFor(host);
+  // after the presses: one that runs a command or opens something is no way to a page
+  router.start();
 }
 
 /** Extensions from outside the bundle (window.CDE): the runtime, a chunk of its own, is fetched
@@ -130,6 +144,7 @@ function add(host: PageHost, id: string, entry: Entry, load: () => Promise<Exten
   }
   addedLoaders[id] = load;
   addCommands(id, entry);
+  addRoutes(id, entry.routes);
   const triggers = triggersOf(id, entry);
   if (!host.CD.disabledExtensions[id]) {
     host.waiting.push(...triggers.filter((trigger) => interactionOf(trigger.condition)));
@@ -150,6 +165,11 @@ function createHost(
     registeredCommands: {},
     activate: (id, element) => activate(host, id, element),
     run: (command, e) => run(host, command, e),
+    load: (id) => (CD.disabledExtensions[id] ? undefined : loaderOf(id)?.()),
+    // the router's (start)
+    navigate: () => false,
+    closePage: () => undefined,
+    failToLoad: (id) => failToLoad(host, id, 0),
     add: (id, entry, load) => add(host, id, entry, load),
     activations: {},
     commandsWaiting: {},

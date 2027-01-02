@@ -3,6 +3,7 @@
 
 import { computed, type ReadonlySignal, signal } from "@preact/signals";
 import type { Translate } from "../../../lib/dict";
+import { pageAddress } from "../../../lib/page-address.ts";
 import { pageUrl } from "../../../lib/page-url.ts";
 import { askService } from "../../../lib/service.ts";
 import { OLD_SETS, oldSetOf } from "../../../lib/tft-old-sets.ts";
@@ -118,9 +119,8 @@ export function createSetChoice(page: Page, ended: AbortSignal) {
   function goTo(version: string, search: string) {
     const newest = `tft/${versionShown(ownVersions.peek(), "latest")}`;
     page.leaving();
-    window.location.assign(
-      `${pageUrl(viewRoot(version === newest ? "tft/latest" : version))}${search}`,
-    );
+    const home = viewRoot(version === newest ? "tft/latest" : version);
+    window.location.assign(pageUrl(home + search));
   }
 
   return {
@@ -132,7 +132,7 @@ export function createSetChoice(page: Page, ended: AbortSignal) {
     versionInUse,
     /** the same page in another patch of the set */
     toVersion(version: string) {
-      goTo(version, window.location.search);
+      goTo(version, pageAddress.now().search);
     },
     /** the same list in the last patch of another set, which has champions of its own */
     toSet(picked: string) {

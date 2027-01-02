@@ -1,5 +1,4 @@
 // Names and URLs: how a path in the list becomes a link, and what to search for a missing name.
-import PATH_VIEW_FOLDERS from "virtual:cd-games-views";
 
 /** a path in the list as a URL on this site (each part encoded) */
 export const urlOf = (patch: string, path: string) =>
@@ -40,16 +39,14 @@ export const stemsOf = (name: string) => {
   return stems;
 };
 
-// A folder inside a patch is an explore listing with the details panel, except a folder that opens
-// a path view (the games' manifests, PATH_VIEW_FOLDERS): that is its own page, so a file in it
-// links to the folder.
+// a folder inside a patch, whose listing has the details panel
 const PATCH_FOLDER = /^\/[^/]+\/(?:latest|pbe|\d+(?:\.\d+)+)\/.+\/$/;
 
 /** where a row opens: a file opens in its folder's details panel (#f=name), not as the raw file */
 export const viewUrl = (url: string) => {
   const nameStart = url.lastIndexOf("/") + 1;
   const folder = url.slice(0, nameStart);
-  return nameStart < url.length && PATCH_FOLDER.test(folder) && !PATH_VIEW_FOLDERS.test(folder)
+  return nameStart < url.length && PATCH_FOLDER.test(folder)
     ? `${folder}#f=${url.slice(nameStart)}`
     : url;
 };

@@ -38,6 +38,7 @@
 @import "./responsive.css";
 @import "./theme.css";
 @import "./mobile.css";
+@import "./tearsheet.css";
 @import "./toggles.css";
 /* per-language typography (and the .is-dictionary-loading rule): src/i18n/lang.css, shipped inside each language's
    blocking dictionary rather than here, so English pages carry none of it */

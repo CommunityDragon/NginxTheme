@@ -1,14 +1,14 @@
-// The page of its own an added extension may have (?view=ext&id=<id>): its name, and what it draws
+// The page of its own an added extension may have (#/ext/<id>): its name, and what it draws
 // in its "view" place. Says so when the extension is not added, is off or was stopped.
 import type { FunctionComponent } from "preact";
 import type { PageExt } from "../../../api";
 import { Kit } from "../kit/Kit";
-import { sessionOf } from "../sandbox/running";
+import { mayRunHere } from "../sandbox/page-facts";
+import { isFollowing, sessionOf } from "../sandbox/running";
 import { added } from "../state/added";
 import { storePageUrl } from "../state/address";
 import { textIn } from "../state/entry";
 import { ExtensionIcon } from "./ExtensionIcon";
-import { FolderLink } from "./OwnPageSide";
 import { TestMark } from "./TestMark";
 
 export interface OwnPageProps {
@@ -20,6 +20,9 @@ export const OwnPage: FunctionComponent<OwnPageProps> = ({ ext, id }) => {
   const { t } = ext;
   const session = sessionOf(id);
   const isRunning = session !== undefined && session.state.value !== "stopped";
+  if (!isFollowing.value && mayRunHere(ext.CD)) {
+    return <div class="own-page__content" aria-busy="true" />;
+  }
   if (!isRunning) {
     const problem = added.value[id] || session ? "ownPage.off" : "ownPage.notAdded";
     return (
@@ -36,7 +39,6 @@ export const OwnPage: FunctionComponent<OwnPageProps> = ({ ext, id }) => {
   const nodes = session.treeOf("view").value;
   return (
     <>
-      <FolderLink class="own-page__folder" />
       <header class="own-page__header">
         <ExtensionIcon entry={entry} host={host} size={32} />
         <h2>{textIn(entry.name)}</h2>

@@ -4,7 +4,9 @@
 // the text that is typed over a list: &q=jett.
 //
 // The page before this one had the link's name after a #: those addresses lead to the same link.
+
 import type { ListPicks, ListPlace } from "../../../lib/list-pages.ts";
+import { addressWords, pageAddress } from "../../../lib/page-address.ts";
 import type { GameFacts } from "./games/facts.ts";
 
 /** the start, which has some of every kind */
@@ -124,11 +126,11 @@ export function createAddress(facts: GameFacts) {
   }
 
   function read(): Place {
-    const params = new URLSearchParams(location.search);
+    const params = addressWords();
     const target = targetIn(params);
-    const isPlain = target.kind === START && location.hash !== "";
+    const isPlain = target.kind === START && pageAddress.now().hash !== "";
     return {
-      ...(isPlain ? oldPlace(location.hash.slice(1)) : target),
+      ...(isPlain ? oldPlace(pageAddress.now().hash.slice(1)) : target),
       filters: {},
       text: params.get("q") ?? "",
     };

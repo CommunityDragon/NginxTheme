@@ -5,7 +5,7 @@
 //   state/model     fetches all that for one skin; state/glb and save write it
 //   state/effects   plays the game's effects on it: the orb in a hand, a spell, a hit
 //   state/viewer    ties them together for the components
-import { defineExtension } from "../../api";
+import { definePage } from "../../api";
 import { ModelView } from "./components/ModelView";
 import type manifest from "./manifest";
 import { createViewer } from "./state/viewer";
@@ -13,9 +13,7 @@ import "../../styles/game-views.css";
 import "../../styles/model-views.css";
 import "./model.css";
 
-export default defineExtension<typeof manifest>((ext) => {
+export const page = definePage<typeof manifest>((ext) => {
   const viewer = createViewer(ext);
-  ext.page.render("view.root", <ModelView t={ext.t} viewer={viewer} files={ext.CD.pathname} />, {
-    class: "view-root--model",
-  });
+  ext.page.render("view", <ModelView t={ext.t} viewer={viewer} files={ext.route.folder} />);
 });

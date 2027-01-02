@@ -25,7 +25,7 @@ export interface CatalogViewProps {
   catalog: Catalog;
 }
 
-/** everything in #center */
+/** everything in the sheet */
 export const CatalogView: FunctionComponent<CatalogViewProps> = ({ t, catalog }) => {
   const group = catalog.shownGroup.value;
   const { key, kind } = catalog.picks.value;

@@ -3,19 +3,16 @@
 
 import { addedRoomKey } from "../lib/added-room";
 import { serviceUrl } from "../lib/service-url";
-import { isPageView, viewLink } from "../lib/view-root.ts";
 import { zipUrl } from "../lib/zip-url";
 import { $, escapeHtml, getStored } from "./dom";
 import { base, pathname } from "./edition";
 import {
-  bin,
   CHANNEL_PATTERN,
   disabledExtensions,
   gameRoot,
   pageType,
   segments,
   versionKey,
-  view,
 } from "./route";
 import { watchRows } from "./rows";
 import { t } from "./text";
@@ -61,9 +58,7 @@ export function crumbs() {
 /** the links to this folder's files; more than two buttons for this folder are in a sheet of their own, which one
  *  button opens (src/extensions/library) */
 function fillLinks() {
-  const files =
-    gameRoot && isPageView(view) && segments.length === 1 ? `/${gameRoot}/latest/` : pathname;
-  ($("jsonA") as HTMLAnchorElement).href = serviceUrl("json", files);
+  ($("jsonA") as HTMLAnchorElement).href = serviceUrl("json", pathname);
   const zipLink = $("zipA") as HTMLAnchorElement;
   zipLink.href = zipUrl(pathname);
   zipLink.hidden = zipUrl(pathname) === "";
@@ -81,28 +76,24 @@ function fillLinks() {
 /** the extensions' buttons for this folder ("View in 3D"), before the page's own; once */
 function addFolderActions() {
   const copyButton = $("copyBtn");
-  if (pageType === "home" || view || copyButton.previousElementSibling) {
+  if (pageType === "home" || copyButton.previousElementSibling) {
     return;
   }
   const folder = `${segments.join("/")}/`;
-  const html = __EXT__.folderActions
-    .filter(({ owner, match }) => !disabledExtensions[owner] && new RegExp(match).test(folder))
-    .map(
-      ({ label, en, icon, href, opens = "" }) =>
-        `<a class="toolbar-button is-offer" href="${actionLink(href)}" data-opens="${opens}"><svg class="i sm"><use href="#i-${icon}"/></svg><span>${escapeHtml(t(label, en))}</span></a>`,
-    );
+  const html = __EXT__.folderActions.map(({ owner, match, label, en, icon, href, opens = "" }) => {
+    const found = disabledExtensions[owner] ? null : new RegExp(match).exec(folder);
+    const link = href.replace("{1}", encodeURIComponent(found?.[1] || ""));
+    return found
+      ? `<a class="toolbar-button is-offer" href="${link}" data-opens="${opens}"><svg class="i sm"><use href="#i-${icon}"/></svg><span>${escapeHtml(t(label, en))}</span></a>`
+      : "";
+  });
   copyButton.insertAdjacentHTML("beforebegin", html.join(""));
-}
-
-function actionLink(href: string) {
-  const link = viewLink(href, pathname);
-  return link.startsWith("/") ? base + link : link;
 }
 
 /** Draws the crumbs with one more folder folded while the last crumb is cut; returns whether it
  *  still is. Past the folders, the patch's version hides, then the game crumb. */
 function fold(nav: HTMLElement, hasEmptyVersionSlot: boolean): boolean {
-  const canHideGame = gameRoot !== "" && (segments.length > 1 || isPageView(view));
+  const canHideGame = gameRoot !== "" && segments.length > 1;
   const mostFolds = maxFold() + (canHideGame ? 2 : 1);
   let foldCount = 0;
   draw(nav, foldCount, hasEmptyVersionSlot);
@@ -129,11 +120,9 @@ function isLastCut(nav: HTMLElement): boolean {
   return lastCrumb !== null && lastCrumb.scrollWidth > lastCrumb.clientWidth;
 }
 
-/** a crumb per segment, the folded ones (from the third on) as one "…" link to the last of them,
- *  and the BIN viewer's file */
+/** a crumb per segment, the folded ones (from the third on) as one "…" link to the last of them */
 function crumbsHtml(foldCount: number, hasEmptyVersionSlot: boolean): string {
   const segmentCount = segments.length;
-  const viewAtRoot = gameRoot && isPageView(view) && segmentCount === 1;
   const channelIndex = gameRoot ? 1 : 0;
   let html = "";
   if (!segmentCount) {
@@ -155,8 +144,7 @@ function crumbsHtml(foldCount: number, hasEmptyVersionSlot: boolean): string {
     if (i > 0) {
       html += SEPARATOR;
     }
-    // the BIN viewer is a file inside the folder: the folder isn't the last crumb then
-    const isLast = i === segmentCount - 1 && !bin && !viewAtRoot;
+    const isLast = i === segmentCount - 1;
     if (i === channelIndex && CHANNEL_PATTERN.test(segment)) {
       html += patchButton(segment, isLast, hasEmptyVersionSlot);
     } else if (isLast) {
@@ -166,12 +154,6 @@ function crumbsHtml(foldCount: number, hasEmptyVersionSlot: boolean): string {
     }
   }
 
-  if (viewAtRoot && !bin) {
-    html += SEPARATOR + patchButton("latest", true, hasEmptyVersionSlot);
-  }
-  if (bin) {
-    html += `${SEPARATOR}<span class="seg cur">${escapeHtml(bin)}</span>`;
-  }
   return html;
 }
 
@@ -187,8 +169,7 @@ function patchButton(segment: string, isLast: boolean, hasEmptyVersionSlot: bool
     versionSlot = `<span class="v${fadeIn}">${escapeHtml(version)}</span>`;
   }
   const current = isLast ? " cur" : "";
-  const label = segment === "latest" && segments.length === 1 ? t("games.live", "Live") : segment;
-  return `<button class="patch${current}" popovertarget="patchpop" aria-haspopup="true">${escapeHtml(label)}${versionSlot}<svg class="i sm"><use href="#i-down"/></svg></button>`;
+  return `<button class="patch${current}" popovertarget="patchpop" aria-haspopup="true">${escapeHtml(segment)}${versionSlot}<svg class="i sm"><use href="#i-down"/></svg></button>`;
 }
 
 function refoldOnResize(nav: HTMLElement) {

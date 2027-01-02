@@ -16,6 +16,8 @@ export const log = (...args: unknown[]) => isDebug && console.debug("[ext]", ...
 
 /** active extensions, in activation order: aborting one's controller undoes all it did */
 export const activeExtensions = new Map<string, AbortController>();
+/** the extension whose page is open (core/tear.ts), which goes on its own */
+export const openPages = new Map<string, AbortController>();
 
 /** extensions that came at run time (window.CDE), compiled */
 export const extraEntries: Record<string, Entry> = {};
@@ -167,6 +169,9 @@ export function switchOffNow(id: string) {
   activeExtensions.delete(id);
   abortController?.abort();
   currentHost.CD.disabledExtensions[id] = 1;
+  if (openPages.has(id)) {
+    currentHost.closePage();
+  }
   doc.documentElement.classList.add(`is-extension-off-${id}`);
   for (const command in commandOwner) {
     if (commandOwner[command] === id) {

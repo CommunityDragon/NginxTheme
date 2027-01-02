@@ -3,6 +3,7 @@
 import type { FunctionComponent } from "preact";
 import { useState } from "preact/hooks";
 import { t } from "../../../api";
+import { addressToShare } from "../../../lib/page-address";
 
 /** TeamCount's props */
 export interface TeamCountProps {
@@ -16,7 +17,7 @@ export interface TeamCountProps {
 export const TeamCount: FunctionComponent<TeamCountProps> = ({ count, onClear }) => {
   const [copied, setCopied] = useState(false);
   const copy = () =>
-    navigator.clipboard?.writeText(location.href).then(
+    navigator.clipboard?.writeText(addressToShare()).then(
       () => {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);

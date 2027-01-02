@@ -268,9 +268,9 @@ export function createMapViewer(
   const lists = createListSheet(ext.signal);
   // another spot of a map that somebody puts into the address of this tab is an entry of its own, which has no state
   window.addEventListener(
-    "hashchange",
+    "popstate",
     () => {
-      if (!lists.isClosing() && window.history.state === null && hasPicks(location.hash)) {
+      if (!lists.isClosing() && window.history.state === null && hasPicks(pageAddress.now().hash)) {
         location.reload();
       }
     },

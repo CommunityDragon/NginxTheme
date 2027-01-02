@@ -1,5 +1,6 @@
 // The page's state as signals: the patches to pick from, what the picked one changed in its lists, and the
 // history of a champion or another thing, in a sheet over them.
+
 import { batch, computed, effect, signal } from "@preact/signals";
 import { type Moment, thingHistory } from "../../../lib/changes/files";
 import { patchName, versionName } from "../../../lib/changes/names";
@@ -12,6 +13,7 @@ import { loadAllChanged } from "../../../lib/match-numbers";
 import { nearestName, spelled } from "../../../lib/nearest-name";
 import { onceEach } from "../../../lib/once-each";
 import { createOneFile } from "../../../lib/one-file";
+import { pageAddress } from "../../../lib/page-address";
 import { ServiceError } from "../../../lib/service";
 import { createSheetSwitch } from "../../../lib/sheet-switch";
 import { stepsIn } from "../../../lib/thing-steps";
@@ -150,7 +152,7 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     // the last letters can be typed just before another page opens
     if (!ended.aborted) {
       const address = addressHere(picks.peek(), filter.peek());
-      window.history.replaceState(window.history.state, "", address);
+      pageAddress.write(address);
     }
   }
 
@@ -219,7 +221,8 @@ export function createChanges(folder: string, t: Translate, ended: AbortSignal) 
     picks.value = { ...NOTHING_PICKED, build, files: folder, list: "files" };
     under.value = picks.peek();
     filter.value = "";
-    window.history.pushState(window.history.state, "", addressHere(picks.peek()));
+    window.history.pushState(window.history.state, "");
+    pageAddress.write(addressHere(picks.peek()));
   }
 
   async function loadHistory() {

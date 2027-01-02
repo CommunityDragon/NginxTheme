@@ -1,11 +1,10 @@
 /* the viewer of League's characters: its header and the skins under the stage. The stage, the lists beside it and the
    downloads are in styles/model-views.css */
 .model-view__title {
+  min-width: 0;
   margin: 0;
   font-size: 15px;
   font-weight: 650;
-}
-.model-view .view-frame__subtitle {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -83,15 +82,7 @@
   .model-view .view-frame__header {
     flex-wrap: nowrap;
   }
-  /* the page has its name above already; a screen reader still needs the step between the headings */
   .model-view__title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .model-view .view-frame__subtitle {
     flex: 1;
     color: var(--fg);
     font-size: 13.5px;

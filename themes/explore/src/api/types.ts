@@ -61,12 +61,12 @@ export interface Start {
 export interface PublicWhen {
   /** page type (boot.ts CD.pageType) */
   page?: PageType | PageType[];
-  /** the route's view (core/route.ts): "" is a plain listing */
-  view?: string | string[];
   /** game key (CD.game) */
   game?: string | string[];
   /** a game's own root (/lol/, /val/), not one of its folders */
   root?: boolean;
+  /** the folder's path below the site fits this regular expression: "^lol/[^/]+/game/data/characters/" */
+  folder?: string;
   /** viewport at least this wide, px */
   minWidth?: number;
   /** the listing has rows */
@@ -99,12 +99,9 @@ export interface Contributes {
    *  own listeners or the native behaviour (a link, a popover button) gets it. With `run`, every
    *  press runs that command instead. Some prefetch or start it on hover or focus too */
   triggers?: Partial<Record<TriggerName, true | { run: string }>>;
-  /** it renders the route's view named like the extension (core/route.ts), or the views named
-   *  here: starts it there, and lets it use the view places */
-  view?: true | string[];
-  /** its view (in the view.center place) reads the folder's rows (lib/rows.ts). Without this, the page of
-   *  such a view does not keep them: a folder may have thousands */
-  readsRows?: true;
+  /** its pages, each at an address behind the # of the page it opens over: "#/champions/ahri". Its code has what they
+   *  show (definePage), which runs each time one of them opens and may use the view places */
+  routes?: PageRoute[];
   /** commands, by id ("<extension id>.<name>" by convention, unique across extensions): run by
    *  their keys, a trigger's `run` or ext.run. Its code gives the handlers (contributions.commands) */
   commands?: Record<string, Command>;
@@ -122,6 +119,37 @@ export interface Contributes {
   /** set by the build for a game of shared/games/, never in a manifest here. A game is read at
    *  build time only: an extension added at run time (window.CDE) cannot add one */
   game?: Game;
+}
+
+/** A page of an extension: it comes up in a sheet over the page one is on, at "#/<path>". Which one that is depends on
+ *  the game: "#/models" is something else in /tft/ than in /val/. The extension reads and writes the address of its
+ *  view, as if the page had no other: "?view=numbers&champion=ahri" (lib/route-address.ts, lib/view-location.ts) */
+export interface PageRoute {
+  /** what stands after "#/": "champions", "cdn/docs". Of several that fit, the longest is meant */
+  path: string;
+  /** the games that have it, left out for a page that every game and the home page have */
+  games?: string[];
+  /** the view it is of, for an extension with several; named like the extension when left out */
+  view?: string;
+  /** what the view's address says for this page besides its name: "show=items" */
+  query?: string;
+  /** the parameter of the view's address that the rest of the path is: with "champion", "#/champions/ahri" is
+   *  ?view=numbers&champion=ahri. "#" when the view has it as its plain hash: "#103/103009" */
+  thing?: string;
+  /** the thing when the path names none */
+  first?: string;
+  /** the rest of the path is a kind of things, or one of them: "#/cdn/agent" is &show=agent, "#/cdn/agent/wushu" is
+   *  &agent=wushu */
+  kinds?: true;
+  /** the folder of the version that the view reads, "{thing}" in it filled: "game/data/characters/{thing}/" */
+  folder?: string;
+  /** other folders that are about the same, a regular expression source whose first group is the thing. A page on one of
+   *  them is that page's own, whatever file it names */
+  match?: string;
+  /** it is about the folder that one is on */
+  here?: true;
+  /** the words that the view has behind the # of its address */
+  hash?: string[];
 }
 
 /** how an extension uses a place */
@@ -226,8 +254,9 @@ export type Place = StackPlace | OwnedPlace;
 
 export type StackPlace =
   | "side"
-  | "view.center"
+  | "view"
   | "view.side"
+  | "view.details"
   | "view.actions"
   | "details.top"
   | "list.body"
@@ -236,13 +265,11 @@ export type StackPlace =
   | "nav.actions"
   | "footer.actions"
   | "notice.actions"
-  | "page"
   | "overlay";
 
 export type OwnedPlace =
   | "land"
   | "side.panel"
-  | "view.root"
   | "details"
   | "list"
   | "nav"
@@ -307,7 +334,7 @@ export type Ext<M = Manifest> = M extends { page: true } ? PageExt : PublicExt;
 export interface PublicExt {
   /** the extension's id (its folder name) */
   id: string;
-  /** where the page is: patch, folder, view */
+  /** where the page is: patch, folder; and for one of its own pages (definePage) which view */
   route: Route;
   /** Its own strings (i18n/<lang>.json beside its code, English bundled), in the UI language,
    *  else English, else the key; {name} placeholders filled. A plural string ({ "one": …,
@@ -353,8 +380,9 @@ export interface PublicExt {
   };
   /** every enabled extension's file actions, each marked with its extension */
   contributions(kind: "fileActions"): (FileAction & { ext: string })[];
-  /** goes to the URL (location.assign) */
-  navigate(url: string): void;
+  /** goes to the URL. A page of an extension opens over this one when both are of the same version, and then it says
+   *  true */
+  navigate(url: string): boolean;
 }
 
 /** the half of ext that reaches into the page itself (a manifest with `page: true`) */
@@ -414,7 +442,8 @@ export interface Contributions<M = Manifest> {
   commands?: { [C in CommandOf<M>]?: (e?: Event, from?: Element | null) => void };
 }
 
-/** an extension's setup (its index's default export); the runtime awaits it */
+/** an extension's setup: its index's default export, which runs once on the pages that its manifest says, and `page`,
+ *  which runs each time one of its routes opens, until that page closes. The runtime awaits it */
 export type Setup<M = Manifest> = (
   ext: Ext<M>,
   // biome-ignore lint/suspicious/noConfusingVoidType: most setups return nothing, which only void allows
@@ -431,7 +460,8 @@ export interface RunTimeExtension {
 }
 
 export interface ExtensionModule {
-  default: (ext: PageExt) => unknown;
+  default?: (ext: PageExt) => unknown;
+  page?: (ext: PageExt) => unknown;
   __en?: Record<string, unknown>;
   __strings?: Record<string, () => Promise<unknown>>;
   __words?: () => Promise<unknown>;

@@ -13,8 +13,8 @@ export interface ChampionTileProps {
   champion: Summary;
   /** whether its card is the one shown */
   current: boolean;
-  /** runs on the tile's click, before the hash moves; gets the champion's name */
-  onPick: (name: string) => void;
+  /** runs on the tile's click, before the address says it */
+  onPick: () => void;
 }
 
 /** one champion of the picker, linking to its card */
@@ -30,7 +30,7 @@ export const ChampionTile: FunctionComponent<ChampionTileProps> = ({
     aria-current={current ? "true" : undefined}
     title={champion.name}
     data-src={smallClientPicture(patch, champion.squarePortraitPath, 160)}
-    onClick={() => onPick(champion.name)}
+    onClick={onPick}
   >
     <img class="champion-grid__portrait" alt="" decoding="async" />
     <span class="champion-grid__name" style={`--w:${widthInLetters(champion.name)}`}>

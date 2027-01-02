@@ -1,8 +1,8 @@
 // What a patch changed (?view=changes, see state/address.ts). A program on the server compares each
 // patch with the one before it and writes the result down (state/files.ts, served under /changes/).
 //
-// The setup makes the state (state/changes.ts, signals) and renders it in #center (view.center).
-import { defineExtension } from "../../api";
+// The setup makes the state (state/changes.ts, signals) and renders it in the sheet (view).
+import { definePage } from "../../api";
 import { loadChangeWords } from "../../lib/changes/change-words";
 import { connectCopyButtons } from "../../lib/clipboard";
 import { withShared } from "../../lib/dict";
@@ -21,14 +21,14 @@ import { createChanges } from "./state/changes";
 /** asked for along with the extension's own texts, so that neither waits for the other */
 const changeWords = loadChangeWords();
 
-export default defineExtension<typeof manifest>(async (ext) => {
+export const page = definePage<typeof manifest>(async (ext) => {
   const { page, route, signal } = ext;
   const t = withShared(ext.t, await changeWords);
   if (signal.aborted) {
     return;
   }
   const changes = createChanges(route.patch || route.home, t, signal);
-  const center = page.render("view.center", <ChangesView t={t} changes={changes} />, {
+  const center = page.render("view", <ChangesView t={t} changes={changes} />, {
     class: "numbers list-view list-pages changes",
   });
   focusOnSlash(center, signal);

@@ -5,7 +5,7 @@
 //     state/catalog.ts, their components are Catalog*.tsx (a chunk of its own, catalog.tsx), and what is different in
 //     each game is in state/valorant.ts, two-xko.ts, tft.ts and runeterra.ts.
 // Both have the player (state/player.ts) and the cards of sounds (components/SoundGroups.tsx).
-import { defineExtension } from "../../api";
+import { definePage } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";
 import "../../styles/game-views.css";
 import "../../styles/tool-views.css";
@@ -21,7 +21,7 @@ import "./sounds.css";
 /** the games with lists of their sounds */
 const LISTED = /^(?:val|2xko|tft|lor)\//;
 
-export default defineExtension<typeof manifest>(async (ext) => {
+export const page = definePage<typeof manifest>(async (ext) => {
   const { page, route, signal, t } = ext;
   const patch = route.patch || route.home;
   if (LISTED.test(patch)) {
@@ -33,7 +33,7 @@ export default defineExtension<typeof manifest>(async (ext) => {
   }
 
   const sounds = createSounds(patch, t, signal);
-  const center = page.render("view.center", <SoundsView t={t} sounds={sounds} />, {
+  const center = page.render("view", <SoundsView t={t} sounds={sounds} />, {
     class: "numbers list-view list-pages sounds",
   });
   focusOnSlash(center, signal);
