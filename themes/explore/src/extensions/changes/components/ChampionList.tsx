@@ -13,7 +13,7 @@ export interface ChampionListProps {
 }
 
 /** three beside each other on a phone */
-const TILE: TileShape = { width: 108, ratio: 1, look: "art-tile is-square" };
+const TILE: TileShape = { width: 108, ratio: 1, look: "art-tile is-square", isNameOnly: true };
 /** more than a page has room for */
 const BLANKS = 60;
 
@@ -35,7 +35,16 @@ export const ChampionList: FunctionComponent<ChampionListProps> = ({ t, changes 
         columnWidth: TILE.width,
         rowHeight: (width) => tileHeight(TILE, width),
         inside: (listed) => (
-          <ArtTile thing={listed && { name: listed.thing.name, lang, source: listed.thing.tile }} />
+          <ArtTile
+            thing={
+              listed && {
+                name: listed.thing.name,
+                lang,
+                source: listed.thing.tile,
+                look: listed.thing.tileLook,
+              }
+            }
+          />
         ),
       })}
       nameOf={({ id }) => (id ? t("set", { n: id }) : t("champions"))}

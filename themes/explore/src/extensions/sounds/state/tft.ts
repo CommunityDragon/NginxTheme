@@ -137,7 +137,7 @@ export async function loadTftNames(sources: NameSources): Promise<Names> {
         name: found.name,
         lang: setLang,
         aliases: keys,
-        picture: pictureOf(version, found.icon, 80),
+        picture: pictureOf(version, found.icon, 320),
         look: kind === "trait" ? "is-sign" : undefined,
         page: hasSet(version) ? setPageUrl(version, kind, found.key) : undefined,
       }
@@ -152,7 +152,7 @@ export async function loadTftNames(sources: NameSources): Promise<Names> {
     return (
       found && {
         ...(found.name ? { name: found.name, lang } : ownName(list)),
-        picture: smallPicture(found.picture, 80),
+        picture: smallPicture(found.picture, 320),
         aliases: itemIds.map(String),
         page: ownedPage(kind as keyof typeof SOUND_KINDS, found.key, itemIds[0]),
       }

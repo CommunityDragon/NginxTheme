@@ -55,8 +55,11 @@ const WIDE: TileLook = {
   width: 165,
   ratio: 1 / 2,
   look: "art-tile is-wide",
+  isNameOnly: true,
   picture: "is-whole is-weapon",
 };
+
+const SQUARE: TileLook = { width: 158, ratio: 1, look: "art-tile is-square", isNameOnly: true };
 
 export const valorantGame: Game = {
   lists: [
@@ -64,12 +67,12 @@ export const valorantGame: Game = {
     { id: "melee", tile: WIDE, count: 180, ...STILL },
     {
       id: "buddies",
-      tile: { width: 108, ratio: 1, look: "art-tile is-square", picture: "is-whole" },
+      tile: { ...SQUARE, width: 108, picture: "is-whole" },
       count: 900,
       isLong: true,
       ...STILL,
     },
-    { id: "agents", tile: { width: 158, ratio: 1, look: "art-tile is-square" }, count: 30 },
+    { id: "agents", tile: SQUARE, count: 30 },
   ],
   project: "shootergame",
   hasSurfaces: true,

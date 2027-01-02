@@ -141,7 +141,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: scale-down;
 }
 :is(a.find-example, .find-tile__similar):hover {
   box-shadow:
@@ -393,7 +393,7 @@
 /* one that is on its way has the room for its name too (components/ArtTile) */
 .find .art-tile:not(:has(> .art-tile__text))::after {
   content: "";
-  height: 68px;
+  height: 58px;
 }
 .find-tile {
   position: relative;

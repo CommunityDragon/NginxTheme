@@ -60,7 +60,8 @@ export type Status = "waiting" | "done" | "none" | "noList" | "noPatch" | "crowd
 /** a champion or a bank in a list */
 export interface Listed {
   kind: List;
-  thing: { id: string; name: string; lang?: string; picture?: string };
+  /** `look` is a class of the picture */
+  thing: { id: string; name: string; lang?: string; picture?: string; look?: string };
 }
 
 /** a group of events on the page */
@@ -484,7 +485,7 @@ export function createSounds(patch: string, t: Translate, ended: AbortSignal) {
 
 const listedChampion = ({ key, name, icon }: ListedChampion, lang?: string): Listed => ({
   kind: "champions",
-  thing: { id: key, name, lang, picture: icon },
+  thing: { id: key, name, lang, picture: icon, look: "is-framed" },
 });
 
 const listedBank = ({ id, title, lang, icon }: TitledBank): Listed => ({

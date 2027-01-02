@@ -3,6 +3,7 @@
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
 import { cardsLocale, cardsPageUrl, hasCards } from "../../../lib/runeterra.ts";
 import { askService } from "../../../lib/service.ts";
+import type { Side } from "../../../lib/small-picture.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
 import { ownText, wordFor } from "../../../lib/words.ts";
 import type { Line, ListedSounds, SoundKind, SoundList } from "./files.ts";
@@ -88,7 +89,8 @@ export async function loadRuneterraNames(sources: NameSources): Promise<Names> {
 
   const lang = library.lang.value;
   const cardOf = (id = "") => library.byId.cards.value.get(lookupKey(id));
-  const faceOf = (picture: string | null = null) => pictureOf(version, picture, 80);
+  const faceOf = (picture: string | null = null, side: Side = 320) =>
+    pictureOf(version, picture, side);
   const lists = new Map(index.lists.map((list) => [list.id, list]));
   const listOfCard = new Map(
     index.lists.flatMap(({ id, cards = [] }) => cards.map((card) => [card, id])),
@@ -245,7 +247,7 @@ export async function loadRuneterraNames(sources: NameSources): Promise<Names> {
     titleOf: (moment) => ownText(t, `lor_${moment}`),
     person(id) {
       const card = cardOf(id);
-      return card && { name: card.name, picture: faceOf(card.picture) };
+      return card && { name: card.name, picture: faceOf(card.picture, 80) };
     },
     read: (line: Line, kind: SoundKind, list: ListedSounds) =>
       kind === "voice" ? saidIn(line, list) : heardIn(line, list),

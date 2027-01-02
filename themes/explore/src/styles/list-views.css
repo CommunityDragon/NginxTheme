@@ -3,13 +3,11 @@
 /* Lists of a game's things with filters over them, tiles with pictures, and the page of one of them
    (?view=cards, ?view=fighters, ?view=agents, ?view=skins). What pages with numbers have too is in number-views.css */
 
-/* ---- the lists are as wide as the page, and a thing in its sheet as wide as is good to read ---- */
-.list-view {
-  max-width: none;
-}
+/* ---- as wide as the sheet: everything starts under the title and ends under the cross ---- */
+.list-view,
 .tearsheet__body > .view-page {
-  max-width: 1160px;
-  margin: 0 auto;
+  max-width: none;
+  margin: 0;
 }
 
 /* ---- rows of which only those near the window are drawn (components/RowsInSight) ---- */
@@ -56,6 +54,10 @@
 .art-tile__picture.is-round img {
   transform: scale(1.21);
 }
+/* League's square icons have a blurred dark frame, which looks like a picture that is too small */
+.art-tile__picture.is-framed img {
+  transform: scale(1.12);
+}
 .art-tile.is-square .art-tile__picture {
   aspect-ratio: 1;
 }
@@ -98,10 +100,11 @@
 }
 .art-tile__text {
   display: grid;
-  gap: 2px;
-  height: 68px;
   align-content: start;
-  padding: 8px 3px 0;
+  padding-top: 8px;
+}
+.art-tiles .art-tile__text {
+  min-height: 58px;
 }
 .art-tile__text b {
   display: -webkit-box;
@@ -118,9 +121,10 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
-  height: 20px;
+  height: 18px;
   color: var(--muted);
   font-size: 12.5px;
+  line-height: 18px;
   white-space: nowrap;
 }
 .art-tile__about > :last-child {
@@ -471,7 +475,7 @@ a.name-row:hover {
 .file-tile span {
   display: block;
   min-height: 44px;
-  padding: 7px 3px 0;
+  padding-top: 8px;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
@@ -485,7 +489,7 @@ a.name-row:hover {
   align-items: center;
   gap: 4px;
   min-height: 32px;
-  margin: 24px 2px 0;
+  margin: 24px 0 0;
   color: var(--faint);
   font-size: 12px;
 }

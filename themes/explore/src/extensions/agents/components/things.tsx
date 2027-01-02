@@ -28,9 +28,9 @@ const WIDE: TileShape = { width: 165, ratio: 1 / 2, look: "art-tile is-wide" };
 
 /** the tiles of each kind; titles, shields and seasons are rows of text */
 export const SHAPES: Record<ThingKind, TileShape> = {
-  agents: SQUARE,
+  agents: { ...SQUARE, isNameOnly: true },
   skins: WIDE,
-  weapons: WIDE,
+  weapons: { ...WIDE, isNameOnly: true },
   themes: WIDE,
   cards: SMALL,
   sprays: SMALL,

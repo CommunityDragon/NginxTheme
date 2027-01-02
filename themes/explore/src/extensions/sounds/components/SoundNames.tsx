@@ -32,7 +32,7 @@ export interface SoundNamesProps {
 }
 
 /** three beside each other on a phone */
-const TILE: TileShape = { width: 108, ratio: 1, look: "art-tile is-square" };
+const TILE: TileShape = { width: 108, ratio: 1, look: "art-tile is-square", isNameOnly: true };
 /** names such as "Summoner's Rift · Seasonal · 25s 1" end with what tells them apart */
 const NAME_WIDTH = 240;
 /** more than a page has room for */

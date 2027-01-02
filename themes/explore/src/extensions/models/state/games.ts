@@ -19,6 +19,8 @@ export interface TileLook {
   ratio: number;
   /** the classes of the link around it */
   look: string;
+  /** there is no line about them */
+  isNameOnly?: boolean;
   /** those of the picture */
   picture?: string;
 }

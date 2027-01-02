@@ -1,6 +1,7 @@
 // 2XKO's lists: the fighters, with the skins that have a voice or sounds of their own, and what belongs to
 // nobody.
 import { createFileLibrary, lookupKey } from "../../../lib/file-library.ts";
+import type { Side } from "../../../lib/small-picture.ts";
 import { fightersLocale, fightersPageUrl } from "../../../lib/two-xko.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
 import { wordFor } from "../../../lib/words.ts";
@@ -60,7 +61,8 @@ export async function loadTwoXkoNames(sources: NameSources): Promise<Names> {
   ]);
   const lang = library.lang.value;
   const fighterOf = (id = "") => library.byId.fighters.value.get(lookupKey(id));
-  const faceOf = (id = "") => pictureOf(version, fighterOf(id)?.portraits.small ?? null, 80);
+  const faceOf = (id = "", side: Side = 320) =>
+    pictureOf(version, fighterOf(id)?.portraits.small ?? null, side);
 
   function entryOf(list: ListedSounds): Entry {
     const { id, fighter, voice, effects, music } = list;
@@ -87,7 +89,7 @@ export async function loadTwoXkoNames(sources: NameSources): Promise<Names> {
       .map(({ id, name, picture }) => ({
         id,
         name,
-        picture: pictureOf(version, picture, 80),
+        picture: pictureOf(version, picture, 320),
       }));
 
   /** the skin in the name of an effect: "ahri_arcade_a1_cast" is of ahriarcade. The words of a skin can
@@ -169,7 +171,7 @@ export async function loadTwoXkoNames(sources: NameSources): Promise<Names> {
     entries: index.lists.map(entryOf),
     person(id) {
       const fighter = fighterOf(id);
-      return fighter && { name: fighter.name, picture: faceOf(id) };
+      return fighter && { name: fighter.name, picture: faceOf(id, 80) };
     },
     read: (line, kind, { fighter }) => (fighter ? ofFighter(line, kind, fighter) : ofNobody(line)),
     skinsOf,

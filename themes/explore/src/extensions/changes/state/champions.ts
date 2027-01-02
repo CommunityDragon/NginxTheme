@@ -22,6 +22,8 @@ export interface Champion {
   id?: number;
   /** the TFT set it was in, when that is not today's */
   oldSet?: number;
+  /** a class of that picture */
+  tileLook?: string;
   /** a TFT champion's page in the last patch that had it */
   page?: string;
 }
@@ -38,7 +40,10 @@ export const loadChampions = (game: string, signal: AbortSignal) =>
 async function loadLolChampions(): Promise<ChampionList> {
   const { champions, lang } = await loadChampionList("lol/latest");
   const own = champions.filter(isOwnChampion);
-  return { list: own.map((champion) => ({ ...champion, tile: champion.icon })), lang };
+  return {
+    list: own.map((champion) => ({ ...champion, tile: champion.icon, tileLook: "is-framed" })),
+    lang,
+  };
 }
 
 /** today's set first; every set has champions of its own */

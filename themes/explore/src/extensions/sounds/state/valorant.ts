@@ -1,6 +1,7 @@
 // VALORANT's lists: the names of voices, weapons, skins, abilities and maps.
 import { createFileLibrary, fileOf, lookupKey } from "../../../lib/file-library.ts";
 import { askService } from "../../../lib/service.ts";
+import type { Side } from "../../../lib/small-picture.ts";
 import { agentsLocale, agentsPageUrl } from "../../../lib/valorant.ts";
 import { pictureOf } from "../../../lib/version-pictures.ts";
 import { ownText, wordFor } from "../../../lib/words.ts";
@@ -75,7 +76,8 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
   const nameIn = (file: keyof Files, id = "") =>
     library.byId[file].value.get(lookupKey(id))?.name ?? asWords(id);
   const agentOf = (id = "") => library.byId.agents.value.get(lookupKey(id));
-  const faceOf = (id = "") => pictureOf(version, agentOf(id)?.portraits.icon ?? null, 80);
+  const faceOf = (id = "", side: Side = 320) =>
+    pictureOf(version, agentOf(id)?.portraits.icon ?? null, side);
 
   function entryOf(list: ListedSounds): Entry {
     const { id, kind, agent, map, theme, weapon, voice, effects, music } = list;
@@ -86,7 +88,7 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
         ...shared,
         group: "weapons",
         name: nameIn("weapons", weapon),
-        picture: pictureOf(version, gun?.picture ?? gun?.icon ?? null, 80),
+        picture: pictureOf(version, gun?.picture ?? gun?.icon ?? null, 320),
         look: "is-weapon",
         search: search.get(weapon),
         page: agentsPageUrl(version, "weapon", weapon),
@@ -108,7 +110,7 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
         ...shared,
         group: "maps",
         name: nameIn("maps", map),
-        picture: pictureOf(version, preview, 80),
+        picture: pictureOf(version, preview, 320),
         page: agentsPageUrl(version, "map", map),
       };
     }
@@ -218,7 +220,7 @@ export async function loadValorantNames(sources: NameSources): Promise<Names> {
       }
       return undefined;
     },
-    person: (id) => agentOf(id) && { name: nameIn("agents", id), picture: faceOf(id) },
+    person: (id) => agentOf(id) && { name: nameIn("agents", id), picture: faceOf(id, 80) },
     read(line, kind, { agent }) {
       if (kind !== "voice") {
         return effectOf(line, t, translated);

@@ -27,8 +27,10 @@ export interface ArtTileProps {
   thing?: ArtThing;
 }
 
-/** under the picture is room for a name of two lines and the line about it */
-const TEXT_HEIGHT = 68;
+/** Under the picture is room for a name of one line and the line about it. With the gap to the next row that leaves a
+ *  name of two lines its room too, and most tiles without a hole under them (.art-tile__text) */
+const TEXT_HEIGHT = 58;
+const NAME_HEIGHT = 40;
 
 /** the tiles of a list are alike */
 export interface TileShape {
@@ -38,6 +40,8 @@ export interface TileShape {
   ratio: number;
   /** the classes of the link around it */
   look: string;
+  /** there is no line about them */
+  isNameOnly?: boolean;
 }
 
 /** a picture of 3 to 2 */
@@ -47,8 +51,8 @@ export const TILE: TileShape = { width: 158, ratio: 2 / 3, look: "art-tile" };
 export const TILE_GAP = 12;
 
 /** how high a tile is that is `width` wide */
-export const tileHeight = ({ ratio }: TileShape, width: number) =>
-  Math.round(width * ratio) + TEXT_HEIGHT;
+export const tileHeight = ({ ratio, isNameOnly }: TileShape, width: number) =>
+  Math.round(width * ratio) + (isNameOnly ? NAME_HEIGHT : TEXT_HEIGHT);
 
 /** inside a link with the look of its shape; it has its size from the start */
 export const ArtTile: FunctionComponent<ArtTileProps> = ({ thing }) => {
