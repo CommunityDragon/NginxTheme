@@ -3,18 +3,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { Manifest, PageRoute } from "../../src/api/types.ts";
-import {
-  fromRoute,
-  type RouteEntry,
-  type RouteTable,
-  routeLink,
-  toRoute,
-} from "../../src/lib/route-address.ts";
+import { fromRoute, type RouteEntry, routeLink, toRoute } from "../../src/lib/route-address.ts";
 import { readManifests } from "./manifests.ts";
-import { gamesOf, routesOf } from "./routes.ts";
+import { routesOf, routeTable } from "./routes.ts";
 
 const manifests = await readManifests(fileURLToPath(new URL("../../src", import.meta.url)));
-const table: RouteTable = { games: gamesOf(manifests), routes: routesOf(manifests) };
+const table = routeTable(manifests);
 const CHAMPIONS = "/lol/latest/plugins/rcp-be-lol-game-data/global/default/v1/champions/";
 
 const homeOf = (game: string) => (game ? `/${game}/` : "/");

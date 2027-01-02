@@ -8,6 +8,8 @@ export interface Wanted {
   search: string;
   /** a picture is pasted first */
   isGiven: boolean;
+  /** it is the page of an extension, which comes up in the sheet (src/core/tear.ts): what lies under it doesn't count */
+  isInSheet: boolean;
   /** ids that no visitor should see */
   raw: string[];
 }
@@ -31,6 +33,7 @@ export async function lookAtPage({
   choices,
   search,
   isGiven,
+  isInSheet,
   raw,
 }: Wanted): Promise<Look> {
   /** before it looks further down, and until it gives up */
@@ -77,11 +80,16 @@ export async function lookAtPage({
   const saysOf = (element: Element) =>
     ["aria-label", "title", "alt"].map((name) => element.getAttribute(name) ?? "").join(" ");
 
+  /** the page that is looked at; none while its sheet has not come up */
+  const pageNow = () => (isInSheet ? document.querySelector("#tear[open]") : document.body);
+  /** what scrolls in the sheets that are open, the uppermost last */
+  const sheets = () => [...document.querySelectorAll("dialog[open] > .tearsheet__body")];
+
   /** the innermost elements with the name */
   function holdersOf(name: string) {
     const wanted = name.toLowerCase();
     const has = (text: string | null) => (text ?? "").toLowerCase().includes(wanted);
-    return [...document.body.querySelectorAll("*")].filter((element) => {
+    return [...(pageNow()?.querySelectorAll("*") ?? [])].filter((element) => {
       if (element.closest("script, style, noscript, template, option") || !isSeen(element)) {
         return false;
       }
@@ -128,8 +136,7 @@ export async function lookAtPage({
     const end = performance.now() + (hasWaited ? AFTER_MISS_MS : PATIENCE_MS);
     while (performance.now() < end) {
       // a thing of a list lies in a sheet over it, which scrolls by itself
-      const box =
-        document.querySelector("dialog[open] .tearsheet__body") ?? document.documentElement;
+      const box = sheets().at(-1) ?? document.documentElement;
       const isAtEnd = box.scrollTop + box.clientHeight + 2 >= box.scrollHeight;
       box.scrollTo(0, isAtEnd ? 0 : box.scrollTop + box.clientHeight * 2);
       await drawn();
@@ -228,9 +235,9 @@ export async function lookAtPage({
   ];
 
   /** a long row that scrolls on its own makes nothing wider */
-  function isInScroller(element: Element) {
+  function isInScroller(element: Element, box: Element) {
     let around = element.parentElement;
-    while (around && around !== document.body) {
+    while (around && around !== document.body && around !== box) {
       if (getComputedStyle(around).overflowX !== "visible") {
         return true;
       }
@@ -239,19 +246,20 @@ export async function lookAtPage({
     return false;
   }
 
-  /** what makes the page wider than the screen */
-  function tooWide() {
-    const width = document.documentElement.clientWidth;
-    if (document.documentElement.scrollWidth <= width) {
+  /** what makes the page, or a sheet over it, wider than it is */
+  function tooWide(box: Element) {
+    const { clientWidth, scrollWidth } = box;
+    if (scrollWidth <= clientWidth) {
       return [];
     }
-    const wide = [...document.body.querySelectorAll("*")].filter(
+    const end = box.getBoundingClientRect().left + clientWidth;
+    const wide = [...box.querySelectorAll("*")].filter(
       (element) =>
-        element.getBoundingClientRect().right > width + 1 &&
+        element.getBoundingClientRect().right > end + 1 &&
         isSeen(element) &&
-        !isInScroller(element),
+        !isInScroller(element, box),
     );
-    return [`${document.documentElement.scrollWidth} of ${width}`, ...wide.slice(0, 3).map(nameOf)];
+    return [`${scrollWidth} of ${clientWidth}`, ...wide.slice(0, 3).map(nameOf)];
   }
 
   /** the narrowest that a name of a few letters and the arrow of its list fit into */
@@ -339,7 +347,7 @@ export async function lookAtPage({
     withoutPicture,
     raw: rawTexts(),
     broken: brokenPictures(),
-    wide: tooWide(),
+    wide: [document.documentElement, ...sheets()].flatMap(tooWide),
     squeezed: squeezedNames(),
     unfinished: await neverLoaded(),
   };

@@ -2,8 +2,8 @@
 // two processors. It opens the model, turns it with a finger and leaves again.
 //
 //   node tooling/toaster/model.ts                      a weapon, from the dev server on PORT (or 5173)
-//   node tooling/toaster/model.ts https://explore.communitydragon.org '/tft/?view=models&model=yuumicat'
-//   node tooling/toaster/model.ts '/lol/latest/game/data/characters/jinx/?view=model#skin=60'
+//   node tooling/toaster/model.ts https://explore.communitydragon.org '/tft/#/models/yuumicat'
+//   node tooling/toaster/model.ts '/lol/#/models/jinx?skin=60'
 //     --cores=0,1  the processors   --density=1  pixels of the screen for a CSS pixel
 //
 // Memory is counted for the page and for the process that draws, each over an empty page and over the same page with
@@ -15,7 +15,7 @@ import { type Notes, watchPage } from "./probe.ts";
 const args = process.argv.slice(2);
 const [SITE = `http://localhost:${process.env.PORT || 5173}`, PAGE] = [
   args.find((arg) => /^https?:/.test(arg)),
-  args.find((arg) => arg.startsWith("/")) ?? "/val/?view=models&model=pandemic",
+  args.find((arg) => arg.startsWith("/")) ?? "/val/#/models/pandemic",
 ];
 const flag = (name: string) =>
   args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -82,7 +82,11 @@ async function openTab() {
   return {
     ask,
     run,
-    go: (path: string) => ask("Page.navigate", { url: SITE + path }),
+    async go(path: string) {
+      // an address that differs only in what comes after its # would not open anew
+      await ask("Page.navigate", { url: "about:blank" });
+      await ask("Page.navigate", { url: SITE + path });
+    },
     close: () => chrome.ask("Target.closeTarget", { targetId }),
   };
 }
@@ -133,10 +137,11 @@ type Memory = Awaited<ReturnType<typeof memory>>;
 
 try {
   const arrived = countBytes();
-  // League's viewer is a page of its own, and without it there is the folder's list
-  const bare = PAGE.includes("model=")
-    ? PAGE.replace(/model=[\w-]+/, "model=none")
-    : PAGE.replace(/\?.*$/, "");
+  // League's viewer is a page of its own, and without it there is what it comes up over
+  const isLeague = PAGE.startsWith("/lol/");
+  const bare = isLeague
+    ? PAGE.replace(/[?#].*$/, "")
+    : PAGE.replace(/(model=|#\/models\/)[\w-]+/, "$1none");
   await wait(500);
   const empty = await memory();
   const tab = await openTab();

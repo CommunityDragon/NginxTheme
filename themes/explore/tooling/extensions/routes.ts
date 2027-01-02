@@ -1,6 +1,6 @@
 // Every extension's pages, contributes.routes, as the one table the site's router reads (virtual:cd-routes,
 // src/core/router.ts and src/lib/route-address.ts).
-import type { RouteEntry } from "../../src/lib/route-address.ts";
+import type { RouteEntry, RouteTable } from "../../src/lib/route-address.ts";
 import type { Manifests } from "./manifests.ts";
 
 /** in the order of the extensions; throws when two pages of a game have the same address */
@@ -26,9 +26,15 @@ export function routesOf(manifests: Manifests): RouteEntry[] {
   return routes;
 }
 
-export const gamesOf = (manifests: Manifests) =>
+const gamesOf = (manifests: Manifests) =>
   [...manifests].filter(([, { contributes }]) => contributes?.game).map(([id]) => id);
 
-/** virtual:cd-routes: a RouteTable */
+/** what src/lib/route-address.ts translates with */
+export const routeTable = (manifests: Manifests): RouteTable => ({
+  games: gamesOf(manifests),
+  routes: routesOf(manifests),
+});
+
+/** virtual:cd-routes */
 export const routesModule = (manifests: Manifests) =>
-  `export default ${JSON.stringify({ games: gamesOf(manifests), routes: routesOf(manifests) })};`;
+  `export default ${JSON.stringify(routeTable(manifests))};`;

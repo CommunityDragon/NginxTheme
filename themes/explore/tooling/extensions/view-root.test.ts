@@ -6,11 +6,10 @@ import { hasNumbers } from "../../src/lib/numbers-url.ts";
 import { fromRoute } from "../../src/lib/route-address.ts";
 import { isPageView, viewLink, viewPath, viewRoot } from "../../src/lib/view-root.ts";
 import { readManifests } from "./manifests.ts";
-import { gamesOf, routesOf } from "./routes.ts";
+import { routeTable } from "./routes.ts";
 
 const src = fileURLToPath(new URL("../../src", import.meta.url));
-const manifests = await readManifests(src);
-const table = { games: gamesOf(manifests), routes: routesOf(manifests) };
+const table = routeTable(await readManifests(src));
 
 test("live views read exactly the same files over either page", () => {
   for (const game of ["lol", "tft", "val", "2xko", "lor"]) {

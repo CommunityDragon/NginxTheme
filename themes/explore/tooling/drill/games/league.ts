@@ -444,8 +444,8 @@ export const LEAGUE: Game = {
     { path: "?view=sounds&champion=vexora", pictures: [CHAMPION.name] },
     { path: "?view=cdn&show=champion", pictures: [CHAMPION.name] },
     { path: "?view=cdn&show=objective", words: ["Baron"] },
-    { path: `${STATIC}/ranked-emblem/`, pictures: ["Stardust"] },
-    { path: `${CLIENT}/champions/`, pictures: [CHAMPION.name] },
+    { path: `${STATIC}/ranked-emblem/?view=emblem`, pictures: ["Stardust"] },
+    { path: `${CLIENT}/champions/?view=champion`, pictures: [CHAMPION.name] },
     { path: `${CLIENT}/champions/#990`, pictures: [CHAMPION.name], words: ["storm warden"] },
     { path: `${CLIENT}/?view=runes#9900/9990`, pictures: [TREE, RUNE] },
     // alone in a frame on another page, whose controls come when the thing is there

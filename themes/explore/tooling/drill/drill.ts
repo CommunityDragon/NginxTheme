@@ -2,6 +2,8 @@
 // adds a new patch to each game, with a champion, a rarity, a kind of round and more that no file of this repo has
 // ever heard of, opens every page about them in Chrome, 1280 and 390 wide, and says whether they are there with a name
 // and a picture, whether a raw key or an error is, and whether something is wider than the page, on a tablet (768) too.
+// A wide page is opened by the address of its view ("?view=numbers&champion=ahri"), as old links have it, and the
+// phone's by its route ("#/champions/ahri"): both have to lead to the same page.
 //
 //   npm run drill                                      the site of a dev server on PORT (or 5173)
 //   npm run drill -- https://explore.communitydragon.org
@@ -15,6 +17,10 @@
 // for each game. A page that fails here will fail on the day a game gets such a thing: give it a rule, not a name.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { toRoute } from "../../src/lib/route-address.ts";
+import { readManifests } from "../extensions/manifests.ts";
+import { routeTable } from "../extensions/routes.ts";
 import { type Chrome, startChrome } from "../toaster/chrome.ts";
 import { findPages, isMeantToFail } from "./find.ts";
 import type { DrillPage, Game } from "./game.ts";
@@ -41,6 +47,9 @@ const CHROME = process.env.CHROME ?? "/usr/bin/google-chrome";
 /** pages side by side, and the processors they share */
 const AT_ONCE = Number(flag("at-once") ?? 3);
 const CORES = flag("cores") ?? "0-5";
+const ROUTES = routeTable(
+  await readManifests(fileURLToPath(new URL("../../src", import.meta.url))),
+);
 
 const SCREENS = [
   { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false },
@@ -116,8 +125,16 @@ type Errors = ReturnType<typeof listenForErrors>;
 const nameOf = ({ path, search, isGiven }: DrillPage) =>
   `${path}${search ? ` search: ${search}` : ""}${isGiven ? " with a picture" : ""}`;
 
-const addressOf = (address: string, { game, page: { path } }: Visit) =>
-  path.startsWith("/") ? address + path : `${address}/${game.id}/${game.version}/${path}`;
+/** the address to open, and whether what it shows comes up in the sheet */
+function addressOf(site: string, { game, page: { path }, screen }: Visit) {
+  const address = new URL(path, `${site}/${game.id}/${game.version}/`);
+  const route = toRoute(ROUTES, address);
+  const isByRoute = screen.mobile && route !== undefined;
+  return {
+    url: isByRoute ? address.origin + address.pathname + route : address.href,
+    hasRoute: route !== undefined,
+  };
+}
 
 /** opens one page in a tab of its own, and looks at it */
 async function visit(chrome: Chrome, errors: Errors, address: string, one: Visit) {
@@ -140,8 +157,14 @@ async function visit(chrome: Chrome, errors: Errors, address: string, one: Visit
     }),
   ]);
   const { pictures = [], words = [], choices = [], search = "", isGiven = false } = one.page;
-  const wanted: Wanted = { pictures, words, choices, search, isGiven, raw: one.game.raw };
-  await ask("Page.navigate", { url: addressOf(address, one) });
+  const { url, hasRoute } = addressOf(address, one);
+  const wanted: Wanted = {
+    ...{ pictures, words, choices, search, isGiven },
+    raw: one.game.raw,
+    // a picture that somebody gives the search opens the page for it
+    isInSheet: hasRoute || isGiven,
+  };
+  await ask("Page.navigate", { url });
   await loaded(ask);
   const problems = problemsIn(await lookIn(ask, wanted), errors.of(tab));
   if (!one.screen.mobile) {
@@ -167,7 +190,14 @@ async function visit(chrome: Chrome, errors: Errors, address: string, one: Visit
 type Ask = (method: string, params?: object) => Promise<Record<string, unknown>>;
 
 /** to look only at what is there */
-const NOTHING = { pictures: [], words: [], choices: [], search: "", isGiven: false };
+const NOTHING = {
+  pictures: [],
+  words: [],
+  choices: [],
+  search: "",
+  isGiven: false,
+  isInSheet: false,
+};
 const FINE: Look = {
   missing: [],
   withoutPicture: [],
