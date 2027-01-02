@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { TRIGGERS } from "../../src/core/ext/tables.ts";
 import { VIEW_TITLES } from "../../src/core/seo-tables.ts";
 import { readManifests } from "../extensions/manifests.ts";
 import { routesOf } from "../extensions/routes.ts";
@@ -21,4 +22,16 @@ test("the page of every route has a name, in the page and in the dictionary, and
     assert.ok(view in VIEW_TITLES, view);
   }
   assert.deepEqual([...views].sort(), Object.keys(VIEW_TITLES).sort());
+});
+
+test("the sheet of the pages is no trigger itself, or a press anywhere in it would be one", () => {
+  const tag = /<dialog [^>]*id=tear [^>]*>/.exec(read("pages/_layout.html"))?.[0] ?? "";
+  assert.ok(tag);
+  const source = read("core/tear.ts");
+  for (const { at } of Object.values(TRIGGERS)) {
+    for (const [, name] of at.matchAll(/\[data-([a-z]+)/g)) {
+      assert.ok(!tag.includes(`data-${name}`), at);
+      assert.ok(!source.includes(`dataset.${name} =`), at);
+    }
+  }
 });

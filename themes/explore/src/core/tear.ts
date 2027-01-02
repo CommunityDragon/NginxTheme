@@ -146,7 +146,6 @@ function name({ entry, address }: OpenPage) {
   const own = `${entry.view}_${game}`;
   const key = dataset[`v${own}`] ? own : entry.view;
   title.textContent = CD.t(`tools.${key}`, dataset[`v${key}`] ?? "");
-  sheet.dataset.view = entry.view;
 }
 
 /** to where the page was left: it can take a moment until it is as high again */
