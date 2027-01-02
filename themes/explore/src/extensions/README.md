@@ -7,7 +7,7 @@ compiles its manifest into core's table, so core knows when to start it without 
 user can turn every extension off in Settings except Settings itself.
 
 The extensions here and the ones a page adds at run time are written the same way: a manifest
-(data) and a setup (`defineExtension`). An extension imports the site only through
+(data) and code (`defineExtension`, `definePage`). An extension imports the site only through
 [`src/api/`](../api/index.ts); the types are in [`src/api/types.ts`](../api/types.ts), each field
 documented there.
 
@@ -33,10 +33,14 @@ src/extensions/<id>/
   it; none of it ships as code. The fields are `name`, `description`, `default`, `required`,
   `page`, `start`, `prefetch`, `api` and `contributes`; the build stops on any other, or on a broken
   rule, naming the file.
-- **The code** default-exports its setup, `defineExtension<typeof manifest>((ext) => ...)`. The
-  setup runs once, when the extension starts, and may be async. It gets `ext`, the API for this one
-  extension, and returns its contributions: a component for each of its places, a handler for each
-  of its triggers and commands. The manifest types both: only what it contributes may be returned.
+- **The code** has one setup or two, each of which gets `ext`, the API for this one extension, and may be async:
+  - `export default defineExtension<typeof manifest>((ext) => ...)` is what it does on the page one is on. It runs
+    once, when the extension starts.
+  - `export const page = definePage<typeof manifest>((ext) => ...)` is its pages ([Pages](#pages)). It runs each time
+    one of them opens, and what it did is undone when that closes.
+
+  A setup returns its contributions: a component for each of its places, a handler for each of its triggers and
+  commands. The manifest types them: only what it contributes may be returned.
 
 ```ts
 // manifest.ts
@@ -72,6 +76,100 @@ passes only plain data. The extensions a visitor adds on the Extensions page are
 get neither: their code runs in a sandbox and speaks in messages
 ([Added extensions](../../ARCHITECTURE.md#added-extensions-store)).
 
+## Add a module
+
+A module is an extension with a page: a button in the Tools sheet, an address, something to see. This one says hello
+to a champion at `/lol/#/hello/ahri`. Five steps, with `npm run dev` running:
+
+**1. The manifest**, `src/extensions/hello/manifest.ts`: where the page is, and the button to it.
+
+```ts
+// A greeting for a champion: its page, and the button to it.
+import type { Manifest } from "../../api";
+
+/** #/hello, and #/hello/ahri for one champion */
+export default {
+  name: "Hello",
+  description: "Says hello to a champion.",
+  page: true,
+  contributes: {
+    routes: [{ path: "hello", games: ["lol"], thing: "champion" }],
+    places: { view: true },
+    library: [
+      {
+        match: "^lol/(?:latest|pbe)/$",
+        group: "play",
+        order: 50,
+        links: [{ label: "tools.hello", href: "#/hello" }],
+      },
+    ],
+  },
+} satisfies Manifest;
+```
+
+**2. The code**, `src/extensions/hello/index.tsx`. It reads the address as `?view=hello&champion=ahri`, whatever the
+browser shows ([Addresses](#addresses)), and again when that changes.
+
+```tsx
+// A greeting for a champion (#/hello/ahri).
+import { signal } from "@preact/signals";
+import { definePage } from "../../api";
+import { addressWords } from "../../lib/page-address";
+import { Hello } from "./components/Hello";
+import type manifest from "./manifest";
+
+const championNow = () => addressWords().get("champion") ?? "";
+
+export const page = definePage<typeof manifest>((ext) => {
+  const champion = signal(championNow());
+  const follow = () => {
+    champion.value = championNow();
+  };
+  addEventListener("popstate", follow, { signal: ext.signal });
+  ext.page.render("view", <Hello t={ext.t} champion={champion} />);
+});
+```
+
+**3. What shows**, `components/Hello.tsx`, and its words, `i18n/en.json`: `{"hello": "Hello, {name}!", "numbers": "Numbers"}`.
+
+```tsx
+// The greeting, and the ways to other pages.
+import type { Signal } from "@preact/signals";
+import type { FunctionComponent } from "preact";
+import type { Translate } from "../../../lib/dict";
+
+/** Hello's props */
+export interface HelloProps {
+  t: Translate;
+  /** "" while the address names none */
+  champion: Signal<string>;
+}
+
+export const Hello: FunctionComponent<HelloProps> = ({ t, champion }) => (
+  <>
+    <p>{t("hello", { name: champion.value || "…" })}</p>
+    <a href="#/hello/ahri">Ahri</a> <a href="#/champions/ahri">{t("numbers")}</a>
+  </>
+);
+
+if (import.meta.env.MODE === "development") {
+  Hello.displayName = "Hello";
+}
+```
+
+**4. Its name**, which the sheet shows before the code is there. `tooling/pages/headings.test.ts` fails without one of them:
+
+- `data-vhello="Hello"` on `#tearName` in `src/pages/_layout.html`;
+- `"hello": "Hello"` under `tools` in `src/i18n/locales/en.json`;
+- `hello: ["tools.hello", "Hello"]` in `VIEW_TITLES` (`src/core/seo-tables.ts`), the title of the tab. Its line for
+  search engines is `seo.v.hello` in `VIEW_DESCRIPTIONS`.
+
+**5. Look at it.** Reload `http://localhost:5173/lol/`: the button stands under "Play" and in the Tools sheet. Press a
+link, go back, reload on `#/hello/ahri`. Then `npm run lint`, `npm run typecheck`, `npm run test`, the other languages
+(`npm run i18n:check` lists what is missing), and a page for the [fire drill](../../ARCHITECTURE.md#the-fire-drill).
+
+A page with lists of things has most of its parts already: [Lists and their things](#lists-and-their-things).
+
 ## When it starts
 
 Most manifests have no `start`: the build works it out from what the extension contributes
@@ -80,16 +178,19 @@ Most manifests have no `start`: the build works it out from what the extension c
 1. **A trigger it handles** is pressed. The click is held while the code loads and then replayed,
    so its handler, its own listener, or a link's or popover button's native behaviour still gets
    it. Some triggers also start it, or fetch its code, on hover or focus ([Triggers](#triggers)).
-2. **Its `start`**, when the manifest has one. It replaces what its view and places would say.
-3. **Its view**, without a `start`: the route shows the view named like it ([Views](#views)).
-4. **Its places**, without a `start` or a view: where they are in the page ([the table](#where-an-extension-can-put-things)).
+2. **Its `start`**, when the manifest has one. It replaces what its places would say.
+3. **Its places**, without a `start`: where they are in the page ([the table](#where-an-extension-can-put-things)).
 
 Besides these, the keys of one of its commands start it, and so does `ext.run` of one of them, and
 `ext.use` of a service it provides.
 
+Its pages are apart from this: `page` runs when one of them opens, whether the rest has started or not. Their code is
+fetched when the pointer, a finger or the focus is on a link to one. One that needs the rest too emits a hook that its
+own `start` waits for, as `store` does.
+
 A `start` is one condition or a list of them; every field given must hold.
 
-- **`when`**, the page: `page`, `view`, `game`, `root`, `minWidth`, `rows`, `stale` (a localStorage
+- **`when`**, the page: `page`, `game`, `root`, `folder` (a regular expression for its path), `minWidth`, `rows`, `stale` (a localStorage
   cache older than some time), `saved` (a localStorage key that is there), and, naming the page's markup, `html` (a class boot set) and `exists`
   (a selector). Decided once, when core starts.
 - **`at: "idle"`** waits for an idle callback; **`after`** waits so many ms.
@@ -101,41 +202,44 @@ is instant.
 Don't load on every page what one button needs: handle the button as a trigger, which starts on the
 press and prefetches on hover.
 
-| Extension                                                                                                                                                              | Starts on                                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `settings`                                                                                                                                                             | a press on the gear (prefetched on hover), or `nav:open`; prefetched on idle after 2.5 s                                                 |
-| `navmenu`                                                                                                                                                              | a press or hover on a nav menu button                                                                                                    |
-| `search`                                                                                                                                                               | a press on a search button (runs `search.open`), focus in one, `/` (not on folder pages: the filter takes it), Ctrl/Cmd+K, or `nav:open` |
-| `sort`                                                                                                                                                                 | a press on a column head; prefetched on hover                                                                                            |
-| `grid`                                                                                                                                                                 | a press on the list/grid toggle, or `html.is-grid-view` (grid mode at load)                                                              |
-| `patch`                                                                                                                                                                | a press on the crumb's patch pill, or on idle where it exists                                                                            |
-| `details`                                                                                                                                                              | folder pages without a view (its place)                                                                                                  |
-| `side`, `pins`                                                                                                                                                         | idle, on folder pages at 1241px and wider (their places)                                                                                 |
-| `vlist`                                                                                                                                                                | a listing with rows (its places), or another extension using `list:rows`                                                                 |
-| `ver`                                                                                                                                                                  | idle, when the cached version numbers are older than 6 h                                                                                 |
-| `land`                                                                                                                                                                 | home and each game's root (its place)                                                                                                    |
-| `store`                                                                                                                                                                | its two views; or idle on any page, when the visitor added an extension (`when.saved`)                                                   |
-| `nf`                                                                                                                                                                   | the 404 page (its place)                                                                                                                 |
-| `bin`, `cdn`, `collection`, `docs`, `inside`, `interface`, `sounds`, `changes`, `numbers`, `compare`, `champion`, `emblem`, `find`, `map`, `model`, `runes`, `tftplan` | their view                                                                                                                               |
+| Extension       | Starts on                                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `settings`      | a press on the gear (prefetched on hover), or `nav:open`; prefetched on idle after 2.5 s                                                 |
+| `navmenu`       | a press or hover on a nav menu button                                                                                                    |
+| `search`        | a press on a search button (runs `search.open`), focus in one, `/` (not on folder pages: the filter takes it), Ctrl/Cmd+K, or `nav:open` |
+| `sort`          | a press on a column head; prefetched on hover                                                                                            |
+| `grid`          | a press on the list/grid toggle, or `html.is-grid-view` (grid mode at load)                                                              |
+| `patch`         | a press on the crumb's patch pill, or on idle where it exists                                                                            |
+| `details`       | folder pages (its place)                                                                                                                 |
+| `side`, `pins`  | idle, on folder pages at 1241px and wider (their places)                                                                                 |
+| `vlist`         | a listing with rows (its places), or another extension using `list:rows`                                                                 |
+| `ver`           | idle, when the cached version numbers are older than 6 h                                                                                 |
+| `land`          | home and each game's root (its place)                                                                                                    |
+| `store`         | one of its two pages (they emit `store:needed`); or idle on any page, when the visitor added an extension (`when.saved`)                 |
+| `nf`            | the 404 page (its place)                                                                                                                 |
+| `library`       | a press on a Tools button or on "This folder" (runs its commands); prefetched on hover                                                   |
+| `embed`         | a press on an Embed button; prefetched on hover                                                                                          |
+| `find`          | another extension using `find:picture`                                                                                                   |
+| every other one | only its pages                                                                                                                           |
 
 ## What it gets: `ext`
 
 Every extension's `ext` (`PublicExt`):
 
-| Field                              | What it is                                                                                      |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `ext.id`, `ext.route`              | the extension's id (its folder name) and the route (`patch`, `home`, `prefix`, `view`)          |
-| `ext.t(key, values?)`              | one of its own strings ([Strings](#strings))                                                    |
-| `ext.toast(message, ms?)`          | a short status line                                                                             |
-| `ext.settings`                     | `get`, `set` and `signal` for the keys in `contributes.settings` (saved as `cd.xs.<id>`)        |
-| `ext.storage`                      | `get` and `set` on localStorage under `cd.x.<id>.<key>`; never throws                           |
-| `ext.signal`                       | aborted when it turns off: pass it to `addEventListener` ([Off](#off))                          |
-| `ext.run(command)`                 | runs a command, starting its extension first when needed                                        |
-| `ext.emit`, `ext.on`               | hooks ([Hooks and services](#hooks-and-services))                                               |
-| `ext.provide`, `ext.use`           | services                                                                                        |
-| `ext.extensions`                   | `list()`, `set(id, on)` for the user's switches, and `version`, a signal that changes with them |
-| `ext.contributions("fileActions")` | every enabled extension's file actions                                                          |
-| `ext.navigate(url)`                | goes to a URL                                                                                   |
+| Field                              | What it is                                                                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ext.id`, `ext.route`              | the extension's id (its folder name) and the route (`patch`, `home`, `prefix`, `folder`, and `view`). For a page it is what that is about, not the folder under the sheet |
+| `ext.t(key, values?)`              | one of its own strings ([Strings](#strings))                                                                                                                              |
+| `ext.toast(message, ms?)`          | a short status line                                                                                                                                                       |
+| `ext.settings`                     | `get`, `set` and `signal` for the keys in `contributes.settings` (saved as `cd.xs.<id>`)                                                                                  |
+| `ext.storage`                      | `get` and `set` on localStorage under `cd.x.<id>.<key>`; never throws                                                                                                     |
+| `ext.signal`                       | aborted when it turns off, and for a page when that closes: pass it to `addEventListener` ([Off](#off))                                                                   |
+| `ext.run(command)`                 | runs a command, starting its extension first when needed                                                                                                                  |
+| `ext.emit`, `ext.on`               | hooks ([Hooks and services](#hooks-and-services))                                                                                                                         |
+| `ext.provide`, `ext.use`           | services                                                                                                                                                                  |
+| `ext.extensions`                   | `list()`, `set(id, on)` for the user's switches, and `version`, a signal that changes with them                                                                           |
+| `ext.contributions("fileActions")` | every enabled extension's file actions                                                                                                                                    |
+| `ext.navigate(url)`                | goes to a URL; a page of an extension opens over this one, and then it says `true`                                                                                        |
 
 and with `page: true` (`PageExt`):
 
@@ -147,7 +251,7 @@ and with `page: true` (`PageExt`):
 | `ext.page`    | `render`, `mount`, `claim`: put things in the page's places (below)  |
 |               | `move`: moves one of the page's elements; `style`: adds a stylesheet |
 
-Whatever `ext.page` does is undone, last first, when the extension turns off.
+Whatever `ext.page` does is undone, last first, when the extension turns off or its page closes.
 
 ## Where an extension can put things
 
@@ -179,33 +283,32 @@ Every place it uses must be in its manifest's `contributes.places`: `true`, or h
 `class`, `id` and `tag` style its box (`class` also the element of an owned place). In a stack
 place, boxes go in the order the manifests give: `after` and `before` name other extensions of the
 place (missing ones are ignored; a cycle stops the build), `stage: "first"` or `"last"` puts it
-before or after every other, and boxes of the same order go in the order they came. `view.root`,
-`view.center` and `view.side` are only for the extension whose view the route shows. Breaking a
+before or after every other, and boxes of the same order go in the order they came. `view`,
+`view.side` and `view.details` are in the sheet of a page, so only `definePage` has them. Breaking a
 rule throws in development and is logged in production.
 
-| Place            | Kind  | Element                 | For                                                     | Starts an extension               | Used by                                                                              |
-| ---------------- | ----- | ----------------------- | ------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------ |
-| `land`           | owned | `#land`                 | the home page and a game root's landing                 | home, a game's root               | land                                                                                 |
-| `side.panel`     | owned | `#sidex`                | the side column's extras: where you are, recent folders | folder pages, 1241px and up, idle | side                                                                                 |
-| `side`           | stack | `#side`                 | blocks in the side column                               | folder pages, 1241px and up, idle | pins, store                                                                          |
-| `view.root`      | owned | `#vwroot`               | a view that draws the whole area                        | (its view)                        | champion, compare, emblem, map, model, runes, tftplan                                |
-| `view.center`    | stack | `#center`               | a view's main column, under the path bar                | (its view)                        | bin, cdn, changes, collection, docs, find, inside, interface, numbers, sounds, store |
-| `view.side`      | stack | `#side`                 | a view's side column                                    | (its view)                        | bin, docs, store                                                                     |
-| `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar                                 |                                   | bin, store                                                                           |
-| `details`        | owned | `#details`              | the details panel                                       | folder pages without a view       | details, bin                                                                         |
-| `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | store                                                                                |
-| `list`           | owned | `#list>tbody`           | the listing's rows (core's rows are not put back)       | a listing with rows               | vlist                                                                                |
-| `list.body`      | stack | `#list>tbody`           | a second `<tbody>` after the listing's own              | a listing with rows               | vlist                                                                                |
-| `list.after`     | stack | `#list`                 | after the listing                                       |                                   | grid                                                                                 |
-| `nav`            | owned | `#nav`                  | the top bar's menu                                      |                                   | navmenu                                                                              |
-| `nav.after`      | stack | `#no`                   | after the top bar                                       |                                   | navmenu                                                                              |
-| `nav.actions`    | stack | `#nav>.wrap`            | buttons at the top bar's right end                      |                                   | store, (run-time ones)                                                               |
-| `footer.actions` | stack | `.site-footer__buttons` | buttons in the footer's first column, before Discord    |                                   | store, (run-time ones)                                                               |
-| `notice.actions` | stack | `.notice__actions`      | buttons in the notice, before Hide; not on all pages    |                                   | store, (run-time ones)                                                               |
-| `patch.recent`   | owned | `#ppRecent`             | the patch popover's recent list                         |                                   | patch                                                                                |
-| `nf.path`        | owned | `#nfPath`               | the 404 page's path                                     | the 404 page                      | nf                                                                                   |
-| `page`           | stack | `#sc`                   | a page over the one that is there, which waits under it |                                   | find                                                                                 |
-| `overlay`        | stack | `body`                  | dialogs, popovers and palettes over the page            |                                   | embed, navmenu, search, settings, store                                              |
+| Place            | Kind  | Element                 | For                                                     | Starts an extension               | Used by                                          |
+| ---------------- | ----- | ----------------------- | ------------------------------------------------------- | --------------------------------- | ------------------------------------------------ |
+| `land`           | owned | `#land`                 | the home page and a game root's landing                 | home, a game's root               | land                                             |
+| `side.panel`     | owned | `#sidex`                | the side column's extras: where you are, recent folders | folder pages, 1241px and up, idle | side                                             |
+| `side`           | stack | `#side`                 | blocks in the side column                               | folder pages, 1241px and up, idle | pins, store                                      |
+| `view`           | stack | `#view`                 | a page of an extension                                  | (its route)                       | every extension with pages                       |
+| `view.side`      | stack | `#viewSide`             | the column before it, 1241px and up                     | (its route)                       | bin, docs, store                                 |
+| `view.details`   | stack | `#viewDetails`          | the column after it; on a narrower screen under it      | (its route)                       | bin                                              |
+| `view.actions`   | stack | `#center>.pathbar`      | buttons on the path bar of a folder                     |                                   | store                                            |
+| `details`        | owned | `#details`              | the details panel                                       | folder pages                      | details                                          |
+| `details.top`    | stack | `#dw`                   | a widget at the top of the details panel                |                                   | store                                            |
+| `list`           | owned | `#list>tbody`           | the listing's rows (core's rows are not put back)       | a listing with rows               | vlist                                            |
+| `list.body`      | stack | `#list>tbody`           | a second `<tbody>` after the listing's own              | a listing with rows               | vlist                                            |
+| `list.after`     | stack | `#list`                 | after the listing                                       |                                   | grid                                             |
+| `nav`            | owned | `#nav`                  | the top bar's menu                                      |                                   | navmenu                                          |
+| `nav.after`      | stack | `#no`                   | after the top bar                                       |                                   | navmenu                                          |
+| `nav.actions`    | stack | `#nav>.wrap`            | buttons at the top bar's right end                      |                                   | store, (run-time ones)                           |
+| `footer.actions` | stack | `.site-footer__buttons` | buttons in the footer's first column, before Discord    |                                   | store, (run-time ones)                           |
+| `notice.actions` | stack | `.notice__actions`      | buttons in the notice, before Hide; not on all pages    |                                   | store, (run-time ones)                           |
+| `patch.recent`   | owned | `#ppRecent`             | the patch popover's recent list                         |                                   | patch                                            |
+| `nf.path`        | owned | `#nfPath`               | the 404 page's path                                     | the 404 page                      | nf                                               |
+| `overlay`        | stack | `body`                  | dialogs, popovers and palettes over the page            |                                   | embed, library, navmenu, search, settings, store |
 
 `side`, `view.actions`, `details.top` and the three `.actions` places name nothing of the page's
 own markup, so the extensions a visitor added may draw there too. `store` has a box in each and draws
@@ -232,7 +335,7 @@ command instead. `src/core/ext/tables.ts` has the table.
 
 ## What it contributes
 
-Besides `places`, `triggers` and `view: true` (above):
+Besides `places`, `triggers` (above), `routes` and `library` ([below](#pages)):
 
 - **`commands`:** an id and the keys that run it anywhere. Plain keys never fire while typing or
   inside a dialog; `mod+` keys always do. `input: true` focuses a stand-in field while the chunk
@@ -243,7 +346,8 @@ Besides `places`, `triggers` and `view: true` (above):
 - **`fileActions`:** a button in the details panel for files whose name matches a regex. With
   `folder: true` the panel of a folder that holds such a file has the button too. With
   `isExtra: true` it is a quieter link under the file's two buttons, and all that match a file are there. An `href`
-  can have `{name}`, a group of the regex as `{1}`, and for a page about the file `{patch}` and `{folder}`.
+  can have `{name}`, a group of the regex as `{1}`, and `{patch}` and `{folder}`; one with either of these two is only
+  there within a patch.
 - **`folderActions`:** a button in the bar above the list, before "Copy URL", in the folders whose path
   matches a regex. The boot script draws it, so it is there from the first paint, also when the
   details panel is closed. With more than two buttons for a folder one button, "This folder", stands for all of
@@ -277,7 +381,7 @@ from the default. Boot reads it before the first paint:
 
 - An off extension's id is in `CD.disabledExtensions`, and `<html>` gets
   `is-extension-off-<id>`. CSS hides its buttons with that class (`src/styles/toggles.css`).
-- Its reserved classes and its view are never set, so the plain listing shows.
+- Its reserved classes are never set, and an address of one of its pages shows the page under it.
 - Core never loads its code.
 
 `default: false` makes one opt-in. `required: true` makes one impossible to turn off. Turning one on
@@ -296,23 +400,59 @@ extension off the same way.
 What the extensions here leave behind: navmenu's menu texts stay translated, details' history entry
 for the selected file stays, and an animation already running finishes.
 
-## Views
+## Pages
 
-A view is an extension that renders on top of, or instead of, a folder's listing. It is chosen by
-`?view=<name>`, `?bin=<file>` or a game's folder paths (`Game.views`). Boot decides it before the
-first paint and sets `html.has-view-<view>`, so the view's CSS can hide `#list` without a flash.
-The extension says `contributes: {view: true}` and is named like the view, or lists the names of
-its views (`store` has two); it starts where the route shows it. It draws in `view.root`, the whole
-area, or in boxes of `view.center` and `view.side` under the path bar; these places are only for the
-extension whose view the route shows.
+A page of an extension comes up in a sheet over the page one is on, and has an address behind the # of that:
+`/lol/#/champions/ahri`. `src/core/router.ts` knows which one is open, `src/core/tear.ts` shows it. `definePage` renders
+into the places of the sheet: `view` is the page itself, `view.side` and `view.details` are a column on either side. The
+sheet's bar has its name, and the page under it stays as it was.
 
-A view in `view.center` takes the place of the folder's list for good, so boot drops the list's rows
-(a folder may have thousands) and `CD.rowCount` is 0. A view that reads them (`lib/rows.ts`) says so:
-`contributes: {view: true, readsRows: true}`.
+### Routes
+
+`contributes.routes` are the addresses (`PageRoute` in [`src/api/types.ts`](../api/types.ts) has every field):
+
+| To have…                                    | The route says                                                          | For example                                             |
+| ------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------- |
+| a page in every game and on the home page   | `path` alone                                                            | `#/docs`                                                |
+| a page of some games                        | `games`. Another game can have another page with the same path          | `#/models` is `model` in League, `models` in VALORANT   |
+| a page for each thing                       | `thing`, the parameter that the rest of the path is                     | `#/champions/ahri` is `&champion=ahri`                  |
+| a list of its own address                   | `query`, what the address says for it                                   | `#/items` is `&show=items`                              |
+| a page that reads a certain folder          | `folder`, with `{thing}` in it; `first` is the thing when none is named | `#/map/map11` reads `game/data/maps/mapgeometry/map11/` |
+| …and the same page on other folders like it | `match`. Over one of them the page is about that folder                 | the runes of another language                           |
+| a page about the folder one is on           | `here`                                                                  | `/lol/latest/game/data/characters/ahri/#/bin/ahri.bin`  |
+| more than one view in an extension          | `view`; else it is the extension's name                                 | `store`: `extensions` and `ext`                         |
+
+Two pages of a game can't have the same address: the build stops, and names both.
+
+### Addresses
+
+The visitor sees the route. The extension reads and writes the address of its view, as if the page had no other:
+`/lol/latest/?view=numbers&champion=ahri&mode=urf` for `/lol/#/champions/ahri?mode=urf`. Its path is the folder that the
+page reads. `src/lib/route-address.ts` translates both ways.
+
+- **Read** with `addressWords()` or `pageAddress.now()` from `lib/page-address.ts`, never with `location`. Listen to
+  `popstate`, which comes when another thing of the same page opens; `hashchange` does not.
+- **Write** with `pageAddress.write("?view=…")` when what shows has changed but Back should not stop there. Something one
+  should be able to go back from is a link, or `lib/list-pages.ts`.
+- **Share** `addressToShare()`: the `?view=…` form, for which a chat can show a picture.
+
+### Links to a page
+
+A link is an `<a href>`, in any component: `#/champions/ahri` stays over the page one is on, `/lol/16.23/#/champions/ahri`
+is another version's. The form with `?view=` works as well: links drawn with Preact get the route by themselves, one set by hand calls
+`pageUrl()`. To another module, use its function in `lib/` when it has one (`championNumbersUrl`, `skinsPageUrl`,
+`soundsUrl`, …), so that its parameters are written in one place. From code it is `ext.navigate(url)`.
+
+### Old addresses
+
+Addresses from before there were routes still work. `/lol/?view=numbers&champion=ahri` and `…/ahri/?bin=ahri.bin` become
+their route when the page loads, and a link to one leads to the route. So a page keeps its `view` and its parameters,
+also when its `path` changes. `?view=grid` and `?view=list` are no pages but the two ways to show a folder, and
+`&embed=1` is a view in a frame ([Embedded views](../../ARCHITECTURE.md#embedded-views-srcembed)).
 
 ### Lists and their things
 
-Most views are lists of things: skins, cards, agents. They all work in the same way, so that somebody who knows
+Most pages are lists of things: skins, cards, agents. They all work in the same way, so that somebody who knows
 one knows all:
 
 - **The page** has the tabs of its lists and the version on top (`PageHeader` or `TopBar` of the view), then
@@ -335,11 +475,8 @@ A sheet scrolls by itself (`.tearsheet__body`), not the window.
 `files`) and the versions. The home page of each game and the Tools sheet show all of them in the same groups
 (`components/LibraryGroups`), so a new view is in both by itself.
 
-### Addresses
-
-A page of the live version is at the game itself (`/tft/?view=tftset`), one of another version in its folder
-(`/tft/18.7/?view=tftset`). `viewRoot("tft/latest")` from `lib/view-root.ts` writes both. `latest/` is only for files
-and folders; a page's old address with it leads to the new one.
+The live version is at the game itself (`/tft/#/champions`), another one in its folder (`/tft/18.7/#/champions`).
+`viewRoot("tft/latest")` from `lib/view-root.ts` writes both. `latest/` is only for files and folders.
 
 ## Strings
 
@@ -369,11 +506,10 @@ A game is a folder `shared/games/<id>/` with no code: `game.ts`, its strings and
 build lists it as an extension with `contributes.game`, named after its English name, and makes
 every per-game table from them (`tooling/extensions/games.ts`):
 
-- boot's colours, art and path views;
+- boot's colours and art;
 - the shell's nav badges, picker, home tiles and footer links;
 - the CSS game tokens;
-- the version pills (`virtual:cd-games-ver`), names (`-names`) and landing data (`-land`);
-- search's view folders (`-views`).
+- the version pills (`virtual:cd-games-ver`), names (`-names`) and landing data (`-land`).
 
 Adding a game needs only a new folder; nothing else is edited. The `lol` folder is the main game
 (`main: true`): home and every page outside a game root are its pages. Copy the closest game's
@@ -411,12 +547,14 @@ At build time `tooling/extensions/manifests.ts` reads every manifest, checks it 
 (`src/core/ext/compile.ts`): its start and prefetch conditions spelled out, each place's order, its
 commands. The build writes:
 
-| Module                  | Used by                                         | Holds                                                                                                   |
-| ----------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `virtual:cd-extensions` | core's host and the runtime                     | every extension compiled, with a loader for its chunk                                                   |
-| `__EXT__`               | the boot script                                 | `offByDefault`, `required`, and the classes (`classOwners`) and views (`viewOwners`) that belong to one |
-| `virtual:cd-games-*`    | core, the runtime and the game-aware extensions | the games' tables ([Games](#games))                                                                     |
-| `virtual:cd-en`         | core's `t()`                                    | the English dictionary                                                                                  |
+| Module                  | Used by                                         | Holds                                                                                                                             |
+| ----------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `virtual:cd-extensions` | core's host and the runtime                     | every extension compiled, with a loader for its chunk                                                                             |
+| `__EXT__`               | the boot script                                 | `offByDefault`, `required`, the extension each reserved class is of (`classOwners`) and the buttons for folders (`folderActions`) |
+| `virtual:cd-games-*`    | core, the runtime and the game-aware extensions | the games' tables ([Games](#games))                                                                                               |
+| `virtual:cd-routes`     | core's router                                   | the address of every page ([Routes](#routes))                                                                                     |
+| `virtual:cd-library`    | the home pages, the Tools sheet                 | what each game has ([What a game has](#what-a-game-has))                                                                          |
+| `virtual:cd-en`         | core's `t()`                                    | the English dictionary                                                                                                            |
 
 In the page, the host (`src/core/ext/host.ts`, part of core) checks the conditions
 (`src/core/ext/conditions.ts`). Starting an extension fetches three things together: its chunk, the
@@ -428,7 +566,7 @@ toast says so.
 Extensions can also arrive at run time: `window.CDE` is a queue, pushed to before or after core
 starts, of module URLs or the modules themselves (`{ id, manifest, default }`). A module exports
 `id`, `manifest` and its setup as the default, as one here does (`defineExtension` only types the
-setup, so a module built elsewhere can export the function as it is). Its manifest says `api: 1`
+setup, so a module built elsewhere can export the function as it is), and `page` when it has routes. Its manifest says `api: 1`
 or nothing; one written for another version is not loaded. It is compiled in the page, its places
 order among the ones here by `after` and `before`, and the user's switches apply: it is listed in
 Settings like any other. It cannot add a game: games are read at build time only. The tag script

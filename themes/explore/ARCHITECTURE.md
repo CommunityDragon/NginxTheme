@@ -16,29 +16,33 @@ Everything is client-side. nginx and the server need no changes.
 3. The host knows every extension from `virtual:cd-extensions`, which the build compiles from each
    folder's `src/extensions/<id>/manifest.ts`, and loads an extension's `index.tsx` when it starts.
 4. An extension's `index.tsx` default-exports `defineExtension((ext) => ...)`, its setup: it gets
-   `ext` and returns what it puts in the page.
+   `ext` and returns what it puts in the page. What it shows at an address of its own is
+   `export const page = definePage((ext) => ...)`, which `src/core/router.ts` opens.
 
-**Nine words to know.** Everything else is ordinary TypeScript and Preact.
+**Eleven words to know.** Everything else is ordinary TypeScript and Preact.
 
 | Word                    | What it is                                                                                                           | Where                                                          |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | boot script             | the code that runs before the first paint: classes on `<html>`, `window.CD`, the listing's rows                      | `src/boot/boot.ts`                                             |
-| `window.CD`             | what the boot script found out (page type, game, view, language) and its helpers (`CD.t`, ...)                       | `src/boot/cd.ts`, typed in `types.d.ts`                        |
+| `window.CD`             | what the boot script found out (page type, game, language) and its helpers (`CD.t`, ...)                             | `src/boot/cd.ts`, typed in `types.d.ts`                        |
 | core                    | the one module script on every page: the boot wiring, the host and every compiled manifest; no extension code        | `src/core/main.ts`                                             |
 | extension               | a feature in a folder of its own, loaded only when needed and switchable off in Settings                             | `src/extensions/<id>/`                                         |
-| manifest                | an extension's data: what it contributes (a view, places, triggers, commands) and, if that doesn't say, its start    | `src/extensions/<id>/manifest.ts`, typed in `src/api/types.ts` |
+| manifest                | an extension's data: what it contributes (pages, places, triggers, commands) and, if that doesn't say, its start     | `src/extensions/<id>/manifest.ts`, typed in `src/api/types.ts` |
 | `ext`                   | what an extension's setup gets: `CD`, `route`, `t`, `toast`, `on`, `use`, `run`, `page`, `signal`, ...               | `src/api/types.ts`; built in `src/core/ext/ext.ts`             |
-| place                   | a named spot core's markup keeps for extensions (`view.center`, `overlay`, ...); a setup returns what goes there     | `src/core/ext/tables.ts`, `src/core/ext/places.ts`             |
+| place                   | a named spot core's markup keeps for extensions (`side`, `view`, `overlay`, ...); a setup returns what goes there    | `src/core/ext/tables.ts`, `src/core/ext/places.ts`             |
+| page of an extension    | what it shows in a sheet over the page one is on, with an address of its own: `/lol/#/champions/ahri`                | `contributes.routes`; `src/core/router.ts`, `src/core/tear.ts` |
+| view                    | the same page by its name in the address that the extension reads, `?view=numbers&champion=ahri`                     | `src/lib/page-address.ts`, `src/lib/route-address.ts`          |
 | trigger                 | a named element of core's markup (`search.button`, `list.sort`, ...) whose press, hover or focus starts an extension | `src/core/ext/tables.ts`                                       |
 | events, hooks, services | the names that join extensions which never import each other (`cd:sel`, `nav:open`, `LIST_ROWS`, ...)                | `src/lib/events.ts`                                            |
 
 **How an extension starts.** The build compiles each manifest into the conditions that start it
-(`src/core/ext/compile.ts`): its triggers, then its own `start`, or else its view, or else the
-places it fills. The host checks them: a page state at once, a trigger's press, hover or focus when
+(`src/core/ext/compile.ts`): its triggers, then its own `start`, or else the places
+it fills. The host checks them: a page state at once, a trigger's press, hover or focus when
 it happens, idle when the browser is idle. When one holds, the host fetches the extension's chunk
 and the runtime chunk together, and the runtime calls the setup with its `ext`. A hook in `start.on`
 is the runtime's (`src/core/ext/hooks.ts`): the first `emit` of it starts the extension, and
-`ext.use` of a service starts its providers. `prefetch` conditions only fetch. Details:
+`ext.use` of a service starts its providers. `prefetch` conditions only fetch. A page of an extension is apart
+from this: the router runs its code each time it opens. Details:
 [A page load, in order](#a-page-load-in-order) and the [extension guide](src/extensions/README.md).
 
 **Rules that keep it navigable.** Each file is named after what it exports. Imports go one way
@@ -53,22 +57,22 @@ importing each other. How to write a function and space it:
 
 ### `src/`
 
-| Folder                 | What it holds                                                                                                                                                                                                                                                                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                                                                                          |
-| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                                                                                  |
-| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                                                                               |
-| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`                                                                                                                                                                                                     |
-| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                                                                       |
-| `src/extensions/<id>/` | one folder per extension: `bin`, `cdn`, `champion`, `collection`, `details`, `docs`, `embed`, `emblem`, `find`, `grid`, `inside`, `interface`, `land`, `map`, `model`, `models`, `navmenu`, `nf`, `patch`, `pins`, `runes`, `search`, `settings`, `side`, `sort`, `sounds`, `store`, `tftplan`, `ver`, `vlist`. The build finds them by folder |
-| `src/embed/`           | the page in a frame on somebody else's page (`?view=model&embed=1`), a bundle of its own without core ([Embedded views](#embedded-views-srcembed))                                                                                                                                                                                             |
-| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `EmbedChip`, `Icon`, `JsonBlock`, `SkinStrip`, `ThingChanges`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                                           |
-| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/`, `lib/effects/` and `lib/snapshot/` (what the 3D viewers share), `lib/search/` (the search engine) and `lib/changes/`                   |
-| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                                    |
-| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                                                 |
-| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                                                                  |
-| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                                                              |
-| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                                                                               |
+| Folder                 | What it holds                                                                                                                                                                                                                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`           | the pages: `_layout.html` (the frame), `_listing.html`, `index.html` (home), `_404.html`, `_500.html`                                                                                                                                                                                                                        |
+| `src/parts/`           | what the pages include: `sprite.svg`, `err.html` and `nf.html` (the status pages' cards), `status-style.html`                                                                                                                                                                                                                |
+| `src/boot/`            | the boot script, inlined in `<head>`. `boot.ts` lists its modules; `i18n.ts` is the body of each language's dictionary script, not a boot module                                                                                                                                                                             |
+| `src/core/`            | the one module script every page loads (`main.ts`) and its concerns: `nav`, `edge`, `theme`, `popover`, `filter`, `toast`, `route`, `i18n`, the pages of extensions (`router`, `tear`) and the title and metadata (`seo`)                                                                                                    |
+| `src/core/ext/`        | the extension host and runtime ([Extensions](#extensions-and-the-build))                                                                                                                                                                                                                                                     |
+| `src/extensions/<id>/` | one folder per extension. The build finds them by folder                                                                                                                                                                                                                                                                     |
+| `src/embed/`           | the page in a frame on somebody else's page (`?view=model&embed=1`), a bundle of its own without core ([Embedded views](#embedded-views-srcembed))                                                                                                                                                                           |
+| `src/components/`      | components two or more extensions use, one `<Name>.tsx` each: `EmbedChip`, `Icon`, `JsonBlock`, `SkinStrip`, `ThingChanges`, `ToggleSwitch`, `ViewError`, `ViewFrame`, `ViewLoading`                                                                                                                                         |
+| `src/lib/`             | pure helpers with no UI state: `rows`, `fit`, `html`, `lists`, `dict`, `localized`, `game-data`, `fragment`, `clipboard`, `idle`, `scroll`, `store`, ... `lib/scene/`, `lib/character/`, `lib/viewer/`, `lib/effects/` and `lib/snapshot/` (what the 3D viewers share), `lib/search/` (the search engine) and `lib/changes/` |
+| `src/workers/<name>/`  | the workers, a folder each: `search`, `compare`, `tftplan`, `tiles` (3D maps), `things`, `light-model` (3D models), `lists` and `definitions` (League's models). `protocol.ts` holds the messages each takes and sends. `workers/tsconfig.json` checks them                                                                  |
+| `src/styles/`          | the core stylesheet: `main.css` imports the partials (base, nav, hero, home, layout, notice, crumbs, listing, footer, responsive, theme, mobile, toggles) and the sheets several extensions share (`tool-views.css`, `game-views.css`, `model-views.css`, `toggle-switch.css`)                                               |
+| `src/i18n/`            | `locales/<tag>.json` and `lang.css` (per-language typography)                                                                                                                                                                                                                                                                |
+| `src/assets/img/`      | the images; the build hashes them                                                                                                                                                                                                                                                                                            |
+| `src/types.d.ts`       | the `window.CD` type (`CDGlobal`) and the virtual modules' types                                                                                                                                                                                                                                                             |
 
 Two that the names don't give away: the home's next-patch block is part of `land` (class `np`,
 styles in `extensions/land/home.css`), and `patch` is the crumb's patch picker.
@@ -246,29 +250,28 @@ Classes are [BEM](https://getbem.com/naming/): a block (`search-bar`), its eleme
 Most are set by the boot script (`src/boot/classes.ts`) before the first paint, so CSS can lay the
 page out from them without a flash. The rest are toggled later by the file named.
 
-| Class                                                 | Means                                                               | Set by                                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
-| `js`                                                  | scripts run                                                         | boot                                       |
-| `pt-<type>`                                           | the page type: `home`, `game`, `dir` or `nf` (not found)            | boot                                       |
-| `g-<game>`                                            | the game the path is under (`--g` holds its colour)                 | boot                                       |
-| `has-view`, `has-view-<view>`                         | a view (`?view=`) replaces the listing                              | boot                                       |
-| `is-view-folded`                                      | that view is folded to its Files tab (`cd.vw.<view>`)               | boot, `components/ViewFrame.tsx`           |
-| `is-grid-view`                                        | the listing shows as a grid                                         | boot, `grid`                               |
-| `lroot`                                               | a game's root: the landing block replaces the listing               | boot, `land`                               |
-| `dp`                                                  | the details panel column is open                                    | boot, `details`                            |
-| `has-shared-file`                                     | a `#f=` link: room for the phone sheet from the first paint         | boot, `details`                            |
-| `dark`                                                | the dark theme                                                      | boot, `settings`                           |
-| `p-compact`, `p-noart`                                | the compact and no-art display prefs                                | boot, `settings`                           |
-| `is-notice-hidden`                                    | the notice was dismissed less than 14 days ago                      | boot, `core/main.ts`                       |
-| `is-extension-off-<id>`                               | an extension is off; CSS hides what would open it                   | boot, `core/ext/registry.ts`               |
-| `embed`                                               | the page is only a 3D view, in a frame on another page              | boot (`src/boot/embed.ts`)                 |
-| `edge`                                                | iPhone Safari 26+: the nav reaches behind the status bar            | boot                                       |
-| `big`, `has-only-folders`                             | the listing is long; it holds only folders                          | boot (`src/boot/listing.ts`)               |
-| `is-dictionary-loading`                               | the lazy dictionary is not merged yet (hides the menu descriptions) | dictionary script, `core/ext/lazy-dict.ts` |
-| `has-selection`                                       | a file in the listing is selected                                   | `details`                                  |
-| `is-toolbar-stuck`, `is-toolbar-shown`                | the path bar's toolbar is stuck to the top, and shown               | `details`                                  |
-| `is-phone-menu-open`, `is-phone-menu-closing-quickly` | the phone menu is open; it closes without its animation             | `navmenu`                                  |
-| `is-switching-theme`                                  | transitions are off while the theme switches                        | `core/theme.ts`, `settings`                |
+| Class                                                 | Means                                                                              | Set by                                     |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------ |
+| `js`                                                  | scripts run                                                                        | boot                                       |
+| `pt-<type>`                                           | the page type: `home`, `game`, `dir` or `nf` (not found)                           | boot                                       |
+| `g-<game>`                                            | the game the path is under (`--g` holds its colour)                                | boot                                       |
+| `has-route`                                           | an address with a page of an extension: its sheet stands there until core opens it | boot                                       |
+| `is-grid-view`                                        | the listing shows as a grid                                                        | boot, `grid`                               |
+| `lroot`                                               | a game's root: the landing block replaces the listing                              | boot, `land`                               |
+| `dp`                                                  | the details panel column is open                                                   | boot, `details`                            |
+| `has-shared-file`                                     | a `#f=` link: room for the phone sheet from the first paint                        | boot, `details`                            |
+| `dark`                                                | the dark theme                                                                     | boot, `settings`                           |
+| `p-compact`, `p-noart`                                | the compact and no-art display prefs                                               | boot, `settings`                           |
+| `is-notice-hidden`                                    | the notice was dismissed less than 14 days ago                                     | boot, `core/main.ts`                       |
+| `is-extension-off-<id>`                               | an extension is off; CSS hides what would open it                                  | boot, `core/ext/registry.ts`               |
+| `embed`                                               | the page is only a 3D view, in a frame on another page                             | boot (`src/boot/embed.ts`)                 |
+| `edge`                                                | iPhone Safari 26+: the nav reaches behind the status bar                           | boot                                       |
+| `big`, `has-only-folders`                             | the listing is long; it holds only folders                                         | boot (`src/boot/listing.ts`)               |
+| `is-dictionary-loading`                               | the lazy dictionary is not merged yet (hides the menu descriptions)                | dictionary script, `core/ext/lazy-dict.ts` |
+| `has-selection`                                       | a file in the listing is selected                                                  | `details`                                  |
+| `is-toolbar-stuck`, `is-toolbar-shown`                | the path bar's toolbar is stuck to the top, and shown                              | `details`                                  |
+| `is-phone-menu-open`, `is-phone-menu-closing-quickly` | the phone menu is open; it closes without its animation                            | `navmenu`                                  |
+| `is-switching-theme`                                  | transitions are off while the theme switches                                       | `core/theme.ts`, `settings`                |
 
 ### Short names kept on purpose
 
@@ -301,7 +304,8 @@ base class.
    modules run in the order `boot.ts` imports them:
    - `dom`: `document`, `<html>`, storage and escape helpers;
    - `prefs`: the theme and the saved display prefs;
-   - `route`: the path, the game root, the page type and view, and the extensions that are off;
+   - `route`: the path, the game root, the page type, whether the address has a page of an
+     extension, and the extensions that are off;
    - `classes`: the `<html>` classes, `--g` (the game colour) and the hero art preload;
    - `locale`: the language. On a non-English page `boot.ts` then writes the blocking dictionary
      script ([i18n](#i18n-and-the-theme-without-a-flash));
@@ -313,8 +317,7 @@ base class.
 3. **`CD.enhanceListing()`**, an inline call in `_layout.html` right after the table, runs once on
    the finished table. It counts the rows, settles grid or list, and sets `isBigListing` above 3000
    rows. The rows after the first 100 follow in the browser's idle time, or when the reader scrolls
-   near them; each lot is told with `cd:rows`. Above 3000 the vlist extension writes them itself. The
-   page of a view that takes the list's place for good (`view.center`) drops all rows.
+   near them; each lot is told with `cd:rows`. Above 3000 the vlist extension writes them itself.
 4. **Core**, `src/core/main.ts`, the only module script, deferred. It adds behaviour only. Its
    concerns run in import order:
    - `edge`, `nav`: the phone's edge-to-edge strip, and the nav's state on scroll;
@@ -322,8 +325,9 @@ base class.
    - `popover`: menu placement;
    - `filter`: the toolbar filter;
    - `trackNav`, the copy-URL button, the donation notice's close button, and the recent folders;
-   - `start` (`core/ext/host.ts`): the extension host, which loads everything else;
-   - `seo.ts`, a chunk of its own: the per-page title and metadata.
+   - `start` (`core/ext/host.ts`): the extension host, which loads everything else. It starts the router
+     (`router.ts`);
+   - `seo.ts`, a chunk of its own: the title and metadata of what shows.
 5. **The host** (`core/ext/host.ts`) reads `virtual:cd-extensions`: each extension's compiled
    manifest (when to start or prefetch it, its commands and keys, its places' order) and its
    `import()`. It runs the conditions that hold from the page alone, and waits on the rest (a
@@ -333,6 +337,11 @@ base class.
    (`lazy-dict.ts`). The runtime builds the extension's `ext`, calls its setup and puts what the
    setup returns in the page. A chunk that fails to load reloads the page once; if it fails again,
    a toast says so.
+7. **A page of an extension opens**, with the address or with a press on a link. The router (`core/router.ts`)
+   finds the route in `virtual:cd-routes`, and turns an address from before there were routes
+   (`?view=…`, `?bin=…`) into its route first. `core/tear.ts`, a chunk of its own, raises the sheet (`#tear` in
+   `_layout.html`) and runs the extension's `page` in it. Closing it, or going to another page, undoes what that did.
+   With the address, boot's `has-route` has the sheet there from the first paint.
 
 **JS off.** The page is a plain, light folder view. Nav menus work through the native `[popover]`
 attribute, and the hero art comes from `<noscript>`. Everything marked `.js-only` is hidden, and nginx's
@@ -431,7 +440,7 @@ there is a raw key, a broken picture, an error in the console or something wider
 - `--game=val` and `--page=show=passes` open only some of the pages, `--shots=<folder>` keeps pictures of those
   that fail, and `--keep` leaves the server open to look at them by hand.
 - It needs the live files and takes two to three minutes, so it is not a part of the tests. Run it after a change to
-  how a game's files are read or shown, and add a page to it with every new view.
+  how a game's files are read or shown, and add a page to it with every new one.
 - What it copies can be gone one day. Then it says which one, and another has to take its place.
 
 ### Before you send a change
@@ -440,8 +449,6 @@ there is a raw key, a broken picture, an error in the console or something wider
 - Do the names say what the things are, and do they still after this change?
 - Is each long function a table of contents, with its steps below it in call order?
 - Is any new complexity needed?
-- The build's `__VIEW__(gameRoot, path)` and `__VIEW_GAME__(id)` are replaced line by line: keep
-  each call on one line, with plain identifiers as its arguments.
 - `npm run typecheck`, `npm run lint`, `npm run i18n:check` and `npm run test` pass.
 
 ## Appendix
@@ -453,15 +460,18 @@ The build finds every extension by its folder. `tooling/extensions/manifests.ts`
 trigger, or a broken rule, and `compile.ts` turns the manifests into what core reads. The build
 writes:
 
-| Module                  | Used by           | Holds                                                   |
-| ----------------------- | ----------------- | ------------------------------------------------------- |
-| `virtual:cd-extensions` | host, runtime     | every extension's compiled manifest and its `import()`  |
-| `virtual:cd-en`         | the build         | the English strings                                     |
-| `virtual:cd-games-*`    | boot, shell, land | the per-game tables (`tooling/extensions/games.ts`)     |
-| `__EXT__`               | the boot script   | `offByDefault`, `required`, `classOwners`, `viewOwners` |
+| Module                  | Used by           | Holds                                                                      |
+| ----------------------- | ----------------- | -------------------------------------------------------------------------- |
+| `virtual:cd-extensions` | host, runtime     | every extension's compiled manifest and its `import()`                     |
+| `virtual:cd-routes`     | the router        | the address of every page of an extension (`tooling/extensions/routes.ts`) |
+| `virtual:cd-library`    | land, library     | what there is to see of each game (`contributes.library`)                  |
+| `virtual:cd-en`         | the build         | the English strings                                                        |
+| `virtual:cd-games-*`    | boot, shell, land | the per-game tables (`tooling/extensions/games.ts`)                        |
+| `__EXT__`               | the boot script   | `offByDefault`, `required`, `classOwners`, `folderActions`                 |
 
 `window.CD` (`CDGlobal`, in `src/types.d.ts`) holds `pageType`, `status`, `game`, `otherGameRoot`,
-`gameRoot`, `view`, `disabledExtensions`, `lang`, `segments`, `rowCount`, `isBigListing`,
+`gameRoot`, `view` (only in a frame, [Embedded views](#embedded-views-srcembed)),
+`disabledExtensions`, `lang`, `segments`, `rowCount`, `isBigListing`,
 `dictionary` and the helpers (`t`, `tn`, `format`, `getStored`, `setStored`, `splitFileName`,
 `formatDate`, `formatSize`, `fillHero`, `fillSearchLabels`, `fillVersions`, `fillCrumbs`,
 `setHeroClasses`, `enhanceListing`).
@@ -487,7 +497,6 @@ still read. Add a key; do not reshape one.
 | `cd.recent`        | the last folders visited                                                                             |
 | `cd.texts.<game>`  | a language that a game got later (`it_it`), or that and the day it was not there yet                 |
 | `cd.gv`            | folders (one path per line) the user showed as a grid                                                |
-| `cd.vw.<view>`     | `"files"` when a view is folded to its Files tab                                                     |
 | `cd.feed.<game>`   | another game's landing data, cached by `land`                                                        |
 | `cd.rl`            | set by the host when it reloads the page once for a chunk that failed to load                        |
 | `cd.search.recent` | owned by search                                                                                      |
@@ -600,6 +609,12 @@ An LRU index in `pv:idx` caps them at 2 MB and 200 entries.
 - **Hashes.** Every blocking dictionary shares one hash, so the `__I18N__` map inlined in
   `nginx-before.html` costs little per language. Lazy files keep their own hashes. Chunks use
   8-character hashes, since Rollup can only give 64 chunks 6-character ones.
+
+### The addresses in this guide
+
+The sections below name a page by the address that its extension reads, `?view=skins&skin=103015`. What a visitor sees is
+the route of it, `#/skins/103015`. Both are in the manifest (`contributes.routes`), and the
+[extension guide](src/extensions/README.md#addresses) says how one becomes the other.
 
 ### The 3D viewer (`model`)
 
@@ -982,7 +997,7 @@ screen. Its tests are in `tooling/interface/`.
 ### Finding a picture (`find`)
 
 `?view=find` finds which file a picture is. Somebody gives a picture or describes one, and `/find` on the same site
-answers with the pictures of ours that are most like it, of the newest version of each game. It stands in the folder of
+answers with the pictures of ours that are most like it, of the newest version of each game. It opens in
 a game, and on the home page for all of them. `&q=<words>`, `&like=<game>/<version>/<path>` and `&game=<id>` (or `all`)
 are what is asked. A given picture is in no address, no storage and no log: only in the tab's memory. Its tests are in
 `tooling/find/`, and the fire drill has an invented `/find` (`tooling/drill/find.ts`).
@@ -1017,7 +1032,7 @@ are what is asked. A given picture is in no address, no storage and no log: only
 
 ### The map viewer (`map`)
 
-`?view=map` on a folder of maps (`game/data/maps/mapgeometry/<map>/`) flies over the League maps:
+`#/map/map11` flies over the League maps, from the files in `game/data/maps/mapgeometry/<map>/`:
 Summoner's Rift with what each dragon makes of it, the Howling Abyss, every TFT arena. `&file=` names the
 map, and the hash what was picked since: another map, its version, where the camera is. Under
 `src/extensions/map/state/`:

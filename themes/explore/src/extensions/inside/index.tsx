@@ -2,7 +2,7 @@
 // patch. The server (state/service.ts) searches the latest patch of each game and the PBE of
 // League and Teamfight Tactics. On older patches a link takes the search to the latest one.
 //
-// The setup makes the search (state/search.ts, signals) from the address and renders it in #center
+// The setup makes the search (state/search.ts, signals) from the address and renders it in the sheet (view)
 // (view): the parts of the game as tabs with the patches beside them, the fields, and the files found. "/" goes to the text field.
 import { definePage } from "../../api";
 import { focusOnSlash } from "../../lib/focus-on-slash";

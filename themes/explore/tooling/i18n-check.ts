@@ -80,7 +80,7 @@ export async function check() {
       existsSync(join(extensionsDir, name, "i18n/en.json")) &&
       !games.some((game) => game.id === name),
   );
-  // place, trigger and command names ("view.center", "list.view", "search.open") look like keys
+  // place, trigger and command names ("view.side", "list.view", "search.open") look like keys
   // but are not
   const notKeys = new Set([
     ...Object.keys(PLACES),

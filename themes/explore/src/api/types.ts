@@ -34,7 +34,7 @@ export interface Manifest {
   /** it reaches into the page itself: its ext is a PageExt (CD, element, fetch, ext.page). Every
    *  extension here does; one a visitor added (src/extensions/store) has no way to */
   page?: true;
-  /** when it starts, besides what its contributions say (a view, a place, a trigger, a command). A
+  /** when it starts, besides what its contributions say (a place, a trigger, a command). A
    *  list starts it on the first that holds. Leave it out when the contributions say it already */
   start?: Start | Start[];
   /** when to fetch its code without running it, so starting later is instant */
